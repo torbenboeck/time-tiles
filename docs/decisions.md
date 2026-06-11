@@ -168,3 +168,77 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   known reason); adding a filtering wrapper script (more moving parts for the same coverage).
 - **Revisit trigger:** Node upgrade to ≥18 — the original pattern-based check can be restored
   then if finer filtering is wanted.
+
+## DEC-013 [PROVISIONAL] — Shuffle-depth k is globally linear in the level number (T-007)
+
+- **Choice:** spec/02 knob 4 ("`k` from 3 (L1) rising to 10 (L100), linear per band") is
+  implemented as one continuous line over the whole campaign: `k = 3 + 7·(level−1)/99`. This IS
+  linear within every band (the only reading whose endpoints the spec actually pins), and grid
+  jumps already give each band its own difficulty step via `n²`.
+- **Rejected alternative:** resetting k to a lower value at each band start — the spec gives no
+  per-band endpoints, so any reset table would be invented numbers; it also makes S
+  non-monotonic for no stated reason.
+- **How to reverse:** `CAMPAIGN_CONFIG.shuffleK` plus the interpolation line in
+  `genCampaignLevel`; pinned steps in `tests/campaign.test.mjs` must be retuned. NOTE: frozen
+  seed contract — changing k reshuffles every shipped campaign board.
+
+## DEC-014 [PROVISIONAL] — Tutorial `easy=true` sampling = minGap raised to ≥ 500 years (T-007)
+
+- **Choice:** spec/02's tutorial constraint ("hand-picked, far-apart, highly recognisable
+  events (defined by seeded sampling with the `easy=true` constraint below, not hardcoded card
+  IDs)") never defines `easy=true` concretely. Implemented as: levels 1–3 raise the chapter
+  tier's `minGap` to at least 500 years (`CAMPAIGN_CONFIG.tutorialMinGap`). Far-apart is the
+  only easiness axis the catalog data supports.
+- **Rejected alternative:** a recognisability/popularity field (invented data, violates
+  catalog-integrity spirit); hardcoded card ids (explicitly forbidden by the spec).
+- **How to reverse:** one config value; a future `easy` flag on catalog entries could replace
+  it via a sampler filter when/if the catalog gains such a field.
+
+## DEC-015 [PROVISIONAL] — Help quiz-pair gap ladder: 300/250/200/150/100 by tier (T-007)
+
+- **Choice:** spec/02 knob 5 says the quiz-pair year gap "shrinks with the chapters' proximity
+  tiers (start ≥ 300 years, floor ≥ 100 years)" without giving the curve. Implemented linear in
+  the tier index: T1 300, T2 250, T3 200, T4 150, T5 100. The floor matches spec/01's
+  "gap ≥ 100 years standard". Kids: always 300 (both specs agree), 3 correct required, wrong
+  answers don't reset (spec/01) — exposed as `help.resetOnWrong` so T-011 reads config only.
+- **Rejected alternative:** stepping per chapter instead of per tier (8 steps for 5 named tier
+  levels — finer than the spec's own framing).
+- **How to reverse:** all constants in `CAMPAIGN_CONFIG.help`; the ladder is one expression in
+  `genCampaignLevel`.
+
+## DEC-016 [PROVISIONAL] — Kids variant via optional 3rd arg; era-flavour knob deferred (T-007)
+
+- **Choice:** spec/02 pins the signature `genCampaignLevel(levelNo, CAMPAIGN_SALT)` and says
+  Kids "runs the same 100-level structure" with overrides. Implemented as an optional third
+  argument `genCampaignLevel(levelNo, salt, kids)`; the theme is part of the seed string
+  (`bhq-campaign:<salt>:<standard|kids>:<levelNo>`, a frozen contract). Knob 6 (era-flavour
+  sampling bias) is deferred: the spec marks it cosmetic and optional ("chapters **may** bias
+  …; bias, not filter"), and it needs sampler support — additive later without reshuffling
+  anything that exists today.
+- **Rejected alternative:** a separate `genKidsCampaignLevel` (duplicates the knob logic);
+  baking era bias config in now as dead data (config no code reads invites drift).
+- **How to reverse:** era bias slots in as an extra `sample` field + a sampler preference,
+  analogous to `avoidIds`; revisit when a chapter feels temporally flat in playtesting.
+
+## DEC-017 [PROVISIONAL][REVISIT] — Chapter 8 pool conflict: chapter-pool-first augmentation (T-007)
+
+- **Context (genuine spec contradiction):** spec/02 sends chapter 8 (levels 71–80, 6×6 = 35
+  cards) to the locale's national pool, but spec/03 sizes every national pool at 25 cards —
+  chapter 8 cannot fill a single board from its own pool (surfaced by the real-catalog
+  integration test: "pool has 25 distinct years, need 35").
+- **Choice:** `levelPool(config, byCategory, locale)` (engine) augments any standard chapter
+  pool that cannot field `n²−1` distinct years with the other standard pools as filler,
+  passing filler ids through the sampler's existing soft-avoid mechanism — chapter cards are
+  always preferred, filler covers only the seats the chapter pool cannot. Kids levels never
+  augment (kids-pool isolation is a hard invariant, and kids' 4×4 cap means its 35-card pool
+  always suffices). The rule is general: it also self-heals chapter 7 (art, 25 cards, 24
+  seats) if duplicate years ever land in that pool.
+- **Rejected alternatives:** re-mapping chapter 8 to `mixed` (diverges further from the
+  spec's chapter table and loses the national flavour entirely); growing the national pools
+  to 35+ (content authoring task — events must be fact-checked, can't be invented inline,
+  and 3×10 extra events is a big ask for one band); shipping a short board (violates the
+  n-puzzle shape, release-blocking).
+- **How to reverse:** `levelPool` is the single resolution point; if the catalog's national
+  pools ever grow ≥ 35 distinct years, augmentation stops triggering by itself.
+- **Revisit trigger:** any catalog-extension task touching `national-*.json`; or the user may
+  prefer chapter 8 → `mixed` outright.

@@ -516,6 +516,169 @@ function shuffleBoard(n, steps, rng) {
   return { cells: best, steps: steps, estimate: bestEstimate,
     attempts: SHUFFLE_CONFIG.maxAttempts };
 }
+// --- Campaign level config (T-007; spec/02) -----------------------------------
+// genCampaignLevel(levelNo, salt[, kids]) resolves one campaign level into the
+// full knob set: grid band, chapter category, proximity tier, year visibility,
+// shuffle depth, help-minigame parameters, and the board seed. It is a pure
+// function of its arguments (CLAUDE.md determinism: campaign = levelNo + salt) —
+// T-008 turns a config into a board via createRng(config.seed) → sampleEvents →
+// shuffleBoard. FROZEN CONTRACT: changing CAMPAIGN_CONFIG, CAMPAIGN_SALT, or the
+// seed-string format silently reshuffles every shipped campaign level.
+
+// The shipping salt (spec/02 names it CAMPAIGN_SALT). Callers pass it explicitly
+// so tests and future variants can supply their own.
+const CAMPAIGN_SALT = 'bhq-v1';
+
+// The one tunable campaign object (spec/02: "defaults, tunable in one config
+// object"). Kids runs the same 100-level structure with the spec/02 overrides:
+// kids pool only, grid capped at 4×4 (difficulty keeps rising via proximity
+// tiers instead of size), easier help minigame.
+const CAMPAIGN_CONFIG = {
+  levels: 100,
+  chapterSize: 10,
+  // Grid-size bands (spec/02 table): 1–15 3×3, 16–40 4×4, 41–70 5×5, 71–100 6×6.
+  gridBands: [
+    { upTo: 15, n: 3 },
+    { upTo: 40, n: 4 },
+    { upTo: 70, n: 5 },
+    { upTo: 100, n: 6 }
+  ],
+  kidsGridCap: 4,
+  // Chapter → category rotation (spec/02 table). 'national' is resolved to the
+  // active locale's national-* pool at runtime (spec/03); 'mixed' = world +
+  // science + art + the locale's national pool. Kids ignores this column —
+  // every kids chapter draws from the kids pool (sub tags flavour chapters).
+  chapterCategories: ['world', 'science', 'art', 'national',
+    'world', 'science', 'art', 'national', 'mixed', 'mixed'],
+  // Proximity tier per chapter (spec/02 knob 3: T1 on Ch1–2 … T5 on Ch9–10).
+  chapterTiers: ['T1', 'T1', 'T2', 'T2', 'T3', 'T3', 'T4', 'T4', 'T5', 'T5'],
+  // Knob 2: years are visible on the tiles for the tutorial levels only.
+  tutorialLevels: 3,
+  // Tutorial "easy=true" sampling: spec/02 wants far-apart, highly recognisable
+  // events without hardcoded ids. The catalog has no recognisability field, so
+  // far-apart is the data-supported easiness axis: L1–3 raise the tier's minGap
+  // to at least this many years (DEC-014).
+  tutorialMinGap: 500,
+  // Knob 4: shuffle depth S = round(k·n²), k linear in the level number from
+  // 3 (L1) to 10 (L100) — continuous across bands (DEC-013).
+  shuffleK: { start: 3, end: 10 },
+  // Knob 5: Time Duel help parameters. The quiz-pair year gap shrinks linearly
+  // with the proximity tier, 300 (T1) down to the 100-year floor (T5) — the
+  // floor matches spec/01's "gap ≥ 100 years standard". Kids: 3 correct, gap
+  // always ≥ 300, wrong answers don't reset progress (spec/01, DEC-015).
+  help: {
+    required: 5,
+    kidsRequired: 3,
+    quizGapStart: 300,
+    quizGapFloor: 100,
+    kidsQuizGap: 300
+  }
+};
+
+// Tier ids are 'T1'..'T5'; their 0-based index drives the help-gap ladder.
+function tierIndexOf(tierId) {
+  return Number(tierId.slice(1)) - 1;
+}
+
+function genCampaignLevel(levelNo, salt, kids) {
+  const cfg = CAMPAIGN_CONFIG;
+  if (!Number.isInteger(levelNo) || levelNo < 1 || levelNo > cfg.levels) {
+    throw new Error('genCampaignLevel: levelNo must be an integer in 1..' + cfg.levels);
+  }
+  if (typeof salt !== 'string' || salt.length === 0) {
+    throw new Error('genCampaignLevel: salt must be a non-empty string');
+  }
+  kids = !!kids;
+
+  const chapter = Math.ceil(levelNo / cfg.chapterSize);
+  let n = 0;
+  for (const band of cfg.gridBands) {
+    if (levelNo <= band.upTo) { n = band.n; break; }
+  }
+  if (kids && n > cfg.kidsGridCap) n = cfg.kidsGridCap;
+
+  const tier = cfg.chapterTiers[chapter - 1];
+  const sample = tierConstraints(tier, kids);
+  const tutorial = levelNo <= cfg.tutorialLevels;
+  if (tutorial && sample.minGap < cfg.tutorialMinGap) {
+    sample.minGap = cfg.tutorialMinGap;
+  }
+
+  const k = cfg.shuffleK.start +
+    (cfg.shuffleK.end - cfg.shuffleK.start) * (levelNo - 1) / (cfg.levels - 1);
+
+  const tierSpan = cfg.chapterTiers.length ? tierIndexOf(cfg.chapterTiers[cfg.chapterTiers.length - 1]) : 0;
+  const quizGap = cfg.help.quizGapStart -
+    (cfg.help.quizGapStart - cfg.help.quizGapFloor) *
+    (tierSpan > 0 ? tierIndexOf(tier) / tierSpan : 0);
+
+  return {
+    level: levelNo,
+    chapter: chapter,
+    kids: kids,
+    grid: n,
+    cards: n * n - 1,
+    category: kids ? 'kids' : cfg.chapterCategories[chapter - 1],
+    tier: tier,
+    sample: sample,
+    yearsVisible: tutorial,
+    tutorial: tutorial,
+    shuffle: { k: k, steps: Math.round(k * n * n) },
+    help: {
+      required: kids ? cfg.help.kidsRequired : cfg.help.required,
+      quizMinGap: kids ? cfg.help.kidsQuizGap : quizGap,
+      resetOnWrong: !kids
+    },
+    // Seed-string format is part of the frozen contract (see header comment).
+    seed: hashSeed('bhq-campaign:' + salt + ':' + (kids ? 'kids' : 'standard') + ':' + levelNo)
+  };
+}
+
+// --- Level pool resolution (T-007; spec/03 pool semantics) ---------------------
+// spec/02's chapter table sends chapter 8 (levels 71–80, 6×6 = 35 cards) to the
+// locale's national pool, but spec/03 sizes national pools at 25 cards — the
+// chapter cannot fill its boards from its own pool. Resolution (DEC-017):
+// chapter-pool-first augmentation. When the chapter's pool cannot field n²−1
+// distinct years, the other standard pools are appended as filler and returned
+// in avoidIds — the sampler's soft-avoid mechanism then prefers chapter cards
+// and dips into filler only for the seats the chapter pool cannot cover. Kids
+// levels NEVER augment: the kids pool stays isolated both ways (CLAUDE.md).
+const STANDARD_CATEGORIES = ['world', 'science', 'art', 'national'];
+
+// config: a genCampaignLevel result. byCategory: category id → events (the
+// merged catalog). locale: 'da' | 'en' | 'de', selecting the national-* pool.
+// Returns { pool, avoidIds } ready for sampleEvents; callers may concat their
+// session's recent-card ids onto avoidIds (both constraints are soft).
+function levelPool(config, byCategory, locale) {
+  function resolve(cat) {
+    const key = cat === 'national' ? 'national-' + locale : cat;
+    const pool = byCategory[key];
+    if (!pool || pool.length === 0) {
+      throw new Error('levelPool: missing or empty pool "' + key + '"');
+    }
+    return pool;
+  }
+  if (config.kids) return { pool: resolve('kids'), avoidIds: [] };
+  if (config.category === 'mixed') {
+    let all = [];
+    for (const cat of STANDARD_CATEGORIES) all = all.concat(resolve(cat));
+    return { pool: all, avoidIds: [] };
+  }
+  const primary = resolve(config.category);
+  const years = new Set();
+  for (const e of primary) years.add(e.year);
+  if (years.size >= config.cards) return { pool: primary, avoidIds: [] };
+  const pool = primary.slice();
+  const avoidIds = [];
+  for (const cat of STANDARD_CATEGORIES) {
+    if (cat === config.category) continue;
+    for (const e of resolve(cat)) {
+      pool.push(e);
+      avoidIds.push(e.id);
+    }
+  }
+  return { pool: pool, avoidIds: avoidIds };
+}
 // @@ENGINE_END@@
 
 // --- UI region (placeholder until T-008 renders a playable board) ------------
