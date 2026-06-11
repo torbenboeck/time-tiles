@@ -16,7 +16,6 @@
     --bg:#2a2016; --bg-edge:#1d1610;
     --parchment:#efe3c6; --parchment-dark:#dcc99f; --parchment-edge:#b89e6e;
     --ink:#3b2c1a; --muted:#a8946f; --accent:#c8a24a;
-    --tile: clamp(56px, min(calc((100vw - 48px) / 3), calc((100dvh - 220px) / 3)), 110px);
   }
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
@@ -34,9 +33,19 @@
     color:var(--accent); font-size:clamp(20px, 6vw, 30px);
     letter-spacing:2px; font-weight:normal; margin:0 0 20px;
   }
-  /* Placeholder 3×3 board: blank parchment tiles + the empty cell bottom-right —
-     the n-puzzle silhouette, no content (events come only from the catalog). */
+  /* HUD line above the board: chapter/level label + move counter (spec/05
+     game screen; the icon HUD bar is T-029). */
+  .hud{
+    display:flex; justify-content:space-between; gap:16px;
+    max-width:min(92vw, 480px); margin:0 auto 10px;
+    color:var(--muted); font-size:14px; letter-spacing:.5px;
+  }
+  /* Board: n×n tile grid + the single empty cell. --n is set inline by the
+     renderer; --tile lives HERE (not :root) because custom properties resolve
+     var() at the element that defines them — on :root, --n would always be 3.
+     Tiles never go below the 44px touch-target minimum (spec/05). */
   .board{
+    --tile: clamp(44px, min(calc((100vw - 60px) / var(--n, 3)), calc((100dvh - 240px) / var(--n, 3))), 110px);
     display:grid; grid-template-columns:repeat(3, var(--tile)); gap:6px;
     justify-content:center; padding:12px;
     background:linear-gradient(160deg, #4a3a24, #382b18);
@@ -50,15 +59,58 @@
     box-shadow:inset 0 0 12px rgba(59,44,26,.18), 0 1px 2px rgba(0,0,0,.45);
   }
   .tile.empty{ background:none; border:1px dashed rgba(184,158,110,.35); box-shadow:none; }
+  /* Placeholder card face (T-008): the title fills the tile. The final tile
+     anatomy — illustration + bottom title band + settled marker — is T-009. */
+  button.tile{
+    position:relative; display:flex; align-items:center; justify-content:center;
+    padding:6px 4px; margin:0; cursor:pointer;
+    font:inherit; color:var(--ink); text-align:center;
+  }
+  button.tile:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  .tile-title{
+    font-size:clamp(10px, calc(var(--tile) / 9), 14px);
+    line-height:1.2; overflow:hidden; max-height:100%; overflow-wrap:anywhere;
+  }
+  /* Year cartouche (tutorial levels, later also help/win reveals — spec/01). */
+  .tile-year{
+    position:absolute; top:3px; right:3px; padding:1px 4px; border-radius:4px;
+    background:rgba(59,44,26,.85); color:var(--parchment);
+    font-size:clamp(9px, calc(var(--tile) / 11), 12px); white-space:nowrap;
+  }
+  .win{
+    position:fixed; inset:0; z-index:10;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(29,22,16,.7);
+  }
+  .win[hidden]{ display:none; }
+  .win-card{
+    background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
+    color:var(--ink); border:2px solid var(--parchment-edge); border-radius:12px;
+    padding:28px 36px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  .win-card h2{ margin:0 0 8px; color:#7a5b22; letter-spacing:1px; font-size:24px; }
+  .win-card p{ margin:0; }
   .version{ color:var(--muted); font-size:13px; letter-spacing:1px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Bunny&rsquo;s History Quest</h1>
-  <div id="board" class="board" aria-hidden="true"></div>
+  <h1 id="appTitle">Bunny&rsquo;s History Quest</h1>
+  <div class="hud">
+    <span id="levelLabel"></span>
+    <span id="moveCounter"></span>
+  </div>
+  <div id="board" class="board"></div>
   <p id="version" class="version"></p>
 </main>
+<!-- Minimal win banner (T-008). The full win sequence — year reveal, timeline
+     recap, stars, next-level CTA — is T-012. -->
+<div id="win" class="win" role="dialog" aria-labelledby="winTitle" hidden>
+  <div class="win-card">
+    <h2 id="winTitle"></h2>
+    <p id="winMoves"></p>
+  </div>
+</div>
 <script>
 // @@ENGINE_START@@
 // Pure engine region: everything between the anchors must evaluate in plain Node
@@ -679,23 +731,193 @@ function levelPool(config, byCategory, locale) {
   }
   return { pool: pool, avoidIds: avoidIds };
 }
+// --- Year display (T-008 minimal; spec/03 §Year display rules) -----------------
+// Presentation only — ordering always uses the raw integer year. The shipped
+// catalog uses exact/circa/mya; decade renders circa-style and century as the
+// plain year until T-017 pins their localised forms with per-locale tests.
+const YEAR_L10N = {
+  da: { bc: ' f.Kr.', circa: 'ca. ', mya: ['ca. ', ' mio. år siden'] },
+  en: { bc: ' BC', circa: 'c. ', mya: ['c. ', ' million years ago'] },
+  de: { bc: ' v. Chr.', circa: 'ca. ', mya: ['vor ca. ', ' Mio. Jahren'] }
+};
+
+function formatYear(year, precision, locale) {
+  const l = YEAR_L10N[locale];
+  if (!l) throw new Error('formatYear: unsupported locale "' + locale + '"');
+  if (precision === 'mya') {
+    return l.mya[0] + Math.round(Math.abs(year) / 1e6) + l.mya[1];
+  }
+  const base = year < 0 ? Math.abs(year) + l.bc : String(year);
+  return precision === 'circa' || precision === 'decade' ? l.circa + base : base;
+}
 // @@ENGINE_END@@
 
-// --- UI region (placeholder until T-008 renders a playable board) ------------
-// BHQ_VERSION is injected by build.mjs into the built index.html; the readable
-// source falls back to 'dev' so file://src/index.src.html works too.
+// --- UI region (T-008 vertical slice) -----------------------------------------
+// Playable campaign level 1: render board, tap-to-slide (incl. row/column
+// multi-slide), keyboard, win detection. Card faces are placeholders (title
+// text + tutorial year cartouche) — images/settled markers land in T-009, win
+// sequence + progression in T-012/T-013, HUD/menu in T-029/T-030.
+// BHQ_VERSION/BHQ_CATALOG/BHQ_DICTS are injected by build.mjs; the readable
+// source has no inlined data (catalog/dicts stay single-sourced in data/ and
+// dict-*.md) and falls back to the dev placeholder silhouette.
 window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
 
-document.addEventListener('DOMContentLoaded', () => {
-  const board = document.getElementById('board');
-  const blank = 3 * 3 - 1;
-  for (const cell of solvedBoard(3)) {
-    const t = document.createElement('div');
-    t.className = cell === blank ? 'tile empty' : 'tile';
-    board.appendChild(t);
+(function () {
+  'use strict';
+
+  const LOCALE_KEYS = { da: 'da-DK', en: 'en-US', de: 'de-DE' };
+
+  // Locale default: browser language if supported, else en-US (spec/05).
+  function detectLocale() {
+    const lang = ((navigator.language || 'en')).toLowerCase();
+    if (lang.indexOf('da') === 0) return 'da';
+    if (lang.indexOf('de') === 0) return 'de';
+    return 'en';
   }
-  document.getElementById('version').textContent = 'v' + window.BHQ_VERSION;
-});
+
+  function el(id) { return document.getElementById(id); }
+
+  // Readable-source mode (no build ran): events come only from the catalog
+  // (CLAUDE.md integrity invariant), so there is nothing real to render —
+  // show the empty-board silhouette instead of inventing card content.
+  function renderDevPlaceholder() {
+    const board = el('board');
+    const blank = 3 * 3 - 1;
+    for (const cell of solvedBoard(3)) {
+      const t = document.createElement('div');
+      t.className = cell === blank ? 'tile empty' : 'tile';
+      board.appendChild(t);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    el('version').textContent = 'v' + window.BHQ_VERSION;
+    const catalog = window.BHQ_CATALOG;
+    const dicts = window.BHQ_DICTS;
+    if (!catalog || !dicts) { renderDevPlaceholder(); return; }
+
+    const locale = detectLocale();
+    const strings = dicts[LOCALE_KEYS[locale]] || dicts['en-US'];
+    function t(key) { return strings[key] !== undefined ? strings[key] : key; }
+    function fmt(key, n) { return t(key).replace('{n}', n); }
+
+    const byCategory = {};
+    for (const e of catalog) {
+      (byCategory[e.category] = byCategory[e.category] || []).push(e);
+    }
+
+    function startLevel(levelNo) {
+      const config = genCampaignLevel(levelNo, CAMPAIGN_SALT);
+      const resolved = levelPool(config, byCategory, locale);
+      // FROZEN rng-consumption order: one rng from config.seed feeds
+      // sampleEvents first, shuffleBoard second (DEC-020). Reordering or
+      // inserting a draw silently reshuffles every shipped level.
+      const rng = createRng(config.seed);
+      const opts = Object.assign({}, config.sample, { avoidIds: resolved.avoidIds });
+      const sample = sampleEvents(resolved.pool, config.cards, rng, opts);
+      const board = shuffleBoard(config.grid, config.shuffle.steps, rng);
+      return {
+        config: config,
+        events: sample.events, // index = tile id: ascending year = reading order (spec/00)
+        cells: board.cells,
+        moves: 0,
+        solved: false
+      };
+    }
+
+    // T-008 scope: always campaign level 1, Standard theme. Level select,
+    // progression and persistence land in T-012/T-013.
+    const game = startLevel(1);
+    const boardEl = el('board');
+    boardEl.style.setProperty('--n', game.config.grid);
+    boardEl.style.gridTemplateColumns = 'repeat(' + game.config.grid + ', var(--tile))';
+    el('appTitle').textContent = t('app.title');
+    el('levelLabel').textContent =
+      fmt('chapter.label', game.config.chapter) + ' · ' + fmt('game.level', game.config.level);
+
+    function render() {
+      const blank = game.cells.length - 1;
+      boardEl.textContent = '';
+      for (let i = 0; i < game.cells.length; i++) {
+        const tile = game.cells[i];
+        if (tile === blank) {
+          const d = document.createElement('div');
+          d.className = 'tile empty';
+          boardEl.appendChild(d);
+          continue;
+        }
+        const ev = game.events[tile];
+        const title = ev.title[locale];
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tile card';
+        b.dataset.cell = i;
+        b.setAttribute('aria-label', title);
+        if (game.config.yearsVisible) {
+          const y = document.createElement('span');
+          y.className = 'tile-year';
+          y.textContent = formatYear(ev.year, ev.precision, locale);
+          b.appendChild(y);
+        }
+        const tl = document.createElement('span');
+        tl.className = 'tile-title';
+        tl.textContent = title;
+        b.appendChild(tl);
+        boardEl.appendChild(b);
+      }
+      el('moveCounter').textContent = t('game.moves') + ': ' + game.moves;
+    }
+
+    function applyMove(result) {
+      if (!result) return; // illegal tap / blocked direction
+      game.cells = result.cells;
+      game.moves += result.moves;
+      if (isSolved(game.cells)) {
+        game.solved = true;
+        el('winTitle').textContent = t('win.title');
+        el('winMoves').textContent = t('game.moves') + ': ' + game.moves;
+        el('win').hidden = false;
+      }
+      render();
+    }
+
+    boardEl.addEventListener('click', function (e) {
+      if (game.solved) return;
+      const btn = e.target.closest('button.tile');
+      if (!btn) return;
+      applyMove(slideTap(game.cells, Number(btn.dataset.cell)));
+    });
+
+    // Keyboard (spec/01 Controls): the pressed direction is the direction a
+    // tile moves INTO the blank; slideDir implements the convention.
+    const KEY_DIRS = {
+      ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+      w: 'up', s: 'down', a: 'left', d: 'right',
+      W: 'up', S: 'down', A: 'left', D: 'right'
+    };
+    document.addEventListener('keydown', function (e) {
+      if (game.solved) return;
+      const dir = KEY_DIRS[e.key];
+      if (!dir) return;
+      e.preventDefault(); // arrows must move tiles, not scroll the page
+      applyMove(slideDir(game.cells, dir));
+    });
+
+    // Read-only test hooks for e2e (tests/e2e-play.mjs). 'bhqTest' is in
+    // build.mjs RESERVED so the name survives obfuscation. Reads only: the e2e
+    // drives the game through the real UI (clicks/keys), never through here.
+    window.bhqTest = {
+      locale: locale,
+      state: function () { return game.cells.slice(); },
+      config: function () { return JSON.parse(JSON.stringify(game.config)); },
+      moves: function () { return game.moves; },
+      solved: function () { return game.solved; },
+      titles: function () { return game.events.map(function (e) { return e.title[locale]; }); }
+    };
+
+    render();
+  });
+})();
 </script>
 </body>
 </html>

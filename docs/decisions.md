@@ -242,3 +242,52 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   pools ever grow ≥ 35 distinct years, augmentation stops triggering by itself.
 - **Revisit trigger:** any catalog-extension task touching `national-*.json`; or the user may
   prefer chapter 8 → `mixed` outright.
+
+## DEC-018 [PROVISIONAL] — E2E browser: playwright-core's pinned Chromium via its own CLI (T-008)
+
+- **Choice:** e2e runs on the exact Chromium revision `playwright-core@1.44` pins (1117 /
+  Chromium 125), provisioned once with
+  `node node_modules/playwright-core/cli.js install chromium` into the shared
+  `%LOCALAPPDATA%\ms-playwright` cache. Resolves DEC-001's revisit trigger.
+- **Rejected alternatives:** `channel: 'chrome'`/`'msedge'` (system browsers are far newer than
+  playwright 1.44's protocol expectations — drift risk on every OS update); the pre-existing
+  `chromium-1223` cache entry via `executablePath` (same drift problem, plus it belongs to a
+  different playwright install).
+- **How to reverse:** when Node is upgraded and playwright unpinned (DEC-001), the same CLI
+  installs the matching newer revision; no test code changes — `chromium.launch()` resolves the
+  registry itself.
+
+## DEC-019 [PROVISIONAL] — Catalog + dicts inlined at build time, trimmed to runtime fields (T-008)
+
+- **Choice:** `build.mjs` loads the catalog through `scripts/lib/catalog.mjs` (so a schema
+  violation fails the build) and inlines it as `window.BHQ_CATALOG`, trimmed to
+  `{id, category, year, precision, title, sub}` — `scene` (image-generation prompt) and `tags`
+  (reserved for future filters) are authoring data the runtime never reads. UI strings are
+  inlined as `window.BHQ_DICTS` via the new `scripts/lib/dicts.mjs` parser (math-quest table
+  format). JSON is `<`-escaped so no title can form `</script>`. The readable
+  `src/index.src.html` carries NO data copy (single-source: `data/events/` + `dict-*.md`) and
+  renders an empty-board silhouette when opened unbuilt.
+- **Rejected alternatives:** runtime fetch (forbidden — single-file, spec/00); committing the
+  inlined data into `src/index.src.html` (a second normative copy that drifts from
+  `data/events/`); inlining full events including scenes (~25 kB of dead prompt text shipped).
+- **How to reverse:** the trim list is one line in `build.mjs` (`runtimeCatalog`); add a field
+  there and to the build test when the runtime gains a reader for it.
+
+## DEC-020 — FROZEN: per-level rng consumption order is sampleEvents → shuffleBoard (T-008)
+
+- One rng seeded from `config.seed` feeds `sampleEvents` first, `shuffleBoard` second
+  (`startLevel` in the UI region; mirrored by `tests/e2e-play.mjs`). This joins the existing
+  frozen contracts (seed-string format, CAMPAIGN_CONFIG): reordering the calls, splitting into
+  two rngs, or inserting a draw between them silently reshuffles every shipped level. Not
+  reversible after release; any change is a deliberate board-reset decision.
+
+## DEC-021 [PROVISIONAL][REVISIT] — formatYear ships minimal: decade→circa-style, century→plain year (T-008)
+
+- **Choice:** `formatYear` (engine region) implements spec/03's BC/circa/mya rules for all three
+  locales; `decade` renders circa-style ("ca. 1440") and `century` falls back to the plain year.
+  The shipped catalog contains zero decade/century entries (verified: 190 exact / 29 circa /
+  1 mya), so no shipped board can show the fallback.
+- **Rejected alternative:** inventing localised decade/century phrasings now ("1100-tallet" has
+  locale-specific forms the spec only sketches for century) without the tests to pin them.
+- **Revisit trigger:** T-017 (localisation task owns the full year-formatting matrix incl.
+  century/decade forms and per-locale tests); or any catalog addition using those precisions.

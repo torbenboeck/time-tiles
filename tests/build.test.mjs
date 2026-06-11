@@ -55,3 +55,30 @@ test('build runs green and emits an obfuscated single-file index.html', () => {
   // Single-file contract: no external scripts, no runtime fetches (spec/00).
   assert.ok(!/<script[^>]*\bsrc\s*=/i.test(built), 'no external <script src>');
 });
+
+test('build inlines the runtime catalog and dicts (T-008)', () => {
+  const built = fs.readFileSync(BUILT_PATH, 'utf8');
+
+  const catM = built.match(/window\.BHQ_CATALOG = (\[.*?\]);window\.BHQ_DICTS/s);
+  assert.ok(catM, 'BHQ_CATALOG assignment present');
+  const catalog = JSON.parse(catM[1]);
+  assert.equal(catalog.length, 220, 'all 220 events inlined');
+  // Runtime fields only — scene (image prompt) and tags (future filters) are
+  // authoring data and must not ship (DEC-019).
+  for (const e of catalog) {
+    assert.deepEqual(Object.keys(e).sort(),
+      ['category', 'id', 'precision', 'sub', 'title', 'year'],
+      `runtime fields only on ${e.id}`);
+    assert.deepEqual(Object.keys(e.title).sort(), ['da', 'de', 'en']);
+  }
+
+  const dictM = built.match(/window\.BHQ_DICTS = (\{.*?\});<\/script>/s);
+  assert.ok(dictM, 'BHQ_DICTS assignment present');
+  const dicts = JSON.parse(dictM[1]);
+  assert.deepEqual(Object.keys(dicts).sort(), ['da-DK', 'de-DE', 'en-US']);
+  assert.equal(dicts['en-US']['win.title'], 'Well done!');
+
+  // The inlined JSON must not be able to close the script tag early.
+  assert.ok(!catM[1].includes('</'), 'catalog JSON escapes "<"');
+  assert.ok(!dictM[1].includes('</'), 'dicts JSON escapes "<"');
+});

@@ -10,6 +10,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { minify } from 'terser';
 import JavaScriptObfuscator from 'javascript-obfuscator';
+import { loadCatalog, EVENTS_DIR } from './scripts/lib/catalog.mjs';
+import { loadDicts } from './scripts/lib/dicts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(__dirname, 'src', 'index.src.html');
@@ -19,7 +21,22 @@ const VERSION = PKG.version;
 
 // Identifiers that must survive obfuscation so tests + e2e can drive the game.
 // Extend as the window test API grows (T-008 e2e onwards).
-const RESERVED = ['BHQ_VERSION', 'bhqTest'];
+const RESERVED = ['BHQ_VERSION', 'BHQ_CATALOG', 'BHQ_DICTS', 'bhqTest'];
+
+// Runtime-relevant catalog fields. `scene` (image-generation prompt) and `tags`
+// (future content filters) are authoring data the game never reads — inlining
+// them would bloat the single file for nothing (DEC-019).
+function runtimeCatalog() {
+  const { events } = loadCatalog(EVENTS_DIR); // throws on schema violations: bad data fails the build
+  return events.map(({ id, category, year, precision, title, sub }) =>
+    ({ id, category, year, precision, title, sub }));
+}
+
+// Inline data as JSON inside a <script>. Escape "<" so no event title or dict
+// string can ever form "</script>" and truncate the document.
+function inlineJson(value) {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
+}
 
 const SEO_META = [
   '  <meta name="description" content="Bunny\'s History Quest — a sliding-tile puzzle where illustrated historical-event cards must be arranged in chronological order. Three languages, mobile-first, no sign-up.">',
@@ -85,7 +102,13 @@ async function build() {
     reservedNames: RESERVED.map(n => '^' + n + '$')
   }).getObfuscatedCode();
 
-  const versionTag = '\n  <script>window.BHQ_VERSION = "' + VERSION + '";</script>';
+  // Version + game data in one head-level tag, so both are defined before the
+  // main <script> at the end of <body> runs. The readable source carries no
+  // data (catalog/dicts stay single-sourced in data/ and dict-*.md); the UI
+  // falls back to a dev placeholder when BHQ_CATALOG is absent.
+  const versionTag = '\n  <script>window.BHQ_VERSION = "' + VERSION + '";' +
+    'window.BHQ_CATALOG = ' + inlineJson(runtimeCatalog()) + ';' +
+    'window.BHQ_DICTS = ' + inlineJson(loadDicts(__dirname)) + ';</script>';
   // NB: run the <script> replace BEFORE injecting the version <script> via the title,
   // so the non-greedy match consumes the (single) main script, not the version tag.
   const out = src

@@ -10,6 +10,16 @@ markup — are never deferred here; they are fixed or escalated.)
 
 ---
 
+## B-004 — T-008 · dict `year.*` keys duplicate (and diverge from) the engine's `YEAR_L10N`
+
+- **Finding (review 20260611-233101, non-blocking):** the dict files carry `year.*` strings
+  the runtime never reads; the engine's `YEAR_L10N` is canonical per spec/03 §Year display
+  rules, and the two already disagree on `year.mya`/`year.circa` phrasing.
+- **Why deferred:** the dict keys are unused dead data; the shipped formatting comes from the
+  engine and is spec-exact (pinned by tests in `tests/dicts.test.mjs`).
+- **Suggested fix:** in T-017, either delete the dict `year.*` keys or make the engine read
+  them — one source of truth before the localisation matrix lands.
+
 ## B-003 — T-003 · catalog tests leave temp dirs behind
 
 - **Finding (review 20260611-220503, non-blocking):** `tests/catalog.test.mjs` creates
@@ -29,9 +39,9 @@ markup — are never deferred here; they are fixed or escalated.)
 - **Suggested fix:** set a fixed `seed` in the obfuscator options for reproducible builds,
   or have the test build to a temp path and compare structure instead of overwriting.
 
-## B-002 — T-002 · `tests/helpers.mjs` exports `URL`, shadowing the global
+## B-002 — T-002 · `tests/helpers.mjs` exports `URL`, shadowing the global — RESOLVED (T-008)
 
 - **Finding (review 20260611-215348, non-blocking):** the `URL` export shadows the global
   `URL` class for importers; harmless today (no consumers yet).
-- **Why deferred:** pure naming; first real consumer is the T-008 e2e script.
-- **Suggested fix:** rename to `BUILT_URL` when T-008 wires up e2e.
+- **Resolution:** renamed to `BUILT_URL` in T-008 when the e2e became its first consumer,
+  as suggested.

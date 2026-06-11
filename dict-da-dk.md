@@ -26,6 +26,7 @@ dict files (a unit test enforces identical key sets).
 | settings.reducedMotion | Begrænset bevægelse |
 | settings.reset | Nulstil fremgang |
 | settings.reset.confirm | Er du sikker? Al fremgang slettes. |
+| game.level | Bane {n} |
 | game.moves | Træk |
 | game.pause | Pause |
 | hud.home | Til menuen |

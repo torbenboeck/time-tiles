@@ -26,6 +26,7 @@ dict files (a unit test enforces identical key sets).
 | settings.reducedMotion | Reduced motion |
 | settings.reset | Reset progress |
 | settings.reset.confirm | Are you sure? All progress will be erased. |
+| game.level | Level {n} |
 | game.moves | Moves |
 | game.pause | Pause |
 | hud.home | To the menu |

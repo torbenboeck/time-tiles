@@ -7,7 +7,8 @@ export const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // Unit tests read the readable source; e2e (T-008 onwards) drives the built artifact.
 export const SRC_PATH = path.join(REPO, 'src', 'index.src.html');
 export const BUILT_PATH = path.join(REPO, 'index.html');
-export const URL = pathToFileURL(BUILT_PATH).href;
+// Named BUILT_URL, not URL, to avoid shadowing the global URL class (B-002).
+export const BUILT_URL = pathToFileURL(BUILT_PATH).href;
 export const EVENTS_DIR = path.join(REPO, 'data', 'events');
 export const DICT_FILES = {
   'da-DK': path.join(REPO, 'dict-da-dk.md'),
@@ -27,5 +28,5 @@ export function engineSource() {
 // Evaluate the engine region (node-side, DOM-free by construction) and hand back
 // its API. Extend the return list as T-004..T-007 grow the engine.
 export function extractEngine() {
-  return new Function(engineSource() + '\nreturn { GRID_SIZES, solvedBoard, hashSeed, createRng, rngInt, seededShuffle, PROXIMITY_TIERS, tierConstraints, sampleEvents, gridSizeOf, blankIndex, isSolved, canSlide, slideTap, slideDir, blankNeighbors, countInversions, isSolvable, solveEstimate, SHUFFLE_CONFIG, shuffleBoard, CAMPAIGN_SALT, CAMPAIGN_CONFIG, genCampaignLevel, STANDARD_CATEGORIES, levelPool };')();
+  return new Function(engineSource() + '\nreturn { GRID_SIZES, solvedBoard, hashSeed, createRng, rngInt, seededShuffle, PROXIMITY_TIERS, tierConstraints, sampleEvents, gridSizeOf, blankIndex, isSolved, canSlide, slideTap, slideDir, blankNeighbors, countInversions, isSolvable, solveEstimate, SHUFFLE_CONFIG, shuffleBoard, CAMPAIGN_SALT, CAMPAIGN_CONFIG, genCampaignLevel, STANDARD_CATEGORIES, levelPool, YEAR_L10N, formatYear };')();
 }

@@ -1,0 +1,175 @@
+// T-008 e2e smoke: drives the BUILT artifact (index.html — run `node build.mjs`
+// first) in headless Chromium through a full scripted solve of campaign level 1.
+// Covers: deterministic board (page state == Node-side regeneration), tutorial
+// year cartouches, illegal-tap rejection, row/column multi-slide, keyboard
+// moves, tap-to-solve via an IDA* path, win banner, input lock after win, and
+// reload determinism. Exit 0 = green; any assert throws and exits non-zero.
+//
+// Browser provisioning (DEC-018): playwright-core ships no browser; install the
+// revision it pins with `node node_modules/playwright-core/cli.js install chromium`.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+import { BUILT_URL, EVENTS_DIR, extractEngine } from './helpers.mjs';
+import { loadCatalog } from '../scripts/lib/catalog.mjs';
+
+const eng = extractEngine();
+
+// Node-side regeneration of the level the page must show: same catalog, same
+// frozen pipeline (seed → sampleEvents → shuffleBoard, DEC-020), locale en
+// (the page is launched with locale en-US below).
+function expectedLevel(levelNo) {
+  const catalog = loadCatalog(EVENTS_DIR);
+  const config = eng.genCampaignLevel(levelNo, eng.CAMPAIGN_SALT);
+  const resolved = eng.levelPool(config, catalog.byCategory, 'en');
+  const rng = eng.createRng(config.seed);
+  const opts = { ...config.sample, avoidIds: resolved.avoidIds };
+  const sample = eng.sampleEvents(resolved.pool, config.cards, rng, opts);
+  const board = eng.shuffleBoard(config.grid, config.shuffle.steps, rng);
+  return { config, events: sample.events, cells: board.cells };
+}
+
+// IDA* over the engine's own move model (admissible heuristic: linear-conflict
+// Manhattan). Returns the list of cell indices to tap, single steps only —
+// trivial work for a 3×3 some ~27 walk-steps from solved.
+function solve(cells) {
+  function dfs(state, g, bound, prevBlank, path) {
+    const f = g + eng.solveEstimate(state);
+    if (f > bound) return f;
+    if (eng.isSolved(state)) return path.slice();
+    let min = Infinity;
+    for (const c of eng.blankNeighbors(state)) {
+      if (c === prevBlank) continue; // undoing the previous move never helps
+      const blank = eng.blankIndex(state);
+      path.push(c);
+      const t = dfs(eng.slideTap(state, c).cells, g + 1, bound, blank, path);
+      path.pop();
+      if (Array.isArray(t)) return t;
+      if (t < min) min = t;
+    }
+    return min;
+  }
+  let bound = eng.solveEstimate(cells);
+  for (;;) {
+    const r = dfs(cells, 0, bound, -1, []);
+    if (Array.isArray(r)) return r;
+    if (!Number.isFinite(r)) throw new Error('solve: search space exhausted');
+    bound = r;
+  }
+}
+
+const expected = expectedLevel(1);
+assert.equal(expected.config.grid, 3, 'level 1 must be the 3×3 band');
+
+const browser = await chromium.launch({ headless: true });
+try {
+  // Mobile-first invariant: smoke runs at a 360px phone viewport.
+  const page = await browser.newPage({
+    locale: 'en-US',
+    viewport: { width: 360, height: 740 }
+  });
+  const pageErrors = [];
+  page.on('pageerror', (e) => pageErrors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') pageErrors.push('console.error: ' + m.text()); });
+
+  await page.goto(BUILT_URL);
+  await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length > 0);
+
+  const t = {
+    state: () => page.evaluate(() => window.bhqTest.state()),
+    moves: () => page.evaluate(() => window.bhqTest.moves()),
+    solved: () => page.evaluate(() => window.bhqTest.solved()),
+  };
+
+  // 1. Deterministic board: the page renders exactly the Node-side level.
+  const config = await page.evaluate(() => window.bhqTest.config());
+  assert.equal(config.level, 1);
+  assert.equal(config.grid, 3);
+  assert.equal(config.yearsVisible, true, 'level 1 is a tutorial level');
+  const state0 = await t.state();
+  assert.deepEqual(state0, expected.cells, 'page board must equal seeded Node regeneration');
+  const titles = await page.evaluate(() => window.bhqTest.titles());
+  assert.deepEqual(titles, expected.events.map((e) => e.title.en), 'tile titles from the catalog, ascending year');
+  console.log('ok 1 - deterministic board (page == Node, seeded)');
+
+  // 2. Placeholder faces: 8 title tiles, year cartouches visible (tutorial).
+  assert.equal(await page.locator('button.tile').count(), 8);
+  assert.equal(await page.locator('.tile-year').count(), 8, 'tutorial level shows a year on every card');
+  const wantYear = eng.formatYear(expected.events[0].year, expected.events[0].precision, 'en');
+  const cellOfTile0 = state0.indexOf(0);
+  assert.equal(await page.locator(`button[data-cell="${cellOfTile0}"] .tile-year`).textContent(),
+    wantYear, 'year cartouche uses the engine formatting');
+  console.log('ok 2 - title-only card faces with tutorial year cartouches');
+
+  // 3. Illegal tap (not in the blank's row/column) is a no-op.
+  const n = config.grid;
+  const blank0 = state0.indexOf(state0.length - 1);
+  const illegal = state0.findIndex((_, i) =>
+    i !== blank0 && Math.floor(i / n) !== Math.floor(blank0 / n) && i % n !== blank0 % n);
+  assert.ok(illegal >= 0, 'a 3×3 board always has an off-line cell');
+  await page.click(`button[data-cell="${illegal}"]`);
+  assert.deepEqual(await t.state(), state0, 'illegal tap must not change the board');
+  assert.equal(await t.moves(), 0, 'illegal tap must not count moves');
+  console.log('ok 3 - illegal tap rejected');
+
+  // 4. Row/column multi-slide: tapping a tile 2 cells from the blank slides
+  //    both tiles and costs 2 moves (spec/01 QoL rule). On 3×3 such a cell
+  //    exists unless the blank is dead-center — fall back to a single slide.
+  let far = -1;
+  for (let i = 0; i < state0.length; i++) {
+    if (!eng.canSlide(state0, i)) continue;
+    const dist = Math.floor(i / n) === Math.floor(blank0 / n)
+      ? Math.abs((i % n) - (blank0 % n)) : Math.abs(Math.floor(i / n) - Math.floor(blank0 / n));
+    if (dist > 1) { far = i; break; }
+  }
+  let movesSoFar = 0;
+  if (far >= 0) {
+    const want = eng.slideTap(state0, far);
+    await page.click(`button[data-cell="${far}"]`);
+    assert.deepEqual(await t.state(), want.cells, 'multi-slide must match the engine');
+    assert.equal(await t.moves(), want.moves, 'multi-slide counts one move per shifted tile');
+    assert.ok(want.moves >= 2, 'picked cell was ≥ 2 from the blank');
+    movesSoFar = want.moves;
+    console.log(`ok 4 - row/column multi-slide (${want.moves} tiles)`);
+  } else {
+    console.log('ok 4 - skipped (blank dead-center: no multi-slide cell on this seed)');
+  }
+
+  // 5. Keyboard: arrow key slides the tile that moves into the blank.
+  const beforeKey = await t.state();
+  const dir = ['up', 'down', 'left', 'right'].find((d) => eng.slideDir(beforeKey, d));
+  const wantKey = eng.slideDir(beforeKey, dir);
+  await page.keyboard.press({ up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }[dir]);
+  assert.deepEqual(await t.state(), wantKey.cells, `ArrowKey ${dir} must match engine slideDir`);
+  movesSoFar += wantKey.moves;
+  console.log(`ok 5 - keyboard move (${dir})`);
+
+  // 6. Scripted solve: IDA* path from the current state, tapped tile by tile.
+  const path = solve(await t.state());
+  for (const cell of path) {
+    await page.click(`button[data-cell="${cell}"]`);
+  }
+  assert.equal(await t.solved(), true, 'board must report solved');
+  assert.deepEqual(await t.state(), eng.solvedBoard(n), 'final state is the identity permutation');
+  assert.equal(await t.moves(), movesSoFar + path.length, 'move counter == taps that shifted tiles');
+  assert.equal(await page.locator('#win').isVisible(), true, 'win banner visible');
+  assert.equal(await page.locator('#winTitle').textContent(), 'Well done!', 'win title from the en dict');
+  console.log(`ok 6 - scripted solve in ${path.length} taps, win detected`);
+
+  // 7. Input locks after the win (keyboard — the overlay already blocks taps).
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowLeft');
+  assert.deepEqual(await t.state(), eng.solvedBoard(n), 'no moves after win');
+  assert.equal(await t.moves(), movesSoFar + path.length, 'move counter frozen after win');
+  console.log('ok 7 - input locked after win');
+
+  // 8. Reload: same seed, same board (in-page determinism across loads).
+  await page.reload();
+  await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length > 0);
+  assert.deepEqual(await t.state(), state0, 'reload regenerates the identical board');
+  console.log('ok 8 - reload determinism');
+
+  assert.deepEqual(pageErrors, [], 'no page/console errors');
+  console.log('e2e-play: all green');
+} finally {
+  await browser.close();
+}
