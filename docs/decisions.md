@@ -79,3 +79,20 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   image generation (never the user's API keys). Those tasks sit at the end of the queue;
   if the loop reaches them before Codex quota is back, the worker should treat them as
   blocked-by-external-dependency and defer per the backlog rule rather than halt.
+
+## DEC-007 [PROVISIONAL] — Catalog validator is Node-side (`scripts/lib/catalog.mjs`), not engine-region (T-003)
+
+- **Choice:** the loader+validator lives in a Node module `scripts/lib/catalog.mjs`, shared by
+  tests, `gen-asset-manifest.mjs`, and (later) the build-time catalog inliner. The in-page
+  engine never validates: the catalog is verified at build/test time and inlined as trusted
+  data — runtime has no file IO anyway (single-file, no fetch, spec/00). Validator strictness
+  beyond the spec's letter, all defensible readings of "all fields required": unknown
+  top-level fields and unknown title locales are rejected (typo guard), tags must be
+  lowercase `[a-z0-9-]` and unique per event, `precision:"mya"` requires year ≤ −1,000,000
+  (spec/03 reserves mya for deep time), and an event whose `category` differs from its
+  filename is a hard error (spec/03 file table: filename = category id).
+- **Rejected alternative:** putting the validator inside the `@@ENGINE_START@@` region —
+  testable via `extractEngine()` but dead weight in the shipped artifact and would force the
+  engine to know spec pool/file structure it never needs at runtime.
+- **How to reverse:** the validator is pure (`validateEvents(events)` → error strings); moving
+  it into the engine region later is a copy-paste plus helper re-export, no API change.

@@ -9,39 +9,16 @@
  *
  * Usage: node scripts/gen-asset-manifest.mjs
  */
-import { readFileSync, writeFileSync, readdirSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadCatalog } from "./lib/catalog.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const eventsDir = join(root, "data", "events");
 
-const files = readdirSync(eventsDir).filter((f) => f.endsWith(".json")).sort();
-const events = files.flatMap((f) => {
-  const parsed = JSON.parse(readFileSync(join(eventsDir, f), "utf8"));
-  if (!Array.isArray(parsed)) throw new Error(`${f}: expected a top-level array`);
-  return parsed;
-});
-
-// Catalog sanity: fail loudly here rather than generating a broken manifest.
-const ids = new Set();
-for (const e of events) {
-  for (const field of ["id", "category", "year", "precision", "title", "scene"]) {
-    if (e[field] === undefined || e[field] === null) {
-      throw new Error(`event ${e.id ?? "?"}: missing field "${field}"`);
-    }
-  }
-  if (ids.has(e.id)) throw new Error(`duplicate event id: ${e.id}`);
-  ids.add(e.id);
-  for (const loc of ["da", "en", "de"]) {
-    if (typeof e.title[loc] !== "string" || e.title[loc].length === 0) {
-      throw new Error(`event ${e.id}: missing title.${loc}`);
-    }
-    if (e.title[loc].length > 55) {
-      throw new Error(`event ${e.id}: title.${loc} exceeds 55 chars (${e.title[loc].length})`);
-    }
-  }
-}
+// Full schema validation per spec/03 lives in scripts/lib/catalog.mjs; an
+// invalid catalog throws here rather than generating a broken manifest.
+const { events } = loadCatalog();
 
 // Per-card factcheck note: the image-generating agent (Codex) must verify before generating.
 const FACTCHECK =

@@ -10,6 +10,15 @@ markup — are never deferred here; they are fixed or escalated.)
 
 ---
 
+## B-003 — T-003 · catalog tests leave temp dirs behind
+
+- **Finding (review 20260611-220503, non-blocking):** `tests/catalog.test.mjs` creates
+  fixture dirs via `fs.mkdtempSync` in the OS temp dir and never removes them.
+- **Why deferred:** test hygiene only — a handful of tiny files per run in `%TMP%`, cleaned
+  by the OS; no effect on correctness or the repo tree.
+- **Suggested fix:** wrap fixtures in `t.after(() => fs.rmSync(dir, { recursive: true, force: true }))`
+  next time the file is touched.
+
 ## B-001 — T-002 · `npm test` mutates the committed `index.html` (non-reproducible obfuscation)
 
 - **Finding (review 20260611-215348, non-blocking):** `tests/build.test.mjs` shells out to

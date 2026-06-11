@@ -1,0 +1,189 @@
+/**
+ * catalog.mjs — the one catalog loader + validator (T-003).
+ *
+ * The event catalog in data/events/*.json is the game's single source of
+ * historical truth (CLAUDE.md invariant; schema is normative in
+ * spec/03-content.md). Everything that consumes events — the asset-manifest
+ * generator, the build-time inliner, unit tests — must go through this module
+ * so a schema violation fails loudly in exactly one place.
+ *
+ * validateEvents() is pure (data in, error strings out); loadCatalog() adds
+ * the file IO: merge per-category files, check file↔category consistency,
+ * validate, index. Runtime game code never reads files — the build inlines
+ * the merged catalog — so this module stays Node-only by design.
+ */
+import { readdirSync, readFileSync } from "node:fs";
+import { basename, join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const EVENTS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data", "events");
+
+// spec/03 "Files & pool sizes": one file per category, filename = category id.
+export const CATEGORIES = [
+  "world", "science", "art", "national-da", "national-de", "national-en", "kids",
+];
+export const PRECISIONS = ["exact", "circa", "decade", "century", "mya"];
+export const KIDS_SUBS = ["deep-time", "ancient", "exploration", "machines", "modern"];
+export const LOCALES = ["da", "en", "de"];
+// Titles must fit the tile overlay at 6×6 (spec/03).
+export const TITLE_MAX = 55;
+
+const REQUIRED_FIELDS = ["id", "category", "year", "precision", "title", "scene", "tags", "sub"];
+// "mya" is reserved for deep time; a shallow year with mya precision is a data bug.
+const MYA_MIN_MAGNITUDE = 1_000_000;
+
+function isPlainObject(v) {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+/**
+ * Validate a merged event array against spec/03-content.md.
+ * Returns an array of human-readable error strings — empty means valid.
+ * Collects ALL errors instead of throwing on the first, so a catalog edit
+ * surfaces every problem in one run.
+ */
+export function validateEvents(events) {
+  const errors = [];
+  if (!Array.isArray(events)) return ["catalog: expected an array of events"];
+
+  const seenIds = new Map(); // id -> first index, for duplicate reporting
+  events.forEach((e, i) => {
+    const where = `event[${i}]${isPlainObject(e) && typeof e.id === "string" ? ` (${e.id})` : ""}`;
+    const err = (msg) => errors.push(`${where}: ${msg}`);
+
+    if (!isPlainObject(e)) {
+      err("not an object");
+      return;
+    }
+    for (const f of REQUIRED_FIELDS) {
+      // `sub: null` is a real value (non-kids), so check key presence, not nullness.
+      if (!(f in e)) err(`missing field "${f}"`);
+    }
+    for (const k of Object.keys(e)) {
+      if (!REQUIRED_FIELDS.includes(k)) err(`unknown field "${k}"`);
+    }
+
+    if ("category" in e && !CATEGORIES.includes(e.category)) {
+      err(`unknown category "${e.category}"`);
+    }
+
+    if ("id" in e) {
+      if (typeof e.id !== "string" || !/^[a-z][a-z-]*-\d{3}$/.test(e.id)) {
+        err(`id "${e.id}" must be <category>-NNN (lowercase, three digits)`);
+      } else if (CATEGORIES.includes(e.category) && !e.id.startsWith(`${e.category}-`)) {
+        err(`id "${e.id}" does not match category "${e.category}"`);
+      }
+      if (typeof e.id === "string") {
+        if (seenIds.has(e.id)) err(`duplicate id "${e.id}" (first at event[${seenIds.get(e.id)}])`);
+        else seenIds.set(e.id, i);
+      }
+    }
+
+    if ("year" in e) {
+      if (!Number.isInteger(e.year)) err(`year must be an integer, got ${JSON.stringify(e.year)}`);
+      else if (e.year === 0) err("year 0 does not exist (negative = BC, positive = AD)");
+    }
+
+    if ("precision" in e && !PRECISIONS.includes(e.precision)) {
+      err(`unknown precision "${e.precision}"`);
+    }
+    if (e.precision === "mya" && Number.isInteger(e.year) && e.year > -MYA_MIN_MAGNITUDE) {
+      err(`precision "mya" is for deep time; year ${e.year} is not <= -${MYA_MIN_MAGNITUDE}`);
+    }
+
+    if ("title" in e) {
+      if (!isPlainObject(e.title)) {
+        err("title must be an object with da/en/de keys");
+      } else {
+        for (const loc of LOCALES) {
+          const t = e.title[loc];
+          if (typeof t !== "string" || t.trim() === "") err(`title.${loc} must be a non-empty string`);
+          else if (t.length > TITLE_MAX) err(`title.${loc} exceeds ${TITLE_MAX} chars (${t.length})`);
+        }
+        for (const k of Object.keys(e.title)) {
+          if (!LOCALES.includes(k)) err(`title has unknown locale "${k}"`);
+        }
+      }
+    }
+
+    if ("scene" in e && (typeof e.scene !== "string" || e.scene.trim() === "")) {
+      err("scene must be a non-empty string");
+    }
+
+    if ("tags" in e) {
+      if (!Array.isArray(e.tags)) {
+        err("tags must be an array");
+      } else {
+        const seenTags = new Set();
+        for (const t of e.tags) {
+          if (typeof t !== "string" || !/^[a-z][a-z0-9-]*$/.test(t)) {
+            err(`tag ${JSON.stringify(t)} must be lowercase [a-z0-9-]`);
+          } else if (seenTags.has(t)) {
+            err(`duplicate tag "${t}"`);
+          } else {
+            seenTags.add(t);
+          }
+        }
+      }
+    }
+
+    if ("sub" in e) {
+      if (e.category === "kids") {
+        if (!KIDS_SUBS.includes(e.sub)) err(`kids event needs sub in {${KIDS_SUBS.join(", ")}}, got ${JSON.stringify(e.sub)}`);
+      } else if (e.sub !== null) {
+        err(`sub must be null outside the kids pool, got ${JSON.stringify(e.sub)}`);
+      }
+    }
+  });
+
+  return errors;
+}
+
+/**
+ * Load, merge, and validate the catalog from a directory of per-category
+ * JSON files. Throws with ALL collected errors on any violation.
+ * Returns { events, byId, byCategory } with file-sorted, in-file order
+ * preserved (stable order keeps generated artifacts like art/assets.json
+ * deterministic).
+ */
+export function loadCatalog(eventsDir = EVENTS_DIR) {
+  const files = readdirSync(eventsDir).filter((f) => f.endsWith(".json")).sort();
+  if (files.length === 0) throw new Error(`loadCatalog: no *.json files in ${eventsDir}`);
+
+  const events = [];
+  const fileErrors = [];
+  for (const f of files) {
+    let parsed;
+    try {
+      parsed = JSON.parse(readFileSync(join(eventsDir, f), "utf8"));
+    } catch (e) {
+      throw new Error(`loadCatalog: ${f}: invalid JSON — ${e.message}`);
+    }
+    if (!Array.isArray(parsed)) {
+      fileErrors.push(`${f}: expected a top-level array of events`);
+      continue;
+    }
+    // Filename = category id (spec/03 file table): a stray event in the wrong
+    // file would silently change pool composition, so it is a hard error.
+    const fileCategory = basename(f, ".json");
+    for (const e of parsed) {
+      if (isPlainObject(e) && e.category !== fileCategory) {
+        fileErrors.push(`${f}: event "${e.id}" has category "${e.category}" but lives in ${f}`);
+      }
+    }
+    events.push(...parsed);
+  }
+
+  const errors = [...fileErrors, ...validateEvents(events)];
+  if (errors.length > 0) {
+    throw new Error(`loadCatalog: catalog invalid (${errors.length} error${errors.length === 1 ? "" : "s"}):\n  ${errors.join("\n  ")}`);
+  }
+
+  const byId = {};
+  const byCategory = {};
+  for (const e of events) {
+    byId[e.id] = e;
+    (byCategory[e.category] ??= []).push(e);
+  }
+  return { events, byId, byCategory };
+}
