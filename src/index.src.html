@@ -357,6 +357,165 @@ function blankNeighbors(cells) {
   if (col < n - 1) out.push(b + 1);
   return out;
 }
+// --- Solvability & shuffler (T-006) -------------------------------------------
+// The solvability invariant (CLAUDE.md, spec/01) is guaranteed twice over:
+// boards come from a random walk of legal moves away from solved (solvable by
+// construction), and isSolvable re-derives the classic parity invariant so the
+// 1000-seed tests can verify boards independently of how they were built.
+
+// Inversions of the tile sequence in reading order, blank skipped — the
+// permutation half of the parity invariant.
+function countInversions(cells) {
+  const blank = cells.length - 1;
+  let inversions = 0;
+  for (let i = 0; i < cells.length; i++) {
+    if (cells[i] === blank) continue;
+    for (let j = i + 1; j < cells.length; j++) {
+      if (cells[j] !== blank && cells[i] > cells[j]) inversions++;
+    }
+  }
+  return inversions;
+}
+
+// Classic n-puzzle reachability test, specialised to OUR solved state (identity
+// permutation, blank bottom-right): odd width ⇒ solvable iff inversions are
+// even; even width ⇒ solvable iff inversions + blank row (0-based from the top)
+// are odd. Spec/01 sketches the signature as isSolvable(permutation, blankRow);
+// the state array already encodes the blank, so the row is derived here instead
+// of passed (DEC-011). Corrupt input throws — a solvability checker must never
+// return a plausible answer for a non-permutation.
+function isSolvable(cells) {
+  const n = gridSizeOf(cells);
+  const seen = new Array(cells.length).fill(false);
+  for (const t of cells) {
+    if (!Number.isInteger(t) || t < 0 || t >= cells.length || seen[t]) {
+      throw new Error('isSolvable: state is not a permutation');
+    }
+    seen[t] = true;
+  }
+  const inversions = countInversions(cells);
+  if (n % 2 === 1) return inversions % 2 === 0;
+  return (inversions + Math.floor(blankIndex(cells) / n)) % 2 === 1;
+}
+
+// Longest strictly increasing subsequence (patience tails). Used per line to
+// count the minimum number of conflicting tiles that must detour out of it.
+function lisLength(values) {
+  const tails = [];
+  for (const v of values) {
+    let lo = 0;
+    let hi = tails.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (tails[mid] < v) lo = mid + 1; else hi = mid;
+    }
+    tails[lo] = v;
+  }
+  return tails.length;
+}
+
+// Lower bound on moves-to-solve: Manhattan distance plus the linear-conflict
+// augmentation (spec/01 §Shuffling). For each row/column, among the tiles
+// already sitting in their goal line, every one that must leave the line so the
+// others can pass costs at least 2 extra moves; the minimum number of leavers
+// is line-length − LIS of their goal offsets. The LIS form keeps the bound
+// admissible where naive pair-counting would overshoot (3 mutually reversed
+// tiles are 3 conflicting pairs but only 2 leavers).
+function solveEstimate(cells) {
+  const n = gridSizeOf(cells);
+  const blank = cells.length - 1;
+  let estimate = 0;
+  for (let i = 0; i < cells.length; i++) {
+    const t = cells[i];
+    if (t === blank) continue;
+    estimate += Math.abs(Math.floor(i / n) - Math.floor(t / n)) +
+      Math.abs((i % n) - (t % n));
+  }
+  for (let r = 0; r < n; r++) {
+    const goalCols = [];
+    for (let c = 0; c < n; c++) {
+      const t = cells[r * n + c];
+      if (t !== blank && Math.floor(t / n) === r) goalCols.push(t % n);
+    }
+    estimate += 2 * (goalCols.length - lisLength(goalCols));
+  }
+  for (let c = 0; c < n; c++) {
+    const goalRows = [];
+    for (let r = 0; r < n; r++) {
+      const t = cells[r * n + c];
+      if (t !== blank && t % n === c) goalRows.push(Math.floor(t / n));
+    }
+    estimate += 2 * (goalRows.length - lisLength(goalRows));
+  }
+  return estimate;
+}
+
+// Shuffle tuning. The spec's reject rule ("re-walk if the estimate lands below
+// S/2") cannot be taken literally across the whole campaign: solveEstimate is a
+// lower bound that plateaus around the random-state average (≈14/37/77/136 for
+// 3×3..6×6) while S/2 reaches 45/80/125/180 at the k=10 end of spec/02's depth
+// knob — a literal threshold would reject every deep walk, forever (measured
+// max at n=3, S=90: 24). The caps sit at ≈ the 1st percentile of estimates at
+// each band's SHORTEST walk (S = 3n², 4000 seeds), so rejection stays the rare
+// anti-fluke pass the spec intends: ~1–5% at band start, ~0% deeper (DEC-010).
+const SHUFFLE_CONFIG = {
+  maxAttempts: 100,
+  estimateCaps: { 3: 8, 4: 16, 5: 28, 6: 44 }
+};
+
+// One seeded walk of `steps` legal single-tile moves away from solved, never
+// sliding back the tile that just moved (spec/01) — the no-undo rule keeps the
+// walk from wasting its depth budget oscillating in place.
+function walkFromSolved(n, steps, rng) {
+  let cells = solvedBoard(n);
+  let cameFrom = -1; // the blank's previous cell — tapping it would undo
+  for (let i = 0; i < steps; i++) {
+    const neighbors = blankNeighbors(cells);
+    const options = [];
+    for (const c of neighbors) {
+      if (c !== cameFrom) options.push(c);
+    }
+    const target = options[rngInt(rng, options.length)];
+    cameFrom = blankIndex(cells);
+    cells = slideTap(cells, target).cells;
+  }
+  return cells;
+}
+
+// Board generator: a `steps`-move seeded walk (par = steps, spec/01 Scoring),
+// re-walked while the linear-conflict Manhattan estimate says the state landed
+// closer to solved than min(ceil(steps/2), cap) — see SHUFFLE_CONFIG. Attempts
+// are bounded for guaranteed termination; if every walk fluked under the
+// threshold (needs 100 straight sub-threshold walks — never observed) the best
+// non-solved state still ships: degraded scrambling is acceptable, an
+// unsolvable board or an unterminated generator is not. Same rng state ⇒ same
+// board, always.
+function shuffleBoard(n, steps, rng) {
+  if (GRID_SIZES.indexOf(n) < 0) {
+    throw new Error('shuffleBoard: unsupported grid size ' + n);
+  }
+  if (!Number.isInteger(steps) || steps < 1) {
+    throw new Error('shuffleBoard: steps must be a positive integer');
+  }
+  const threshold = Math.max(1,
+    Math.min(Math.ceil(steps / 2), SHUFFLE_CONFIG.estimateCaps[n]));
+  let best = null;
+  let bestEstimate = 0;
+  for (let attempt = 1; attempt <= SHUFFLE_CONFIG.maxAttempts; attempt++) {
+    const cells = walkFromSolved(n, steps, rng);
+    const estimate = solveEstimate(cells);
+    if (estimate >= threshold) {
+      return { cells: cells, steps: steps, estimate: estimate, attempts: attempt };
+    }
+    if (estimate > bestEstimate) {
+      bestEstimate = estimate;
+      best = cells;
+    }
+  }
+  if (best === null) throw new Error('shuffleBoard: walks never left the solved state');
+  return { cells: best, steps: steps, estimate: bestEstimate,
+    attempts: SHUFFLE_CONFIG.maxAttempts };
+}
 // @@ENGINE_END@@
 
 // --- UI region (placeholder until T-008 renders a playable board) ------------

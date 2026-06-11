@@ -127,3 +127,44 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   the intended kid-friendly far-apart feel).
 - **How to reverse:** drop the `crossEraOk` flag from `PROXIMITY_TIERS.T1.kids` — the sampler
   then relies on gap relaxation alone. One-line config change.
+
+## DEC-010 [PROVISIONAL] — Shuffle reject threshold is min(⌈S/2⌉, per-grid cap), attempts bounded (T-006)
+
+- **Choice:** the spec/01 reject rule ("re-walk if the estimate lands < S/2 from solved") is
+  implemented as `estimate ≥ max(1, min(⌈S/2⌉, cap[n]))` with caps `{3:8, 4:16, 5:28, 6:44}`
+  (≈ the 1st percentile of estimates at each band's shortest campaign walk, S = 3n², measured
+  over 4000 seeds), and at most 100 walk attempts, falling back to the best non-solved walk seen.
+- **Rationale:** the linear-conflict Manhattan estimate is a *lower bound* that plateaus near the
+  random-state average (measured max on 3×3 at S=90: 24, vs literal S/2 = 45; 6×6 mean at S=360:
+  ≈98 vs S/2 = 180) — a literal S/2 threshold rejects every deep walk forever, an unterminating
+  generator. The caps keep rejection the rare anti-fluke pass the spec intends (~1–5% at band
+  start, ~0% deeper); the attempt bound guarantees termination; solvability is never affected
+  (every walk is solvable by construction, and unit tests re-verify via the parity check).
+- **Rejected alternative:** literal S/2 (non-terminating, see above); no reject rule at all
+  (violates the explicit spec/01 anti-fluke requirement for short walks, where S/2 is attainable
+  and binding).
+- **How to reverse:** thresholds live in one config object (`SHUFFLE_CONFIG` in the engine
+  region); retune caps or the attempt bound there plus the pinned-board literal in
+  `tests/shuffle.test.mjs`. NOTE: any change reshuffles every shipped board (frozen seed contract).
+
+## DEC-011 [PROVISIONAL] — `isSolvable(cells)` signature; blank row derived, not passed (T-006)
+
+- **Choice:** the parity checker takes the board state alone — `isSolvable(cells)` — deriving the
+  blank row internally, instead of spec/01's sketched `isSolvable(permutation, blankRow)`.
+  Non-permutation input throws rather than returning a plausible boolean.
+- **Rationale:** the state array already encodes the blank position; a separate `blankRow`
+  parameter could only ever disagree with it, creating an impossible-input class. The spec's
+  parenthetical reads as naming the classic algorithm, not freezing an API.
+- **How to reverse:** mechanical wrapper if a later task wants the two-arg form.
+
+## DEC-012 [PROVISIONAL][REVISIT] — Verification #5 check rewritten for Node 16 (T-006)
+
+- **Choice:** verification.md criterion #5's check `node --test tests/ --test-name-pattern solvab`
+  is replaced by `node --test tests/shuffle.test.mjs` — the runtime is Node 16.20.2 (DEC-001) and
+  `--test-name-pattern` does not exist there (`bad option`, verified), so the authored check could
+  never pass on this machine. The replacement runs the whole T-006 suite (parity ground truth +
+  1000-seed solvability), a strict superset of the `solvab`-named tests the pattern targeted.
+- **Rejected alternative:** leaving the check broken until T-028 (guaranteed future red for a
+  known reason); adding a filtering wrapper script (more moving parts for the same coverage).
+- **Revisit trigger:** Node upgrade to ≥18 — the original pattern-based check can be restored
+  then if finer filtering is wanted.

@@ -12,7 +12,7 @@ Acceptance criteria for what "done" means. `/verify` runs each `Check`, updates 
 | 2 | Unit tests green (engine, sampler, solvability ×1000 seeds/grid, dicts sync, year formatting) | `node --test tests/` |   |   |
 | 3 | Build green: src → obfuscated index.html with intact anchors | `node build.mjs` |   |   |
 | 4 | E2E: campaign play, tutorial popups, win flow, daily, free play, kids theme, keyboard, mobile 360px | `node tests/e2e-play.mjs` |   |   |
-| 5 | Every generated board is solvable (parity check across seeds) — covered in #2 but called out as release-blocking | `node --test tests/ --test-name-pattern solvab` |   |   |
+| 5 | Every generated board is solvable (parity check across seeds) — covered in #2 but called out as release-blocking | `node --test tests/shuffle.test.mjs` |   |   |
 | 6 | All card + static assets exist and validate | `node scripts/validate-assets.mjs` |   |   |
 | 7 | Fact-check clean: no OPEN rows in docs/factcheck-report.md | `node -e "const s=require('fs').readFileSync('docs/factcheck-report.md','utf8'); if(/\|\s*OPEN\s*\|/.test(s)) {console.error('OPEN rows remain'); process.exit(1)} console.log('clean')"` |   |   |
 | 8 | No legible text inside card images (spot-check per batch) | `manual` |   |   |
