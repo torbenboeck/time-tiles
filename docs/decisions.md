@@ -61,3 +61,21 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   Plus/Pro subscription account (quota follows the subscription; no API credits needed).
   `CODEX_REVIEW_CMD` unchanged. The escalation entry is cleared; the loop resumes at T-002's
   review step.
+
+## DEC-006 — Review gate rewired to Claude until Codex quota returns (user decision)
+
+- **Context:** Codex monthly limit on the user's Business plan is at 0% and resets
+  2026-07-06 02:17 — the VERDICT gate cannot run on Codex until then (or until credits
+  are purchased). Supersedes the resolution path in DEC-005.
+- **User's call:** point `CODEX_REVIEW_CMD` at the Claude CLI for the build phase:
+  `export CODEX_REVIEW_CMD='claude -p --model opus'`
+  (plain `claude -p` if opus is unavailable on the plan). `scripts/codex-review.sh` is
+  backend-agnostic — it pipes prompt+diff via stdin and parses the final `VERDICT:` line,
+  so no script changes are needed.
+- **Caveat (accepted):** reviewer independence is weaker (Claude reviewing Claude's work,
+  mitigated by using a different/stronger model in a fresh context). Restore the Codex
+  reviewer when quota returns.
+- **Image generation is unaffected as policy:** T-019…T-024 still require Codex's built-in
+  image generation (never the user's API keys). Those tasks sit at the end of the queue;
+  if the loop reaches them before Codex quota is back, the worker should treat them as
+  blocked-by-external-dependency and defer per the backlog rule rather than halt.
