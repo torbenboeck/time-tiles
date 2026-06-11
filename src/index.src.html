@@ -77,6 +77,193 @@ function solvedBoard(n) {
   for (let i = 0; i < n * n; i++) cells.push(i);
   return cells;
 }
+
+// --- Seeded RNG (T-004) ------------------------------------------------------
+// Every board is a pure function of its seed (CLAUDE.md determinism invariant):
+// campaign levels seed from (levelNo, salt), the daily from a string like
+// "bhq-daily" + ISO day + locale (spec/04) — hence a string hash. Both functions
+// are frozen contracts: changing either silently reshuffles every shipped board.
+
+// xmur3-style 32-bit string hash, well mixed, stable across platforms.
+function hashSeed(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+// mulberry32: tiny, fast, statistically fine for shuffles. Returns a () => [0,1).
+function createRng(seed) {
+  let s = seed >>> 0;
+  return function () {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Uniform integer in [0, n).
+function rngInt(rng, n) {
+  return Math.floor(rng() * n);
+}
+
+// Fisher–Yates on a copy — pools are shared module state, never mutate them.
+function seededShuffle(arr, rng) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = rngInt(rng, i + 1);
+    const tmp = a[i];
+    a[i] = a[j];
+    a[j] = tmp;
+  }
+  return a;
+}
+
+// --- Temporal-proximity tiers (spec/02, difficulty knob 3) -------------------
+// The one tunable config object. minGap = minimum year distance between ANY two
+// events in a level. T5 adds clustering pressure: at least closeFraction of the
+// chronologically ADJACENT pairs must sit within closeWindow years (an all-pairs
+// reading is unattainable at 6×6 given minGap 3 — DEC-008). Kids T1 offers the
+// spec's "≥ 500 years or cross-era" alternative via crossEraOk (DEC-009).
+const PROXIMITY_TIERS = {
+  T1: { minGap: 150, kids: { minGap: 500, crossEraOk: true } },
+  T2: { minGap: 60 },
+  T3: { minGap: 25 },
+  T4: { minGap: 10 },
+  T5: { minGap: 3, closeWindow: 25, closeFraction: 0.30 }
+};
+
+// Resolve a tier id (+ kids variant) into the flat options sampleEvents takes.
+function tierConstraints(tierId, kids) {
+  const t = PROXIMITY_TIERS[tierId];
+  if (!t) throw new Error('tierConstraints: unknown tier "' + tierId + '"');
+  const k = (kids && t.kids) || {};
+  return {
+    minGap: k.minGap !== undefined ? k.minGap : t.minGap,
+    closeWindow: t.closeWindow || 0,
+    closeFraction: t.closeFraction || 0,
+    crossEraOk: !!k.crossEraOk
+  };
+}
+
+// A candidate/picked pair is compatible when the years are strictly distinct
+// (never relaxed — the solved order must be unambiguous, spec/01) and either at
+// least `gap` years apart or, for kids T1, from two different `sub` eras.
+function pairOk(a, b, gap, crossEraOk) {
+  if (a.year === b.year) return false;
+  if (Math.abs(a.year - b.year) >= gap) return true;
+  return crossEraOk && a.sub != null && b.sub != null && a.sub !== b.sub;
+}
+
+// First unused candidate compatible with everything picked so far; when
+// closeWindow > 0 it must additionally sit within closeWindow years of at least
+// one picked event (the T5 clustering bias).
+function findFit(order, used, picked, gap, crossEraOk, closeWindow) {
+  for (let i = 0; i < order.length; i++) {
+    if (used[i]) continue;
+    const e = order[i];
+    let ok = true;
+    let close = closeWindow === 0;
+    for (const p of picked) {
+      if (!pairOk(e, p, gap, crossEraOk)) { ok = false; break; }
+      if (!close && Math.abs(e.year - p.year) <= closeWindow) close = true;
+    }
+    if (ok && close) return i;
+  }
+  return -1;
+}
+
+// One greedy pass at a fixed gap. While short of the close-pair target, prefer a
+// candidate near an already-picked event: such a pick is guaranteed to produce
+// at least one adjacent pair within closeWindow in the final chronological
+// order, so closeTarget successes imply the tier's clustering goal.
+function greedyPick(order, count, gap, closeWindow, closeTarget, crossEraOk) {
+  const picked = [];
+  const used = new Array(order.length).fill(false);
+  let closeGot = 0;
+  while (picked.length < count) {
+    let idx = -1;
+    if (closeGot < closeTarget && picked.length > 0) {
+      idx = findFit(order, used, picked, gap, crossEraOk, closeWindow);
+      if (idx >= 0) closeGot++;
+    }
+    if (idx < 0) idx = findFit(order, used, picked, gap, crossEraOk, 0);
+    if (idx < 0) return null;
+    used[idx] = true;
+    picked.push(order[idx]);
+  }
+  return picked;
+}
+
+// --- Event sampler (T-004; generator contract in spec/03 §Sampling) ----------
+// Picks `count` events from `pool`, seeded by `rng`:
+//   - strictly distinct years, always;
+//   - every pair ≥ minGap years apart, relaxing the gap stepwise (×0.75,
+//     floored at 1 = just-distinct) when the pool cannot satisfy the tier —
+//     degraded sampling is acceptable, an empty board is not (spec/02);
+//   - T5 clustering toward closeFraction of adjacent pairs within closeWindow;
+//   - avoidIds = the soft "don't repeat recent cards" rule (spec/03 rule 4):
+//     avoided events are eligible but only used when nothing fresh fits.
+// Determinism: same pool order + same rng state + same opts ⇒ same result.
+// Returns { events (ascending by year), gapUsed, relaxSteps, closeAdjacentFraction }.
+function sampleEvents(pool, count, rng, opts) {
+  opts = opts || {};
+  const minGap = opts.minGap !== undefined ? opts.minGap : 1;
+  const closeWindow = opts.closeWindow || 0;
+  const closeFraction = opts.closeFraction || 0;
+  const crossEraOk = !!opts.crossEraOk;
+  const avoid = opts.avoidIds ? new Set(opts.avoidIds) : null;
+
+  const distinctYears = new Set();
+  for (const e of pool) distinctYears.add(e.year);
+  if (count > distinctYears.size) {
+    // A pool that cannot field `count` distinct years is a content/config bug:
+    // fail loudly here (caught by unit tests) instead of shipping a short board.
+    throw new Error('sampleEvents: pool has ' + distinctYears.size +
+      ' distinct years, need ' + count);
+  }
+
+  let order = seededShuffle(pool, rng);
+  if (avoid) {
+    // Stable partition: fresh cards first, recently-used ones as last resort.
+    order = order.filter((e) => !avoid.has(e.id))
+      .concat(order.filter((e) => avoid.has(e.id)));
+  }
+
+  const closeTarget = closeFraction > 0 ? Math.ceil(closeFraction * (count - 1)) : 0;
+
+  let gap = minGap;
+  let relaxSteps = 0;
+  for (;;) {
+    const picked = greedyPick(order, count, gap, closeWindow, closeTarget, crossEraOk);
+    if (picked) {
+      picked.sort((a, b) => a.year - b.year);
+      let close = 0;
+      for (let i = 1; i < picked.length; i++) {
+        if (picked[i].year - picked[i - 1].year <= closeWindow) close++;
+      }
+      return {
+        events: picked,
+        gapUsed: gap,
+        relaxSteps: relaxSteps,
+        closeAdjacentFraction: count > 1 && closeWindow > 0 ? close / (count - 1) : 0
+      };
+    }
+    if (gap <= 1) {
+      // Unreachable: at gap 1 the greedy picks one event per distinct year and
+      // the capacity check above guarantees enough of those. Kept as a guard.
+      throw new Error('sampleEvents: relaxation exhausted');
+    }
+    gap = Math.max(1, gap * 0.75);
+    relaxSteps++;
+  }
+}
 // @@ENGINE_END@@
 
 // --- UI region (placeholder until T-008 renders a playable board) ------------

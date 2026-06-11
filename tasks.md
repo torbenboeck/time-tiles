@@ -21,7 +21,6 @@ This prevents the failure mode where an iteration marks a task done, fails befor
 
 ## Tasks
 
-- [ ] T-004 -- Seeded RNG + event sampler (distinct years, proximity tiers, stepwise relaxation) -- unit tests for determinism and tier behaviour
 - [ ] T-005 -- n-puzzle engine: state, moves, row/col multi-slide, solved detection -- unit tests cover all move cases on 3×3..6×6
 - [ ] T-006 -- Solvable shuffler (seeded random walk, no immediate undo, min-distance reject) + parity checker -- 1000-seed solvability test green for each grid size
 - [ ] T-007 -- Campaign level config per `spec/02-progression.md` (bands, chapters, knobs) -- `genCampaignLevel(n, salt)` deterministic, unit-tested for L1, L4, L16, L41, L71, L100
@@ -47,6 +46,7 @@ This prevents the failure mode where an iteration marks a task done, fails befor
 - [ ] T-025 -- Accessibility pass per `spec/05-ui-theming.md` (keyboard play, focus, live region, reduced motion) -- e2e keyboard-solves a level
 - [ ] T-026 -- Performance/polish: 6×6 on 360px viewport, lazy image loading with placeholder fallback -- e2e mobile run green
 - [ ] T-027 -- Deploy script + version bump (pattern from bunnys-math-quest) -- `node scripts/deploy.mjs` produces runnable `deploy/<version>/`
+- [ ] T-031 -- ESLint (flat config, pinned to a Node-16-compatible major; per global linting rule) wired into the merge gate: ban nondeterminism tokens in the engine region, floating promises, unused bindings -- lint runs green and is part of self-verify
 - [ ] T-028 -- Full verification sweep; update `verification.md` statuses; write `DONE` when all green -- verification.md ends with DONE
 
 _(add tasks below as `/plan` refines, or by hand for ad-hoc work)_
@@ -59,3 +59,4 @@ _(completed tasks accumulate below for traceability; Ralph moves `- [x]` lines d
 - [x] T-001 -- Set up Node test harness + package.json (terser, obfuscator, playwright dev-deps) -- `node --test tests/` exits 0 with a trivial passing test
 - [x] T-002 -- Build pipeline: `src/index.src.html` with @@ENGINE@@ anchors → `build.mjs` → obfuscated `index.html` -- build runs green, index.html opens to a placeholder page
 - [x] T-003 -- Catalog loader + validator: merge `data/events/*.json`, schema-check per `spec/03-content.md` -- unit test rejects bad fixtures, accepts real catalog (220 events)
+- [x] T-004 -- Seeded RNG + event sampler (distinct years, proximity tiers, stepwise relaxation) -- unit tests for determinism and tier behaviour

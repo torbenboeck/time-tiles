@@ -18,13 +18,15 @@ test('src has exactly one engine anchor pair, START before END', () => {
     'START anchor must precede END anchor');
 });
 
-test('engine region references no browser globals', () => {
-  // The engine must stay evaluable in plain Node (CLAUDE.md invariant). Scan the
-  // region for browser-global tokens; comments inside the region are worded to
-  // avoid these words, so a hit is real code (or a comment that should be fixed).
-  const forbidden = /\b(document|window|localStorage|sessionStorage|navigator|location|alert|fetch|XMLHttpRequest|requestAnimationFrame)\b/;
+test('engine region references no browser globals or nondeterminism sources', () => {
+  // The engine must stay evaluable in plain Node (CLAUDE.md invariant) AND be
+  // deterministic: same seed => same board, so no wall clock, no Math.random,
+  // no timers (T-004 hardening). Scan the region for forbidden tokens; comments
+  // inside the region are worded to avoid these words, so a hit is real code
+  // (or a comment that should be fixed).
+  const forbidden = /\b(document|window|localStorage|sessionStorage|navigator|location|alert|fetch|XMLHttpRequest|requestAnimationFrame|Date|setTimeout|setInterval)\b|Math\.random/;
   const m = engineSource().match(forbidden);
-  assert.equal(m, null, m && `browser global "${m[0]}" inside the engine region`);
+  assert.equal(m, null, m && `forbidden token "${m[0]}" inside the engine region`);
 });
 
 test('engine region evaluates in Node and exposes the stub API', () => {

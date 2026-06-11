@@ -96,3 +96,34 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   engine to know spec pool/file structure it never needs at runtime.
 - **How to reverse:** the validator is pure (`validateEvents(events)` → error strings); moving
   it into the engine region later is a copy-paste plus helper re-export, no API change.
+
+## DEC-008 [PROVISIONAL] — T5 "≥ 30% of pairs within 25 years" means chronologically ADJACENT pairs (T-004)
+
+- **Choice:** the T5 clustering constraint in `spec/02-progression.md` is implemented over
+  chronologically adjacent pairs of the sampled set (sorted by year, the `count−1` consecutive
+  gaps), not over all `count·(count−1)/2` pairs. Sampler reports `closeAdjacentFraction`.
+- **Rationale:** the all-pairs reading is mathematically unattainable at 6×6 — with minGap 3, a
+  25-year window holds ≤ 9 events (≤ 36 close pairs per cluster); 35 cards partitioned into such
+  clusters max out at ~136 close pairs, below the 179 needed for 30% of 595. Adjacent-pair
+  closeness is also the metric that actually drives difficulty (confusable neighbours in the
+  solved order). Constants stay tunable in `PROXIMITY_TIERS`.
+- **Rejected alternative:** all-pairs fraction (unattainable, see above); pairs-within-window of
+  each event (equivalent to adjacency in effect, harder to reason about).
+- **How to reverse:** the fraction is computed in one place at the end of `sampleEvents`; change
+  the counting loop and the T5 test fixture.
+
+## DEC-009 [PROVISIONAL] — Kids-T1 "cross-era" = the two events have different kids `sub` eras (T-004)
+
+- **Choice:** `spec/02` T1 kids alternative "gap ≥ 500 years **or cross-era**" is implemented as:
+  a pair whose year gap is below the tier minimum still passes when both events carry a non-null
+  `sub` and the values differ (`pairOk` with `crossEraOk`). Years must still be strictly distinct
+  — that rule is never relaxed.
+- **Rationale:** the kids pool's `sub` field (`deep-time | ancient | exploration | machines |
+  modern`, spec/03) is the only era taxonomy in the data; "cross-era" can only sensibly refer to
+  it. Keeps kids boards fillable without relaxation even where modern-era kids events sit < 500
+  years apart.
+- **Rejected alternative:** a hardcoded year-band era table (new invented data — violates
+  catalog-integrity spirit); ignoring the clause (starves the sampler into relaxation, weakening
+  the intended kid-friendly far-apart feel).
+- **How to reverse:** drop the `crossEraOk` flag from `PROXIMITY_TIERS.T1.kids` — the sampler
+  then relies on gap relaxation alone. One-line config change.
