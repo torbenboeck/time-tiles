@@ -27,9 +27,21 @@ dict files (a unit test enforces identical key sets).
 | settings.reset | Nulstil fremgang |
 | settings.reset.confirm | Er du sikker? Al fremgang slettes. |
 | game.moves | Træk |
-| game.peek | Vis årstal |
-| game.peeksLeft | {n} tilbage |
 | game.pause | Pause |
+| hud.home | Til menuen |
+| hud.restart | Begynd forfra |
+| hud.rules | Regler |
+| hud.help | Hjælp |
+| home.confirm | Vil du forlade banen og gå til menuen? |
+| restart.confirm | Vil du begynde forfra på banen? |
+| rules.title | Sådan spiller du |
+| rules.body | Skub kortene, så begivenhederne står i kronologisk rækkefølge — ældst først, fra venstre mod højre, oppefra og ned. Kort på rette plads får et lille laurbærmærke. Tryk på pæren for at vinde et kig på årstallene. |
+| duel.title | Tidsduellen |
+| duel.question | Hvad skete først? |
+| duel.progress | {n} af {m} |
+| duel.correct | Rigtigt! |
+| duel.wrong | Ikke helt — prøv igen! |
+| duel.reward | Flot! Årstallene vises i 5 sekunder. |
 | win.title | Flot klaret! |
 | win.next | Næste bane |
 | win.timeline | Tidslinjen |
@@ -38,7 +50,7 @@ dict files (a unit test enforces identical key sets).
 | tutorial.2.title | Sådan spiller du |
 | tutorial.2.body | Tryk på et kort ved siden af det tomme felt for at skubbe det. Kort, der står rigtigt, får et lille laurbærmærke. |
 | tutorial.3.title | Snart uden årstal! |
-| tutorial.3.body | De første 3 baner viser årstallene. Fra næste bane er de skjult — men du kan kigge med “Vis årstal”-knappen. |
+| tutorial.3.body | De første 3 baner viser årstallene. Fra næste bane er de skjult — men tryk på pæren, så kan du vinde et kig ved at klare Tidsduellen! |
 | chapter.label | Kapitel {n} |
 | chapter.1 | Verdenshistorie I |
 | chapter.2 | Videnskab & opfindelser I |

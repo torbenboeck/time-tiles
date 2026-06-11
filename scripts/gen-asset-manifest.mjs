@@ -43,7 +43,7 @@ for (const e of events) {
   }
 }
 
-// Per-card factcheck note: gen-image consumers (Codex) must verify before generating.
+// Per-card factcheck note: the image-generating agent (Codex) must verify before generating.
 const FACTCHECK =
   "FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year " +
   "are historically correct before generating. On any discrepancy, log to " +
@@ -104,6 +104,26 @@ const staticAssets = [
       "A wooden sliding-tile puzzle box with loose engraved picture tiles scattered beside it on a desk, sepia engraving style, no text",
     kind: "2d", type: "illustration", size: "1024x1024", background: "opaque",
   },
+  // Pre-existing Bluestar Games brand assets (copied from bunnys-math-quest).
+  // provider:"manual" means never generated; validate-assets only checks existence.
+  {
+    id: "bluestar-logo-menu",
+    file: "art/brand/bluestar-logo-on-dark-menu.png",
+    prompt: "PRE-EXISTING BRAND ASSET - do not generate, do not restyle.",
+    kind: "2d", type: "logo", provider: "manual",
+  },
+  {
+    id: "bluestar-logo-splash",
+    file: "art/brand/bluestar-logo-on-dark-splash.png",
+    prompt: "PRE-EXISTING BRAND ASSET - do not generate, do not restyle.",
+    kind: "2d", type: "logo", provider: "manual",
+  },
+  {
+    id: "bluestar-logo",
+    file: "art/brand/bluestar-logo-on-dark.png",
+    prompt: "PRE-EXISTING BRAND ASSET - do not generate, do not restyle.",
+    kind: "2d", type: "logo", provider: "manual",
+  },
   {
     id: "app-icon-master",
     file: "art/icons/icon-master.png",
@@ -115,10 +135,13 @@ const staticAssets = [
 
 const manifest = {
   _comment:
-    "GENERATED FILE — do not edit by hand. Source of truth: data/events/*.json + " +
+    "GENERATED FILE - do not edit by hand. Source of truth: data/events/*.json + " +
     "scripts/gen-asset-manifest.mjs. Regenerate with: node scripts/gen-asset-manifest.mjs. " +
-    "Generate images with: node scripts/gen-image.mjs --manifest art/assets.json. " +
-    "Style direction in art/style.md is auto-prepended to every prompt.",
+    "IMAGE GENERATION: Codex generates images ITSELF with its built-in image generation, " +
+    "prepending art/style.md to each prompt and writing PNGs to the manifest paths. " +
+    "NEVER use the user's API keys (no scripts/gen-image.mjs, no OPENAI_API_KEY) - see " +
+    "spec/06-assets.md. Entries with provider 'manual' are pre-existing files: validate " +
+    "existence only, never generate.",
   assets: [...cardAssets, ...staticAssets],
 };
 

@@ -27,9 +27,21 @@ dict files (a unit test enforces identical key sets).
 | settings.reset | Fortschritt zurücksetzen |
 | settings.reset.confirm | Bist du sicher? Der gesamte Fortschritt wird gelöscht. |
 | game.moves | Züge |
-| game.peek | Jahre zeigen |
-| game.peeksLeft | {n} übrig |
 | game.pause | Pause |
+| hud.home | Zum Menü |
+| hud.restart | Neu starten |
+| hud.rules | Regeln |
+| hud.help | Hilfe |
+| home.confirm | Level verlassen und zum Menü gehen? |
+| restart.confirm | Dieses Level neu starten? |
+| rules.title | So wird gespielt |
+| rules.body | Schiebe die Karten, bis die Ereignisse in zeitlicher Reihenfolge stehen — das Älteste zuerst, von links nach rechts, von oben nach unten. Richtig platzierte Karten erhalten ein kleines Lorbeerzeichen. Tippe auf die Glühbirne, um einen Blick auf die Jahreszahlen zu gewinnen. |
+| duel.title | Das Zeitduell |
+| duel.question | Was geschah zuerst? |
+| duel.progress | {n} von {m} |
+| duel.correct | Richtig! |
+| duel.wrong | Nicht ganz — versuch es nochmal! |
+| duel.reward | Stark! Die Jahreszahlen erscheinen für 5 Sekunden. |
 | win.title | Gut gemacht! |
 | win.next | Nächstes Level |
 | win.timeline | Die Zeitleiste |
@@ -38,7 +50,7 @@ dict files (a unit test enforces identical key sets).
 | tutorial.2.title | So wird gespielt |
 | tutorial.2.body | Tippe auf eine Karte neben dem leeren Feld, um sie zu verschieben. Richtig platzierte Karten erhalten ein kleines Lorbeerzeichen. |
 | tutorial.3.title | Bald ohne Jahreszahlen! |
-| tutorial.3.body | Die ersten 3 Level zeigen die Jahreszahlen. Ab dem nächsten Level sind sie verborgen — mit „Jahre zeigen“ kannst du spicken. |
+| tutorial.3.body | Die ersten 3 Level zeigen die Jahreszahlen. Ab dem nächsten Level sind sie verborgen — tippe auf die Glühbirne und gewinne einen Blick im Zeitduell! |
 | chapter.label | Kapitel {n} |
 | chapter.1 | Weltgeschichte I |
 | chapter.2 | Wissenschaft & Erfindungen I |

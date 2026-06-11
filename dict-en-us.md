@@ -27,9 +27,21 @@ dict files (a unit test enforces identical key sets).
 | settings.reset | Reset progress |
 | settings.reset.confirm | Are you sure? All progress will be erased. |
 | game.moves | Moves |
-| game.peek | Show years |
-| game.peeksLeft | {n} left |
 | game.pause | Pause |
+| hud.home | To the menu |
+| hud.restart | Start over |
+| hud.rules | Rules |
+| hud.help | Help |
+| home.confirm | Leave the level and go to the menu? |
+| restart.confirm | Start this level over? |
+| rules.title | How to play |
+| rules.body | Slide the cards so the events run in chronological order — oldest first, left to right, top to bottom. Cards in the right spot get a small laurel mark. Tap the light bulb to win a peek at the years. |
+| duel.title | The Time Duel |
+| duel.question | Which came first? |
+| duel.progress | {n} of {m} |
+| duel.correct | Correct! |
+| duel.wrong | Not quite — try again! |
+| duel.reward | Well done! The years show for 5 seconds. |
 | win.title | Well done! |
 | win.next | Next level |
 | win.timeline | The timeline |
@@ -38,7 +50,7 @@ dict files (a unit test enforces identical key sets).
 | tutorial.2.title | How to play |
 | tutorial.2.body | Tap a card next to the empty space to slide it. Cards in the right spot get a small laurel mark. |
 | tutorial.3.title | Soon without years! |
-| tutorial.3.body | The first 3 levels show the years. From the next level they are hidden — but you can peek with the “Show years” button. |
+| tutorial.3.body | The first 3 levels show the years. From the next level they are hidden — but tap the light bulb to win a peek by beating the Time Duel! |
 | chapter.label | Chapter {n} |
 | chapter.1 | World History I |
 | chapter.2 | Science & Inventions I |

@@ -5,9 +5,13 @@
 2. `node scripts/gen-asset-manifest.mjs` regenerates `art/assets.json` from the catalog plus the
    static asset list (bunny sprites, icons, logo). **Never hand-edit `art/assets.json`** — edit
    the catalog or the generator script and re-run.
-3. `node scripts/gen-image.mjs --manifest art/assets.json` generates images (style from
-   `art/style.md` is auto-prepended to every prompt). Idempotent: existing files are skipped;
-   delete a PNG to regenerate it.
+3. **Image generation is done by Codex itself** using its own built-in image-generation
+   capability: Codex reads `art/assets.json`, prepends `art/style.md` to each prompt, and
+   writes the PNGs to the manifest paths. Idempotent: skip entries whose file already exists;
+   delete a PNG to regenerate it. **Hard rule: do NOT use the user's API keys** — never call
+   the OpenAI Images API via `scripts/gen-image.mjs`/`OPENAI_API_KEY` or any other key-based
+   endpoint for asset generation. `scripts/gen-image.mjs` remains in the repo as harness
+   legacy only; using it requires the user's explicit go-ahead.
 4. `node scripts/validate-assets.mjs` is the executable gate: every manifest entry has a file,
    correct dimensions, non-empty, plausible size.
 
@@ -46,9 +50,14 @@ The asset batch is only complete when `docs/factcheck-report.md` has **zero OPEN
 ## Static (non-card) assets
 - Bunny sprite sheet (menu idle, popup speaker pose, win celebration, kids-theme idle/hop) —
   same sheet conventions as math quest (measured frame x-centers documented next to the file).
-- App icons (192/512/512-maskable/180), Bluestar logo variants, daily/free-play menu card art,
-  parchment board background texture (tileable), settled-marker laurel (small, transparent).
+- App icons (192/512/512-maskable/180), daily/free-play menu card art, parchment board
+  background texture (tileable), settled-marker laurel (small, transparent).
 - All listed in the static section of `scripts/gen-asset-manifest.mjs` with their own prompts.
+- **Bluestar Games logos** (`art/brand/bluestar-logo-on-dark{,-menu,-splash}.png`) are
+  pre-existing brand assets copied from bunnys-math-quest — listed in the manifest as
+  `provider: "manual"`, validated for existence, **never generated or restyled**.
+- HUD button icons (home, restart, rules book, light bulb) are **inline SVG in the source
+  HTML** (math quest pattern) — not image assets.
 
 ## Budget & batching
 - ~220 card images + ~12 static assets. Generate in category batches (world → science → art →
