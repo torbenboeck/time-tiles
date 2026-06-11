@@ -53,6 +53,7 @@ dict files (a unit test enforces identical key sets).
 | tutorial.2.body | Tap a card next to the empty space to slide it. Cards in the right spot get a small laurel mark. |
 | tutorial.3.title | Soon without years! |
 | tutorial.3.body | The first 3 levels show the years. From the next level they are hidden — but tap the light bulb to win a peek by beating the Time Duel! |
+| tutorial.continue | Continue |
 | chapter.label | Chapter {n} |
 | chapter.1 | World History I |
 | chapter.2 | Science & Inventions I |

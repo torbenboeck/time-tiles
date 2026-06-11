@@ -2,15 +2,23 @@
 // first) in headless Chromium through a full scripted solve of campaign level 1.
 // Covers: deterministic board (page state == Node-side regeneration), tutorial
 // year cartouches, illegal-tap rejection, row/column multi-slide, keyboard
-// moves, tap-to-solve via an IDA* path, win banner, input lock after win, and
-// reload determinism. Exit 0 = green; any assert throws and exits non-zero.
+// moves, tap-to-solve via an IDA* path, win banner, input lock after win,
+// reload determinism, and (T-010) the tutorial popup sequence on levels 1–3
+// plus the year-visibility flip at level 4. Exit 0 = green; any assert throws
+// and exits non-zero.
 //
 // Browser provisioning (DEC-018): playwright-core ships no browser; install the
 // revision it pins with `node node_modules/playwright-core/cli.js install chromium`.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { BUILT_URL, EVENTS_DIR, extractEngine } from './helpers.mjs';
+import { REPO, BUILT_URL, EVENTS_DIR, extractEngine } from './helpers.mjs';
 import { loadCatalog } from '../scripts/lib/catalog.mjs';
+import { loadDicts } from '../scripts/lib/dicts.mjs';
+
+// The page runs locale en-US (launch option below): popup strings must match
+// the en dict — read through the same loader the build inlines with, so the
+// assertions track the dict files instead of hardcoding copies.
+const EN = loadDicts(REPO)['en-US'];
 
 const eng = extractEngine();
 
@@ -79,14 +87,32 @@ try {
     pageErrors.push('console.error: ' + m.text());
   });
 
+  const ready = () => page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length > 0);
   await page.goto(BUILT_URL);
-  await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length > 0);
+  await ready();
 
   const t = {
     state: () => page.evaluate(() => window.bhqTest.state()),
     moves: () => page.evaluate(() => window.bhqTest.moves()),
     solved: () => page.evaluate(() => window.bhqTest.solved()),
   };
+
+  // 0. Tutorial popup before L1 (T-010, spec/02 §Tutorial): popup 1 visible
+  //    with the dict strings, board input blocked while open, icon-button
+  //    dismissal (aria-label per icon-first UI, spec/05).
+  assert.equal(await page.locator('#tutorial').isVisible(), true, 'L1 starts under tutorial popup 1');
+  assert.equal(await page.locator('#tutorialTitle').textContent(), EN['tutorial.1.title']);
+  assert.equal(await page.locator('#tutorialBody').textContent(), EN['tutorial.1.body']);
+  assert.equal(await page.locator('#tutorialNext').getAttribute('aria-label'), EN['tutorial.continue']);
+  const stateAtPopup = await t.state();
+  for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
+    await page.keyboard.press(key);
+  }
+  assert.deepEqual(await t.state(), stateAtPopup, 'arrows must not move tiles behind the popup');
+  assert.equal(await t.moves(), 0, 'no moves counted while the popup is open');
+  await page.click('#tutorialNext');
+  assert.equal(await page.locator('#tutorial').isVisible(), false, 'popup dismissed by its icon button');
+  console.log('ok 0 - tutorial popup 1 before L1, input blocked until dismissed');
 
   // 1. Deterministic board: the page renders exactly the Node-side level.
   const config = await page.evaluate(() => window.bhqTest.config());
@@ -172,9 +198,39 @@ try {
 
   // 8. Reload: same seed, same board (in-page determinism across loads).
   await page.reload();
-  await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length > 0);
+  await ready();
   assert.deepEqual(await t.state(), state0, 'reload regenerates the identical board');
   console.log('ok 8 - reload determinism');
+
+  // 9. Tutorial popup sequence (T-010): popup N before level N, years visible
+  //    on every tutorial level. L3 is the mandatory "years disappear from
+  //    level 4" announcement; dismiss it via Enter to cover the keyboard path.
+  for (const lvl of [2, 3]) {
+    await page.goto(BUILT_URL + '?level=' + lvl);
+    await ready();
+    assert.equal(await page.locator('#tutorial').isVisible(), true, `L${lvl} starts under tutorial popup ${lvl}`);
+    assert.equal(await page.locator('#tutorialTitle').textContent(), EN[`tutorial.${lvl}.title`]);
+    assert.equal(await page.locator('#tutorialBody').textContent(), EN[`tutorial.${lvl}.body`]);
+    assert.equal(await page.locator('.tile-year').count(), 8, `years visible on tutorial level ${lvl}`);
+    if (lvl === 3) await page.keyboard.press('Enter');
+    else await page.click('#tutorialNext');
+    assert.equal(await page.locator('#tutorial').isVisible(), false, `popup ${lvl} dismissed`);
+  }
+  console.log('ok 9 - tutorial popup sequence on L2/L3 (incl. mandatory years-disappear popup)');
+
+  // 10. Year-visibility flip at L4: no popup, no year cartouches, and the
+  //     board is playable immediately.
+  await page.goto(BUILT_URL + '?level=4');
+  await ready();
+  const config4 = await page.evaluate(() => window.bhqTest.config());
+  assert.equal(config4.yearsVisible, false, 'level 4 hides the years');
+  assert.equal(await page.locator('#tutorial').isVisible(), false, 'no tutorial popup from level 4');
+  assert.equal(await page.locator('.tile-year').count(), 0, 'no year cartouches from level 4');
+  const state4 = await t.state();
+  const dir4 = ['up', 'down', 'left', 'right'].find((d) => eng.slideDir(state4, d));
+  await page.keyboard.press({ up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }[dir4]);
+  assert.deepEqual(await t.state(), eng.slideDir(state4, dir4).cells, 'L4 playable immediately (no popup)');
+  console.log('ok 10 - years hidden from L4, board immediately playable');
 
   assert.deepEqual(pageErrors, [], 'no page/console errors');
   console.log('e2e-play: all green');

@@ -10,6 +10,18 @@ markup — are never deferred here; they are fixed or escalated.)
 
 ---
 
+## B-006 — T-010 · tutorial popup dialog: no focus trap, no `aria-describedby`
+
+- **Finding (review 20260612-001245, non-blocking):** the `aria-modal="true"` tutorial
+  dialog doesn't trap Tab — keyboard focus can reach board buttons behind the overlay
+  (their clicks/keys are guarded by `tutorialOpen`, so nothing moves, but focus order is
+  imperfect) — and the body text isn't linked via `aria-describedby`.
+- **Why deferred:** input is functionally blocked while the popup is open (guards + e2e
+  assert); the markup is incomplete, not contradictory; T-025 (accessibility pass) owns
+  focus management and T-018 extends the popup card anyway.
+- **Suggested fix:** in T-025, add a small focus trap shared with the win/Time-Duel modals
+  and `aria-describedby="tutorialBody"` on the dialog.
+
 ## B-005 — T-009 · `bandFontCache` keyed on title text only; stale if T-013 switches levels in place
 
 - **Finding (review 20260611-235703, non-blocking):** the title-band font cache and the

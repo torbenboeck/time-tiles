@@ -44,7 +44,9 @@ test('loadDicts loads all three real dicts with the strings T-008 renders', () =
   const dicts = loadDicts(REPO);
   assert.deepEqual(Object.keys(dicts).sort(), Object.keys(DICT_FILES).sort());
   for (const locale of Object.keys(DICT_FILES)) {
-    for (const key of ['app.title', 'game.moves', 'game.level', 'chapter.label', 'win.title']) {
+    for (const key of ['app.title', 'game.moves', 'game.level', 'chapter.label', 'win.title',
+      'tutorial.1.title', 'tutorial.1.body', 'tutorial.2.title', 'tutorial.2.body',
+      'tutorial.3.title', 'tutorial.3.body', 'tutorial.continue']) {
       assert.ok(dicts[locale][key], `${locale} has ${key}`);
     }
   }

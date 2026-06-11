@@ -125,6 +125,33 @@
   }
   .win-card h2{ margin:0 0 8px; color:#7a5b22; letter-spacing:1px; font-size:24px; }
   .win-card p{ margin:0; }
+  /* Tutorial popup (T-010, spec/02 §Tutorial): modal over the board, one short
+     idea per popup, bunny-host styling per the math-quest pattern. The bunny
+     speaker sprite itself is T-018; .popup-card is where it will sit. */
+  .popup{
+    position:fixed; inset:0; z-index:20; padding:16px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(29,22,16,.7);
+  }
+  .popup[hidden]{ display:none; }
+  .popup-card{
+    background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
+    color:var(--ink); border:2px solid var(--parchment-edge); border-radius:12px;
+    padding:24px 24px 18px; text-align:center; max-width:340px;
+    box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  .popup-card h2{ margin:0 0 10px; color:#7a5b22; letter-spacing:1px; font-size:22px; }
+  .popup-card p{ margin:0 0 16px; line-height:1.45; }
+  /* Icon-first UI (spec/05, binding): buttons are inline-SVG icons with
+     aria-labels, 44×44 touch targets, no text captions. */
+  .icon-btn{
+    width:44px; height:44px; padding:9px; margin:0 auto; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(59,44,26,.85); color:var(--parchment);
+    border:1px solid var(--parchment-edge); border-radius:50%;
+  }
+  .icon-btn:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  .icon-btn svg{ display:block; width:100%; height:100%; }
   .version{ color:var(--muted); font-size:13px; letter-spacing:1px; }
 </style>
 </head>
@@ -144,6 +171,20 @@
   <div class="win-card">
     <h2 id="winTitle"></h2>
     <p id="winMoves"></p>
+  </div>
+</div>
+<!-- Tutorial popup (T-010): shown when a tutorial level (1–3) starts, one idea
+     per popup (spec/02). Strings come from the dicts; the dismiss button is an
+     icon with an aria-label (icon-first UI, spec/05). Bunny speaker: T-018. -->
+<div id="tutorial" class="popup" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle" hidden>
+  <div class="popup-card">
+    <h2 id="tutorialTitle"></h2>
+    <p id="tutorialBody"></p>
+    <button id="tutorialNext" type="button" class="icon-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M5 12 H19 M13 6 L19 12 L13 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
   </div>
 </div>
 <script>
@@ -889,6 +930,32 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     el('levelLabel').textContent =
       fmt('chapter.label', game.config.chapter) + ' · ' + fmt('game.level', game.config.level);
 
+    // Tutorial popups (T-010, spec/02 §Tutorial): one popup per tutorial level,
+    // shown whenever that level starts — popup N for level N, keyed
+    // tutorial.<level>.* in the dicts. Level 3's popup is the mandatory
+    // "years disappear from level 4" announcement. The modal blocks board
+    // input until dismissed (tap the icon button, or Enter/Space).
+    const tutorialEl = el('tutorial');
+    const tutorialNextBtn = el('tutorialNext');
+    let tutorialOpen = false;
+    function showTutorial(levelNo) {
+      el('tutorialTitle').textContent = t('tutorial.' + levelNo + '.title');
+      el('tutorialBody').textContent = t('tutorial.' + levelNo + '.body');
+      tutorialEl.hidden = false;
+      tutorialOpen = true;
+      tutorialNextBtn.focus();
+    }
+    function dismissTutorial() {
+      tutorialEl.hidden = true;
+      tutorialOpen = false;
+      // Hand focus to the board so keyboard play continues seamlessly
+      // (the focused dismiss button just vanished with the popup).
+      const first = boardEl.querySelector('button.tile');
+      if (first) first.focus();
+    }
+    tutorialNextBtn.setAttribute('aria-label', t('tutorial.continue'));
+    tutorialNextBtn.addEventListener('click', dismissTutorial);
+
     // Card-art PNGs land per batch in T-019+ (spec/00: lazy per-level loading
     // with a graceful placeholder when a file is missing). A failed load is
     // remembered per event id so re-renders after each move don't re-request
@@ -989,7 +1056,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     boardEl.addEventListener('click', function (e) {
-      if (game.solved) return;
+      if (tutorialOpen || game.solved) return;
       const btn = e.target.closest('button.tile');
       if (!btn) return;
       applyMove(slideTap(game.cells, Number(btn.dataset.cell)));
@@ -1003,6 +1070,11 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       W: 'up', S: 'down', A: 'left', D: 'right'
     };
     document.addEventListener('keydown', function (e) {
+      if (tutorialOpen) {
+        // Modal blocks play; Enter/Space dismiss (math-quest convention).
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissTutorial(); }
+        return;
+      }
       if (game.solved) return;
       const dir = KEY_DIRS[e.key];
       if (!dir) return;
@@ -1023,6 +1095,10 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     };
 
     render();
+    // The popup overlays the freshly rendered board (spec/02: "before" the
+    // level = before the player can act on it; input stays blocked until
+    // dismissed).
+    if (game.config.tutorial) showTutorial(game.config.level);
   });
 })();
 </script>

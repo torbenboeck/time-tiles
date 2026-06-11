@@ -145,6 +145,9 @@ try {
   // --- 3x3, tutorial (level 1) -----------------------------------------------
   await page.goto(BUILT_URL);
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length > 0);
+  // Level 1 opens under its tutorial popup (T-010) — dismiss it so the anatomy
+  // pass sees the bare board and the ok-2 tile click isn't intercepted.
+  await page.click('#tutorialNext');
   const state0 = await page.evaluate(() => window.bhqTest.state());
   assert.deepEqual(state0, exp1.cells, 'page board equals seeded Node regeneration');
 

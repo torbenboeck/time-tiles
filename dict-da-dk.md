@@ -53,6 +53,7 @@ dict files (a unit test enforces identical key sets).
 | tutorial.2.body | Tryk på et kort ved siden af det tomme felt for at skubbe det. Kort, der står rigtigt, får et lille laurbærmærke. |
 | tutorial.3.title | Snart uden årstal! |
 | tutorial.3.body | De første 3 baner viser årstallene. Fra næste bane er de skjult — men tryk på pæren, så kan du vinde et kig ved at klare Tidsduellen! |
+| tutorial.continue | Videre |
 | chapter.label | Kapitel {n} |
 | chapter.1 | Verdenshistorie I |
 | chapter.2 | Videnskab & opfindelser I |

@@ -364,3 +364,31 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   set the multiplier to 1 to restore squares (DEC-022's clipping returns).
 - **Revisit trigger:** first art batch (T-019) — check how 1:1 plates crop to portrait on real
   illustrations; and the art prompts could mention centre-weighted composition if needed.
+
+## DEC-026 [PROVISIONAL][REVISIT] — Tutorial popups show on EVERY start of a tutorial level (T-010)
+
+- **Choice:** the level-N tutorial popup (N = 1..3) appears every time level N starts — no
+  "seen" flag. Spec/02 says "before L1/L2/L3" without addressing replays, and persistence
+  (localStorage progress) is T-012's scope; a flag now would invent a storage key that task owns.
+  Replays of tutorial levels are rare today (the page boots L1; level select is T-013) and the
+  popup costs one tap. The mandatory years-disappear popup (L3) can never be skipped this way.
+- **Rejected alternative:** a `bhq.tutorialSeen` localStorage flag now (pre-empts T-012's
+  namespaced persistence design); showing all three popups stacked before L1 (spec explicitly
+  staggers them, one idea per popup).
+- **How to reverse:** `showTutorial` is called from one place guarded by `config.tutorial`;
+  wrap it in a seen-check when T-012 lands persistence.
+- **Revisit trigger:** T-012 (persistence) / T-013 (level select makes tutorial replays a real
+  user path — decide then whether replays should stay chatty; math quest replays only on a
+  fresh journey).
+
+## DEC-027 [PROVISIONAL] — Bunny speaker sprite deferred to T-018; popup ships text-first (T-010)
+
+- **Choice:** the tutorial popup ships as a parchment card (title + body + icon dismiss button)
+  without the bunny speaker. Spec/05 puts the bunny in tutorial popups, but bunny integration is
+  explicitly T-018's scope ("menu idle, popup speaker, win celebration") and the bunny sheet is
+  generated in T-024 — inventing a placeholder bunny now would be throwaway art. The
+  `.popup-card` is the slot T-018 extends. Dismissal: inline-SVG arrow button (44×44,
+  aria-label from the dicts, icon-first per spec/05) or Enter/Space (math-quest convention).
+- **Rejected alternative:** an inline-SVG placeholder bunny (unstyled invented art the real
+  sheet would immediately replace).
+- **How to reverse:** purely additive — T-018 inserts the speaker sprite into `.popup-card`.

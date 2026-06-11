@@ -53,6 +53,7 @@ dict files (a unit test enforces identical key sets).
 | tutorial.2.body | Tippe auf eine Karte neben dem leeren Feld, um sie zu verschieben. Richtig platzierte Karten erhalten ein kleines Lorbeerzeichen. |
 | tutorial.3.title | Bald ohne Jahreszahlen! |
 | tutorial.3.body | Die ersten 3 Level zeigen die Jahreszahlen. Ab dem nächsten Level sind sie verborgen — tippe auf die Glühbirne und gewinne einen Blick im Zeitduell! |
+| tutorial.continue | Weiter |
 | chapter.label | Kapitel {n} |
 | chapter.1 | Weltgeschichte I |
 | chapter.2 | Wissenschaft & Erfindungen I |
