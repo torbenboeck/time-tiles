@@ -13,7 +13,8 @@ Daily puzzle, Free play; Standard + Kids themes; da/en/de locales. Spec in `spec
   win screen (backlog), content filters by tag (tags are authored, filter UI deferred),
   additional locales.
 - **Hard constraints:** determinism, guaranteed solvability, catalog as single source of truth,
-  no text baked into card images, kids-pool isolation, local-only git. See `CLAUDE.md`.
+  no text baked into card images, kids-pool isolation, icon-first UI, Bluestar branding,
+  Codex-native image generation (never the user's API keys), local-only git. See `CLAUDE.md`.
 
 ## Phases
 
@@ -23,13 +24,14 @@ Daily puzzle, Free play; Standard + Kids themes; da/en/de locales. Spec in `spec
    solvable shuffler, move logic, solved-detection. Unit tests incl. 1000-seed solvability per
    grid size. One playable 3×3 level end-to-end with placeholder art.
 3. **Phase 3 — Campaign & modes.** 100-level config, chapters, tutorial popups (levels 1–3
-   visible years + mandatory "years disappear" popup), peek assist, stars, win/timeline recap,
+   visible years + mandatory "years disappear" popup), Time Duel help minigame, icon HUD +
+   menu screen with Bluestar branding, stars, win/timeline recap,
    Daily, Free play, localStorage progress per theme.
 4. **Phase 4 — Theming & localisation.** Standard/Kids skins, bunny host integration, full
    dict coverage + sync test, year-display formatting (BC/circa/century/mya).
-5. **Phase 5 — Assets.** Generate cards per category batch via `gen-image.mjs` (Codex
-   fact-check duty per `spec/06-assets.md`), validate via `validate-assets.mjs`, static assets,
-   icons, PWA manifest.
+5. **Phase 5 — Assets.** Codex generates cards per category batch from art/assets.json
+   (fact-check duty per `spec/06-assets.md`, never the user's API keys), validate via
+   `validate-assets.mjs`, static assets, icons, PWA manifest.
 6. **Phase 6 — Acceptance.** E2E (Playwright) for play/mobile/modes, performance at 6×6 on a
    360 px viewport, polish, until `verification.md` ends with `DONE`.
 
@@ -37,7 +39,8 @@ Daily puzzle, Free play; Standard + Kids themes; da/en/de locales. Spec in `spec
 
 - **Image quality/recognisability at tile size** — mitigated by style.md composition rules +
   reject/regenerate loop; validate visually per batch.
-- **Hidden-year frustration** — mitigated by settled-marker feedback, peeks, tutorial framing.
+- **Hidden-year frustration** — mitigated by settled-marker feedback, the Time Duel help
+  (earned year-reveal), tutorial framing.
 - **Catalog factual errors** — mitigated by the Codex fact-check gate and
   `docs/factcheck-report.md` workflow.
 - **220-image generation cost/time** — batch per category, idempotent skips, commit per batch.

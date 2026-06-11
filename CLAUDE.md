@@ -49,6 +49,13 @@ codebase** → **local commit** on PASS), `/deploy <bump>` (build → runnable
   HTML overlay from the localized catalog. Images are pure illustration.
 - **Kids theme isolation.** The Kids theme draws ONLY from the `kids` category pool. Standard
   theme never shows kids-pool cards.
+- **No user API keys for image generation.** Codex generates card/static images ITSELF
+  (built-in image generation) from `art/assets.json` + `art/style.md`. Never call key-based
+  image APIs (`scripts/gen-image.mjs`, `OPENAI_API_KEY`, etc.) — see `spec/06-assets.md`.
+- **Bluestar branding.** Logos in `art/brand/` are pre-existing brand assets: splash + menu
+  footer placement per `spec/05-ui-theming.md`; never regenerate or restyle them.
+- **Icon-first UI.** Buttons are inline-SVG icons with aria-labels (math quest pattern), not
+  text captions — see `spec/05-ui-theming.md`.
 
 ## Clarification & escalation policy (provisional-decision-first)
 When the spec is silent, or two passages appear to conflict, **do not halt by default**:
@@ -67,4 +74,40 @@ Explicit `[OPEN]` spec markers are the exception — those are deliberate user c
 When in doubt, prefer a logged provisional decision over a human halt.
 
 ## Conventions
-- Code, identifiers,
+- Code, identifiers, comments, filenames, technical docs: **English**.
+- Comment the **why**, not the **what**.
+- User-facing strings: localised to **da-DK, en-US, de-DE** via `dict-*.md` files (same pattern
+  as bunnys-math-quest: markdown tables, inlined into the HTML at build time). Event titles are
+  localised in the catalog itself, not in dicts.
+- Plan-first for anything touching >2 files or core abstractions; small edits don't need it.
+
+## Clarification behavior
+**Interactive sessions** (a human is present): if requirements are unclear, ask 1–8 focused
+questions before proceeding; don't make unfounded assumptions. **Autonomous loop** (no human in
+the turn): follow the Clarification & escalation policy above — make a logged provisional decision
+and keep going; reserve halting for genuine user product/values calls that are costly to reverse.
+
+## Discovery hints
+- Spec & decisions → `spec/`.
+- Event catalog (normative content) → `data/events/*.json`; schema in `spec/03-content.md`.
+- Autonomy rules & safety → `docs/ralph-loop.md`, `docs/autonomous-best-practices.md`.
+- Ship/deploy mechanics → `docs/ship-deploy-workflow.md`, `docs/codex-review-setup.md`.
+- Build/test/run → `README.md` (+ `## Runtime` below).
+- Art/asset generation + validation gate → `docs/asset-pipeline.md` (style in `art/style.md`,
+  manifest in `art/assets.json` — REGENERATED from the catalog by
+  `node scripts/gen-asset-manifest.mjs`, do not hand-edit). Codex fact-check duty: `spec/06-assets.md`.
+- Sibling repos for proven patterns (read-only inspiration, do not copy blindly):
+  `../bunnys-word-quest` (catalog + assets.json pipeline), `../bunnys-math-quest`
+  (campaign difficulty bands, dict structure, tutorial popups, menu/HUD icon patterns,
+  Bluestar logo placement, deploy scripts).
+
+## Runtime
+### Vanilla HTML (single-file)
+- Source of record: `src/index.src.html` (readable). Built artifact: `index.html`
+  (terser + obfuscator via `build.mjs`, same pipeline as bunnys-math-quest). Commit both.
+- Engine code DOM-free between `<!-- @@ENGINE_START@@ -->` / `<!-- @@ENGINE_END@@ -->` anchors so
+  tests can extract it.
+- No CDN, no fetch at runtime — single-file means single-file. `localStorage` for progress only.
+- **Test command:** `node --test tests/` (unit: generator, solvability, catalog, dict sync).
+- **E2E:** Playwright scripts in `tests/` (`e2e-*.mjs`), pattern as in bunnys-math-quest.
+- **Build:** `node build.mjs`. **Deploy:** `node scripts/deploy.mjs` → `deploy/<version>/`.

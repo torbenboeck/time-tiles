@@ -19,30 +19,56 @@ progress is stored per theme.
   thicker tile borders. Card art is the kids pool (same sketch technique, friendlier subjects).
 - **Bunny role: prominent.** Bunny idles beside the board, reacts to correct placements
   (small hop) and celebrates wins (math-quest-style). Tutorial popups are chattier.
-- Timeline strip assist on by default; unlimited peeks; grid capped at 4×4
+- Timeline strip assist on by default; easier Help minigame (3 correct); grid capped at 4×4
   (`spec/02-progression.md`).
 
 ## Tile anatomy (both themes)
 - Illustration fills the tile; a translucent parchment band at the bottom carries the localised
   **title** (HTML overlay, auto-shrinking font, max 2 lines, ellipsis forbidden — titles are
   authored ≤ 55 chars to fit).
-- Year overlay (when visible: tutorial, peek, win reveal) renders in a small corner cartouche.
+- Year overlay (when visible: tutorial, help reveal, win reveal) renders in a small corner
+  cartouche.
 - Settled marker per `spec/01-gameplay.md` — subtle, sepia, no green checkmarks.
 - Tiles must stay readable at 6×6 on a 360 px-wide phone: minimum font 10 px, and the
   illustration must be recognisable at ~55 px — this is a hard requirement that feeds back into
   art prompts (bold compositions, single focal subject; see `art/style.md`).
 - Tap targets ≥ 44 px even at 6×6 (the tile itself is the target, so this holds).
 
+## Icon-first UI (binding)
+Buttons are **icons, not text** — follow the bunnys-math-quest pattern (clean inline-SVG
+symbols, 44×44 px touch targets, `aria-label` for accessibility, no visible text labels on
+buttons). Text appears in headings, popups and card overlays; never as long button captions.
+
+## Branding (binding)
+The **Bluestar Games logo** ships in `art/brand/` (copied from bunnys-math-quest):
+`bluestar-logo-on-dark-splash.png` on the loading/splash screen, and
+`bluestar-logo-on-dark-menu.png` in the main-menu footer — same placement as math quest.
+Logos are existing brand assets: never regenerate, never restyle.
+
 ## Screens
-1. **Menu** — title, bunny, mode cards (Campaign/Daily/Free play), theme toggle, settings,
-   locale switch, version string.
-2. **Chapter select** — 10 chapter cards with progress ring + stars.
-3. **Level select** — within chapter, 10 nodes, linear unlock.
-4. **Game** — board, move counter, peek button (with remaining count), pause/menu, chapter+level
-   label. Optional small timer display (settings, off by default).
-5. **Win** — year-reveal → timeline recap → stars/moves → next level.
-6. **Settings** — language (da/en/de), theme, sound on/off, reduced motion, reset progress
-   (confirm dialog).
+1. **Splash** — Bluestar splash logo, app title, brief load.
+2. **Menu** — modelled on the math quest menu screen: title header, bunny idle, a vertical
+   stack of icon-led mode cards (Campaign map icon, Daily calendar icon, Free play dice icon,
+   Continue arrow when a game is in progress), icon row for settings/theme/locale, and
+   the Bluestar logo as footer. Version string in small print.
+3. **Chapter select** — 10 chapter cards with progress ring + stars.
+4. **Level select** — within chapter, 10 nodes, linear unlock.
+5. **Game** — board, move counter, chapter+level label, and an **icon HUD bar** above the board
+   (math quest pattern) with exactly four buttons:
+   - **Home** (house icon) → back to menu (confirm if mid-level).
+   - **Restart** (circular-arrow icon) → reshuffle the current level to its start state
+     (confirm dialog; move counter resets; same board, same seed).
+   - **Rules** (book icon) → rules overlay: how to play, the chronological-order goal, the
+     settled marker, the help minigame — short illustrated text from dicts.
+   - **Help** (light-bulb icon — "a bright idea") → opens the Time Duel minigame
+     (`spec/01-gameplay.md` §Assists). Optional small timer display (settings, off by default).
+6. **Time Duel modal** — two large event cards side by side (image + title, NO year), prompt
+   "Which came first?", progress dots (n of 5; kids 3), quit ✕ icon. Correct → brief laurel
+   flash and next pair; wrong → gentle shake (+ reset of dots in Standard). On completion the
+   modal closes and the board's year cartouches fade in for 5 seconds.
+7. **Win** — year-reveal → timeline recap → stars/moves → next level.
+8. **Settings** — language (da/en/de), theme, sound on/off, reduced motion, reset progress
+   (confirm dialog). Icon-led rows.
 
 ## Localisation
 - All UI strings in `dict-da-dk.md`, `dict-en-us.md`, `dict-de-de.md` — markdown-table format

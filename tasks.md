@@ -31,20 +31,22 @@ This prevents the failure mode where an iteration marks a task done, fails befor
 - [ ] T-008 -- Playable 3×3 vertical slice in the page: render board, tap-to-slide, win detection, placeholder card faces (title-only tiles) -- e2e smoke completes a scripted solve
 - [ ] T-009 -- Tile renderer: image + title overlay band + year cartouche + settled-marker per `spec/05-ui-theming.md` -- visual check at 3×3 and 6×6 / 360px
 - [ ] T-010 -- Tutorial popups L1–3 (visible years; mandatory "years disappear from level 4" popup) -- e2e asserts popup sequence and year visibility flip at L4
-- [ ] T-011 -- Peek assist + allowance per chapter + star scoring per `spec/01-gameplay.md` -- unit tests for star thresholds and peek accounting
+- [ ] T-011 -- Time Duel help minigame (light-bulb HUD button → modal, 5/3 correct pairwise placements, 5s year-reveal reward) + star scoring per `spec/01-gameplay.md` -- unit tests for pair sampling/gap rules and star thresholds; e2e wins a duel and sees the reveal
+- [ ] T-029 -- Icon HUD bar per `spec/05-ui-theming.md` (inline-SVG home/restart/rules/light-bulb, 44×44, aria-labels, confirm dialogs, rules overlay) -- e2e exercises all four buttons
+- [ ] T-030 -- Menu screen per math quest pattern: splash with Bluestar logo, icon-led mode cards, settings/theme/locale icon row, Bluestar menu-footer logo -- visual check vs bunnys-math-quest menu
 - [ ] T-012 -- Win sequence: year reveal → timeline recap → stars → next level; campaign progress in localStorage per theme -- e2e covers win flow and persistence
 - [ ] T-013 -- Chapter/level select screens with linear unlock and progress rings -- e2e navigates menu → chapter → level → game
 - [ ] T-014 -- Daily puzzle mode per `spec/04-modes.md` (date+locale seed, streak, share string) -- unit test: same date+locale ⇒ same board; different locale ⇒ different
 - [ ] T-015 -- Free play mode (grid/category/difficulty pickers, replay seed codes) -- e2e creates and replays a board from its code
-- [ ] T-016 -- Kids theme: kids-pool campaign, 4×4 cap, unlimited peeks, timeline strip, brighter skin -- e2e switches theme and verifies pool isolation
+- [ ] T-016 -- Kids theme: kids-pool campaign, 4×4 cap, easier Time Duel (3 correct, no reset), timeline strip, brighter skin -- e2e switches theme and verifies pool isolation
 - [ ] T-017 -- Localisation: dict loader, sync test (identical keys da/en/de), year formatting incl. BC/circa/century/mya -- unit tests per locale
 - [ ] T-018 -- Bunny integration per `spec/05-ui-theming.md` (menu idle, popup speaker, win celebration; prominent in Kids) -- visual check both themes
-- [ ] T-019 -- Generate card assets batch: world (50) via gen-image.mjs with fact-check duty per `spec/06-assets.md` -- validate-assets green for batch, factcheck-report has no OPEN rows
+- [ ] T-019 -- Generate card assets batch: world (50) — Codex generates images ITSELF from art/assets.json + art/style.md (NEVER via the user's API keys, see `spec/06-assets.md`) with fact-check duty -- validate-assets green for batch, factcheck-report has no OPEN rows
 - [ ] T-020 -- Generate card assets batch: science (35) -- same gates as T-019
 - [ ] T-021 -- Generate card assets batch: art (25) -- same gates as T-019
 - [ ] T-022 -- Generate card assets batch: national-da + national-de + national-en (75) -- same gates as T-019
 - [ ] T-023 -- Generate card assets batch: kids (35) -- same gates as T-019
-- [ ] T-024 -- Generate static assets (bunny sheet, parchment, laurel, menu cards, icon master) + derive app icons + PWA manifest -- validate-assets green, installable
+- [ ] T-024 -- Generate static assets (bunny sheet, parchment, laurel, menu cards, icon master; Bluestar logos are pre-existing in art/brand — never regenerate) + derive app icons + PWA manifest -- validate-assets green, installable
 - [ ] T-025 -- Accessibility pass per `spec/05-ui-theming.md` (keyboard play, focus, live region, reduced motion) -- e2e keyboard-solves a level
 - [ ] T-026 -- Performance/polish: 6×6 on 360px viewport, lazy image loading with placeholder fallback -- e2e mobile run green
 - [ ] T-027 -- Deploy script + version bump (pattern from bunnys-math-quest) -- `node scripts/deploy.mjs` produces runnable `deploy/<version>/`

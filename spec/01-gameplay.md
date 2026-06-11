@@ -4,7 +4,7 @@
 - Square grid `n×n`, `n ∈ {3,4,5,6}`. `n²−1` tiles + exactly one empty cell.
 - Each tile is one **event card**: illustration (PNG from `art/cards/`) + HTML text overlay with
   the localised event title. The **year is hidden** on the tile except where
-  `spec/02-progression.md` says otherwise (tutorial levels, peek assist, reveal on win).
+  `spec/02-progression.md` says otherwise (tutorial levels, help reveal, reveal on win).
 - **Solved state:** events in strictly ascending chronological order in reading order
   (left→right, top→bottom), empty cell at bottom-right.
 - A level's card set always has **strictly distinct years** (generator constraint, see
@@ -36,17 +36,24 @@
 - The marker must be subtle enough not to ruin the sketch aesthetic; never a green checkmark.
 
 ## Assists
-- **Peek:** a button reveals all years on the tiles for 3 seconds. Campaign allowance per level
-  is a difficulty knob (typically 3 → 1 → 0 uses); Kids theme: unlimited peeks. Using a peek
-  reduces the star score (below).
+- **Help (light-bulb button) — earned via the Time Duel minigame.** Tapping the light-bulb icon
+  in the HUD opens a modal minigame (same modal mechanics as the math-quest quiz): two event
+  cards from the active theme+locale pool are shown side by side (cards NOT on the current
+  board, years hidden, gap ≥ 100 years standard / ≥ 300 years kids); the player taps the
+  **earlier** one. **5 correct placements** (Kids: **3**) win the help; a progress dots row
+  shows n/5. A wrong answer resets progress to 0 (Standard) or simply doesn't count (Kids).
+  The player can quit the minigame at any time (no penalty, no reward).
+- **Help reward:** all years on the board are revealed for **5 seconds** (year cartouches fade
+  in/out). Unlimited uses per level — the minigame itself is the cost — but any use forfeits
+  the 3-star rating (below).
 - **Timeline strip (Kids + tutorial only):** an optional strip under the board showing the
   level's events as a left-to-right mini-timeline with years, helping younger players map
   "earlier → left/top".
 
 ## Scoring & stars
 - **Par** = the shuffle walk length `S` (known by construction). Stars per level:
-  - ★★★ — solved with moves ≤ 1.6×S and 0 peeks used.
-  - ★★ — moves ≤ 2.5×S, peeks ≤ allowance.
+  - ★★★ — solved with moves ≤ 1.6×S and 0 helps used.
+  - ★★ — moves ≤ 2.5×S, any number of helps.
   - ★ — solved at all.
   Constants are tunable; keep them in one config object with these defaults.
 - No timer pressure in v1 (timer display optional, never failing). Move counter always visible.
