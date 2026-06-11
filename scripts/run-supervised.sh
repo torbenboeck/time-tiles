@@ -1,8 +1,17 @@
 #!/usr/bin/env bash
-# run-supervised.sh — autonomous build with a SUPERVISOR Claude that triages escalations.
-# Policy (low-interruption): worker runs up to 5 fix+re-review cycles with Codex, decides
-# trivial/aesthetic calls itself, defers non-critical unsolved items to docs/backlog.md and
-# keeps going, and escalates to the human ONLY when genuinely stuck AND consequential.
+# run-supervised.sh — super-autonomous build for Bunny's History Quest.
+# A worker Claude does one task per iteration (Codex-gated); a SUPERVISOR Claude triages any
+# escalation and unblocks with minimal human involvement. Project invariants are read from
+# CLAUDE.md + spec/ (NOT hardcoded here) so this stays correct as the spec evolves — the
+# prompt below only RESTATES the headline invariants to keep the worker honest.
+#
+# Policy (low-interruption): up to 5 fix+re-review cycles per task; decide trivial/under-spec
+# calls yourself (log to docs/decisions.md); defer non-critical dead-ends to docs/backlog.md
+# and keep going; escalate to the human ONLY when genuinely stuck AND consequential.
+#
+# Usage:   export CODEX_REVIEW_CMD='codex exec --sandbox read-only -'
+#          bash scripts/run-supervised.sh
+# Watch:   bash scripts/watch-progress.sh   (second terminal)
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -13,20 +22,21 @@ MAX_SUPERVISOR_ROUNDS="${MAX_SUPERVISOR_ROUNDS:-12}"
 export MAX_ITERATIONS="${MAX_ITERATIONS:-150}"
 
 # --- worker prompt: one task per iteration, Codex-gated, low-interruption policy ---
-export LOOP_PROMPT='Read CLAUDE.md and spec/ (the spec is normative — spec wins; if a point is genuinely unclear or marked [OPEN], escalate rather than guess). Pick the first unchecked task in tasks.md. Implement it fully, honoring THIS project'\''s non-negotiable invariants as stated in CLAUDE.md and spec/ (e.g. determinism, module boundaries, rules/spec fidelity, data integrity, accessibility incl. valid a11y markup, i18n, local-only — whatever that project declares). Self-verify GREEN: run the project'\''s tests + build (and typecheck/lint if it has them). Never proceed red. Then run the adversarial Codex review: bash scripts/codex-review.sh.
+export LOOP_PROMPT='Read CLAUDE.md and spec/ (the spec is normative — if it disagrees with code, the spec wins; if a point is unclear or silent, follow CLAUDE.md'\''s provisional-decision-first policy: log a [PROVISIONAL] decision in docs/decisions.md and continue — see SPEC SILENCE below; the spec has no [OPEN] markers, and plan.md'\''s single [OPEN] question is deliberately deferred backlog, not a blocker). Pick the first unchecked task in tasks.md. Implement it fully, honoring the non-negotiable invariants stated in CLAUDE.md and spec/ — in particular: determinism (campaign levels are a pure function of (levelNo, salt); daily of (date, locale); free play of its seed; no wall-clock in generation); SOLVABILITY (every generated board is a solvable n-puzzle permutation — seeded random-walk shuffle plus a parity check, unit-tested across >=1000 seeds per grid size; an unsolvable board is release-blocking); catalog integrity (events/years/titles come ONLY from data/events/*.json, never hardcoded; strictly distinct years within a level); NO baked-in text in card images (title/year are HTML overlays); kids-pool isolation (Standard never shows kids cards and vice versa); trilingual da-DK/en-US/de-DE dict-sync stays structurally identical; icon-first UI (inline-SVG buttons with aria-labels, no text captions); Bluestar logos in art/brand/ are never regenerated or restyled; image generation is done by Codex ITSELF from art/assets.json + art/style.md — NEVER via the user'\''s API keys (no scripts/gen-image.mjs, no OPENAI_API_KEY); mobile-first; local-only. Self-verify GREEN: tests + build (and lint/typecheck if present). Never proceed red. Then run the adversarial Codex review: bash scripts/codex-review.sh.
 
 REVIEW POLICY (minimize human interruptions):
 - You may run UP TO 5 fix+re-review cycles for this task. After each FAIL, fix what you can and re-review.
-- CLASSIFY every finding. CRITICAL = correctness, determinism, security, rules/spec fidelity, data integrity (loss/duplication/corruption of game state), or invalid/contradictory accessibility markup. CRITICAL findings are ALWAYS blocking: fix them, never defer, never waive.
-- TRIVIAL / LOW-STAKES findings where the spec under-determines the answer (exact colour shade, copy wording, minor layout, naming): do NOT escalate to a human. Pick the reasonable on-spec option yourself; if it is a judgment call you MAY ask Codex to choose and follow its pick. Record a one-line rationale in docs/decisions.md and proceed.
-- If after up to 5 cycles a finding still cannot reach PASS, judge whether it is DEFERRABLE: non-critical, does not break the playable game, reversible later without large blast-radius, and does not block other tasks. If deferrable: append it to docs/backlog.md (task id, finding, why deferred, suggested fix), and if everything CRITICAL is green, commit the task (note the deferred item in the commit message), move it to ## Done, and CONTINUE to the next task.
-- SPEC SILENCE OR CONTRADICTION (the common trap — do NOT halt by default): if the spec is silent or two passages appear to conflict but you can state a defensible, spec-consistent default (including a clear recommendation between options), TAKE IT. Record it in docs/decisions.md tagged [PROVISIONAL]/[REVISIT] (choice, rationale, rejected alternative, how to reverse) and CONTINUE. An upcoming freeze, or a later task baking the choice in, is NOT a reason to halt — make the call now and tag [REVISIT]; reversing a freshly-frozen artifact early is cheap.
+- CLASSIFY every finding. CRITICAL = correctness, determinism, security, SOLVABILITY, spec/rules fidelity, catalog/data integrity (wrong years, invented events, kids-pool leakage), dict-sync breakage across the three locales, baked-in text in card images, use of the user'\''s API keys for image generation, or invalid/contradictory accessibility markup. CRITICAL findings are ALWAYS blocking: fix them, never defer, never waive.
+- TRIVIAL / LOW-STAKES findings the spec under-determines (exact colour shade, copy wording, minor layout, naming): do NOT escalate. Pick the reasonable on-spec option yourself; if it is a judgment call you MAY ask Codex to choose and follow its pick. Record a one-line rationale in docs/decisions.md and proceed.
+- If after up to 5 cycles a finding still cannot reach PASS, judge whether it is DEFERRABLE: non-critical, does not break the playable game, reversible later without large blast-radius, and does not block other tasks. If deferrable: append it to docs/backlog.md (task id, finding, why deferred, suggested fix); and if everything CRITICAL is green, commit the task (note the deferred item in the commit message), move it to ## Done, and CONTINUE to the next task.
+- SPEC SILENCE OR CONTRADICTION (the common trap — do NOT halt by default): if the spec is silent or two passages appear to conflict but you can state a defensible, spec-consistent default (including a clear recommendation between options), TAKE IT. Record it in docs/decisions.md tagged [PROVISIONAL]/[REVISIT] (the choice, the rationale, the rejected alternative, how to reverse it) and CONTINUE. An upcoming freeze, or a later task baking the choice in, is NOT a reason to halt — make the call now and tag [REVISIT]; reversing a freshly-frozen artifact early is cheap.
+- FACT-CHECK DISCREPANCIES (catalog events): follow spec/06-assets.md — log an OPEN row in docs/factcheck-report.md, skip that asset, and continue with the rest of the batch; fixing the catalog is a follow-up task, not a halt.
 - ESCALATE to a human (append a "## NEEDS-HUMAN: <crisp either/or>" entry to docs/escalations.md and stop) ONLY if BOTH: you genuinely cannot choose responsibly (the options diverge in user-facing product direction or values — the user'\''s call, not a code detail) AND the choice is hard to reverse / high blast-radius or blocks all remaining tasks. When unsure between provisional-decide and ESCALATE, prefer provisional-decide and keep going.
 
 On PASS: make one local commit, apply the tasks.md idempotency rule, move the task to ## Done. Never weaken tests, hooks, .claude/settings, or the Codex review gate to make something pass. Local git only — never add a remote or push. When all tasks are done and the last non-empty line of verification.md is DONE, stop. State lives in files; do not rely on memory from previous turns.'
 
 # --- supervisor/arbiter prompt: resolve or defer; escalate only when stuck AND consequential ---
-RESOLVER_PROMPT='You are the SUPERVISOR/ARBITER for an autonomous build. The worker recorded a blocker in docs/escalations.md (the newest open entry has a "## " heading). Read it, the cited docs/reviews/ file(s), CLAUDE.md, the relevant spec/, and the git diff. Unblock the build with MINIMAL human involvement.
+RESOLVER_PROMPT='You are the SUPERVISOR/ARBITER for an autonomous build of Bunny'\''s History Quest. The worker recorded a blocker in docs/escalations.md (the newest open entry has a "## " heading). Read it, the cited docs/reviews/ file(s), CLAUDE.md, the relevant spec/, and the git diff. Unblock the build with MINIMAL human involvement.
 
 RESOLVE-YOURSELF whenever possible: tooling artifacts, review false positives, clear correctness fixes, and trivial/aesthetic/ambiguous-but-reversible choices the spec under-determines (pick the reasonable on-spec option; you may rely on the Codex review as the gate). Apply the minimal change, record the decision + rationale in docs/decisions.md, and DELETE the resolved entry from docs/escalations.md so the build continues.
 
@@ -34,14 +44,14 @@ DEFER when a finding is non-critical, does not break the playable game, is rever
 
 ESCALATE-TO-HUMAN (rewrite that entry heading to start with "## NEEDS-HUMAN:" and stop) ONLY if it is genuinely blocking AND either deciding now is hard to reverse / high blast-radius, OR it blocks all other remaining tasks. When unsure, prefer DEFER.
 
-CRITICAL correctness/determinism/security/rules-fidelity/invalid-a11y-markup is NEVER deferred. Never weaken tests, hooks, .claude/settings, or the review gate. Stay in the repo; local git only; never push. Make no changes beyond resolving the escalation.'
+CRITICAL correctness/determinism/security/SOLVABILITY/catalog-integrity (wrong years, invented events, kids-pool leakage)/dict-sync/baked-text-in-images/user-API-key-usage and invalid-a11y-markup are NEVER deferred. Never weaken tests, hooks, .claude/settings, or the review gate. Stay in the repo; local git only; never push. Make no changes beyond resolving the escalation.'
 
 open_escalation() { [ -f docs/escalations.md ] && grep -qE '^## ' docs/escalations.md; }
 needs_human()     { [ -f docs/escalations.md ] && grep -qE '^## NEEDS-HUMAN' docs/escalations.md; }
 is_done()         { [ "$(awk 'NF{l=$0} END{print l}' verification.md 2>/dev/null)" = "DONE" ]; }
 
 ts="$(date +%Y%m%d-%H%M%S)"; log="logs/supervised-$ts.log"; mkdir -p logs docs
-echo "== Supervised autonomous build (low-interruption policy) =="
+echo "== Supervised autonomous build — Bunny's History Quest (low-interruption policy) =="
 echo "Log: $log   (follow: tail -f $log  |  dashboard: bash scripts/watch-progress.sh)"
 bash scripts/smoke-perms.sh || { echo "Smoke test failed — aborting."; exit 1; }
 
