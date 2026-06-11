@@ -10,4 +10,19 @@ markup — are never deferred here; they are fixed or escalated.)
 
 ---
 
-_(no deferred items yet)_
+## B-001 — T-002 · `npm test` mutates the committed `index.html` (non-reproducible obfuscation)
+
+- **Finding (review 20260611-215348, non-blocking):** `tests/build.test.mjs` shells out to
+  `build.mjs`, overwriting `index.html`; `javascript-obfuscator` has no `seed` set, so output
+  is not byte-reproducible and the working tree goes dirty after a test run.
+- **Why deferred:** artifact-only, no correctness/determinism impact on the game itself
+  (the determinism invariant concerns level generation, not build bytes); reversible any time.
+- **Suggested fix:** set a fixed `seed` in the obfuscator options for reproducible builds,
+  or have the test build to a temp path and compare structure instead of overwriting.
+
+## B-002 — T-002 · `tests/helpers.mjs` exports `URL`, shadowing the global
+
+- **Finding (review 20260611-215348, non-blocking):** the `URL` export shadows the global
+  `URL` class for importers; harmless today (no consumers yet).
+- **Why deferred:** pure naming; first real consumer is the T-008 e2e script.
+- **Suggested fix:** rename to `BUILT_URL` when T-008 wires up e2e.

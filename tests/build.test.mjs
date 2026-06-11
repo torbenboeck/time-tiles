@@ -1,0 +1,55 @@
+// T-002 build pipeline tests: the engine-anchor contract in the readable source,
+// DOM-free purity of the engine region, and the src → obfuscated index.html build.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { REPO, SRC_PATH, BUILT_PATH, engineSource, extractEngine } from './helpers.mjs';
+
+test('src has exactly one engine anchor pair, START before END', () => {
+  const html = fs.readFileSync(SRC_PATH, 'utf8');
+  for (const marker of ['@@ENGINE_START@@', '@@ENGINE_END@@']) {
+    const first = html.indexOf(marker);
+    assert.ok(first >= 0, `missing ${marker}`);
+    assert.equal(html.indexOf(marker, first + 1), -1, `duplicate ${marker}`);
+  }
+  assert.ok(html.indexOf('@@ENGINE_START@@') < html.indexOf('@@ENGINE_END@@'),
+    'START anchor must precede END anchor');
+});
+
+test('engine region references no browser globals', () => {
+  // The engine must stay evaluable in plain Node (CLAUDE.md invariant). Scan the
+  // region for browser-global tokens; comments inside the region are worded to
+  // avoid these words, so a hit is real code (or a comment that should be fixed).
+  const forbidden = /\b(document|window|localStorage|sessionStorage|navigator|location|alert|fetch|XMLHttpRequest|requestAnimationFrame)\b/;
+  const m = engineSource().match(forbidden);
+  assert.equal(m, null, m && `browser global "${m[0]}" inside the engine region`);
+});
+
+test('engine region evaluates in Node and exposes the stub API', () => {
+  const eng = extractEngine();
+  assert.deepEqual(eng.GRID_SIZES, [3, 4, 5, 6]);
+  assert.deepEqual(eng.solvedBoard(3), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.equal(eng.solvedBoard(6).length, 36);
+  // Blank tile id is n*n-1 and sits last (bottom-right) in the solved state.
+  assert.equal(eng.solvedBoard(4)[15], 15);
+});
+
+test('build runs green and emits an obfuscated single-file index.html', () => {
+  const stdout = execFileSync(process.execPath, ['build.mjs'], { cwd: REPO, encoding: 'utf8' });
+  assert.match(stdout, /wrote index\.html/);
+
+  const built = fs.readFileSync(BUILT_PATH, 'utf8');
+  const pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8'));
+  assert.ok(built.includes(`window.BHQ_VERSION = "${pkg.version}"`), 'version tag injected');
+  assert.ok(built.includes("<title>Bunny's History Quest</title>"), 'title present');
+
+  // Obfuscation smoke: comments (incl. the anchor markers) are stripped and
+  // top-level identifiers renamed, so the readable engine never ships.
+  assert.ok(!built.includes('@@ENGINE_START@@'), 'source comments must not survive the build');
+  assert.ok(!built.includes('solvedBoard'), 'top-level identifiers must be renamed');
+
+  // Single-file contract: no external scripts, no runtime fetches (spec/00).
+  assert.ok(!/<script[^>]*\bsrc\s*=/i.test(built), 'no external <script src>');
+});

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<!-- Static lang/title = the en-US fallback locale (spec/05 Localisation); the boot
+     script re-asserts both from the inlined dicts once T-017 lands. The app title is
+     locale-independent ("Bunny's History Quest" in all three dicts). -->
+<title>Bunny's History Quest</title>
+<style>
+  /* Standard-theme placeholder skin (T-002). Palette per spec/05: aged parchment /
+     museum desk — deep sepia-brown background, parchment tiles, desaturated warm
+     accents. Serif-leaning system stack for headings, no webfonts. Mobile-first:
+     the placeholder board scales with the viewport. */
+  :root{
+    --bg:#2a2016; --bg-edge:#1d1610;
+    --parchment:#efe3c6; --parchment-dark:#dcc99f; --parchment-edge:#b89e6e;
+    --ink:#3b2c1a; --muted:#a8946f; --accent:#c8a24a;
+    --tile: clamp(56px, min(calc((100vw - 48px) / 3), calc((100dvh - 220px) / 3)), 110px);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:radial-gradient(ellipse at 50% 30%, var(--bg) 60%, var(--bg-edge));
+    color:var(--parchment);
+    font-family:Georgia, 'Times New Roman', serif;
+    min-height:100dvh; display:flex; align-items:center; justify-content:center;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none; -webkit-user-select:none;
+  }
+  main{ text-align:center; padding:24px 16px; }
+  h1{
+    color:var(--accent); font-size:clamp(20px, 6vw, 30px);
+    letter-spacing:2px; font-weight:normal; margin:0 0 20px;
+  }
+  /* Placeholder 3×3 board: blank parchment tiles + the empty cell bottom-right —
+     the n-puzzle silhouette, no content (events come only from the catalog). */
+  .board{
+    display:grid; grid-template-columns:repeat(3, var(--tile)); gap:6px;
+    justify-content:center; padding:12px;
+    background:linear-gradient(160deg, #4a3a24, #382b18);
+    border:2px solid var(--parchment-edge); border-radius:10px;
+    width:max-content; margin:0 auto 18px;
+  }
+  .tile{
+    width:var(--tile); height:var(--tile); border-radius:6px;
+    background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
+    border:1px solid var(--parchment-edge);
+    box-shadow:inset 0 0 12px rgba(59,44,26,.18), 0 1px 2px rgba(0,0,0,.45);
+  }
+  .tile.empty{ background:none; border:1px dashed rgba(184,158,110,.35); box-shadow:none; }
+  .version{ color:var(--muted); font-size:13px; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bunny&rsquo;s History Quest</h1>
+  <div id="board" class="board" aria-hidden="true"></div>
+  <p id="version" class="version"></p>
+</main>
+<script>
+// @@ENGINE_START@@
+// Pure engine region: everything between the anchors must evaluate in plain Node
+// with no browser globals, so unit tests can extract and run it (tests/helpers.mjs,
+// same pattern as bunnys-word-quest). T-004..T-007 grow this region: seeded RNG,
+// event sampler, n-puzzle moves, solvable shuffler, campaign config. All rendering
+// stays below in the UI region.
+
+// Campaign grid sizes, 8-puzzle through 35-puzzle (spec/00, spec/02).
+const GRID_SIZES = [3, 4, 5, 6];
+
+// Canonical solved state for an n×n board: tile k sits at cell k (reading order,
+// earliest event first), the blank (id n*n-1) bottom-right (spec/00).
+function solvedBoard(n) {
+  const cells = [];
+  for (let i = 0; i < n * n; i++) cells.push(i);
+  return cells;
+}
+// @@ENGINE_END@@
+
+// --- UI region (placeholder until T-008 renders a playable board) ------------
+// BHQ_VERSION is injected by build.mjs into the built index.html; the readable
+// source falls back to 'dev' so file://src/index.src.html works too.
+window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
+
+document.addEventListener('DOMContentLoaded', () => {
+  const board = document.getElementById('board');
+  const blank = 3 * 3 - 1;
+  for (const cell of solvedBoard(3)) {
+    const t = document.createElement('div');
+    t.className = cell === blank ? 'tile empty' : 'tile';
+    board.appendChild(t);
+  }
+  document.getElementById('version').textContent = 'v' + window.BHQ_VERSION;
+});
+</script>
+</body>
+</html>

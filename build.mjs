@@ -1,0 +1,101 @@
+/* Bunny's History Quest build (T-002, pattern from sibling bunnys-math-quest):
+   src/index.src.html (readable source)  ->  index.html (obfuscated deploy artifact).
+   - validates the @@ENGINE_START@@/@@ENGINE_END@@ anchors before doing anything else
+   - minifies the <style> block
+   - terser (mangle + compress) then javascript-obfuscator (moderate) on the <script>
+   - reservedNames keep the test/e2e window API intact through obfuscation
+   Edit src/index.src.html, never index.html. Run `npm run build` before committing runtime changes. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { minify } from 'terser';
+import JavaScriptObfuscator from 'javascript-obfuscator';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const SRC = path.join(__dirname, 'src', 'index.src.html');
+const OUT = path.join(__dirname, 'index.html');
+const PKG = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
+const VERSION = PKG.version;
+
+// Identifiers that must survive obfuscation so tests + e2e can drive the game.
+// Extend as the window test API grows (T-008 e2e onwards).
+const RESERVED = ['BHQ_VERSION', 'bhqTest'];
+
+const SEO_META = [
+  '  <meta name="description" content="Bunny\'s History Quest — a sliding-tile puzzle where illustrated historical-event cards must be arranged in chronological order. Three languages, mobile-first, no sign-up.">',
+  '  <meta name="color-scheme" content="dark">',
+  '  <meta property="og:title" content="Bunny\'s History Quest">',
+  '  <meta property="og:description" content="Slide history into order — a chronology puzzle for curious minds.">',
+  '  <meta property="og:type" content="website">'
+].join('\n');
+
+function minifyCss(css) {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{}:;,>~+])\s*/g, '$1')
+    .replace(/;}/g, '}')
+    .trim();
+}
+
+// The engine anchors are a build-time contract: tests extract the DOM-free engine
+// from the readable source by these markers, so a missing/misordered pair must
+// fail the build, not silently ship.
+function assertAnchors(js) {
+  for (const marker of ['@@ENGINE_START@@', '@@ENGINE_END@@']) {
+    const first = js.indexOf(marker);
+    if (first < 0) throw new Error(`build: missing ${marker} anchor in source <script>`);
+    if (js.indexOf(marker, first + 1) >= 0) throw new Error(`build: duplicate ${marker} anchor`);
+  }
+  if (js.indexOf('@@ENGINE_START@@') > js.indexOf('@@ENGINE_END@@')) {
+    throw new Error('build: @@ENGINE_START@@ must precede @@ENGINE_END@@');
+  }
+}
+
+async function build() {
+  const src = fs.readFileSync(SRC, 'utf8');
+
+  const styleM = src.match(/<style>([\s\S]*?)<\/style>/i);
+  if (!styleM) throw new Error('build: no <style> block found in source');
+  const minCss = minifyCss(styleM[1]);
+
+  const scriptM = src.match(/<script>([\s\S]*?)<\/script>/i);
+  if (!scriptM) throw new Error('build: no <script> block found in source');
+  const rawJs = scriptM[1];
+  assertAnchors(rawJs);
+
+  const ter = await minify(rawJs, {
+    compress: { passes: 2 },
+    mangle: true,
+    format: { comments: false }
+  });
+  if (ter.error) throw ter.error;
+
+  const obf = JavaScriptObfuscator.obfuscate(ter.code, {
+    compact: true,
+    stringArray: true,
+    stringArrayThreshold: 0.75,
+    stringArrayEncoding: ['base64'],
+    identifierNamesGenerator: 'hexadecimal',
+    controlFlowFlattening: false,
+    deadCodeInjection: false,
+    selfDefending: true,
+    disableConsoleOutput: true,
+    renameGlobals: true,
+    reservedNames: RESERVED.map(n => '^' + n + '$')
+  }).getObfuscatedCode();
+
+  const versionTag = '\n  <script>window.BHQ_VERSION = "' + VERSION + '";</script>';
+  // NB: run the <script> replace BEFORE injecting the version <script> via the title,
+  // so the non-greedy match consumes the (single) main script, not the version tag.
+  const out = src
+    .replace(/<style>[\s\S]*?<\/style>/i, () => '<style>' + minCss + '</style>')
+    .replace(/<script>[\s\S]*?<\/script>/i, () => '<script>' + obf + '</script>')
+    .replace(/<title>[\s\S]*?<\/title>/i, () => '<title>Bunny\'s History Quest</title>\n' + SEO_META + versionTag);
+
+  fs.writeFileSync(OUT, out, 'utf8');
+  const kb = (Buffer.byteLength(out, 'utf8') / 1024).toFixed(1);
+  console.log(`build: wrote index.html v${VERSION} (${kb} kB) — css ${minCss.length}b, js ${obf.length}b obfuscated, engine anchors OK`);
+}
+
+build().catch(e => { console.error('build failed:', e); process.exit(1); });
