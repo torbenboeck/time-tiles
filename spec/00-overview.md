@@ -1,0 +1,55 @@
+# Spec 00 — Overview (normative)
+
+**Bunny's History Quest** is a single-file, offline-capable browser game. Each level is a
+classic **sliding-tile puzzle** (n-puzzle family: 8-puzzle on 3×3 … 35-puzzle on 6×6) where the
+tiles are **illustrated historical-event cards**. The player slides tiles into the single empty
+cell until all events sit in **chronological order** (reading order: left→right, top→bottom,
+earliest first, empty cell ending bottom-right).
+
+Inspiration: the card aesthetic and "order events in time" concept of *HistoryLine 1914-1918*;
+the engineering conventions, difficulty banding, dict-based localisation, and deploy pipeline of
+the sibling repos `bunnys-word-quest` and `bunnys-math-quest`.
+
+## Product pillars
+1. **It teaches real history.** Every card is a real, fact-checked event from the catalog in
+   `data/events/`. Years are verified twice: at authoring time and again by the Codex reviewer
+   during asset generation (`spec/06-assets.md`).
+2. **It scales like a puzzle game.** ~100-level campaign, grids growing 3×3 → 6×6, with
+   difficulty driven by grid size, temporal proximity of events, and assist budgets
+   (`spec/02-progression.md`).
+3. **Two themes, one engine.** **Standard** (all ages, sepia sketch art, full catalog) and
+   **Kids** (separate kid-friendly card pool, friendlier presentation, capped difficulty).
+   Theme is selected in the menu and is purely a content/presentation switch
+   (`spec/05-ui-theming.md`).
+4. **Three locales.** da-DK, en-US, de-DE. UI strings live in `dict-*.md`; event titles are
+   localised inside the catalog. The **national history** category is locale-specific:
+   Danish history for da-DK, German history for de-DE, anglophone (British/American/Canadian/
+   Australian) history for en-US (`spec/03-content.md`).
+
+## Modes
+- **Campaign** — ~100 levels in 10 themed chapters (`spec/02-progression.md`).
+- **Daily puzzle** — date-seeded 4×4, same board for everyone in a locale (`spec/04-modes.md`).
+- **Free play** — player picks grid size, category, and difficulty; seeded random
+  (`spec/04-modes.md`).
+
+## Tech (binding)
+- Single readable source `src/index.src.html`; built/obfuscated `index.html` via `build.mjs`
+  (terser + javascript-obfuscator, same as bunnys-math-quest). Both committed.
+- Vanilla JS, no framework, no runtime network calls. Works from `file://`.
+- Engine (generator, solvability, ordering logic) is DOM-free between
+  `@@ENGINE_START@@`/`@@ENGINE_END@@` anchors and unit-tested in Node.
+- Card images: pre-generated PNGs in `art/cards/`, listed in `art/assets.json`
+  (generated from the catalog — see `spec/06-assets.md`). At build time images are
+  referenced as files next to `index.html` (same deploy-folder pattern as math quest assets);
+  inlining as base64 is NOT required for v1 (≈220 images would bloat the file — load lazily
+  per level, with a graceful placeholder if a file is missing).
+
+## Spec map
+| File | Contents |
+|---|---|
+| `01-gameplay.md` | Board rules, controls, win condition, feedback, hints, scoring |
+| `02-progression.md` | Campaign structure, chapters, difficulty knobs, tutorial |
+| `03-content.md` | Event catalog schema, categories, pool sizes, locale rules |
+| `04-modes.md` | Daily puzzle, free play |
+| `05-ui-theming.md` | Standard/Kids themes, bunny role, screens, accessibility |
+| `06-assets.md` | Art pipeline, style, Codex fact-check duty, validation |

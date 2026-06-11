@@ -1,19 +1,33 @@
 # BOOTSTRAP — read this first
 
-You are Claude Code, running in a freshly-cloned **claude-automation-template** project.
+You are Claude Code in a project bootstrapped from **claude-fully-autonomous-template**.
 
-**This project has not been initialized yet.** The presence of `BOOTSTRAP.md` and the `templates/` folder is the signal.
+This template runs **fully autonomously, local-only (no GitHub)**, gated by an
+adversarial **Codex review on the codebase** and protected by **in-repo fail-closed
+hooks**.
 
-## What to do
+## Before doing any work
+1. Read `CLAUDE.md` (the operating contract) and the project `spec/` if present.
+2. If this looks like a fresh copy with EDIT-ME placeholders still in `CLAUDE.md`/
+   `plan.md`/`tasks.md`/`verification.md`, tell the user the project spec/state files
+   need filling in (from `templates/`) before autonomous work can start — and offer to
+   help via `/plan`.
+3. Before any **unattended** run, ensure the safety net is live:
+   `bash scripts/smoke-perms.sh` must pass. Under `--dangerously-skip-permissions` only
+   the PreToolUse hooks protect the repo.
 
-Tell the user (in the user's preferred language; default English):
+## Building a game?
+This template is a **generic, any-game generator** (2D or 3D, indie to AAA — engine-agnostic).
+Two reads before you start: `docs/engine-selection.md` (pick an engine a Ralph loop can
+verify headlessly) and `docs/asset-pipeline.md` (style lives in `art/style.md`, assets in
+`art/assets.json`, gated by `scripts/validate-assets.mjs`). `docs/worked-example.md` shows
+the whole flow end to end.
 
-> This is a fresh template. To set it up I need to run a short interview (3–5 minutes) that pins down runtime, GitHub vs. local, test strategy, and forbidden patterns — so we can stop discussing ambiguities and start building. Type `/init-project` when ready.
+## The loop
+`/plan` → `/ship <task>` or `/ralph` → `/verify` → `/deploy`. State lives in files and
+git, not in context. If the spec is unclear or silent: **stop and ask, don't guess.**
 
-Do **not** proceed with any other work until `/init-project` has been run and `.claude/state/initialized.json` exists.
-
-## Why this exists
-
-`CLAUDE.md` is passive context — it cannot ask questions on its own. `BOOTSTRAP.md` is the single file Claude is asked to read first to detect "uninitialized" state and steer the user into the interview.
-
-After `/init-project` completes, this file is deleted automatically.
+## Safety reminders
+- Local only: never add a remote or push.
+- Stay in the repo: no out-of-repo writes, no secrets, no pipe-to-shell, no `sudo`.
+- Never commit red or without a Codex `VERDICT: PASS`.

@@ -1,0 +1,2048 @@
+{
+  "_comment": "GENERATED FILE — do not edit by hand. Source of truth: data/events/*.json + scripts/gen-asset-manifest.mjs. Regenerate with: node scripts/gen-asset-manifest.mjs. Generate images with: node scripts/gen-image.mjs --manifest art/assets.json. Style direction in art/style.md is auto-prepended to every prompt.",
+  "assets": [
+    {
+      "id": "card-art-001",
+      "file": "art/cards/art-001.png",
+      "prompt": "The newly finished Parthenon gleaming on the Acropolis, sculptors lowering the last pediment figures into place, Athenians watching from the marble steps. Event: \"The Parthenon is completed in Athens\" (c. 432 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-002",
+      "file": "art/cards/art-002.png",
+      "prompt": "Opening games at the Colosseum: the packed elliptical amphitheatre with awnings drawn, gladiators saluting in the sand arena below the emperor's box. Event: \"The Colosseum opens in Rome\" (80). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-003",
+      "file": "art/cards/art-003.png",
+      "prompt": "The vast dome of Hagia Sophia in Constantinople at its consecration, shafts of light through the ring of windows onto a procession with candles and incense. Event: \"Hagia Sophia is consecrated\" (537). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-004",
+      "file": "art/cards/art-004.png",
+      "prompt": "An Irish monk in a stone scriptorium illuminating an enormous ornate initial with spirals and knotwork in gold and pigment, pots of colour and quills around. Event: \"Monks create the Book of Kells\" (c. 800). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-005",
+      "file": "art/cards/art-005.png",
+      "prompt": "Medieval masons raising the first gothic pillars of Notre-Dame on the Île de la Cité, wooden cranes and scaffolding, the Seine and old Paris behind. Event: \"Notre-Dame in Paris is begun\" (1163). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-006",
+      "file": "art/cards/art-006.png",
+      "prompt": "Dante in his red robe and laurel wreath writing at a desk, behind him a swirling vision of the spiralling mountain of Purgatory and rings of stars. Event: \"Dante completes the Divine Comedy\" (c. 1320). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-007",
+      "file": "art/cards/art-007.png",
+      "prompt": "Brunelleschi's enormous red-tiled dome crowning Florence cathedral, the last scaffolding being struck from the lantern, the city's towers below. Event: \"Florence's cathedral dome is completed\" (1436). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-008",
+      "file": "art/cards/art-008.png",
+      "prompt": "Botticelli in his Florentine workshop before the huge canvas of Venus standing on her scallop shell, apprentices grinding pigments, the painting dominating the scene. Event: \"Botticelli paints The Birth of Venus\" (c. 1485). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-009",
+      "file": "art/cards/art-009.png",
+      "prompt": "Leonardo da Vinci at his easel painting the Mona Lisa, the seated lady with folded hands and faint smile posing before a hazy landscape backdrop. Event: \"Leonardo paints the Mona Lisa\" (c. 1503). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-010",
+      "file": "art/cards/art-010.png",
+      "prompt": "The colossal marble David being hoisted upright on the piazza in Florence, Michelangelo directing workers with ropes and timber, awed crowd below. Event: \"Michelangelo's David is unveiled\" (1504). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-011",
+      "file": "art/cards/art-011.png",
+      "prompt": "Michelangelo on high wooden scaffolding under the Sistine ceiling adding final touches near the Creation of Adam, paint pots and candles, the vast frescoed vault above. Event: \"The Sistine Chapel ceiling is finished\" (1512). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-012",
+      "file": "art/cards/art-012.png",
+      "prompt": "An actor as Hamlet holding up a skull on the open stage of the Globe Theatre, groundlings crowding the yard, timber galleries and a thatched roof ring. Event: \"Shakespeare's Hamlet is first performed\" (c. 1601). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-013",
+      "file": "art/cards/art-013.png",
+      "prompt": "Rembrandt before the huge Night Watch canvas in his Amsterdam studio, the militia company with captain and glowing girl emerging from shadow on the painting. Event: \"Rembrandt paints The Night Watch\" (1642). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-014",
+      "file": "art/cards/art-014.png",
+      "prompt": "Mozart conducting from the keyboard at the candlelit premiere of The Magic Flute in Vienna, Papageno in his feather costume on stage, a starry Queen of the Night backdrop. Event: \"Mozart's Magic Flute premieres\" (1791). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-015",
+      "file": "art/cards/art-015.png",
+      "prompt": "The deaf Beethoven beside the conductor at the Ninth's premiere, a singer turning him to face the cheering Vienna audience waving handkerchiefs. Event: \"Beethoven's Ninth Symphony premieres\" (1824). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-016",
+      "file": "art/cards/art-016.png",
+      "prompt": "Nicéphore Niépce setting a boxy camera obscura in an attic window overlooking French farm rooftops, the faint pewter-plate image of the view beside him. Event: \"The first photograph is taken\" (c. 1826). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-017",
+      "file": "art/cards/art-017.png",
+      "prompt": "Van Gogh in a straw hat painting at night before a swirling star-filled sky over a sleeping village with a cypress tree, his canvas echoing the heavens. Event: \"Van Gogh paints The Starry Night\" (1889). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-018",
+      "file": "art/cards/art-018.png",
+      "prompt": "The Lumière brothers' Paris basement screening: a flickering projected train arriving at a station while astonished spectators in evening dress recoil in their chairs. Event: \"The first public film screening\" (1895). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-019",
+      "file": "art/cards/art-019.png",
+      "prompt": "Picasso on a ladder working on the vast black-white-and-grey Guernica canvas with its anguished horse and bull, studio lamps glaring in a Paris atelier. Event: \"Picasso paints Guernica\" (1937). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-020",
+      "file": "art/cards/art-020.png",
+      "prompt": "A 1937 cinema premiere with a glowing screen showing a fairy-tale princess surrounded by seven dwarfs, animators' sketches and cels in the foreground. Event: \"Snow White — the first animated feature\" (1937). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-021",
+      "file": "art/cards/art-021.png",
+      "prompt": "Four musicians in brightly coloured satin band uniforms with brass instruments posing in a London studio among flowers and a bass drum, 1967 psychedelia. Event: \"The Beatles release Sgt. Pepper\" (1967). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-022",
+      "file": "art/cards/art-022.png",
+      "prompt": "A vast festival crowd on a muddy hillside at dusk facing a distant stage with towering speaker stacks, peace signs, tents and rain ponchos, 1969. Event: \"The Woodstock festival\" (1969). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-023",
+      "file": "art/cards/art-023.png",
+      "prompt": "The white sail-shaped shells of the Sydney Opera House on its harbour point at its 1973 opening, flotilla of sailboats and fireworks over the water. Event: \"The Sydney Opera House opens\" (1973). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-024",
+      "file": "art/cards/art-024.png",
+      "prompt": "A 1977 cinema marquee at night with queues around the block, the screen inside showing a vast spaceship passing overhead against the stars. Event: \"Star Wars premieres\" (1977). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-025",
+      "file": "art/cards/art-025.png",
+      "prompt": "The golden-roofed halls of the newly built Forbidden City in Beijing, a Ming imperial procession with banners crossing the great marble courtyard. Event: \"The Forbidden City is completed\" (1420). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-001",
+      "file": "art/cards/kids-001.png",
+      "prompt": "A friendly long-necked dinosaur family looking up at a bright streak in the sky over a prehistoric landscape of volcanoes and ferns, wondrous rather than scary. Event: \"The dinosaurs disappear\" (c. 66000000 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-002",
+      "file": "art/cards/kids-002.png",
+      "prompt": "A herd of woolly mammoths with curved tusks trudging through snow between glaciers, a fur-clad child and parent watching from a safe rocky ledge. Event: \"Mammoths roam the Ice Age\" (c. 20000 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-003",
+      "file": "art/cards/kids-003.png",
+      "prompt": "Stone Age artists by torchlight painting leaping horses and bulls in ochre and charcoal on a cave wall, a child holding the torch. Event: \"People paint the Lascaux cave\" (c. 15000 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-004",
+      "file": "art/cards/kids-004.png",
+      "prompt": "A Neolithic family sowing and harvesting golden grain beside round mud-brick houses, goats and a dog, simple wooden tools, warm sunrise. Event: \"The first farmers sow grain\" (c. 9000 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-005",
+      "file": "art/cards/kids-005.png",
+      "prompt": "Mesopotamian craftspeople fitting the first solid wooden wheels to an ox cart while children roll a spare wheel alongside, delighted faces. Event: \"The wheel is invented\" (c. 3500 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-006",
+      "file": "art/cards/kids-006.png",
+      "prompt": "Cheerful Egyptian builders moving a stone block on log rollers toward a half-built pyramid, a cat sitting on the block, palm trees and the Nile. Event: \"The pyramids are built in Egypt\" (c. 2500 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-007",
+      "file": "art/cards/kids-007.png",
+      "prompt": "The Great Wall snaking over green mountains with builders carrying bricks and a paper dragon kite flying above a watchtower. Event: \"The Great Wall of China is built\" (c. 220 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-008",
+      "file": "art/cards/kids-008.png",
+      "prompt": "Two gladiators in shiny helmets saluting each other in the sunny Colosseum arena, colourful crowds waving, more sporting contest than fight. Event: \"Gladiators fight in the Colosseum\" (c. 100). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-009",
+      "file": "art/cards/kids-009.png",
+      "prompt": "A Viking longship with a red striped sail and dragon head gliding past small icebergs toward green coastal cliffs, a child viking pointing ahead from the bow. Event: \"Vikings sail to Greenland\" (c. 985). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-010",
+      "file": "art/cards/kids-010.png",
+      "prompt": "A stone castle with towers and drawbridge under construction, a knight in armour greeting children at the gate, banners and a wooden crane on the keep. Event: \"Knights build mighty castles\" (c. 1100). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-011",
+      "file": "art/cards/kids-011.png",
+      "prompt": "Three little sailing ships on a big blue ocean, a sailor in the crow's nest of the lead ship shouting and pointing at land on the horizon. Event: \"Columbus sails to America\" (1492). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-012",
+      "file": "art/cards/kids-012.png",
+      "prompt": "A weathered sailing ship following a dotted route around a friendly globe with drawn sea monsters and compass roses, sailors cheering on deck. Event: \"A ship sails around the world\" (1522). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-013",
+      "file": "art/cards/kids-013.png",
+      "prompt": "A pirate ship with a skull flag anchored by a treasure island, pirates with a parrot and a treasure map rowing ashore, palm trees and a buried chest. Event: \"The golden age of pirates\" (c. 1715). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-014",
+      "file": "art/cards/kids-014.png",
+      "prompt": "The beautifully decorated blue-and-gold Montgolfier balloon lifting over Paris rooftops with a sheep, a duck and a rooster peeking from the basket, amazed crowds below. Event: \"The first hot-air balloon rises\" (1783). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-015",
+      "file": "art/cards/kids-015.png",
+      "prompt": "Fur-clad explorers and happy sled dogs planting a flag on a vast white snowfield under a pale sun, a tent and skis nearby, penguins watching from afar. Event: \"Explorers reach the South Pole\" (1911). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-016",
+      "file": "art/cards/kids-016.png",
+      "prompt": "Two roped climbers in puffy gear cheering on a snowy summit above the clouds, ice axes raised, prayer flags fluttering, the Himalayas spread below. Event: \"Climbers reach the top of Everest\" (1953). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-017",
+      "file": "art/cards/kids-017.png",
+      "prompt": "A gentleman in a top hat scooting along a park path on a wooden balance bicycle without pedals, children running alongside laughing. Event: \"The first bicycle is built\" (1817). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-018",
+      "file": "art/cards/kids-018.png",
+      "prompt": "A cheerful green steam locomotive with a tall funnel puffing white clouds, pulling open carriages of waving passengers past fields with cows. Event: \"The first steam train runs\" (1825). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-019",
+      "file": "art/cards/kids-019.png",
+      "prompt": "A tall gas-lit signal post with red and green lamps on a Victorian London street corner, horse carriages and a policeman operating the lever, evening glow. Event: \"The world's first traffic light glows\" (1868). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-020",
+      "file": "art/cards/kids-020.png",
+      "prompt": "Two rooms split in one scene: an inventor speaking into a wooden box telephone while his assistant in the next room jumps with joy hearing the voice. Event: \"The telephone is invented\" (1876). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-021",
+      "file": "art/cards/kids-021.png",
+      "prompt": "A family in a cosy dark parlour gasping with delight as a single warm light bulb glows for the first time, oil lamps set aside, cat blinking at the light. Event: \"The light bulb lights up\" (1879). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-022",
+      "file": "art/cards/kids-022.png",
+      "prompt": "A funny three-wheeled early motorcar put-putting down a cobbled street, a startled horse and amused children chasing it, driver in goggles and scarf. Event: \"The first cars drive\" (1886). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-023",
+      "file": "art/cards/kids-023.png",
+      "prompt": "Children and grown-ups in a small dark room staring amazed at a flickering moving picture of a train on a sheet screen, a hand-cranked projector beaming light. Event: \"The first cinema opens\" (1895). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-024",
+      "file": "art/cards/kids-024.png",
+      "prompt": "A fragile white double-winged flyer skimming low over sand dunes, the pilot lying on the wing, a man running behind cheering with his cap in the air. Event: \"The first airplane takes off\" (1903). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-025",
+      "file": "art/cards/kids-025.png",
+      "prompt": "A glowing cinema screen showing a fairy-tale princess dancing with woodland animals, silhouetted children in the front row pointing in wonder. Event: \"The first long cartoon film\" (1937). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-026",
+      "file": "art/cards/kids-026.png",
+      "prompt": "A Danish toymaker's workbench with colourful plastic interlocking toy bricks being clicked together into a little house, children building a tower beside it. Event: \"The LEGO brick is invented\" (1958). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-027",
+      "file": "art/cards/kids-027.png",
+      "prompt": "A smiling cosmonaut in an orange suit and white helmet floating in a tiny round capsule, the blue Earth glowing through the porthole window. Event: \"The first human in space\" (1961). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-028",
+      "file": "art/cards/kids-028.png",
+      "prompt": "An astronaut in a white spacesuit hopping joyfully on the grey Moon beside a spidery lander, a flag, and the blue Earth high in the black sky. Event: \"The first human on the Moon\" (1969). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-029",
+      "file": "art/cards/kids-029.png",
+      "prompt": "Two kids in 1970s clothes playing a simple tennis video game with two paddles and a square ball on a bulky wood-panelled TV, joy on their faces. Event: \"The first video games appear\" (1972). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-030",
+      "file": "art/cards/kids-030.png",
+      "prompt": "A family gathered around a chunky beige home computer with a blocky game on screen, cassette tapes and a joystick on the desk, 1980s living room. Event: \"Home computers move in\" (c. 1982). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-031",
+      "file": "art/cards/kids-031.png",
+      "prompt": "A child and parent at a humming desktop computer as a glowing web of lines and little pictures spreads from the screen around the world on a wall map. Event: \"The internet opens to everyone\" (c. 1991). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-032",
+      "file": "art/cards/kids-032.png",
+      "prompt": "A cute six-wheeled rover with solar panels rolling over red Martian rocks, leaving tracks, a pink-orange sky and distant hills, almost waving its camera mast. Event: \"A robot drives on Mars\" (1997). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-033",
+      "file": "art/cards/kids-033.png",
+      "prompt": "Children in a cosy bookshop window reading a magical book about a boy wizard, sparks and a tiny owl flying from its open pages, stacks of the book around. Event: \"Harry Potter is published\" (1997). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-034",
+      "file": "art/cards/kids-034.png",
+      "prompt": "A family marvelling at a small glowing touchscreen phone, colourful app squares on its screen, an old button phone lying retired beside it. Event: \"The first smartphones\" (2007). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-035",
+      "file": "art/cards/kids-035.png",
+      "prompt": "Kids building a castle of big colourful cubes that rises out of a computer screen into the room, blocky trees and a square sun, pure creative joy. Event: \"Minecraft is released\" (2011). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-001",
+      "file": "art/cards/national-da-001.png",
+      "prompt": "Viking longships with striped sails beaching below the island monastery of Lindisfarne, raiders with axes and round shields wading ashore toward fleeing monks. Event: \"Vikings raid Lindisfarne\" (793). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-002",
+      "file": "art/cards/national-da-002.png",
+      "prompt": "King Harald Bluetooth before the great runestone of Jelling with its carved Christ figure and serpent-entwined beast, stone-carvers and burial mounds behind. Event: \"Harald Bluetooth raises the Jelling Stone\" (c. 965). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-003",
+      "file": "art/cards/national-da-003.png",
+      "prompt": "The Danish king Cnut crowned in an English minster, Danish housecarls with axes and Anglo-Saxon clergy side by side, longships moored on the river outside. Event: \"Cnut the Great becomes king of England\" (1016). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-004",
+      "file": "art/cards/national-da-004.png",
+      "prompt": "Bishop Absalon in mail and cloak overseeing the building of a stone castle on a small harbour islet, fishing boats and a herring market on the Øresund shore. Event: \"Absalon founds Copenhagen\" (1167). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-005",
+      "file": "art/cards/national-da-005.png",
+      "prompt": "The legend of Volmer's battle in Estonia: a red banner with a white cross descending from storm clouds over kneeling Danish crusaders as the battle turns. Event: \"The Dannebrog falls from the sky\" (1219). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-006",
+      "file": "art/cards/national-da-006.png",
+      "prompt": "Queen Margrete I presiding at Kalmar castle as nobles of Denmark, Norway and Sweden seal the union charter, three crowns motif on the banners. Event: \"The Kalmar Union unites Scandinavia\" (1397). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-007",
+      "file": "art/cards/national-da-007.png",
+      "prompt": "Medieval scholars in gowns at the ceremonial opening of Copenhagen's university, a rector receiving the royal charter in a vaulted hall, students with books. Event: \"The University of Copenhagen is founded\" (1479). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-008",
+      "file": "art/cards/national-da-008.png",
+      "prompt": "King Christian III at the Copenhagen assembly proclaiming the Lutheran church order, bishops being led away, a Danish bible held high before the crowd. Event: \"The Reformation comes to Denmark\" (1536). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-009",
+      "file": "art/cards/national-da-009.png",
+      "prompt": "Tycho Brahe with his metal nose-plate at a great mural quadrant in his island observatory Uraniborg on Hven, assistants charting stars through roof hatches. Event: \"Tycho Brahe builds Uraniborg\" (1576). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-010",
+      "file": "art/cards/national-da-010.png",
+      "prompt": "The newly finished Round Tower in Copenhagen with its spiral ramp, King Christian IV on horseback riding up the helical corridor, astronomers at the top platform. Event: \"The Round Tower is completed\" (1642). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-011",
+      "file": "art/cards/national-da-011.png",
+      "prompt": "Swedish troops marching across the frozen Danish belts with cannon and sledges, and envoys signing the harsh treaty by candlelight in Roskilde. Event: \"The Treaty of Roskilde: Scania is lost\" (1658). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-012",
+      "file": "art/cards/national-da-012.png",
+      "prompt": "Frederik III receiving the homage of the estates on a Copenhagen square as hereditary absolute king, burghers and clergy kneeling before the throne canopy. Event: \"Absolute monarchy is introduced\" (1660). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-013",
+      "file": "art/cards/national-da-013.png",
+      "prompt": "The fallen royal physician Struensee on the scaffold before an enormous Copenhagen crowd, broken coat of arms displayed, guards ringing the platform. Event: \"Struensee is executed\" (1772). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-014",
+      "file": "art/cards/national-da-014.png",
+      "prompt": "Danish peasants celebrating in front of a manor as chains and a wooden yoke are cast off, a royal decree read aloud, the Liberty Memorial obelisk being raised. Event: \"Serfdom (stavnsbånd) is abolished\" (1788). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-015",
+      "file": "art/cards/national-da-015.png",
+      "prompt": "Nelson's ships of the line duelling the anchored Danish blockships and floating batteries off Copenhagen, gun smoke rolling over the roadstead, church spires behind. Event: \"The Battle of Copenhagen\" (1801). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-016",
+      "file": "art/cards/national-da-016.png",
+      "prompt": "Copenhagen burning at night under British rocket and mortar fire, the Church of Our Lady's spire in flames, citizens fighting fires with buckets. Event: \"The British bombardment of Copenhagen\" (1807). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-017",
+      "file": "art/cards/national-da-017.png",
+      "prompt": "Desperate crowds outside a closed Copenhagen bank exchanging bundles of worthless banknotes, a clerk nailing up a notice, empty market stalls. Event: \"The Danish state goes bankrupt\" (1813). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-018",
+      "file": "art/cards/national-da-018.png",
+      "prompt": "Hans Christian Andersen reading from a small booklet to enchanted children by candlelight, paper-cut silhouettes of a mermaid, a tin soldier and a swan around him. Event: \"H.C. Andersen publishes his first fairy tales\" (1835). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-019",
+      "file": "art/cards/national-da-019.png",
+      "prompt": "Frederik VII signing the June Constitution at a desk surrounded by ministers in 1849 dress, the document with seals prominent, cheering citizens outside the palace windows. Event: \"Denmark's constitution is signed\" (1849). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-020",
+      "file": "art/cards/national-da-020.png",
+      "prompt": "Danish soldiers defending the shattered Dybbøl redoubts against the Prussian storm assault, the Dybbøl windmill riddled but standing amid the smoke. Event: \"The Battle of Dybbøl\" (1864). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-021",
+      "file": "art/cards/national-da-021.png",
+      "prompt": "The great women's suffrage procession of 1915: thousands of women in white marching to Amalienborg palace square with banners furled, the king receiving them. Event: \"Danish women win the right to vote\" (1915). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-022",
+      "file": "art/cards/national-da-022.png",
+      "prompt": "King Christian X on a white horse crossing the old border into Southern Jutland, girls in white strewing flowers, Dannebrog flags lining the country road. Event: \"Reunification with Southern Jutland\" (1920). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-023",
+      "file": "art/cards/national-da-023.png",
+      "prompt": "German troops marching through a grey Copenhagen morning on 9 April 1940, leaflets fluttering from a low-flying plane, Danes watching silently from doorways. Event: \"Denmark is occupied on 9 April\" (1940). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-024",
+      "file": "art/cards/national-da-024.png",
+      "prompt": "Liberation evening May 1945: candles burning in every Copenhagen window, crowds with Dannebrog flags filling the streets, blackout curtains being torn down. Event: \"Denmark is liberated\" (1945). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-025",
+      "file": "art/cards/national-da-025.png",
+      "prompt": "The Øresund Bridge sweeping across the strait between Denmark and Sweden on opening day, its high pylons against the sky, the first cars and a train crossing together. Event: \"The Øresund Bridge opens\" (2000). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-001",
+      "file": "art/cards/national-de-001.png",
+      "prompt": "Germanic warriors under Arminius ambushing Roman legions on a narrow muddy track through dense dark forest, legion standards falling in the rain. Event: \"The Battle of the Teutoburg Forest\" (9). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-002",
+      "file": "art/cards/national-de-002.png",
+      "prompt": "Carolingian builders raising the octagonal Palatine Chapel at Aachen, marble columns arriving by ox cart, Charlemagne inspecting the plans with his master builder. Event: \"Aachen Cathedral is begun\" (c. 796). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-003",
+      "file": "art/cards/national-de-003.png",
+      "prompt": "Otto I receiving the imperial crown from the pope in Rome, Saxon nobles and clergy filling the basilica, the imperial orb and sword borne before him. Event: \"Otto the Great is crowned emperor\" (962). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-004",
+      "file": "art/cards/national-de-004.png",
+      "prompt": "The founding of Lübeck: merchants staking out plots between two rivers, cog ships unloading at a new wooden quay, brick warehouses rising — the future queen of the Hanseatic League. Event: \"Lübeck is founded\" (1143). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-005",
+      "file": "art/cards/national-de-005.png",
+      "prompt": "Martin Luther in disguise as Junker Jörg writing at a plain desk in a small Wartburg castle room, Greek text open beside German manuscript pages, the inkpot famous from legend. Event: \"Luther translates the Bible at Wartburg\" (1522). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-006",
+      "file": "art/cards/national-de-006.png",
+      "prompt": "Catholic and Lutheran princes shaking hands across a council table at the Augsburg diet, the emperor's representative presenting the peace charter with seals. Event: \"The Peace of Augsburg\" (1555). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-007",
+      "file": "art/cards/national-de-007.png",
+      "prompt": "Envoys of many nations swearing the oath of ratification in the panelled town hall of Münster, raised hands over the treaty, the Thirty Years' War ending. Event: \"The Peace of Westphalia ends the war\" (1648). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-008",
+      "file": "art/cards/national-de-008.png",
+      "prompt": "Young Frederick II of Prussia reviewing his grenadiers at Potsdam, tricorn hat and walking cane, a flute and philosophy books on a table in his tent. Event: \"Frederick the Great becomes king\" (1740). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-009",
+      "file": "art/cards/national-de-009.png",
+      "prompt": "Goethe in his Weimar study presenting the printed Faust, behind him a shadowy vision of Faust and the devil Mephistopheles sealing their pact. Event: \"Goethe publishes Faust\" (1808). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-010",
+      "file": "art/cards/national-de-010.png",
+      "prompt": "Jacob and Wilhelm Grimm collecting tales from a storyteller by a cottage hearth, notebook in hand, faint silhouettes of a tower with long hair, a gingerbread house and a wolf in the shadows. Event: \"The Brothers Grimm publish their fairy tales\" (1812). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-011",
+      "file": "art/cards/national-de-011.png",
+      "prompt": "A customs barrier being lifted on a German country road at midnight as loaded freight wagons roll through between cheering merchants of many small states. Event: \"The German customs union is formed\" (1834). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-012",
+      "file": "art/cards/national-de-012.png",
+      "prompt": "The Adler locomotive with its tall chimney pulling yellow carriages from Nuremberg to Fürth, top-hatted crowds waving along the line. Event: \"Germany's first railway runs\" (1835). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-013",
+      "file": "art/cards/national-de-013.png",
+      "prompt": "The first German national assembly debating beneath the round dome of St. Paul's Church in Frankfurt, black-red-gold banners draped over the gallery. Event: \"Revolution and the Frankfurt Parliament\" (1848). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-014",
+      "file": "art/cards/national-de-014.png",
+      "prompt": "Wilhelm I proclaimed German Emperor in the Hall of Mirrors at Versailles, officers raising swords and helmets, Bismarck in white uniform at the centre. Event: \"The German Empire is proclaimed\" (1871). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-015",
+      "file": "art/cards/national-de-015.png",
+      "prompt": "The twin spires of Cologne Cathedral finally complete after 600 years, the last crane being dismantled from a spire, celebration crowds and Rhine barges below. Event: \"Cologne Cathedral is completed\" (1880). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-016",
+      "file": "art/cards/national-de-016.png",
+      "prompt": "The cigar-shaped LZ 1 airship rising from its floating hangar over Lake Constance, rowboats and spectators on the shore, Alps on the horizon. Event: \"The first Zeppelin takes flight\" (1900). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-017",
+      "file": "art/cards/national-de-017.png",
+      "prompt": "A politician proclaiming the republic from a Reichstag window to a vast crowd in November 1918, sailors' and soldiers' caps thrown in the air, imperial eagles coming down. Event: \"The German republic is proclaimed\" (1918). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-018",
+      "file": "art/cards/national-de-018.png",
+      "prompt": "A Berlin woman pushing a wheelbarrow piled with bundles of banknotes to buy bread, children building a kite from worthless bills, a bakery queue behind. Event: \"The hyperinflation\" (1923). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-019",
+      "file": "art/cards/national-de-019.png",
+      "prompt": "The Berlin chancellery on 30 January 1933 seen from the street: a torchlight column marching past dark government buildings, ominous shadows, onlookers grim at the windows. Event: \"Hitler comes to power\" (1933). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-020",
+      "file": "art/cards/national-de-020.png",
+      "prompt": "A C-54 transport plane roaring low over children waving from a rubble mound beside Tempelhof airport, parachute sweets drifting down, planes queued in the sky. Event: \"The Berlin Airlift\" (1948). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-021",
+      "file": "art/cards/national-de-021.png",
+      "prompt": "A map table with two new German states being inked in different shades, officials signing founding documents under two different flags in Bonn and East Berlin, split composition. Event: \"West and East Germany are founded\" (1949). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-022",
+      "file": "art/cards/national-de-022.png",
+      "prompt": "Rain-soaked footballers in 1950s kit lifting the small golden World Cup trophy in the Bern stadium, ecstatic fans on the terraces under umbrellas. Event: \"The Miracle of Bern: World Cup victory\" (1954). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-023",
+      "file": "art/cards/national-de-023.png",
+      "prompt": "East Berlin construction workers in overalls marching down a wide avenue with hand-painted banners furled, Soviet tanks looming at the far end of the street. Event: \"The East German uprising of 17 June\" (1953). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-024",
+      "file": "art/cards/national-de-024.png",
+      "prompt": "The giant black-red-gold flag being raised before the Reichstag at midnight on 3 October 1990, fireworks over the Brandenburg Gate, sea of celebrating people. Event: \"German reunification\" (1990). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-025",
+      "file": "art/cards/national-de-025.png",
+      "prompt": "A queue at a German bank on new year's morning exchanging Deutsche Mark notes for crisp new euro banknotes and coins, a giant euro sculpture outside. Event: \"The euro replaces the Deutsche Mark\" (2002). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-001",
+      "file": "art/cards/national-en-001.png",
+      "prompt": "Neolithic builders hauling a colossal sarsen stone upright with ropes, timber levers and earth ramps on Salisbury Plain, the half-finished stone circle around them. Event: \"Stonehenge is raised\" (c. 2500 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-002",
+      "file": "art/cards/national-en-002.png",
+      "prompt": "Roman legionaries splashing ashore from invasion galleys onto a British shingle beach, locals watching from white chalk cliffs, eagle standards held high. Event: \"The Romans invade Britain\" (43). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-003",
+      "file": "art/cards/national-en-003.png",
+      "prompt": "Alfred crowned king of Wessex in a timber hall, Saxon warriors with round shields swearing loyalty, a map of Danish-held England on the table. Event: \"Alfred the Great becomes king\" (871). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-004",
+      "file": "art/cards/national-en-004.png",
+      "prompt": "Norman clerks with great ledgers interviewing villagers and counting livestock outside a manor, the enormous bound survey volume on a trestle table. Event: \"The Domesday Book is completed\" (1086). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-005",
+      "file": "art/cards/national-en-005.png",
+      "prompt": "Medieval masters lecturing students in gowns among the early stone halls of Oxford, manuscripts chained to desks, spires rising behind. Event: \"Teaching begins at Oxford\" (c. 1096). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-006",
+      "file": "art/cards/national-en-006.png",
+      "prompt": "English longbowmen loosing a storm of arrows from behind sharpened stakes at charging French knights bogged in deep mud, banners of Henry V flying. Event: \"The Battle of Agincourt\" (1415). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-007",
+      "file": "art/cards/national-en-007.png",
+      "prompt": "Henry VIII enthroned in full Tudor splendour proclaiming himself head of the English church, bishops bowing, a torn papal document at his feet. Event: \"Henry VIII founds the Church of England\" (1534). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-008",
+      "file": "art/cards/national-en-008.png",
+      "prompt": "The young Elizabeth I in coronation robes and crown processing through Westminster Abbey, Tudor courtiers and candles, her gown embroidered with gold. Event: \"Elizabeth I is crowned\" (1559). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-009",
+      "file": "art/cards/national-en-009.png",
+      "prompt": "English settlers building the triangular wooden palisade fort of Jamestown by a wide Virginia river, three sailing ships anchored offshore. Event: \"Jamestown — first English colony in America\" (1607). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-010",
+      "file": "art/cards/national-en-010.png",
+      "prompt": "Pilgrims in dark cloaks rowing ashore from the anchored Mayflower to a cold New England coast, autumn forest behind the rocky landing place. Event: \"The Mayflower reaches America\" (1620). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-011",
+      "file": "art/cards/national-en-011.png",
+      "prompt": "Cavaliers and Roundheads clashing with pike and musket at Edgehill, the king's standard raised on a hilltop, autumn fields churned by cavalry. Event: \"The English Civil War begins\" (1642). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-012",
+      "file": "art/cards/national-en-012.png",
+      "prompt": "Captain Cook's bark Endeavour anchored in Botany Bay, sailors and naturalists rowing toward a shore of eucalyptus and unfamiliar plants. Event: \"Cook reaches Australia's east coast\" (1770). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-013",
+      "file": "art/cards/national-en-013.png",
+      "prompt": "Colonists disguised as Mohawks heaving tea chests from a moored East Indiaman into Boston harbour at night, lanterns and cheering crowds on the wharf. Event: \"The Boston Tea Party\" (1773). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-014",
+      "file": "art/cards/national-en-014.png",
+      "prompt": "Delegates signing the Constitution in Independence Hall, Washington presiding from a tall chair with a rising sun carved on its back, quills and parchment. Event: \"The US Constitution is signed\" (1787). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-015",
+      "file": "art/cards/national-en-015.png",
+      "prompt": "HMS Victory breaking the French line at Trafalgar, broadsides erupting at point-blank range, shattered masts and signal flags against the smoke. Event: \"The Battle of Trafalgar\" (1805). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-016",
+      "file": "art/cards/national-en-016.png",
+      "prompt": "The 18-year-old Victoria in a dressing gown receiving kneeling ministers at dawn at Kensington Palace with news of her accession. Event: \"Victoria becomes queen\" (1837). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-017",
+      "file": "art/cards/national-en-017.png",
+      "prompt": "A prospector kneeling in a Sierra river holding up a gleaming nugget from his pan, wagon trains and tent camps spreading along the valley behind. Event: \"The California Gold Rush begins\" (1848). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-018",
+      "file": "art/cards/national-en-018.png",
+      "prompt": "Abraham Lincoln at his cabinet table signing the Emancipation Proclamation, advisers around him, a map of the divided states on the wall. Event: \"Lincoln proclaims the slaves free\" (1863). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-019",
+      "file": "art/cards/national-en-019.png",
+      "prompt": "Fathers of Confederation gathered around a conference table with the British North America Act, the new Dominion's red ensign and maple branches displayed. Event: \"Canada becomes a nation\" (1867). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-020",
+      "file": "art/cards/national-en-020.png",
+      "prompt": "The inauguration of the Australian Commonwealth in a Sydney park pavilion, officials in morning dress, the new flag rising over a vast summer crowd. Event: \"Australia becomes a federation\" (1901). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-021",
+      "file": "art/cards/national-en-021.png",
+      "prompt": "Suffragists in white sashes celebrating outside a state capitol as the 19th Amendment is ratified, banners furled, a woman casting a ballot at centre. Event: \"American women win the vote\" (1920). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-022",
+      "file": "art/cards/national-en-022.png",
+      "prompt": "Spitfires climbing past barrage balloons to meet bomber formations over the white cliffs and a smoking London skyline with St Paul's dome standing firm. Event: \"The Battle of Britain\" (1940). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-023",
+      "file": "art/cards/national-en-023.png",
+      "prompt": "The coronation of Elizabeth II in Westminster Abbey, the young queen with orb and sceptre beneath the abbey's gothic vault, peers in crimson robes. Event: \"Elizabeth II is crowned\" (1953). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-024",
+      "file": "art/cards/national-en-024.png",
+      "prompt": "Martin Luther King Jr. speaking from the steps of the Lincoln Memorial to a sea of marchers stretching down the reflecting pool to the Washington Monument. Event: \"Martin Luther King's 'I Have a Dream'\" (1963). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-025",
+      "file": "art/cards/national-en-025.png",
+      "prompt": "A gaslit steam train emerging from a brick tunnel into a London underground station, Victorian passengers in top hats boarding wooden carriages. Event: \"The world's first underground railway opens\" (1863). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-001",
+      "file": "art/cards/science-001.png",
+      "prompt": "Han dynasty court official Cai Lun lifting a fresh sheet of paper from a bamboo screen mould over a vat of pulp, drying sheets hanging in a Chinese workshop. Event: \"Paper is invented in China\" (c. 105). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-002",
+      "file": "art/cards/science-002.png",
+      "prompt": "Johannes Gutenberg at his wooden screw printing press pulling a freshly printed page, trays of movable metal type and ink balls in a candlelit Mainz workshop. Event: \"Gutenberg invents the printing press\" (c. 1450). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-003",
+      "file": "art/cards/science-003.png",
+      "prompt": "Nicolaus Copernicus at his desk with compasses over a large heliocentric diagram, the Sun at the centre of circular planetary orbits, an open tower window to the stars. Event: \"Copernicus: the Earth orbits the Sun\" (1543). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-004",
+      "file": "art/cards/science-004.png",
+      "prompt": "Galileo Galilei on a Venetian rooftop at night peering through his long brass telescope at Jupiter, a notebook with sketches of four small moons beside him. Event: \"Galileo turns his telescope to the sky\" (1610). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-005",
+      "file": "art/cards/science-005.png",
+      "prompt": "Isaac Newton in his study with the thick Principia volume, an apple on the desk, diagrams of orbits and falling bodies pinned around him, a prism splitting light in the window. Event: \"Newton publishes his laws of gravity\" (1687). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-006",
+      "file": "art/cards/science-006.png",
+      "prompt": "Edward Jenner vaccinating a young boy's arm in a Georgian country surgery, a milkmaid waiting nearby, glass lancets on the table. Event: \"Jenner gives the first vaccination\" (1796). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-007",
+      "file": "art/cards/science-007.png",
+      "prompt": "Trevithick's pioneering steam locomotive hauling wagons of iron and waving workmen along a Welsh tramway, thick smoke from its tall chimney. Event: \"The first steam locomotive runs\" (1804). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-008",
+      "file": "art/cards/science-008.png",
+      "prompt": "Opening day of the Stockton and Darlington Railway: Locomotion No. 1 pulling crowded passenger wagons past cheering spectators and men on horseback. Event: \"The first public railway opens\" (1825). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-009",
+      "file": "art/cards/science-009.png",
+      "prompt": "Samuel Morse at a brass telegraph key in a panelled room sending the first long-distance message, paper tape spooling out, telegraph poles visible through the window. Event: \"Morse sends the first telegraph message\" (1844). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-010",
+      "file": "art/cards/science-010.png",
+      "prompt": "Charles Darwin in his study at Down House surrounded by specimens: finches, beetles, fossils and a branching tree-of-life sketch on his desk. Event: \"Darwin publishes On the Origin of Species\" (1859). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-011",
+      "file": "art/cards/science-011.png",
+      "prompt": "Alexander Graham Bell speaking into his early box telephone while an assistant listens at a receiver in the next room, wires strung between them. Event: \"Bell invents the telephone\" (1876). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-012",
+      "file": "art/cards/science-012.png",
+      "prompt": "Thomas Edison in his Menlo Park laboratory holding up a glowing carbon-filament bulb in the dark, awed assistants and chemical apparatus around him. Event: \"Edison's light bulb glows\" (1879). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-013",
+      "file": "art/cards/science-013.png",
+      "prompt": "Carl Benz driving his three-wheeled Patent-Motorwagen down a cobbled German street, startled pedestrians and a horse cart making way. Event: \"Benz builds the first automobile\" (1886). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-014",
+      "file": "art/cards/science-014.png",
+      "prompt": "Wilhelm Röntgen in a darkened Würzburg laboratory examining the glowing skeletal image of a hand on a fluorescent screen beside a cathode-ray tube. Event: \"Röntgen discovers X-rays\" (1895). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-015",
+      "file": "art/cards/science-015.png",
+      "prompt": "Guglielmo Marconi on a windswept Newfoundland clifftop listening at his receiver, a kite hauling the antenna wire into storm clouds over the Atlantic. Event: \"Marconi sends radio across the Atlantic\" (1901). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-016",
+      "file": "art/cards/science-016.png",
+      "prompt": "The Wright Flyer lifting off the rail at Kitty Hawk, Orville prone at the controls, Wilbur running alongside on the windy dune, ground falling away. Event: \"The Wright brothers fly\" (1903). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-017",
+      "file": "art/cards/science-017.png",
+      "prompt": "Young Albert Einstein at his Bern patent-office desk, papers of equations spread before him, a clock tower visible through the window, light rays sketched on the page. Event: \"Einstein publishes relativity\" (1905). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-018",
+      "file": "art/cards/science-018.png",
+      "prompt": "Shiny black Ford Model T cars rolling off an early assembly line, workers fitting wheels in a vast factory hall with overhead belts. Event: \"The Ford Model T puts the world on wheels\" (1908). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-019",
+      "file": "art/cards/science-019.png",
+      "prompt": "John Logie Baird demonstrating his mechanical televisor in a cluttered London attic, a small flickering face on the tiny screen, amazed gentlemen leaning in. Event: \"The first television is demonstrated\" (1926). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-020",
+      "file": "art/cards/science-020.png",
+      "prompt": "Alexander Fleming in his St Mary's laboratory holding a petri dish where a mould colony clears a ring through bacteria, shelves of culture plates behind. Event: \"Fleming discovers penicillin\" (1928). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-021",
+      "file": "art/cards/science-021.png",
+      "prompt": "Otto Hahn's Berlin laboratory bench with its maze of counters, wires and paraffin blocks, a chalkboard sketch showing a uranium nucleus splitting in two. Event: \"Nuclear fission is discovered\" (1938). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-022",
+      "file": "art/cards/science-022.png",
+      "prompt": "The room-filling ENIAC computer with walls of vacuum tubes, blinking lights and patch cables, two operators in 1940s dress re-plugging a program board. Event: \"ENIAC, the first big computer, is unveiled\" (1946). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-023",
+      "file": "art/cards/science-023.png",
+      "prompt": "Bell Labs scientists huddled over the first point-contact transistor, a tiny germanium slab with gold contacts under a magnifier, oscilloscope trace glowing. Event: \"The transistor is invented\" (1947). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-024",
+      "file": "art/cards/science-024.png",
+      "prompt": "Watson and Crick beside their tall brass-and-wire double-helix model in a Cambridge lab, X-ray diffraction photograph pinned on the board. Event: \"The DNA double helix is revealed\" (1953). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-025",
+      "file": "art/cards/science-025.png",
+      "prompt": "The polished sphere of Sputnik 1 with its four trailing antennas orbiting above the curve of Earth at dawn, a rocket stage tumbling away. Event: \"Sputnik — the first satellite\" (1957). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-026",
+      "file": "art/cards/science-026.png",
+      "prompt": "Yuri Gagarin in his orange pressure suit and white helmet marked CCCP smiling inside the cramped Vostok capsule, Earth's blue horizon through the porthole. Event: \"Gagarin — the first human in space\" (1961). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-027",
+      "file": "art/cards/science-027.png",
+      "prompt": "An Apollo astronaut in a white spacesuit saluting the flag beside the lunar module Eagle on the grey moonscape, Earth small in the black sky, bootprints in the dust. Event: \"Humans land on the Moon\" (1969). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-028",
+      "file": "art/cards/science-028.png",
+      "prompt": "An engineer's gloved hand holding the tiny Intel 4004 chip with tweezers over a magnified die photograph, clean-room equipment behind. Event: \"The first microprocessor\" (1971). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-029",
+      "file": "art/cards/science-029.png",
+      "prompt": "Martin Cooper on a 1970s New York sidewalk holding the brick-sized Motorola DynaTAC prototype to his ear, bemused pedestrians and yellow cabs passing. Event: \"The first mobile phone call\" (1973). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-030",
+      "file": "art/cards/science-030.png",
+      "prompt": "The original IBM PC with its boxy beige monitor, two floppy drives and clacky keyboard on an office desk, a proud salesman demonstrating to onlookers. Event: \"IBM launches the personal computer\" (1981). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-031",
+      "file": "art/cards/science-031.png",
+      "prompt": "Tim Berners-Lee at a NeXT workstation at CERN, a hand-drawn diagram of linked documents and globes pinned beside the screen, cables running to a corridor of computers. Event: \"The World Wide Web is invented\" (1989). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-032",
+      "file": "art/cards/science-032.png",
+      "prompt": "Dolly the cloned sheep standing in straw at the Roslin Institute, scientists in lab coats kneeling beside her, microscopes and petri dishes in the foreground. Event: \"Dolly the sheep is cloned\" (1996). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-033",
+      "file": "art/cards/science-033.png",
+      "prompt": "Scientists celebrating before a wall-sized printout of DNA sequence letters and a glowing double-helix visualisation, champagne in a genomics lab. Event: \"The human genome is mapped\" (2003). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-034",
+      "file": "art/cards/science-034.png",
+      "prompt": "A keynote stage in darkness with a presenter holding up a small glowing touchscreen phone, its grid of colourful icons projected huge on the screen behind. Event: \"The first iPhone is unveiled\" (2007). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-035",
+      "file": "art/cards/science-035.png",
+      "prompt": "Physicists cheering in the CERN control room before screens showing a particle-collision event display of spraying tracks in the giant detector. Event: \"The Higgs boson is discovered\" (2012). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-001",
+      "file": "art/cards/world-001.png",
+      "prompt": "Construction of the Great Pyramid at Giza: workers hauling huge limestone blocks up an earthen ramp, the part-finished stepped pyramid rising against a desert sky. Event: \"The Great Pyramid of Giza is built\" (c. 2560 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-002",
+      "file": "art/cards/world-002.png",
+      "prompt": "Babylonian stone stele of Hammurabi: the tall black basalt slab with the king standing before the seated sun god at its top, scribes carving cuneiform below. Event: \"The Code of Hammurabi is carved in stone\" (c. 1754 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-003",
+      "file": "art/cards/world-003.png",
+      "prompt": "Ancient Greek runners sprinting naked on a dusty stadium track at Olympia, marble temple columns and olive trees behind, judges with olive wreaths. Event: \"The first Olympic Games are held\" (776 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-004",
+      "file": "art/cards/world-004.png",
+      "prompt": "Greek hoplites in bronze helmets and round shields charging in phalanx across the plain of Marathon against Persian archers, the sea behind. Event: \"The Battle of Marathon\" (490 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-005",
+      "file": "art/cards/world-005.png",
+      "prompt": "Alexander the Great on his deathbed in a Babylonian palace, grieving Macedonian generals around him, his plumed helmet and sword resting at the bedside. Event: \"Alexander the Great dies\" (323 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-006",
+      "file": "art/cards/world-006.png",
+      "prompt": "Qin dynasty laborers building the Great Wall along a mountain ridge, watchtowers under construction, overseers with banners, endless wall vanishing into the hills. Event: \"Building of the Great Wall of China begins\" (c. 221 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-007",
+      "file": "art/cards/world-007.png",
+      "prompt": "The assassination of Julius Caesar in the Roman senate: toga-clad senators with daggers surrounding Caesar at the foot of Pompey's statue. Event: \"Julius Caesar is assassinated in Rome\" (44 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-008",
+      "file": "art/cards/world-008.png",
+      "prompt": "Mount Vesuvius erupting over Pompeii: towering ash column, fleeing Romans in the streets, roof tiles and ash raining over the city, the bay behind. Event: \"Mount Vesuvius buries Pompeii\" (79). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-009",
+      "file": "art/cards/world-009.png",
+      "prompt": "The last Roman emperor Romulus Augustulus surrendering his laurel crown to the Germanic chieftain Odoacer before a crumbling Roman basilica. Event: \"The Western Roman Empire falls\" (476). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-010",
+      "file": "art/cards/world-010.png",
+      "prompt": "A camel caravan travelling by night through the Arabian desert from Mecca toward the oasis town of Medina, palm trees and low mud-brick houses ahead, no faces shown of the Prophet. Event: \"Muhammad's migration to Medina (Hijra)\" (622). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-011",
+      "file": "art/cards/world-011.png",
+      "prompt": "Charlemagne kneeling in Old St. Peter's Basilica in Rome as the pope places the imperial crown on his head, Frankish nobles and candlelight around. Event: \"Charlemagne is crowned emperor\" (800). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-012",
+      "file": "art/cards/world-012.png",
+      "prompt": "Norman knights on horseback with kite shields charging uphill at the Saxon shield wall at Hastings, arrows in the air, in the spirit of the Bayeux tapestry but realistic. Event: \"The Battle of Hastings\" (1066). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-013",
+      "file": "art/cards/world-013.png",
+      "prompt": "First Crusade knights with crosses on their surcoats scaling siege towers against the high stone walls of Jerusalem, the domed skyline of the city behind. Event: \"Crusaders capture Jerusalem\" (1099). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-014",
+      "file": "art/cards/world-014.png",
+      "prompt": "King John of England sealing the Magna Carta parchment at Runnymede meadow, armoured barons standing over him, tents and banners by the Thames. Event: \"The Magna Carta is sealed\" (1215). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-015",
+      "file": "art/cards/world-015.png",
+      "prompt": "Young Marco Polo leaving Venice with a merchant caravan, gondolas and Venetian palaces behind, camels loaded for the Silk Road ahead. Event: \"Marco Polo sets out for China\" (1271). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-016",
+      "file": "art/cards/world-016.png",
+      "prompt": "A medieval harbour town with a Genoese trading ship at the quay, townsfolk shrinking back, a plague doctor figure and shuttered houses, ominous rats by the mooring ropes. Event: \"The Black Death reaches Europe\" (1347). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-017",
+      "file": "art/cards/world-017.png",
+      "prompt": "Ottoman cannons and janissaries storming the massive triple land walls of Constantinople, the dome of Hagia Sophia visible inside the burning city. Event: \"The Fall of Constantinople\" (1453). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-018",
+      "file": "art/cards/world-018.png",
+      "prompt": "Christopher Columbus stepping ashore from a rowboat onto a Caribbean beach, planting the Castilian banner, the carrack Santa María anchored offshore. Event: \"Columbus reaches the Americas\" (1492). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-019",
+      "file": "art/cards/world-019.png",
+      "prompt": "Martin Luther in a monk's habit nailing a large parchment of theses to the wooden door of the Castle Church in Wittenberg, onlookers gathering in the snow. Event: \"Luther posts his 95 Theses\" (1517). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-020",
+      "file": "art/cards/world-020.png",
+      "prompt": "The battered carrack Victoria limping into a Spanish harbour with torn sails, exhausted crew on deck, crowds on the quay greeting the first ship to sail around the world. Event: \"First circumnavigation of the globe\" (1522). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-021",
+      "file": "art/cards/world-021.png",
+      "prompt": "English fireships drifting at night into the anchored crescent of Spanish galleons off Calais, sails aflame, cannon smoke over a rough sea. Event: \"The Spanish Armada is defeated\" (1588). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-022",
+      "file": "art/cards/world-022.png",
+      "prompt": "The Defenestration of Prague: imperial governors being thrown from a high window of Prague Castle by angry Protestant noblemen, the city roofs far below. Event: \"The Thirty Years' War begins\" (1618). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-023",
+      "file": "art/cards/world-023.png",
+      "prompt": "The gleaming white marble Taj Mahal with its dome and four minarets newly finished, scaffolding coming down, Mughal courtiers admiring it across the reflecting pool. Event: \"The Taj Mahal is completed\" (c. 1648). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-024",
+      "file": "art/cards/world-024.png",
+      "prompt": "London burning at night seen from the Thames: timber-framed houses ablaze along the riverbank, old St Paul's silhouetted in flames, boats fleeing on the water. Event: \"The Great Fire of London\" (1666). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-025",
+      "file": "art/cards/world-025.png",
+      "prompt": "The American founding fathers gathered around a desk in Independence Hall, Philadelphia, signing the Declaration of Independence, quill pens and colonial dress. Event: \"The Declaration of Independence is signed\" (1776). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-026",
+      "file": "art/cards/world-026.png",
+      "prompt": "Parisian revolutionaries with pikes and muskets storming the towering stone fortress of the Bastille, smoke over the drawbridge, tricolour cockades in the crowd. Event: \"The Storming of the Bastille\" (1789). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-027",
+      "file": "art/cards/world-027.png",
+      "prompt": "The Battle of Waterloo: British infantry squares standing against charging French cuirassiers in a muddy field, Napoleon on horseback watching from a ridge in his grey coat and bicorne hat. Event: \"Napoleon is defeated at Waterloo\" (1815). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-028",
+      "file": "art/cards/world-028.png",
+      "prompt": "Freed people on a Caribbean plantation celebrating emancipation at dawn, broken shackles on the ground, a proclamation being read aloud under palm trees. Event: \"Slavery is abolished in the British Empire\" (1833). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-029",
+      "file": "art/cards/world-029.png",
+      "prompt": "Confederate shore batteries bombarding Fort Sumter at dawn, shell bursts over the island fort in Charleston harbour, onlookers on the rooftops. Event: \"The American Civil War begins\" (1861). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-030",
+      "file": "art/cards/world-030.png",
+      "prompt": "A procession of steamships and yachts sailing through the newly opened Suez Canal between desert banks, flags and dignitaries, Egyptian crowds along the shore. Event: \"The Suez Canal opens\" (1869). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-031",
+      "file": "art/cards/world-031.png",
+      "prompt": "The newly completed Eiffel Tower soaring over the 1889 Paris World's Fair, iron lattice gleaming, hot-air balloon and exposition pavilions below. Event: \"The Eiffel Tower is completed\" (1889). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-032",
+      "file": "art/cards/world-032.png",
+      "prompt": "Runners crossing the finish line in the restored marble Panathenaic Stadium in Athens, 1896, crowds in bowler hats and straw boaters filling the white stands. Event: \"The first modern Olympic Games\" (1896). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-033",
+      "file": "art/cards/world-033.png",
+      "prompt": "The ocean liner Titanic at night, bow down among icebergs, lifeboats rowing away on a calm black sea, distress rockets above the four funnels. Event: \"The Titanic sinks\" (1912). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-034",
+      "file": "art/cards/world-034.png",
+      "prompt": "August 1914 mobilisation: soldiers with rifles and flowers in their tunics boarding troop trains, families waving on a crowded European station platform, newspapers with war headlines held aloft but unreadable. Event: \"The First World War breaks out\" (1914). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-035",
+      "file": "art/cards/world-035.png",
+      "prompt": "Revolutionary sailors and workers with red banners storming the Winter Palace in Petrograd through snow, the armoured cruiser Aurora on the river behind. Event: \"The Russian Revolution\" (1917). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-036",
+      "file": "art/cards/world-036.png",
+      "prompt": "Armistice day 1918: soldiers climbing from the trenches cheering, helmets raised on rifles, silence falling over a cratered no-man's-land at the eleventh hour. Event: \"The First World War ends\" (1918). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-037",
+      "file": "art/cards/world-037.png",
+      "prompt": "Diplomats in formal dress signing the peace treaty in the Hall of Mirrors at Versailles, gilded mirrors and chandeliers, crowds of delegates craning to watch. Event: \"The Treaty of Versailles is signed\" (1919). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-038",
+      "file": "art/cards/world-038.png",
+      "prompt": "Panicked crowds in overcoats and hats massing outside the New York Stock Exchange on Wall Street, ticker tape littering the street, despairing brokers on the steps. Event: \"The Wall Street Crash\" (1929). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-039",
+      "file": "art/cards/world-039.png",
+      "prompt": "September 1939: German tanks and motorised infantry crossing a striped Polish border barrier at dawn, dive bombers overhead, a burning village in the distance. Event: \"The Second World War breaks out\" (1939). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-040",
+      "file": "art/cards/world-040.png",
+      "prompt": "Allied soldiers wading from landing craft onto Omaha Beach under fire, barrage balloons and a vast invasion fleet behind them, cliffs ahead. Event: \"D-Day: the Normandy landings\" (1944). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-041",
+      "file": "art/cards/world-041.png",
+      "prompt": "VE Day celebration: jubilant crowds, sailors and nurses dancing in a confetti-filled European city square, newspapers thrown in the air, flags of the Allies. Event: \"The Second World War ends in Europe\" (1945). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-042",
+      "file": "art/cards/world-042.png",
+      "prompt": "Delegates of many nations signing the UN Charter on a long table in San Francisco, rows of national flags behind them, 1945 formal dress. Event: \"The United Nations is founded\" (1945). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-043",
+      "file": "art/cards/world-043.png",
+      "prompt": "The Indian tricolour being hoisted over the Red Fort in Delhi at midnight, vast jubilant crowds with lanterns, Gandhi's spinning wheel motif on banners. Event: \"India gains independence\" (1947). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-044",
+      "file": "art/cards/world-044.png",
+      "prompt": "East German workers stacking concrete blocks and stringing barbed wire across a Berlin street overnight, border guards watching, divided families waving across the barrier, Brandenburg Gate in the distance. Event: \"The Berlin Wall is built\" (1961). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-045",
+      "file": "art/cards/world-045.png",
+      "prompt": "A US Navy destroyer shadowing a Soviet freighter carrying tarpaulin-covered missiles on deck, reconnaissance plane low overhead, tense Caribbean sea. Event: \"The Cuban Missile Crisis\" (1962). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-046",
+      "file": "art/cards/world-046.png",
+      "prompt": "Crowds standing and dancing on top of the graffiti-covered Berlin Wall at the Brandenburg Gate at night, people swinging hammers at the concrete, fireworks and embraces. Event: \"The Berlin Wall falls\" (1989). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-047",
+      "file": "art/cards/world-047.png",
+      "prompt": "The red Soviet flag being lowered from the Kremlin flagpole at dusk for the last time, the Russian tricolour ready to rise, snow over Red Square. Event: \"The Soviet Union is dissolved\" (1991). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-048",
+      "file": "art/cards/world-048.png",
+      "prompt": "Nelson Mandela taking the presidential oath at his inauguration, raised hand, vast cheering multiracial crowd and the new South African flag. Event: \"Mandela becomes president of South Africa\" (1994). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-049",
+      "file": "art/cards/world-049.png",
+      "prompt": "The Manhattan skyline on a clear September morning with the twin towers of the World Trade Center streaming smoke, firefighters and emergency vehicles converging on the streets below. Event: \"The September 11 attacks\" (2001). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-050",
+      "file": "art/cards/world-050.png",
+      "prompt": "Mahatma Gandhi with his walking staff leading a long line of followers along a dusty Indian coastal road toward the sea to gather salt. Event: \"Gandhi leads the Salt March\" (1930). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "bunny-spritesheet",
+      "file": "art/bunny/bunny-spritesheet.png",
+      "prompt": "A friendly cartoon rabbit mascot sprite sheet with 6 poses in one row: side idle, front idle, waving (tutorial speaker pose), thinking with paw at chin, celebratory jump with confetti, gentle hop. Warm sepia-and-watercolour children's-book style matching the kids card pool, consistent character across all poses, transparent background",
+      "kind": "2d",
+      "type": "sheet",
+      "size": "1536x1024",
+      "background": "transparent"
+    },
+    {
+      "id": "board-parchment",
+      "file": "art/ui/board-parchment.png",
+      "prompt": "A subtle aged parchment paper texture for a game board background, warm cream with faint fibres and gentle vignette, no drawings, no text, tileable feel",
+      "kind": "2d",
+      "type": "texture",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "settled-laurel",
+      "file": "art/ui/settled-laurel.png",
+      "prompt": "A small delicate hand-drawn laurel corner ornament in sepia ink, single elegant sprig suitable as a subtle corner marker on a card, transparent background",
+      "kind": "2d",
+      "type": "icon",
+      "size": "1024x1024",
+      "background": "transparent"
+    },
+    {
+      "id": "menu-card-campaign",
+      "file": "art/ui/menu-campaign.png",
+      "prompt": "An open antique leather-bound atlas with a winding dotted route across an old map, sepia engraving style, single focal subject, no text",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "menu-card-daily",
+      "file": "art/ui/menu-daily.png",
+      "prompt": "An antique desk calendar page-a-day stand beside a pocket watch, sepia engraving style, single focal subject, no text or numerals",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "menu-card-freeplay",
+      "file": "art/ui/menu-freeplay.png",
+      "prompt": "A wooden sliding-tile puzzle box with loose engraved picture tiles scattered beside it on a desk, sepia engraving style, no text",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "app-icon-master",
+      "file": "art/icons/icon-master.png",
+      "prompt": "App icon: a square sliding-puzzle tile drawn in warm sepia engraving style showing a tiny hourglass, one corner tile slid aside revealing a friendly rabbit ear peeking out, parchment background, bold and readable at small sizes, no text",
+      "kind": "2d",
+      "type": "icon",
+      "size": "1024x1024",
+      "background": "opaque"
+    }
+  ]
+}

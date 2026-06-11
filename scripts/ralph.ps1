@@ -30,12 +30,12 @@ $projectDir = Split-Path -Parent $PSScriptRoot
 Set-Location $projectDir
 
 if (-not (Test-Path 'verification.md')) {
-    Write-Host "verification.md not found. Run /init-project first." -ForegroundColor Red
+    Write-Host "verification.md not found. Create them from templates/ first (see README)." -ForegroundColor Red
     exit 1
 }
 
 if (-not (Test-Path 'tasks.md')) {
-    Write-Host "tasks.md not found. Run /init-project first." -ForegroundColor Red
+    Write-Host "tasks.md not found. Create them from templates/ first (see README)." -ForegroundColor Red
     exit 1
 }
 

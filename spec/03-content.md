@@ -1,0 +1,77 @@
+# Spec 03 — Event catalog (normative)
+
+The catalog is the game's single source of historical truth. It lives in `data/events/*.json`,
+one file per category, merged at build time. **Game code never hardcodes events.**
+
+## Files & pool sizes (v1 targets)
+| File | Category id | Cards | Used by |
+|---|---|---|---|
+| `data/events/world.json` | `world` | 50 | Standard, all locales |
+| `data/events/science.json` | `science` | 35 | Standard, all locales |
+| `data/events/art.json` | `art` | 25 | Standard, all locales |
+| `data/events/national-da.json` | `national-da` | 25 | Standard, da-DK only |
+| `data/events/national-de.json` | `national-de` | 25 | Standard, de-DE only |
+| `data/events/national-en.json` | `national-en` | 25 | Standard, en-US only |
+| `data/events/kids.json` | `kids` | 35 | Kids theme only |
+
+The locale's "national" pool is selected at runtime from the active locale. Standard-theme
+mixed chapters (9–10) use world + science + art + the active locale's national pool.
+The Kids pool is **never** shown in Standard, and vice versa.
+
+## Event schema (every entry, all fields required unless marked optional)
+```json
+{
+  "id": "world-001",
+  "category": "world",
+  "year": -2560,
+  "precision": "circa",
+  "title": {
+    "da": "Den store pyramide i Giza bygges",
+    "en": "The Great Pyramid of Giza is built",
+    "de": "Die Große Pyramide von Gizeh wird erbaut"
+  },
+  "scene": "Construction of the Great Pyramid at Giza: workers hauling limestone blocks up a ramp, the part-finished pyramid against a desert sky",
+  "tags": ["ancient", "construction"],
+  "sub": null
+}
+```
+- `id` — `<category>-NNN`, stable forever, doubles as the image filename
+  (`art/cards/<id>.png`).
+- `year` — integer; **negative = BC** (no year 0). For deep time (kids pool) use the
+  astronomically large negative year with `precision: "mya"` and the engine formats it
+  ("ca. 66 mio. år siden" / "c. 66 million years ago" / "vor ca. 66 Mio. Jahren").
+- `precision` — `"exact" | "circa" | "decade" | "century" | "mya"`. Controls year display
+  formatting only; ordering always uses `year`.
+- `title` — localised display title, ≤ 55 chars per locale (must fit the tile overlay at 6×6).
+  Sentence case, present tense ("Berlinmuren falder").
+- `scene` — English-only image-generation content prompt (style comes from `art/style.md`).
+  Describes a concrete, visually recognisable moment. No style words, no text instructions.
+- `tags` — lowercase content tags; must include `"war"`, `"disaster"`, or `"death"` when
+  applicable (reserved for future content filters; no filter ships in v1).
+- `sub` — kids pool only: `"deep-time" | "ancient" | "exploration" | "machines" | "modern"`,
+  used for kids chapter flavour. `null` elsewhere.
+
+## Year display rules (engine)
+- BC years: `"44 f.Kr."` (da), `"44 BC"` (en), `"44 v. Chr."` (de).
+- `circa`: prefix `"ca. "` (da/de), `"c. "` (en).
+- `century`: render as century ("1100-tallet" / "12th century" / "12. Jahrhundert").
+- `mya`: millions-of-years phrasing as above.
+
+## Sampling rules (generator contract)
+1. Sample `n²−1` events from the level's pool, seeded, **strictly distinct years** — if two
+   candidates share a year, drop the later-drawn one and resample.
+2. Respect the temporal-proximity tier from `spec/02-progression.md` with stepwise relaxation.
+3. A card may appear in many levels (pools are sampled with replacement across levels, never
+   within a level).
+4. Within one level, prefer not to repeat a card used in the previous 2 levels of the same
+   session (soft constraint).
+
+## Quality bar for catalog content
+- Events must be **major, verifiable, and datable** — schoolbook-level facts, not trivia.
+- Avoid events whose dating is seriously contested; when only approximate, say so via
+  `precision`, never invent false exactness.
+- The catalog shipped in this repo was authored with care, but **every entry must still be
+  fact-checked by the Codex reviewer during asset generation** — see `spec/06-assets.md`.
+  Corrections go through `docs/factcheck-report.md`, then the catalog is amended by task.
+- Kids pool: no graphic violence, war horror, or death-centric framing; events chosen for
+  visual recognisability and large temporal gaps.

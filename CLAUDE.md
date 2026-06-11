@@ -1,27 +1,70 @@
-# CLAUDE.md — claude-automation-template (uninitialized)
+# CLAUDE.md — operating contract (Bunny's History Quest)
 
-This file is a stub. The project hasn't been initialized yet.
+PROJECT: **Bunny's History Quest** — a sliding-tile puzzle game (n-puzzle family: 8/15/24/35-puzzle)
+where the tiles are illustrated historical-event cards that must be arranged in chronological order.
+Single-file vanilla HTML/JS (same stack and conventions as sibling repos `bunnys-word-quest` and
+`bunnys-math-quest`). Two play themes: **Standard** (all ages, HistoryLine-style sepia sketches) and
+**Kids** (separate kid-friendly card pool). Localised to da-DK, en-US, de-DE with a locale-specific
+"national history" category. Campaign of ~100 levels in themed chapters scaling 3×3 → 6×6, plus
+Daily puzzle and Free play modes.
 
-## First-run protocol
+## Source of truth
+The specification in `spec/` (start at `spec/00-overview.md`) is normative. **If code and spec
+disagree, the spec wins.** The event catalog in `data/events/*.json` is normative game content —
+do not invent events; extend only via the catalog (years must be fact-checked, see
+`spec/06-assets.md`). An explicit `[OPEN]` marker is a deliberate user call — surface those.
+For ordinary spec silence or an apparent contradiction you hit mid-build, follow the
+**Clarification & escalation policy** below (decide provisionally first — don't halt by default).
 
-If `.claude/state/initialized.json` does **not** exist:
+## Working mode (autonomous, local-only)
+State lives in **files and git**, not in context. Each Ralph iteration starts fresh.
+- `plan.md` — phases & build order.
+- `tasks.md` — the work queue: pick the first `- [ ]`, complete it, move it to `## Done`
+  (apply the idempotency rule). IDs `T-NNN`, never reused.
+- `verification.md` — acceptance criteria; when all green, the file's last non-empty
+  line is the literal `DONE` (the Ralph exit signal).
 
-1. Read `BOOTSTRAP.md`.
-2. Tell the user to run `/init-project`.
-3. Do not perform any other work until initialized.
+Commands: `/ship <task>` (implement → self-verify green → **Codex review on the
+codebase** → **local commit** on PASS), `/deploy <bump>` (build → runnable
+`deploy/<version>/`), `/verify`, `/status`, `/ralph`, `/plan`.
 
-If `.claude/state/initialized.json` **does** exist: this file should already have been replaced by the project-specific `CLAUDE.md` rendered from `templates/CLAUDE.md.template`. If you see this stub *and* the state file exists, something went wrong during init — stop and ask the user.
+## Non-negotiable invariants (forbidden patterns — STOP and ASK if blocked)
+- **Local only.** Never add a git remote, never `git push` (the hook blocks it). Commit
+  locally; rollback via `git revert`.
+- **Stay in the repo.** No writes outside the project root; no reads/writes of secrets
+  (`.env`, keys); no pipe-to-shell, no `sudo`, no destructive `rm`/reset. (Hooks enforce
+  this and fail-closed.)
+- **Never commit red.** Tests + lint/build must be green before review, and
+  review must return `VERDICT: PASS`, before any commit.
+- **Up to 5 fix+re-review cycles** per task; decide trivial/aesthetic calls yourself (log to `docs/decisions.md`), defer non-critical dead-ends to `docs/backlog.md` and continue, and follow the **Clarification & escalation policy** below — prefer a logged provisional decision over halting.
+- **Determinism.** All level generation is seeded (campaign: level number + salt; daily: date;
+  free play: user seed). Same seed ⇒ same board, always. Generator code must be DOM-free and
+  unit-testable in Node.
+- **Solvability.** Every generated board MUST be a solvable n-puzzle permutation (shuffle by
+  random walk from the solved state, or enforce the parity invariant). An unsolvable board is a
+  release-blocking bug; unit tests must assert solvability across seeds.
+- **Catalog integrity.** Event years/titles come only from `data/events/*.json`. Never hardcode
+  events in game code. The catalog schema is defined in `spec/03-content.md`.
+- **No baked-in text in card images.** All card text (title, year) is rendered by the game as an
+  HTML overlay from the localized catalog. Images are pure illustration.
+- **Kids theme isolation.** The Kids theme draws ONLY from the `kids` category pool. Standard
+  theme never shows kids-pool cards.
 
-## Global harness assumption
+## Clarification & escalation policy (provisional-decision-first)
+When the spec is silent, or two passages appear to conflict, **do not halt by default**:
+1. **Decide it yourself when you responsibly can.** If you can state a defensible, spec-consistent
+   default — including a clear recommendation between options — TAKE IT. Record it in
+   `docs/decisions.md` tagged `[PROVISIONAL]`/`[REVISIT]` (the choice, the rationale, the rejected
+   alternative, how to reverse it) and **continue**. Most "spec is unclear" moments are this.
+2. **Escalate** (`## NEEDS-HUMAN: …` in `docs/escalations.md`, which halts the loop) **only when
+   BOTH:** (a) you genuinely cannot choose responsibly — the options diverge in *user-facing product
+   direction or values*, the user's call, not a code detail; **AND** (b) the choice is hard to
+   reverse / high blast-radius, or it blocks all remaining work.
+3. **An upcoming freeze or ordering dependency is NOT, by itself, a reason to halt.** Make the
+   provisional call now, proceed, and tag it `[REVISIT]`; reversing a freshly-frozen artifact early
+   is cheap. Escalate only if un-freezing later would be genuinely expensive.
+Explicit `[OPEN]` spec markers are the exception — those are deliberate user calls; surface them.
+When in doubt, prefer a logged provisional decision over a human halt.
 
-This template assumes a global `~/.claude/` is set up with:
-
-- Hooks: `pre_tool_bash.sh`, `pre_tool_write.sh`, `_lib.sh`
-- Slash commands: `/format`, `/lint`, `/test`, `/status`, `/explain`
-- Skills: `generate-adr` and personal skills
-
-Do **not** redefine these at the project scope. The `.claude/settings.json` here only adds project-relevant deny/ask rules.
-
-## Why this file is so short
-
-The whole point of this template is to defer all project-specific context to the interview. Until you know runtime, scope, and constraints, there's nothing useful to put in `CLAUDE.md` — and bloating it pre-interview just trains bad reflexes.
+## Conventions
+- Code, identifiers,

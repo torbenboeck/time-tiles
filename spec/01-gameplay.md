@@ -1,0 +1,63 @@
+# Spec 01 — Gameplay (normative)
+
+## Board
+- Square grid `n×n`, `n ∈ {3,4,5,6}`. `n²−1` tiles + exactly one empty cell.
+- Each tile is one **event card**: illustration (PNG from `art/cards/`) + HTML text overlay with
+  the localised event title. The **year is hidden** on the tile except where
+  `spec/02-progression.md` says otherwise (tutorial levels, peek assist, reveal on win).
+- **Solved state:** events in strictly ascending chronological order in reading order
+  (left→right, top→bottom), empty cell at bottom-right.
+- A level's card set always has **strictly distinct years** (generator constraint, see
+  `spec/03-content.md` §Sampling) so the solved order is unambiguous.
+
+## Controls
+- **Tap/click** a tile orthogonally adjacent to the empty cell → it slides into the empty cell.
+- **Row/column slide (QoL):** tapping a tile in the same row/column as the empty cell with no
+  gap between slides all tiles between it and the empty cell one step (counts as that many moves).
+- **Keyboard:** arrow keys / WASD move the tile that would slide *into* the empty cell from that
+  direction. Standard n-puzzle convention; document in help.
+- No drag requirement; everything works with single taps (mobile-first, like math quest).
+
+## Shuffling & solvability (hard invariants)
+- Boards are produced by a **seeded random walk** of `S` single-tile moves backwards from the
+  solved state (never undoing the immediately previous move). This guarantees solvability by
+  construction. `S` is a difficulty knob (`spec/02-progression.md`).
+- Additionally implement the **parity check** (`isSolvable(permutation, blankRow)`) and unit-test
+  that every generated board passes it, across ≥1000 seeds per grid size.
+- The shuffle must not terminate within 0 moves of solved; reject and re-walk if the resulting
+  state is < `S/2` moves from solved by linear-conflict-augmented Manhattan estimate.
+
+## Placement feedback
+- A tile sitting in its **correct final cell** shows a subtle "settled" marker (e.g. a faint
+  sepia corner laurel + slightly warmer card tone). This is what makes hidden-year play solvable
+  with reasoning: the player gets positional confirmation as they work.
+- Feedback is **always on** in v1 (both themes). A `feedback: off` knob may exist in code for
+  future hard modes but is not surfaced in UI. `[PROVISIONAL — log if changed]`
+- The marker must be subtle enough not to ruin the sketch aesthetic; never a green checkmark.
+
+## Assists
+- **Peek:** a button reveals all years on the tiles for 3 seconds. Campaign allowance per level
+  is a difficulty knob (typically 3 → 1 → 0 uses); Kids theme: unlimited peeks. Using a peek
+  reduces the star score (below).
+- **Timeline strip (Kids + tutorial only):** an optional strip under the board showing the
+  level's events as a left-to-right mini-timeline with years, helping younger players map
+  "earlier → left/top".
+
+## Scoring & stars
+- **Par** = the shuffle walk length `S` (known by construction). Stars per level:
+  - ★★★ — solved with moves ≤ 1.6×S and 0 peeks used.
+  - ★★ — moves ≤ 2.5×S, peeks ≤ allowance.
+  - ★ — solved at all.
+  Constants are tunable; keep them in one config object with these defaults.
+- No timer pressure in v1 (timer display optional, never failing). Move counter always visible.
+
+## Win sequence
+1. Last tile slides in → brief settle animation.
+2. **Year reveal:** all cards flip their year overlay visible, then the board animates into a
+   horizontal **timeline recap** (cards in order with years) — the educational payoff moment.
+3. Stars, move count, bunny celebration (per theme, `spec/05-ui-theming.md`), next-level CTA.
+
+## Persistence
+- `localStorage`: campaign progress (per theme!), stars, settings (locale, theme, sound,
+  reduced motion), daily-puzzle completion log. Keys namespaced `bhq.*`. Standard and Kids
+  campaign progress are tracked independently.

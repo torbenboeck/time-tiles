@@ -1,0 +1,72 @@
+# Dictionary — de-DE
+
+Starter dict. The Ralph loop extends this as UI lands; keys must stay in sync across all three
+dict files (a unit test enforces identical key sets).
+
+## Meta
+
+| Key | Value |
+|---|---|
+| locale | de-DE |
+| nativeName | Deutsch |
+
+## UI Strings
+
+| Key | Value |
+|---|---|
+| app.title | Bunny's History Quest |
+| menu.campaign | Kampagne |
+| menu.daily | Tagesrätsel |
+| menu.freeplay | Freies Spiel |
+| menu.settings | Einstellungen |
+| theme.standard | Standard |
+| theme.kids | Kinder |
+| settings.language | Sprache |
+| settings.sound | Ton |
+| settings.reducedMotion | Reduzierte Bewegung |
+| settings.reset | Fortschritt zurücksetzen |
+| settings.reset.confirm | Bist du sicher? Der gesamte Fortschritt wird gelöscht. |
+| game.moves | Züge |
+| game.peek | Jahre zeigen |
+| game.peeksLeft | {n} übrig |
+| game.pause | Pause |
+| win.title | Gut gemacht! |
+| win.next | Nächstes Level |
+| win.timeline | Die Zeitleiste |
+| tutorial.1.title | Willkommen! |
+| tutorial.1.body | Schiebe die Karten so, dass die Geschichte in der richtigen Reihenfolge steht: das Älteste zuerst, von links nach rechts, von oben nach unten. |
+| tutorial.2.title | So wird gespielt |
+| tutorial.2.body | Tippe auf eine Karte neben dem leeren Feld, um sie zu verschieben. Richtig platzierte Karten erhalten ein kleines Lorbeerzeichen. |
+| tutorial.3.title | Bald ohne Jahreszahlen! |
+| tutorial.3.body | Die ersten 3 Level zeigen die Jahreszahlen. Ab dem nächsten Level sind sie verborgen — mit „Jahre zeigen“ kannst du spicken. |
+| chapter.label | Kapitel {n} |
+| chapter.1 | Weltgeschichte I |
+| chapter.2 | Wissenschaft & Erfindungen I |
+| chapter.3 | Kunst & Kultur I |
+| chapter.4 | Unsere Geschichte I |
+| chapter.5 | Weltgeschichte II |
+| chapter.6 | Wissenschaft & Erfindungen II |
+| chapter.7 | Kunst & Kultur II |
+| chapter.8 | Unsere Geschichte II |
+| chapter.9 | Quer durch die Zeit |
+| chapter.10 | Das große Finale |
+| daily.streak | Serie: {n} Tage |
+| daily.solved | Heute gelöst |
+| daily.share | Ergebnis kopieren |
+| freeplay.grid | Größe |
+| freeplay.category | Thema |
+| freeplay.difficulty | Schwierigkeit |
+| difficulty.easy | Leicht |
+| difficulty.medium | Mittel |
+| difficulty.hard | Schwer |
+| freeplay.seed | Rätselcode |
+| category.world | Weltgeschichte |
+| category.science | Wissenschaft & Erfindungen |
+| category.art | Kunst & Kultur |
+| category.national | Deutsche Geschichte |
+| category.kids | Kindergeschichte |
+| category.mixed | Gemischt |
+| year.bc | v. Chr. |
+| year.circa | ca. |
+| year.mya | vor ca. {n} Mio. Jahren |
+| year.century | {n}. Jahrhundert |

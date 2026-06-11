@@ -1,0 +1,33 @@
+# Verification — Bunny's History Quest
+
+Acceptance criteria for what "done" means. `/verify` runs each `Check`, updates `Status` and `Last output`, and appends a Run summary block.
+
+**The DONE signal**: when every criterion is passing, the **last non-empty line** of this file is the literal string `DONE` (no punctuation, no whitespace). Ralph reads this to know the loop is finished.
+
+## Acceptance criteria
+
+| # | Criterion | Check | Status | Last output |
+|---|---|---|---|---|
+| 1 | Catalog valid: 220 events, schema OK, unique ids, titles ≤55 chars ×3 locales | `node scripts/gen-asset-manifest.mjs` |   |   |
+| 2 | Unit tests green (engine, sampler, solvability ×1000 seeds/grid, dicts sync, year formatting) | `node --test tests/` |   |   |
+| 3 | Build green: src → obfuscated index.html with intact anchors | `node build.mjs` |   |   |
+| 4 | E2E: campaign play, tutorial popups, win flow, daily, free play, kids theme, keyboard, mobile 360px | `node tests/e2e-play.mjs` |   |   |
+| 5 | Every generated board is solvable (parity check across seeds) — covered in #2 but called out as release-blocking | `node --test tests/ --test-name-pattern solvab` |   |   |
+| 6 | All card + static assets exist and validate | `node scripts/validate-assets.mjs` |   |   |
+| 7 | Fact-check clean: no OPEN rows in docs/factcheck-report.md | `node -e "const s=require('fs').readFileSync('docs/factcheck-report.md','utf8'); if(/\|\s*OPEN\s*\|/.test(s)) {console.error('OPEN rows remain'); process.exit(1)} console.log('clean')"` |   |   |
+| 8 | No legible text inside card images (spot-check per batch) | `manual` |   |   |
+| 9 | Card art recognisable at 55 px tile size (spot-check per batch) | `manual` |   |   |
+| 10 | Deploy folder runs from file:// double-click | `manual` |   |   |
+
+_(Add criteria as features land. Prefer executable `Check` cells — wrap the command in backticks. Use `manual` only when there's no other choice.)_
+
+## Schema rules
+
+- `Check` cell is either an **executable command** wrapped in backticks, or the literal token `manual`.
+- `Status` is empty / ✅ / ❌ / ⏸ (skipped).
+- `Last output` is the first 80 chars of the check's combined stdout+stderr, with `…` if truncated.
+- `Criterion` and `Check` are authored by humans — `/verify` never modifies them.
+
+## Run summary
+
+_(appended by /verify on each run)_
