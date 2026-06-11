@@ -44,7 +44,9 @@ dict files (a unit test enforces identical key sets).
 | duel.correct | Richtig! |
 | duel.wrong | Nicht ganz — versuch es nochmal! |
 | duel.reward | Stark! Die Jahreszahlen erscheinen für 5 Sekunden. |
+| duel.quit | Duell verlassen |
 | win.title | Gut gemacht! |
+| win.stars | Sterne |
 | win.next | Nächstes Level |
 | win.timeline | Die Zeitleiste |
 | tutorial.1.title | Willkommen! |

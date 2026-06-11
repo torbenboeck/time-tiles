@@ -10,6 +10,19 @@ markup — are never deferred here; they are fixed or escalated.)
 
 ---
 
+## B-007 — T-011 · Time Duel / win-screen polish: pair-swap beat, dedicated stars aria string
+
+- **Finding (review 20260612-003621, non-blocking):** (a) on a correct-but-not-won answer
+  the next pair renders synchronously under the laurel flash — slightly abrupt pacing;
+  (b) the `#winStars` aria-label reuses the `duel.progress` "{n} of {m}" string instead of
+  a dedicated localised "x of 3 stars" phrase. (The same review's focus-trap note is
+  already tracked as B-006, which names the Time-Duel modal.)
+- **Why deferred:** both are presentation polish with no correctness or a11y-validity
+  impact; the win choreography is T-012's scope and the localisation matrix is T-017's.
+- **Suggested fix:** in T-012, give the correct-answer beat a ~300 ms hold before the swap
+  (skipped under reduced motion); in T-017, add a `win.stars.aria` key ("{n} of {m} stars")
+  to the three dicts.
+
 ## B-006 — T-010 · tutorial popup dialog: no focus trap, no `aria-describedby`
 
 - **Finding (review 20260612-001245, non-blocking):** the `aria-modal="true"` tutorial

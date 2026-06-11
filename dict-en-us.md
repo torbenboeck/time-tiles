@@ -44,7 +44,9 @@ dict files (a unit test enforces identical key sets).
 | duel.correct | Correct! |
 | duel.wrong | Not quite — try again! |
 | duel.reward | Well done! The years show for 5 seconds. |
+| duel.quit | Quit the duel |
 | win.title | Well done! |
+| win.stars | Stars |
 | win.next | Next level |
 | win.timeline | The timeline |
 | tutorial.1.title | Welcome! |

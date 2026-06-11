@@ -36,10 +36,11 @@
   /* HUD line above the board: chapter/level label + move counter (spec/05
      game screen; the icon HUD bar is T-029). */
   .hud{
-    display:flex; justify-content:space-between; gap:16px;
+    display:flex; justify-content:space-between; align-items:center; gap:16px;
     max-width:min(92vw, 480px); margin:0 auto 10px;
     color:var(--muted); font-size:14px; letter-spacing:.5px;
   }
+  .hud .icon-btn{ margin:0; }
   /* Board: n×n tile grid + the single empty cell. --n is set inline by the
      renderer; --tile lives HERE (not :root) because custom properties resolve
      var() at the element that defines them — on :root, --n would always be 3.
@@ -125,6 +126,7 @@
   }
   .win-card h2{ margin:0 0 8px; color:#7a5b22; letter-spacing:1px; font-size:24px; }
   .win-card p{ margin:0; }
+  .win-stars{ font-size:26px; letter-spacing:6px; color:#7a5b22; margin:0 0 6px; }
   /* Tutorial popup (T-010, spec/02 §Tutorial): modal over the board, one short
      idea per popup, bunny-host styling per the math-quest pattern. The bunny
      speaker sprite itself is T-018; .popup-card is where it will sit. */
@@ -152,6 +154,50 @@
   }
   .icon-btn:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
   .icon-btn svg{ display:block; width:100%; height:100%; }
+  /* Time Duel modal (T-011, spec/05 §Time Duel modal): two large event cards
+     side by side, progress dots, quit icon. Card anatomy reuses the tile's
+     art/band classes; NO year element ever renders inside the modal. */
+  .duel-box{ position:relative; max-width:340px; width:100%; padding:20px 18px 14px; }
+  .duel-quit{ position:absolute; top:8px; right:8px; }
+  .duel-cards{ display:flex; gap:14px; justify-content:center; margin:0 0 14px; }
+  .duel-card{
+    position:relative; padding:0; cursor:pointer; overflow:hidden;
+    width:min(36vw, 128px); aspect-ratio:5 / 7; border-radius:8px;
+    background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
+    border:1px solid var(--parchment-edge); color:var(--ink);
+    font:inherit; text-align:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.45);
+  }
+  .duel-card:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  .duel-card .tile-title{ font-size:13px; }
+  /* Wrong answer: a gentle shake (spec/05) — never a harsh buzz or red flash. */
+  .duel-card.shake{ animation:duel-shake .35s ease; }
+  @keyframes duel-shake{
+    0%,100%{ transform:translateX(0); }
+    25%{ transform:translateX(-6px); }
+    75%{ transform:translateX(6px); }
+  }
+  .duel-dots{ display:flex; gap:8px; justify-content:center; margin:0 0 10px; }
+  .duel-dots .dot{
+    width:11px; height:11px; border-radius:50%;
+    border:1px solid var(--parchment-edge); background:transparent;
+  }
+  .duel-dots .dot.on{ background:var(--accent); border-color:var(--accent); }
+  .duel-msg{ min-height:1.4em; margin:0 0 4px; font-size:14px; }
+  /* Correct answer: a brief laurel flash over the modal (spec/05). */
+  .duel-flash{
+    position:absolute; inset:0; z-index:3; pointer-events:none;
+    display:flex; align-items:center; justify-content:center;
+    color:#7a5b22; opacity:0;
+  }
+  .duel-flash svg{ width:64px; height:64px; }
+  .duel-flash.show{ animation:duel-flash .55s ease-out; }
+  @keyframes duel-flash{ 0%{ opacity:0; } 30%{ opacity:.95; } 100%{ opacity:0; } }
+  /* Help-reveal cartouches fade in, hold ~5s, fade out (spec/01 help reward);
+     the renderer removes them when the reveal window closes, and the inline
+     animation-duration tracks config.help.revealMs. */
+  .tile-year.reveal{ animation:year-reveal 5s ease both; }
+  @keyframes year-reveal{ 0%{ opacity:0; } 8%{ opacity:1; } 92%{ opacity:1; } 100%{ opacity:0; } }
   .version{ color:var(--muted); font-size:13px; letter-spacing:1px; }
 </style>
 </head>
@@ -160,6 +206,14 @@
   <h1 id="appTitle">Bunny&rsquo;s History Quest</h1>
   <div class="hud">
     <span id="levelLabel"></span>
+    <!-- Help light-bulb (T-011, spec/05 game screen): opens the Time Duel.
+         The full four-button icon HUD bar lands in T-029. -->
+    <button id="helpBtn" type="button" class="icon-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 2.5 a6.2 6.2 0 0 0 -3.6 11.2 c.9 .7 1.4 1.5 1.6 2.5 h4 c.2 -1 .7 -1.8 1.6 -2.5 A6.2 6.2 0 0 0 12 2.5 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M10 19 h4 M10.8 21.5 h2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
     <span id="moveCounter"></span>
   </div>
   <div id="board" class="board"></div>
@@ -170,6 +224,9 @@
 <div id="win" class="win" role="dialog" aria-labelledby="winTitle" hidden>
   <div class="win-card">
     <h2 id="winTitle"></h2>
+    <!-- Star rating (T-011, spec/01 §Scoring & stars); the full win sequence
+         (year reveal → timeline recap → next-level CTA) is T-012. -->
+    <p id="winStars" class="win-stars" role="img"></p>
     <p id="winMoves"></p>
   </div>
 </div>
@@ -185,6 +242,28 @@
         <path d="M5 12 H19 M13 6 L19 12 L13 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
+  </div>
+</div>
+<!-- Time Duel modal (T-011, spec/01 §Assists, spec/05 §Time Duel modal): two
+     event cards side by side — image + title, NEVER a year — and the player
+     taps the earlier one. 5 correct (kids: 3) win a 5-second year reveal on
+     the board; the ✕ quits any time, no penalty, no reward. -->
+<div id="duel" class="popup" role="dialog" aria-modal="true" aria-labelledby="duelTitle" hidden>
+  <div class="popup-card duel-box">
+    <button id="duelQuit" type="button" class="icon-btn duel-quit">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <h2 id="duelTitle"></h2>
+    <p id="duelPrompt"></p>
+    <div class="duel-cards">
+      <button id="duelCardA" type="button" class="duel-card"></button>
+      <button id="duelCardB" type="button" class="duel-card"></button>
+    </div>
+    <div id="duelDots" class="duel-dots" role="status"></div>
+    <p id="duelMsg" class="duel-msg" aria-live="polite"></p>
+    <span id="duelFlash" class="duel-flash" aria-hidden="true"></span>
   </div>
 </div>
 <script>
@@ -699,7 +778,9 @@ const CAMPAIGN_CONFIG = {
     kidsRequired: 3,
     quizGapStart: 300,
     quizGapFloor: 100,
-    kidsQuizGap: 300
+    kidsQuizGap: 300,
+    // Help reward: the board's year cartouches show for 5 seconds (spec/01).
+    revealMs: 5000
   }
 };
 
@@ -755,7 +836,8 @@ function genCampaignLevel(levelNo, salt, kids) {
     help: {
       required: kids ? cfg.help.kidsRequired : cfg.help.required,
       quizMinGap: kids ? cfg.help.kidsQuizGap : quizGap,
-      resetOnWrong: !kids
+      resetOnWrong: !kids,
+      revealMs: cfg.help.revealMs
     },
     // Seed-string format is part of the frozen contract (see header comment).
     seed: hashSeed('bhq-campaign:' + salt + ':' + (kids ? 'kids' : 'standard') + ':' + levelNo)
@@ -773,26 +855,39 @@ function genCampaignLevel(levelNo, salt, kids) {
 // levels NEVER augment: the kids pool stays isolated both ways (CLAUDE.md).
 const STANDARD_CATEGORIES = ['world', 'science', 'art', 'national'];
 
+// 'national' resolves to the active locale's national-* pool (spec/03); a
+// missing or empty pool is a content/config bug and fails loudly.
+function resolvePool(byCategory, locale, cat) {
+  const key = cat === 'national' ? 'national-' + locale : cat;
+  const pool = byCategory[key];
+  if (!pool || pool.length === 0) {
+    throw new Error('resolvePool: missing or empty pool "' + key + '"');
+  }
+  return pool;
+}
+
+// The whole pool of the active theme+locale (spec/01 §Assists): every standard
+// category for Standard, the kids pool alone for Kids — the isolation invariant
+// holds in both directions (CLAUDE.md).
+function themePool(byCategory, locale, kids) {
+  if (kids) return resolvePool(byCategory, locale, 'kids');
+  let all = [];
+  for (const cat of STANDARD_CATEGORIES) {
+    all = all.concat(resolvePool(byCategory, locale, cat));
+  }
+  return all;
+}
+
 // config: a genCampaignLevel result. byCategory: category id → events (the
 // merged catalog). locale: 'da' | 'en' | 'de', selecting the national-* pool.
 // Returns { pool, avoidIds } ready for sampleEvents; callers may concat their
 // session's recent-card ids onto avoidIds (both constraints are soft).
 function levelPool(config, byCategory, locale) {
-  function resolve(cat) {
-    const key = cat === 'national' ? 'national-' + locale : cat;
-    const pool = byCategory[key];
-    if (!pool || pool.length === 0) {
-      throw new Error('levelPool: missing or empty pool "' + key + '"');
-    }
-    return pool;
-  }
-  if (config.kids) return { pool: resolve('kids'), avoidIds: [] };
+  if (config.kids) return { pool: resolvePool(byCategory, locale, 'kids'), avoidIds: [] };
   if (config.category === 'mixed') {
-    let all = [];
-    for (const cat of STANDARD_CATEGORIES) all = all.concat(resolve(cat));
-    return { pool: all, avoidIds: [] };
+    return { pool: themePool(byCategory, locale, false), avoidIds: [] };
   }
-  const primary = resolve(config.category);
+  const primary = resolvePool(byCategory, locale, config.category);
   const years = new Set();
   for (const e of primary) years.add(e.year);
   if (years.size >= config.cards) return { pool: primary, avoidIds: [] };
@@ -800,12 +895,134 @@ function levelPool(config, byCategory, locale) {
   const avoidIds = [];
   for (const cat of STANDARD_CATEGORIES) {
     if (cat === config.category) continue;
-    for (const e of resolve(cat)) {
+    for (const e of resolvePool(byCategory, locale, cat)) {
       pool.push(e);
       avoidIds.push(e.id);
     }
   }
   return { pool: pool, avoidIds: avoidIds };
+}
+// --- Time Duel help minigame (T-011; spec/01 §Assists, spec/05 §Time Duel) -----
+// createTimeDuel(pool, boardIds, help, seed) → a deterministic duel state
+// machine. pool: the active theme+locale pool (themePool above). boardIds:
+// event ids on the current board — excluded outright (spec/01: quiz cards are
+// NOT on the board, so the duel never just reads answers off the tiles).
+// help: a genCampaignLevel help object {required, quizMinGap, resetOnWrong}.
+// Same arguments ⇒ the same pair sequence, always (CLAUDE.md determinism; the
+// UI seeds each duel from the level seed plus a per-level duel counter).
+//
+// Pair rules: strictly distinct years (never relaxed — "which came first" must
+// have one true answer) and a year gap ≥ help.quizMinGap, relaxing ×0.75 like
+// sampleEvents when the pool cannot satisfy it — a degraded pair beats a help
+// button that dies mid-duel. Cards already shown this duel are soft-avoided:
+// fresh cards first, repeats only once the fresh ones cannot form a pair.
+// Display order within a pair is seeded-random — the earlier event must not
+// gravitate to one side.
+function createTimeDuel(pool, boardIds, help, seed) {
+  if (!help || !Number.isInteger(help.required) || help.required < 1) {
+    throw new Error('createTimeDuel: help.required must be a positive integer');
+  }
+  if (!(help.quizMinGap >= 1)) {
+    throw new Error('createTimeDuel: help.quizMinGap must be >= 1');
+  }
+  const onBoard = new Set(boardIds || []);
+  const eligible = pool.filter(function (e) { return !onBoard.has(e.id); });
+  const years = new Set();
+  for (const e of eligible) years.add(e.year);
+  if (years.size < 2) {
+    // Fail at creation, not mid-duel: the pool cannot field a single pair.
+    throw new Error('createTimeDuel: pool cannot field a pair off the board');
+  }
+
+  const rng = createRng(seed);
+  const shown = new Set();
+  let progress = 0;
+  let won = false;
+
+  function drawPair() {
+    // Fresh-first stable partition over a per-draw seeded shuffle: the scan
+    // below then prefers pairs of unseen cards by construction.
+    const order = seededShuffle(eligible, rng);
+    const ranked = order.filter(function (e) { return !shown.has(e.id); })
+      .concat(order.filter(function (e) { return shown.has(e.id); }));
+    let gap = help.quizMinGap;
+    for (;;) {
+      for (let i = 0; i < ranked.length; i++) {
+        for (let j = i + 1; j < ranked.length; j++) {
+          if (pairOk(ranked[i], ranked[j], gap, false)) {
+            shown.add(ranked[i].id);
+            shown.add(ranked[j].id);
+            return [ranked[i], ranked[j]];
+          }
+        }
+      }
+      if (gap <= 1) {
+        // Unreachable: at gap 1 any two distinct-year events pair up, and the
+        // creation check guarantees those exist. Kept as a guard.
+        throw new Error('createTimeDuel: relaxation exhausted');
+      }
+      gap = Math.max(1, gap * 0.75);
+    }
+  }
+
+  let pair = drawPair();
+
+  // The player tapped the card with id `eventId` as "earlier". Correct →
+  // progress +1 and the next pair; wrong → the SAME pair stays for a retry
+  // ("try again", spec/05 §Time Duel modal) and progress resets to 0 when
+  // help.resetOnWrong (Standard) or simply doesn't count (Kids, spec/01).
+  function answer(eventId) {
+    if (won) throw new Error('createTimeDuel: duel already won');
+    const picked = pair[0].id === eventId ? pair[0]
+      : pair[1].id === eventId ? pair[1] : null;
+    if (!picked) {
+      throw new Error('createTimeDuel: "' + eventId + '" is not in the current pair');
+    }
+    const other = picked === pair[0] ? pair[1] : pair[0];
+    const correct = picked.year < other.year;
+    if (correct) {
+      progress++;
+      if (progress >= help.required) {
+        won = true;
+        pair = null;
+      } else {
+        pair = drawPair();
+      }
+    } else if (help.resetOnWrong) {
+      progress = 0;
+    }
+    return { correct: correct, progress: progress, won: won };
+  }
+
+  return {
+    required: help.required,
+    pair: function () { return pair ? pair.slice() : null; },
+    progress: function () { return progress; },
+    won: function () { return won; },
+    answer: answer
+  };
+}
+
+// --- Star scoring (T-011; spec/01 §Scoring & stars) -----------------------------
+// Par = the shuffle walk length S, known by construction. The constants live in
+// this one tunable config object (spec/01) — factors are multiples of par.
+const STAR_CONFIG = { threeStarMoves: 1.6, twoStarMoves: 2.5 };
+
+// ★★★ moves ≤ 1.6·par and 0 helps; ★★ moves ≤ 2.5·par, any helps; ★ solved at
+// all. Any help use forfeits the third star (spec/01: the reveal is the cost).
+function starsFor(moves, par, helpsUsed) {
+  if (!Number.isInteger(moves) || moves < 0) {
+    throw new Error('starsFor: moves must be a non-negative integer');
+  }
+  if (!Number.isInteger(par) || par < 1) {
+    throw new Error('starsFor: par must be a positive integer');
+  }
+  if (!Number.isInteger(helpsUsed) || helpsUsed < 0) {
+    throw new Error('starsFor: helpsUsed must be a non-negative integer');
+  }
+  if (helpsUsed === 0 && moves <= STAR_CONFIG.threeStarMoves * par) return 3;
+  if (moves <= STAR_CONFIG.twoStarMoves * par) return 2;
+  return 1;
 }
 // --- Year display (T-008 minimal; spec/03 §Year display rules) -----------------
 // Presentation only — ordering always uses the raw integer year. The shipped
@@ -887,7 +1104,11 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     const locale = detectLocale();
     const strings = dicts[LOCALE_KEYS[locale]] || dicts['en-US'];
     function t(key) { return strings[key] !== undefined ? strings[key] : key; }
-    function fmt(key, n) { return t(key).replace('{n}', n); }
+    function fmt(key, vars) {
+      let s = t(key);
+      for (const name in vars) s = s.replace('{' + name + '}', vars[name]);
+      return s;
+    }
 
     const byCategory = {};
     for (const e of catalog) {
@@ -909,7 +1130,10 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         events: sample.events, // index = tile id: ascending year = reading order (spec/00)
         cells: board.cells,
         moves: 0,
-        solved: false
+        solved: false,
+        helpsUsed: 0,   // completed Time Duels — any reward forfeits ★★★ (spec/01)
+        stars: null,    // starsFor(...) once solved
+        reveal: false   // help-reward year reveal window currently open
       };
     }
 
@@ -928,7 +1152,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     boardEl.style.gridTemplateColumns = 'repeat(' + game.config.grid + ', var(--tile))';
     el('appTitle').textContent = t('app.title');
     el('levelLabel').textContent =
-      fmt('chapter.label', game.config.chapter) + ' · ' + fmt('game.level', game.config.level);
+      fmt('chapter.label', { n: game.config.chapter }) + ' · ' +
+      fmt('game.level', { n: game.config.level });
 
     // Tutorial popups (T-010, spec/02 §Tutorial): one popup per tutorial level,
     // shown whenever that level starts — popup N for level N, keyed
@@ -982,6 +1207,146 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       bandFontCache[span.textContent] = fs;
     }
 
+    // --- Time Duel (T-011, spec/01 §Assists; spec/05 §Time Duel modal) --------
+    // The light-bulb HUD button opens the modal; the duel itself is the engine
+    // state machine (createTimeDuel), seeded from the level seed plus a
+    // per-level duel counter (DEC-029) — fully deterministic, like every other
+    // generator in the game. The reward pipeline: win → short confirmation
+    // beat → modal closes → year cartouches show for config.help.revealMs.
+    const DUEL_REWARD_MS = 1200; // how long the "well done" beat stays up
+    const duelEl = el('duel');
+    const duelCardEls = [el('duelCardA'), el('duelCardB')];
+    const duelDotsEl = el('duelDots');
+    const duelMsgEl = el('duelMsg');
+    const duelFlashEl = el('duelFlash');
+    const helpBtn = el('helpBtn');
+    let duel = null;      // engine machine while the modal is up
+    let duelsStarted = 0; // seeds each duel of this level differently
+    let revealTimer = 0;
+    el('duelTitle').textContent = t('duel.title');
+    el('duelPrompt').textContent = t('duel.question');
+    el('duelQuit').setAttribute('aria-label', t('duel.quit'));
+    helpBtn.setAttribute('aria-label', t('hud.help'));
+    duelFlashEl.innerHTML = LAUREL_SVG;
+
+    function duelOpen() { return !duelEl.hidden; }
+
+    // Duel card anatomy = tile anatomy minus the year (spec/05: image + title,
+    // NO year — the year is exactly what the player must reason about).
+    function renderDuelCard(btn, ev) {
+      const title = ev.title[locale];
+      btn.textContent = '';
+      btn.dataset.id = ev.id;
+      btn.setAttribute('aria-label', title);
+      if (!missingArt[ev.id]) {
+        const img = document.createElement('img');
+        img.className = 'tile-art';
+        img.alt = ''; // decorative: the band carries the title
+        img.setAttribute('aria-hidden', 'true');
+        img.draggable = false;
+        img.src = 'art/cards/' + ev.id + '.png';
+        img.onerror = function () {
+          missingArt[ev.id] = true;
+          if (img.parentNode) img.parentNode.removeChild(img);
+        };
+        btn.appendChild(img);
+      }
+      const band = document.createElement('span');
+      band.className = 'tile-band';
+      const tl = document.createElement('span');
+      tl.className = 'tile-title';
+      tl.textContent = title;
+      band.appendChild(tl);
+      btn.appendChild(band);
+    }
+
+    function renderDuelDots(progress) {
+      duelDotsEl.textContent = '';
+      for (let i = 0; i < duel.required; i++) {
+        const d = document.createElement('span');
+        d.className = i < progress ? 'dot on' : 'dot';
+        duelDotsEl.appendChild(d);
+      }
+      duelDotsEl.setAttribute('aria-label',
+        fmt('duel.progress', { n: progress, m: duel.required }));
+    }
+
+    function renderDuel() {
+      const pair = duel.pair();
+      renderDuelCard(duelCardEls[0], pair[0]);
+      renderDuelCard(duelCardEls[1], pair[1]);
+      renderDuelDots(duel.progress());
+    }
+
+    function startDuel() {
+      if (tutorialOpen || game.solved || duelOpen()) return;
+      const seed = hashSeed('bhq-duel:' + game.config.seed + ':' + duelsStarted);
+      duelsStarted++;
+      duel = createTimeDuel(
+        themePool(byCategory, locale, game.config.kids),
+        game.events.map(function (e) { return e.id; }),
+        game.config.help, seed);
+      duelMsgEl.textContent = '';
+      duelEl.hidden = false;
+      renderDuel();
+      duelCardEls[0].focus();
+    }
+
+    // Quit any time: no penalty, no reward (spec/01) — also the plain close
+    // path once a won duel's reward beat has played out.
+    function closeDuel() {
+      duel = null;
+      duelEl.hidden = true;
+      const first = boardEl.querySelector('button.tile');
+      if (first) first.focus();
+    }
+
+    function flashLaurel() {
+      duelFlashEl.classList.remove('show');
+      void duelFlashEl.offsetWidth; // restart the CSS animation from 0
+      duelFlashEl.classList.add('show');
+    }
+
+    // Help reward (spec/01): every year cartouche fades in for revealMs, then
+    // the board re-renders back to hidden years. The forfeit of the third star
+    // is carried by game.helpsUsed → starsFor.
+    function revealYears() {
+      game.reveal = true;
+      render();
+      clearTimeout(revealTimer);
+      revealTimer = setTimeout(function () {
+        game.reveal = false;
+        render();
+      }, game.config.help.revealMs);
+    }
+
+    function onDuelCard(btn) {
+      if (!duel || duel.won()) return; // modal closing after a win
+      const result = duel.answer(btn.dataset.id);
+      if (result.correct) {
+        duelMsgEl.textContent = t('duel.correct');
+        flashLaurel();
+      } else {
+        duelMsgEl.textContent = t('duel.wrong');
+        btn.classList.add('shake');
+        setTimeout(function () { btn.classList.remove('shake'); }, 400);
+      }
+      if (result.won) {
+        game.helpsUsed++;
+        duelMsgEl.textContent = t('duel.reward');
+        renderDuelDots(result.progress);
+        setTimeout(function () { closeDuel(); revealYears(); }, DUEL_REWARD_MS);
+      } else {
+        renderDuel();
+      }
+    }
+
+    for (const btn of duelCardEls) {
+      btn.addEventListener('click', function () { onDuelCard(btn); });
+    }
+    el('duelQuit').addEventListener('click', closeDuel);
+    helpBtn.addEventListener('click', startDuel);
+
     function render() {
       const blank = game.cells.length - 1;
       boardEl.textContent = '';
@@ -1023,9 +1388,14 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
           laurel.innerHTML = LAUREL_SVG;
           b.appendChild(laurel);
         }
-        if (game.config.yearsVisible) {
+        if (game.config.yearsVisible || game.reveal) {
           const y = document.createElement('span');
           y.className = 'tile-year';
+          if (!game.config.yearsVisible) {
+            // Help reward: fade in/out over the configured window (spec/01).
+            y.classList.add('reveal');
+            y.style.animationDuration = game.config.help.revealMs + 'ms';
+          }
           y.textContent = formatYear(ev.year, ev.precision, locale);
           b.appendChild(y);
         }
@@ -1048,7 +1418,13 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       game.moves += result.moves;
       if (isSolved(game.cells)) {
         game.solved = true;
+        // Par = the shuffle walk length, known by construction (spec/01).
+        game.stars = starsFor(game.moves, game.config.shuffle.steps, game.helpsUsed);
         el('winTitle').textContent = t('win.title');
+        const starsEl = el('winStars');
+        starsEl.textContent = '★★★'.slice(0, game.stars) + '☆☆☆'.slice(0, 3 - game.stars);
+        starsEl.setAttribute('aria-label',
+          t('win.stars') + ': ' + fmt('duel.progress', { n: game.stars, m: 3 }));
         el('winMoves').textContent = t('game.moves') + ': ' + game.moves;
         el('win').hidden = false;
       }
@@ -1075,6 +1451,11 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissTutorial(); }
         return;
       }
+      if (duelOpen()) {
+        // The duel blocks board input; Escape = the quit ✕ (no penalty).
+        if (e.key === 'Escape') closeDuel();
+        return;
+      }
       if (game.solved) return;
       const dir = KEY_DIRS[e.key];
       if (!dir) return;
@@ -1091,7 +1472,10 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       config: function () { return JSON.parse(JSON.stringify(game.config)); },
       moves: function () { return game.moves; },
       solved: function () { return game.solved; },
-      titles: function () { return game.events.map(function (e) { return e.title[locale]; }); }
+      titles: function () { return game.events.map(function (e) { return e.title[locale]; }); },
+      ids: function () { return game.events.map(function (e) { return e.id; }); },
+      helps: function () { return game.helpsUsed; },
+      stars: function () { return game.stars; }
     };
 
     render();

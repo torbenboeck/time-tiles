@@ -21,7 +21,6 @@ This prevents the failure mode where an iteration marks a task done, fails befor
 
 ## Tasks
 
-- [ ] T-011 -- Time Duel help minigame (light-bulb HUD button → modal, 5/3 correct pairwise placements, 5s year-reveal reward) + star scoring per `spec/01-gameplay.md` -- unit tests for pair sampling/gap rules and star thresholds; e2e wins a duel and sees the reveal
 - [ ] T-029 -- Icon HUD bar per `spec/05-ui-theming.md` (inline-SVG home/restart/rules/light-bulb, 44×44, aria-labels, confirm dialogs, rules overlay) -- e2e exercises all four buttons
 - [ ] T-030 -- Menu screen per math quest pattern: splash with Bluestar logo, icon-led mode cards, settings/theme/locale icon row, Bluestar menu-footer logo -- visual check vs bunnys-math-quest menu
 - [ ] T-012 -- Win sequence: year reveal → timeline recap → stars → next level; campaign progress in localStorage per theme -- e2e covers win flow and persistence
@@ -60,3 +59,4 @@ _(completed tasks accumulate below for traceability; Ralph moves `- [x]` lines d
 - [x] T-008 -- Playable 3×3 vertical slice in the page: render board, tap-to-slide, win detection, placeholder card faces (title-only tiles) -- e2e smoke completes a scripted solve
 - [x] T-009 -- Tile renderer: image + title overlay band + year cartouche + settled-marker per `spec/05-ui-theming.md` -- visual check at 3×3 and 6×6 / 360px
 - [x] T-010 -- Tutorial popups L1–3 (visible years; mandatory "years disappear from level 4" popup) -- e2e asserts popup sequence and year visibility flip at L4
+- [x] T-011 -- Time Duel help minigame (light-bulb HUD button → modal, 5/3 correct pairwise placements, 5s year-reveal reward) + star scoring per `spec/01-gameplay.md` -- unit tests for pair sampling/gap rules and star thresholds; e2e wins a duel and sees the reveal

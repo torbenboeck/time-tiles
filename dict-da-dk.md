@@ -44,7 +44,9 @@ dict files (a unit test enforces identical key sets).
 | duel.correct | Rigtigt! |
 | duel.wrong | Ikke helt — prøv igen! |
 | duel.reward | Flot! Årstallene vises i 5 sekunder. |
+| duel.quit | Forlad duellen |
 | win.title | Flot klaret! |
+| win.stars | Stjerner |
 | win.next | Næste bane |
 | win.timeline | Tidslinjen |
 | tutorial.1.title | Velkommen! |

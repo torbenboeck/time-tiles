@@ -21,6 +21,11 @@ import { loadDicts } from '../scripts/lib/dicts.mjs';
 const EN = loadDicts(REPO)['en-US'];
 
 const eng = extractEngine();
+const CATALOG = loadCatalog(EVENTS_DIR);
+// id → year for the whole catalog: the duel steps read the pair's data-ids off
+// the DOM and decide "which came first" from the normative data, so they work
+// for any seeded pair stream.
+const YEAR_OF = new Map(CATALOG.events.map((e) => [e.id, e.year]));
 
 // Node-side regeneration of the level the page must show: same catalog, same
 // frozen pipeline (seed → sampleEvents → shuffleBoard, DEC-020), locale en
@@ -178,6 +183,7 @@ try {
   console.log(`ok 5 - keyboard move (${dir})`);
 
   // 6. Scripted solve: IDA* path from the current state, tapped tile by tile.
+  assert.equal(await page.evaluate(() => window.bhqTest.stars()), null, 'no stars before the win');
   const path = solve(await t.state());
   for (const cell of path) {
     await page.click(`button[data-cell="${cell}"]`);
@@ -187,7 +193,13 @@ try {
   assert.equal(await t.moves(), movesSoFar + path.length, 'move counter == taps that shifted tiles');
   assert.equal(await page.locator('#win').isVisible(), true, 'win banner visible');
   assert.equal(await page.locator('#winTitle').textContent(), 'Well done!', 'win title from the en dict');
-  console.log(`ok 6 - scripted solve in ${path.length} taps, win detected`);
+  // Star scoring (T-011, spec/01): par = the walk length S, 0 helps used here —
+  // the page must agree with the engine's starsFor.
+  const wantStars = eng.starsFor(movesSoFar + path.length, expected.config.shuffle.steps, 0);
+  assert.equal(await page.evaluate(() => window.bhqTest.stars()), wantStars, 'stars match engine starsFor');
+  assert.equal(await page.locator('#winStars').textContent(),
+    '★★★'.slice(0, wantStars) + '☆☆☆'.slice(0, 3 - wantStars), 'win banner shows the star rating');
+  console.log(`ok 6 - scripted solve in ${path.length} taps, win detected (${wantStars} stars)`);
 
   // 7. Input locks after the win (keyboard — the overlay already blocks taps).
   await page.keyboard.press('ArrowUp');
@@ -231,6 +243,80 @@ try {
   await page.keyboard.press({ up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }[dir4]);
   assert.deepEqual(await t.state(), eng.slideDir(state4, dir4).cells, 'L4 playable immediately (no popup)');
   console.log('ok 10 - years hidden from L4, board immediately playable');
+
+  // 11. Time Duel (T-011, spec/01 §Assists, spec/05 §Time Duel modal): the
+  //     light-bulb opens the modal; pairs are theme-pool cards that are never
+  //     on the board, years hidden, gap ≥ the level's quizMinGap. A wrong
+  //     answer resets the dots (Standard) and keeps the same pair for a retry.
+  const duelPairIds = () => page.$$eval('.duel-card', (els) => els.map((b) => b.dataset.id));
+  const earlierOf = (ids) => (YEAR_OF.get(ids[0]) < YEAR_OF.get(ids[1]) ? ids[0] : ids[1]);
+  const laterOf = (ids) => (YEAR_OF.get(ids[0]) < YEAR_OF.get(ids[1]) ? ids[1] : ids[0]);
+  const clickDuelCard = (id) => page.click(`.duel-card[data-id="${id}"]`);
+  const dotsOn = () => page.locator('#duelDots .dot.on').count();
+
+  assert.equal(await page.locator('#helpBtn').getAttribute('aria-label'), EN['hud.help']);
+  await page.click('#helpBtn');
+  assert.equal(await page.locator('#duel').isVisible(), true, 'light-bulb opens the Time Duel');
+  assert.equal(await page.locator('#duelTitle').textContent(), EN['duel.title']);
+  assert.equal(await page.locator('#duelPrompt').textContent(), EN['duel.question']);
+  assert.equal(await page.locator('#duelQuit').getAttribute('aria-label'), EN['duel.quit']);
+  assert.equal(await page.locator('#duelDots .dot').count(), config4.help.required,
+    'one progress dot per required correct answer');
+  assert.equal(await dotsOn(), 0, 'no progress yet');
+  assert.equal(await page.locator('#duel .tile-year').count(), 0, 'NEVER a year inside the modal');
+
+  const boardIds = new Set(await page.evaluate(() => window.bhqTest.ids()));
+  let pair = await duelPairIds();
+  assert.equal(pair.length, 2, 'two duel cards');
+  for (const id of pair) {
+    assert.ok(YEAR_OF.has(id), `duel card ${id} comes from the catalog`);
+    assert.ok(!boardIds.has(id), `duel card ${id} must not be on the board`);
+    assert.ok(!id.startsWith('kids-'), 'Standard theme never shows kids-pool cards');
+  }
+  assert.ok(Math.abs(YEAR_OF.get(pair[0]) - YEAR_OF.get(pair[1])) >= config4.help.quizMinGap,
+    'pair year gap honors the level quizMinGap');
+
+  await clickDuelCard(earlierOf(pair));
+  assert.equal(await dotsOn(), 1, 'correct answer fills a dot');
+  pair = await duelPairIds();
+  await clickDuelCard(laterOf(pair));
+  assert.equal(await dotsOn(), 0, 'wrong answer resets the dots (Standard)');
+  assert.equal(await page.locator('#duelMsg').textContent(), EN['duel.wrong']);
+  assert.deepEqual(await duelPairIds(), pair, 'the same pair stays for the retry');
+  console.log('ok 11 - Time Duel modal: pool rules, gap rule, wrong-answer reset');
+
+  // 12. Win the duel: 5 corrects in a row → the modal closes and the board's
+  //     year cartouches show for 5 seconds, then disappear (spec/01 reward).
+  for (let i = 0; i < config4.help.required; i++) {
+    await clickDuelCard(earlierOf(await duelPairIds()));
+  }
+  assert.equal(await page.locator('#duelMsg').textContent(), EN['duel.reward']);
+  await page.waitForSelector('#duel', { state: 'hidden' });
+  assert.equal(await page.evaluate(() => window.bhqTest.helps()), 1, 'one help used');
+  assert.equal(await page.locator('.tile-year').count(), 8, 'reveal shows a year on every card');
+  await page.waitForFunction(() => document.querySelectorAll('.tile-year').length === 0,
+    null, { timeout: config4.help.revealMs + 4000 });
+  console.log('ok 12 - duel won: 5-second year reveal granted and withdrawn');
+
+  // 13. Quit any time: ✕ (and Escape) close the modal with no penalty and no
+  //     reward — helps stay counted at 1, no new reveal.
+  await page.click('#helpBtn');
+  assert.equal(await page.locator('#duel').isVisible(), true);
+  await clickDuelCard(earlierOf(await duelPairIds()));
+  assert.equal(await dotsOn(), 1);
+  await page.click('#duelQuit');
+  assert.equal(await page.locator('#duel').isVisible(), false, 'quit closes the modal');
+  assert.equal(await page.evaluate(() => window.bhqTest.helps()), 1, 'quitting earns nothing');
+  assert.equal(await page.locator('.tile-year').count(), 0, 'quitting reveals nothing');
+  await page.click('#helpBtn');
+  assert.equal(await page.locator('#duel').isVisible(), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#duel').isVisible(), false, 'Escape quits too');
+  const stateAfterDuels = await t.state();
+  await page.keyboard.press({ up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }[
+    ['up', 'down', 'left', 'right'].find((d) => eng.slideDir(stateAfterDuels, d))]);
+  assert.notDeepEqual(await t.state(), stateAfterDuels, 'board playable again after quitting');
+  console.log('ok 13 - duel quit paths (✕ and Escape): no penalty, no reward');
 
   assert.deepEqual(pageErrors, [], 'no page/console errors');
   console.log('e2e-play: all green');

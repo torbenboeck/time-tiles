@@ -392,3 +392,50 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 - **Rejected alternative:** an inline-SVG placeholder bunny (unstyled invented art the real
   sheet would immediately replace).
 - **How to reverse:** purely additive — T-018 inserts the speaker sprite into `.popup-card`.
+
+## DEC-028 [PROVISIONAL] — Time Duel pool = the whole theme+locale pool, not the level's chapter pool (T-011)
+
+- **Choice:** duel pairs are drawn from `themePool(byCategory, locale, kids)` — all four standard
+  categories (locale-resolved national) for Standard, the kids pool alone for Kids — with the
+  current board's cards hard-excluded (spec/01: "cards NOT on the current board") and cards
+  already shown this duel soft-avoided (fresh-first, repeats only when fresh cards cannot pair).
+- **Rationale:** spec/01 says "from the active theme+locale pool", which reads theme-wide; the
+  narrower level-pool reading is also mathematically unworkable — chapter 7 (art, 25 cards) puts
+  24 cards on a 5×5 board, leaving one card, which cannot form a pair. Kids isolation holds both
+  ways by construction (themePool kids = kids pool only).
+- **Rejected alternative:** the level's resolved pool (starves, see above); the level pool plus
+  augmentation (re-derives themePool with extra steps and weaker flavour guarantees).
+- **How to reverse:** the pool is one argument to `createTimeDuel` built at `startDuel`; swap the
+  expression.
+
+## DEC-029 [PROVISIONAL] — Duel pair stream is seeded: hash('bhq-duel:' + levelSeed + ':' + duelNo) (T-011)
+
+- **Choice:** each duel's pair stream is deterministic, seeded from the level's board seed plus a
+  per-level duel counter (first duel 0, second 1, …). No nondeterminism source anywhere in
+  generation (CLAUDE.md determinism; T-031 will lint-ban such tokens in the engine region).
+  Successive duels on one level differ (the counter), replays of the level reproduce them.
+- **Rationale:** spec/01 is silent on duel randomness; determinism is the project's stated
+  default for every generator, makes the machine unit-testable, and costs nothing. The duel
+  rng is separate from the level rng — the frozen sample→shuffle consumption order (DEC-020)
+  is untouched.
+- **Rejected alternative:** a wall-clock/Math.random seed (violates the determinism invariant
+  in spirit and the coming lint rule in letter; untestable).
+- **How to reverse:** the seed string is one line in `startDuel`; duels are not shipped boards,
+  so changing it later reshuffles nothing the player keeps.
+
+## DEC-030 [PROVISIONAL] — Help-use and wrong-answer semantics: reward = use; wrong keeps the pair (T-011)
+
+- **Choice:** (a) `helpsUsed` counts COMPLETED duels — the moment the reward (5 s year reveal)
+  is granted; quitting mid-duel forfeits nothing and grants nothing (spec/01: "no penalty, no
+  reward"), so only an actual reveal costs the third star. (b) A wrong answer keeps the SAME
+  pair on screen for a retry — spec/05 names "next pair" only for correct answers, and the
+  shipped dict copy ("Not quite — try again!") presupposes retrying the same pair. Standard
+  additionally resets progress to 0; Kids progress simply doesn't move (spec/01).
+  (c) The reward-beat duration before the modal closes is a UI constant (1200 ms); the reveal
+  window itself is config (`CAMPAIGN_CONFIG.help.revealMs = 5000`, spec/01's "5 seconds").
+  (d) Star boundaries are inclusive (`moves ≤ 1.6·S`, `≤ 2.5·S`), factors live in `STAR_CONFIG`.
+- **Rejected alternatives:** counting a duel as "used" at start (punishes quitting, contradicting
+  "no penalty"); drawing a new pair after a wrong answer (contradicts the "try again" copy and
+  lets Standard players farm resets to skip hard pairs).
+- **How to reverse:** each rule is one branch in `createTimeDuel.answer` / `onDuelCard`; the
+  constants are config.

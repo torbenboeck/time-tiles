@@ -63,7 +63,8 @@ test('L1: 3×3 tutorial, world, T1, years visible, far-apart sampling, k=3', () 
   assert.equal(c.sample.minGap, 500);
   assert.equal(c.shuffle.k, 3);
   assert.equal(c.shuffle.steps, 27); // round(3·9)
-  assert.deepEqual(c.help, { required: 5, quizMinGap: 300, resetOnWrong: true });
+  assert.deepEqual(c.help,
+    { required: 5, quizMinGap: 300, resetOnWrong: true, revealMs: 5000 });
 });
 
 test('L4: first post-tutorial level — years hidden, plain T1 gap', () => {
@@ -161,7 +162,8 @@ test('all 100 kids levels: kids pool only, 4×4 cap, easier help', () => {
     assert.ok(c.grid <= 4, `L${level} grid capped at 4×4`);
     assert.equal(c.grid, level <= 15 ? 3 : 4);
     assert.deepEqual(c.help,
-      { required: 3, quizMinGap: 300, resetOnWrong: false }, `L${level} kids help`);
+      { required: 3, quizMinGap: 300, resetOnWrong: false, revealMs: 5000 },
+      `L${level} kids help`);
     // Kids T1 chapters use the 500y/cross-era variant (spec/02, DEC-009).
     if (c.tier === 'T1') {
       assert.equal(c.sample.minGap, 500);
