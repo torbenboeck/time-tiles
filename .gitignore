@@ -36,3 +36,9 @@ coverage/
 .coverage
 htmlcov/
 *.lcov
+
+# Node (tests/ + build pipeline) — from templates/runtimes/vanilla-html.md + node.md
+node_modules/
+.playwright-cache/
+test-results/
+playwright-report/

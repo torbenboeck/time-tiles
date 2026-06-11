@@ -21,7 +21,6 @@ This prevents the failure mode where an iteration marks a task done, fails befor
 
 ## Tasks
 
-- [ ] T-001 -- Set up Node test harness + package.json (terser, obfuscator, playwright dev-deps) -- `node --test tests/` exits 0 with a trivial passing test
 - [ ] T-002 -- Build pipeline: `src/index.src.html` with @@ENGINE@@ anchors → `build.mjs` → obfuscated `index.html` -- build runs green, index.html opens to a placeholder page
 - [ ] T-003 -- Catalog loader + validator: merge `data/events/*.json`, schema-check per `spec/03-content.md` -- unit test rejects bad fixtures, accepts real catalog (220 events)
 - [ ] T-004 -- Seeded RNG + event sampler (distinct years, proximity tiers, stepwise relaxation) -- unit tests for determinism and tier behaviour
@@ -59,3 +58,4 @@ _(add tasks below as `/plan` refines, or by hand for ad-hoc work)_
 _(completed tasks accumulate below for traceability; Ralph moves `- [x]` lines down here at the end of each iteration -- after applying the idempotency rule above)_
 
 - [x] T-000 -- Interactive bootstrap: template adapted, spec/ written, catalog (220 events) authored, art pipeline + manifest generator, dicts, plan/tasks/verification seeded
+- [x] T-001 -- Set up Node test harness + package.json (terser, obfuscator, playwright dev-deps) -- `node --test tests/` exits 0 with a trivial passing test
