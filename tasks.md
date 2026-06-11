@@ -21,7 +21,6 @@ This prevents the failure mode where an iteration marks a task done, fails befor
 
 ## Tasks
 
-- [ ] T-009 -- Tile renderer: image + title overlay band + year cartouche + settled-marker per `spec/05-ui-theming.md` -- visual check at 3×3 and 6×6 / 360px
 - [ ] T-010 -- Tutorial popups L1–3 (visible years; mandatory "years disappear from level 4" popup) -- e2e asserts popup sequence and year visibility flip at L4
 - [ ] T-011 -- Time Duel help minigame (light-bulb HUD button → modal, 5/3 correct pairwise placements, 5s year-reveal reward) + star scoring per `spec/01-gameplay.md` -- unit tests for pair sampling/gap rules and star thresholds; e2e wins a duel and sees the reveal
 - [ ] T-029 -- Icon HUD bar per `spec/05-ui-theming.md` (inline-SVG home/restart/rules/light-bulb, 44×44, aria-labels, confirm dialogs, rules overlay) -- e2e exercises all four buttons
@@ -60,3 +59,4 @@ _(completed tasks accumulate below for traceability; Ralph moves `- [x]` lines d
 - [x] T-006 -- Solvable shuffler (seeded random walk, no immediate undo, min-distance reject) + parity checker -- 1000-seed solvability test green for each grid size
 - [x] T-007 -- Campaign level config per `spec/02-progression.md` (bands, chapters, knobs) -- `genCampaignLevel(n, salt)` deterministic, unit-tested for L1, L4, L16, L41, L71, L100
 - [x] T-008 -- Playable 3×3 vertical slice in the page: render board, tap-to-slide, win detection, placeholder card faces (title-only tiles) -- e2e smoke completes a scripted solve
+- [x] T-009 -- Tile renderer: image + title overlay band + year cartouche + settled-marker per `spec/05-ui-theming.md` -- visual check at 3×3 and 6×6 / 360px

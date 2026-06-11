@@ -69,7 +69,15 @@ try {
   });
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(String(e)));
-  page.on('console', (m) => { if (m.type() === 'error') pageErrors.push('console.error: ' + m.text()); });
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    // Missing card art is an EXPECTED state until T-019+ generates the PNGs:
+    // the renderer falls back to the parchment face (DEC-024). Only failed
+    // loads under art/cards/ are tolerated; everything else still fails.
+    const url = (m.location() && m.location().url) || '';
+    if (/art\/cards\/[^/]+\.png$/.test(url)) return;
+    pageErrors.push('console.error: ' + m.text());
+  });
 
   await page.goto(BUILT_URL);
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length > 0);

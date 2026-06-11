@@ -18,6 +18,7 @@ Acceptance criteria for what "done" means. `/verify` runs each `Check`, updates 
 | 8 | No legible text inside card images (spot-check per batch) | `manual` |   |   |
 | 9 | Card art recognisable at 55 px tile size (spot-check per batch) | `manual` |   |   |
 | 10 | Deploy folder runs from file:// double-click | `manual` |   |   |
+| 11 | Tile anatomy per spec/05: art layer + fallback, full-title band ≥10px, cartouche, settled laurel — at 3×3 and 6×6 / 360px | `node tests/e2e-tiles.mjs` |   |   |
 
 _(Add criteria as features land. Prefer executable `Check` cells — wrap the command in backticks. Use `manual` only when there's no other choice.)_
 

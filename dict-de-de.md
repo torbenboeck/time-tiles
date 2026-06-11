@@ -28,6 +28,7 @@ dict files (a unit test enforces identical key sets).
 | settings.reset.confirm | Bist du sicher? Der gesamte Fortschritt wird gelöscht. |
 | game.level | Level {n} |
 | game.moves | Züge |
+| tile.settled | Richtig platziert |
 | game.pause | Pause |
 | hud.home | Zum Menü |
 | hud.restart | Neu starten |

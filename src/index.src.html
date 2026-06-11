@@ -43,9 +43,13 @@
   /* Board: n×n tile grid + the single empty cell. --n is set inline by the
      renderer; --tile lives HERE (not :root) because custom properties resolve
      var() at the element that defines them — on :root, --n would always be 3.
-     Tiles never go below the 44px touch-target minimum (spec/05). */
+     Tiles never go below the 44px touch-target minimum (spec/05). Cards are
+     PORTRAIT (7:5, height-budget capped): the spec pins a square GRID, not
+     square tiles, and the extra band height is what lets every catalog title
+     render unclipped at 6×6 / 360px (DEC-025). */
   .board{
-    --tile: clamp(44px, min(calc((100vw - 60px) / var(--n, 3)), calc((100dvh - 240px) / var(--n, 3))), 110px);
+    --tile: clamp(44px, min(calc((100vw - 60px) / var(--n, 3)), calc((100dvh - 270px) / var(--n, 3) / 1.55)), 110px);
+    --tile-h: clamp(44px, min(calc(var(--tile) * 1.55), calc((100dvh - 270px) / var(--n, 3))), 154px);
     display:grid; grid-template-columns:repeat(3, var(--tile)); gap:6px;
     justify-content:center; padding:12px;
     background:linear-gradient(160deg, #4a3a24, #382b18);
@@ -53,30 +57,61 @@
     width:max-content; margin:0 auto 18px;
   }
   .tile{
-    width:var(--tile); height:var(--tile); border-radius:6px;
+    width:var(--tile); height:var(--tile-h); border-radius:6px;
     background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
     border:1px solid var(--parchment-edge);
     box-shadow:inset 0 0 12px rgba(59,44,26,.18), 0 1px 2px rgba(0,0,0,.45);
   }
   .tile.empty{ background:none; border:1px dashed rgba(184,158,110,.35); box-shadow:none; }
-  /* Placeholder card face (T-008): the title fills the tile. The final tile
-     anatomy — illustration + bottom title band + settled marker — is T-009. */
+  /* Tile anatomy (T-009, spec/05): illustration fills the tile, a translucent
+     parchment band at the bottom carries the title, the year (when visible)
+     sits in a corner cartouche, and a settled tile shows a corner laurel. */
   button.tile{
-    position:relative; display:flex; align-items:center; justify-content:center;
-    padding:6px 4px; margin:0; cursor:pointer;
+    position:relative; padding:0; margin:0; cursor:pointer; overflow:hidden;
     font:inherit; color:var(--ink); text-align:center;
   }
   button.tile:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  .tile-art{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; border-radius:inherit;
+  }
+  /* Band height is content-driven; the cap + overflow are the last resort of
+     the DEC-022 degradation ladder (shrink font → grow lines → clip at the
+     tile edge). No text-overflow ellipsis — forbidden by spec/05. */
+  .tile-band{
+    position:absolute; left:0; right:0; bottom:0; z-index:1;
+    max-height:100%; overflow:hidden;
+    background:rgba(239,227,198,.86);
+    border-top:1px solid rgba(184,158,110,.55);
+    padding:1px 2px;
+  }
+  /* Font size is set inline by the renderer (fitBandFont): auto-shrink to fit
+     2 lines, never below the 10px readability floor (spec/05). Hyphenation
+     (the document lang is locale-correct) packs narrow 6×6 lines tightly —
+     a hyphen is typography, not truncation. */
   .tile-title{
-    font-size:clamp(10px, calc(var(--tile) / 9), 14px);
-    line-height:1.2; overflow:hidden; max-height:100%; overflow-wrap:anywhere;
+    display:block; line-height:1.15; overflow-wrap:anywhere;
+    -webkit-hyphens:auto; hyphens:auto;
   }
   /* Year cartouche (tutorial levels, later also help/win reveals — spec/01). */
   .tile-year{
-    position:absolute; top:3px; right:3px; padding:1px 4px; border-radius:4px;
+    position:absolute; top:3px; right:3px; z-index:2; padding:1px 4px; border-radius:4px;
     background:rgba(59,44,26,.85); color:var(--parchment);
-    font-size:clamp(9px, calc(var(--tile) / 11), 12px); white-space:nowrap;
+    font-size:clamp(10px, calc(var(--tile) / 11), 12px); white-space:nowrap;
   }
+  /* Settled marker (spec/01): faint sepia corner laurel + slightly warmer card
+     tone. The laurel is a SHAPE — colour is never the only signal (spec/05
+     accessibility) — and never a green checkmark. */
+  .tile.settled{
+    background:linear-gradient(160deg, #f4e4bc, #e3cf9d);
+    border-color:var(--accent);
+  }
+  .tile.settled .tile-art{ filter:sepia(.28) saturate(1.08) brightness(1.03); }
+  .tile-laurel{
+    position:absolute; top:2px; left:2px; z-index:2; pointer-events:none;
+    width:clamp(12px, calc(var(--tile) / 4.5), 22px); color:#7a5b22; opacity:.8;
+  }
+  .tile-laurel svg{ display:block; width:100%; height:auto; }
   .win{
     position:fixed; inset:0; z-index:10;
     display:flex; align-items:center; justify-content:center;
@@ -752,11 +787,12 @@ function formatYear(year, precision, locale) {
 }
 // @@ENGINE_END@@
 
-// --- UI region (T-008 vertical slice) -----------------------------------------
-// Playable campaign level 1: render board, tap-to-slide (incl. row/column
-// multi-slide), keyboard, win detection. Card faces are placeholders (title
-// text + tutorial year cartouche) — images/settled markers land in T-009, win
-// sequence + progression in T-012/T-013, HUD/menu in T-029/T-030.
+// --- UI region (T-008 vertical slice, T-009 tile renderer) ---------------------
+// Playable campaign level: render board, tap-to-slide (incl. row/column
+// multi-slide), keyboard, win detection. Tile anatomy per spec/05 (T-009):
+// card illustration + translucent title band + year cartouche + settled
+// laurel. Win sequence + progression land in T-012/T-013, HUD/menu in
+// T-029/T-030.
 // BHQ_VERSION/BHQ_CATALOG/BHQ_DICTS are injected by build.mjs; the readable
 // source has no inlined data (catalog/dicts stay single-sourced in data/ and
 // dict-*.md) and falls back to the dev placeholder silhouette.
@@ -766,6 +802,17 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
   'use strict';
 
   const LOCALE_KEYS = { da: 'da-DK', en: 'en-US', de: 'de-DE' };
+
+  // Corner laurel for settled tiles (spec/01 placement feedback): an inline-SVG
+  // branch, sepia via currentColor — a shape, not a tint, never a green check.
+  const LAUREL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M6 21 C6 13 10 6 19 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<path d="M6.4 17.2 C3.4 16.2 1.8 13.8 1.7 11 C4.8 12 6.5 14.3 6.4 17.2 Z" fill="currentColor"/>' +
+    '<path d="M8.2 11.7 C5.9 9.6 5.2 6.8 5.9 4 C8.5 5.7 9.4 8.6 8.2 11.7 Z" fill="currentColor"/>' +
+    '<path d="M11.6 6.6 C10.8 3.8 11.8 1.1 14 .2 C14.8 3 13.8 5.6 11.6 6.6 Z" fill="currentColor"/>' +
+    '<path d="M10 16.4 C10.6 13.4 12.8 11.4 15.6 10.9 C15 13.9 12.9 15.9 10 16.4 Z" fill="currentColor"/>' +
+    '<path d="M14.6 11 C15.8 8.2 18.2 6.6 21 6.5 C19.9 9.4 17.5 11 14.6 11 Z" fill="currentColor"/>' +
+    '</svg>';
 
   // Locale default: browser language if supported, else en-US (spec/05).
   function detectLocale() {
@@ -825,15 +872,48 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       };
     }
 
-    // T-008 scope: always campaign level 1, Standard theme. Level select,
-    // progression and persistence land in T-012/T-013.
-    const game = startLevel(1);
+    // Until level select lands (T-013) the page boots campaign level 1.
+    // ?level=N (1..100) is a dev/e2e affordance: T-009's acceptance needs a
+    // 6×6 board, which the UI cannot otherwise reach yet (DEC-023). Anything
+    // malformed or out of range falls back to level 1.
+    function levelFromUrl() {
+      const m = /[?&]level=(\d+)/.exec(window.location.search);
+      const lvl = m ? parseInt(m[1], 10) : NaN;
+      return lvl >= 1 && lvl <= CAMPAIGN_CONFIG.levels ? lvl : 1;
+    }
+    const game = startLevel(levelFromUrl());
     const boardEl = el('board');
     boardEl.style.setProperty('--n', game.config.grid);
     boardEl.style.gridTemplateColumns = 'repeat(' + game.config.grid + ', var(--tile))';
     el('appTitle').textContent = t('app.title');
     el('levelLabel').textContent =
       fmt('chapter.label', game.config.chapter) + ' · ' + fmt('game.level', game.config.level);
+
+    // Card-art PNGs land per batch in T-019+ (spec/00: lazy per-level loading
+    // with a graceful placeholder when a file is missing). A failed load is
+    // remembered per event id so re-renders after each move don't re-request
+    // files known absent this session; the parchment tile face + title band IS
+    // the placeholder (DEC-024).
+    const missingArt = {};
+
+    // DEC-022 degradation ladder for the title band: shrink the font until the
+    // title fits 2 lines, never below the 10px readability floor (spec/05); at
+    // the floor the band grows extra lines instead of truncating (ellipsis is
+    // forbidden), and the CSS max-height caps it at the tile edge as the very
+    // last resort. Cached per title — tile size is constant within a level, so
+    // only the first render pays the layout measurements.
+    const bandFontCache = {};
+    function fitBandFont(span, tilePx) {
+      const cached = bandFontCache[span.textContent];
+      if (cached) { span.style.fontSize = cached + 'px'; return; }
+      let fs = Math.max(10, Math.min(15, Math.round(tilePx / 7)));
+      span.style.fontSize = fs + 'px';
+      while (fs > 10 && span.getBoundingClientRect().height > 2 * 1.15 * fs + 1) {
+        fs--;
+        span.style.fontSize = fs + 'px';
+      }
+      bandFontCache[span.textContent] = fs;
+    }
 
     function render() {
       const blank = game.cells.length - 1;
@@ -848,22 +928,49 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         }
         const ev = game.events[tile];
         const title = ev.title[locale];
+        // Tile id == its solved cell (ascending year = reading order), so a
+        // tile is settled exactly when it sits at cell index == id (spec/01).
+        const settled = tile === i;
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'tile card';
+        b.className = settled ? 'tile card settled' : 'tile card';
         b.dataset.cell = i;
-        b.setAttribute('aria-label', title);
+        b.setAttribute('aria-label', settled ? title + ' — ' + t('tile.settled') : title);
+        if (!missingArt[ev.id]) {
+          const img = document.createElement('img');
+          img.className = 'tile-art';
+          img.alt = ''; // decorative: the band + aria-label carry the title
+          img.setAttribute('aria-hidden', 'true');
+          img.draggable = false;
+          img.loading = 'lazy';
+          img.src = 'art/cards/' + ev.id + '.png';
+          img.onerror = function () {
+            missingArt[ev.id] = true;
+            if (img.parentNode) img.parentNode.removeChild(img);
+          };
+          b.appendChild(img);
+        }
+        if (settled) {
+          const laurel = document.createElement('span');
+          laurel.className = 'tile-laurel';
+          laurel.innerHTML = LAUREL_SVG;
+          b.appendChild(laurel);
+        }
         if (game.config.yearsVisible) {
           const y = document.createElement('span');
           y.className = 'tile-year';
           y.textContent = formatYear(ev.year, ev.precision, locale);
           b.appendChild(y);
         }
+        const band = document.createElement('span');
+        band.className = 'tile-band';
         const tl = document.createElement('span');
         tl.className = 'tile-title';
         tl.textContent = title;
-        b.appendChild(tl);
+        band.appendChild(tl);
+        b.appendChild(band);
         boardEl.appendChild(b);
+        fitBandFont(tl, b.getBoundingClientRect().width);
       }
       el('moveCounter').textContent = t('game.moves') + ': ' + game.moves;
     }

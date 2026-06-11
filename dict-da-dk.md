@@ -28,6 +28,7 @@ dict files (a unit test enforces identical key sets).
 | settings.reset.confirm | Er du sikker? Al fremgang slettes. |
 | game.level | Bane {n} |
 | game.moves | Træk |
+| tile.settled | På plads |
 | game.pause | Pause |
 | hud.home | Til menuen |
 | hud.restart | Begynd forfra |

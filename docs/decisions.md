@@ -291,3 +291,76 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   locale-specific forms the spec only sketches for century) without the tests to pin them.
 - **Revisit trigger:** T-017 (localisation task owns the full year-formatting matrix incl.
   century/decade forms and per-locale tests); or any catalog addition using those precisions.
+
+## DEC-022 [PROVISIONAL][REVISIT] — Title band overflow: shrink → grow lines → clip at tile edge (T-009)
+
+- **Context (spec self-contradiction by physics):** spec/05's tile-anatomy rules cannot all hold
+  at once. At 6×6 on 360px a tile is ~50px wide (~44px band interior ≈ 9 chars/line at the 10px
+  font floor); the catalog's real titles (max 47 chars, p90 = 38 across the three locales,
+  measured) cannot fit "max 2 lines" at "minimum font 10px" — even at 3×3 (100px tiles) ~10% of
+  titles need 3 lines at the floor. "Titles are authored ≤ 55 chars to fit" assumed a fit that
+  doesn't exist at the small-tile end.
+- **Choice:** a degradation ladder in the renderer (`fitBandFont`): start at min(15, tile/7)px,
+  shrink per-title until the band fits 2 lines; never below the 10px readability floor (that rule
+  is the spec's own named *hard requirement*); at the floor the band grows extra lines instead of
+  truncating (ellipsis is forbidden — and with years hidden, the title is the player's primary
+  reasoning signal, so losing text is worse than losing illustration area); the band is
+  translucent so the art stays ghosted beneath; as the physical last resort the band is capped at
+  the tile edge (CSS `max-height:100%`, plain clip, no ellipsis character). The full title is
+  always in the tile's `aria-label`. E2E asserts: font ≥ 10px always, >2 lines only at the floor,
+  no clipping at all on 3×3.
+- **Rejected alternatives:** hard 2-line clip (loses gameplay-critical text on ~10–40% of tiles
+  at 5×5/6×6); font below 10px (violates the explicit hard requirement); shortening titles at
+  render time (invents content, violates catalog integrity); tap-to-zoom card view (new UX the
+  spec doesn't describe — could be a future enhancement).
+- **How to reverse:** the ladder is one function + one CSS rule. If the user prefers strict
+  2-lines, change `fitBandFont`'s loop bound; if titles should be shortened instead, that's a
+  catalog authoring task (the ≤55-char rule would need tightening to ~32).
+- **Revisit trigger:** first art-batch visual pass (T-019) or the 6×6 perf/polish task (T-026) —
+  judge readability on real screenshots with real art.
+
+## DEC-023 [PROVISIONAL] — `?level=N` URL parameter as dev/e2e level access until T-013 (T-009)
+
+- **Choice:** the page accepts `?level=N` (integer 1..100, anything else falls back to 1) to
+  boot a specific campaign level. T-009's acceptance ("visual check at 3×3 and 6×6 / 360px")
+  needs a 6×6 board and the UI has no level select until T-013. Determinism is unaffected —
+  the level is still a pure function of (levelNo, salt).
+- **Rejected alternative:** a write-hook on `window.bhqTest` (the test API is deliberately
+  read-only so e2e drives the real UI); waiting for T-013 (leaves T-009 unverifiable at 6×6).
+- **How to reverse:** T-013's level select supersedes it; the param can then be kept (harmless,
+  useful for debugging) or removed in that task.
+
+## DEC-024 [PROVISIONAL] — Missing card art is an expected state until T-019+; scoped e2e error filter (T-009)
+
+- **Choice:** the tile renderer creates an `<img src="art/cards/<id>.png">` layer per card
+  (spec/00: lazy per-level loading) and on load error removes it — the parchment tile face +
+  title band IS the graceful placeholder. Failed ids are remembered per session so re-renders
+  after each move don't re-request known-absent files. Because Chromium logs each missing file
+  as a console error, the e2e suites filter console errors whose source URL matches
+  `art/cards/*.png` — ONLY those; any other page/console error still fails the run. The
+  renderer path with real art is exercised in e2e via a temporary fixture PNG.
+- **Rejected alternatives:** shipping a baked-in placeholder image (pointless bytes); probing
+  file existence at runtime (no fetch allowed, spec/00); failing e2e on the expected missing-art
+  errors (would force weakening the whole no-console-error gate later).
+- **How to reverse:** once T-019..T-023 generate the batches, the filter stops matching anything;
+  it can be deleted in T-028's sweep if all art exists.
+
+## DEC-025 [PROVISIONAL][REVISIT] — Portrait card tiles (7:5-ish, 1.55 aspect), not square (T-009)
+
+- **Context:** with square 50px tiles at 6×6/360px, the DEC-022 ladder still bottomed out in
+  its clip-at-tile-edge last resort on ~10 of 35 real tiles (verified on screenshots) — with
+  years hidden, clipped titles damage the core chronological-reasoning loop.
+- **Choice:** tiles are portrait: `--tile-h = min(--tile × 1.55, height budget)`, capped 154px.
+  The spec pins a square *grid* (`n×n`, spec/01), never square *tiles*; the HistoryLine
+  inspiration uses portrait event cards; trading-card aspect ≈ 1.4–1.55. The taller band plus
+  CSS hyphenation (`hyphens:auto`; a hyphen is typography, not the forbidden ellipsis) renders
+  **every catalog title unclipped at 6×6/360px** (measured: worst title needs 71px, band offers
+  ~74). Square 1:1 card art (art/style.md) is centre-cropped by `object-fit:cover` — safe under
+  style.md's single-focal-subject composition rule. E2E now asserts zero clipping at BOTH grids.
+- **Rejected alternatives:** square tiles + clipping (loses gameplay-critical text); fonts
+  below the 10px floor (explicit hard requirement); shrinking board gaps/padding alone
+  (insufficient: bought ~3px of the needed ~14); authoring shorter titles (catalog rewrite).
+- **How to reverse:** the aspect lives in the two `--tile`/`--tile-h` formulas in one CSS rule;
+  set the multiplier to 1 to restore squares (DEC-022's clipping returns).
+- **Revisit trigger:** first art batch (T-019) — check how 1:1 plates crop to portrait on real
+  illustrations; and the art prompts could mention centre-weighted composition if needed.

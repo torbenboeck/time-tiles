@@ -10,6 +10,19 @@ markup — are never deferred here; they are fixed or escalated.)
 
 ---
 
+## B-005 — T-009 · `bandFontCache` keyed on title text only; stale if T-013 switches levels in place
+
+- **Finding (review 20260611-235703, non-blocking):** the title-band font cache and the
+  `missingArt` set live for the page lifetime and the cache key is the title string alone.
+  Correct today (one level per page load, tile size constant), but if T-013's level select
+  swaps levels without a reload, a cached size computed for a different tile size would
+  apply. Same review also notes the e2e missing-art waits assume no real card art exists
+  yet (true until T-019+, DEC-024).
+- **Why deferred:** cannot misbehave with the current one-level-per-load lifecycle;
+  zero user impact now; trivially fixed at the point where the lifecycle changes.
+- **Suggested fix:** in T-013, key the cache on `title + '@' + tilePx` (or reset both maps
+  in `startLevel`); in T-019+/T-028, revisit the e2e art-count waits as batches land.
+
 ## B-004 — T-008 · dict `year.*` keys duplicate (and diverge from) the engine's `YEAR_L10N`
 
 - **Finding (review 20260611-233101, non-blocking):** the dict files carry `year.*` strings
