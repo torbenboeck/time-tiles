@@ -264,6 +264,99 @@ function sampleEvents(pool, count, rng, opts) {
     relaxSteps++;
   }
 }
+// --- n-puzzle moves (T-005) ---------------------------------------------------
+// Board state = what solvedBoard returns: a length-n² array, index = cell in
+// reading order, value = tile id, blank id = n²−1. Solved is the identity
+// permutation (spec/00: earliest event first, blank bottom-right). All move
+// functions are pure — fresh arrays, inputs never mutated — so the T-006
+// random-walk shuffler and the UI can share them without aliasing bugs.
+
+// Recover n from a state, rejecting corrupt lengths before any index math.
+function gridSizeOf(cells) {
+  const n = Math.round(Math.sqrt(cells.length));
+  if (n < 2 || n * n !== cells.length) {
+    throw new Error('gridSizeOf: not a square board (length ' + cells.length + ')');
+  }
+  return n;
+}
+
+function blankIndex(cells) {
+  const i = cells.indexOf(cells.length - 1);
+  if (i < 0) throw new Error('blankIndex: blank tile missing');
+  return i;
+}
+
+// Solved = identity permutation: tile k at cell k, blank bottom-right (spec/01).
+function isSolved(cells) {
+  for (let i = 0; i < cells.length; i++) {
+    if (cells[i] !== i) return false;
+  }
+  return true;
+}
+
+// Tap legality (spec/01 Controls): any tile sharing the blank's row or column
+// may be tapped — plain adjacency is just the distance-1 case of the
+// row/column slide, so one rule covers both.
+function canSlide(cells, idx) {
+  if (!Number.isInteger(idx) || idx < 0 || idx >= cells.length) return false;
+  const n = gridSizeOf(cells);
+  const b = blankIndex(cells);
+  if (idx === b) return false;
+  return Math.floor(idx / n) === Math.floor(b / n) || idx % n === b % n;
+}
+
+// Tap handler: the tapped tile and every tile between it and the blank slide
+// one step toward the blank; each shifted tile counts as one move (spec/01).
+// Returns { cells, moves } or null for an illegal tap.
+function slideTap(cells, idx) {
+  if (!canSlide(cells, idx)) return null;
+  const n = gridSizeOf(cells);
+  const b = blankIndex(cells);
+  // Walk from the blank toward the tap: ±1 along a row, ±n along a column.
+  const step = Math.floor(idx / n) === Math.floor(b / n)
+    ? (idx > b ? 1 : -1)
+    : (idx > b ? n : -n);
+  const next = cells.slice();
+  let moves = 0;
+  for (let cell = b; cell !== idx; cell += step) {
+    next[cell] = next[cell + step]; // pull the next tile into the gap
+    moves++;
+  }
+  next[idx] = cells.length - 1;
+  return { cells: next, moves: moves };
+}
+
+// Keyboard convention (spec/01): the pressed direction is the direction a tile
+// MOVES into the blank — ArrowUp slides the tile *below* the blank up. The
+// source cell therefore sits on the blank's far side, opposite the motion,
+// expressed here as (row, col) offsets from the blank.
+const DIR_SOURCE = { up: [1, 0], down: [-1, 0], left: [0, 1], right: [0, -1] };
+
+function slideDir(cells, dir) {
+  const off = DIR_SOURCE[dir];
+  if (!off) throw new Error('slideDir: unknown direction "' + dir + '"');
+  const n = gridSizeOf(cells);
+  const b = blankIndex(cells);
+  const row = Math.floor(b / n) + off[0];
+  const col = (b % n) + off[1];
+  if (row < 0 || row >= n || col < 0 || col >= n) return null; // blank on that edge
+  return slideTap(cells, row * n + col);
+}
+
+// The up-to-4 cells orthogonally adjacent to the blank, in a fixed order so the
+// seeded random walk (T-006) stays deterministic when indexing into the list.
+function blankNeighbors(cells) {
+  const n = gridSizeOf(cells);
+  const b = blankIndex(cells);
+  const row = Math.floor(b / n);
+  const col = b % n;
+  const out = [];
+  if (row > 0) out.push(b - n);
+  if (row < n - 1) out.push(b + n);
+  if (col > 0) out.push(b - 1);
+  if (col < n - 1) out.push(b + 1);
+  return out;
+}
 // @@ENGINE_END@@
 
 // --- UI region (placeholder until T-008 renders a playable board) ------------

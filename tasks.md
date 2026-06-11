@@ -21,7 +21,6 @@ This prevents the failure mode where an iteration marks a task done, fails befor
 
 ## Tasks
 
-- [ ] T-005 -- n-puzzle engine: state, moves, row/col multi-slide, solved detection -- unit tests cover all move cases on 3×3..6×6
 - [ ] T-006 -- Solvable shuffler (seeded random walk, no immediate undo, min-distance reject) + parity checker -- 1000-seed solvability test green for each grid size
 - [ ] T-007 -- Campaign level config per `spec/02-progression.md` (bands, chapters, knobs) -- `genCampaignLevel(n, salt)` deterministic, unit-tested for L1, L4, L16, L41, L71, L100
 - [ ] T-008 -- Playable 3×3 vertical slice in the page: render board, tap-to-slide, win detection, placeholder card faces (title-only tiles) -- e2e smoke completes a scripted solve
@@ -60,3 +59,4 @@ _(completed tasks accumulate below for traceability; Ralph moves `- [x]` lines d
 - [x] T-002 -- Build pipeline: `src/index.src.html` with @@ENGINE@@ anchors → `build.mjs` → obfuscated `index.html` -- build runs green, index.html opens to a placeholder page
 - [x] T-003 -- Catalog loader + validator: merge `data/events/*.json`, schema-check per `spec/03-content.md` -- unit test rejects bad fixtures, accepts real catalog (220 events)
 - [x] T-004 -- Seeded RNG + event sampler (distinct years, proximity tiers, stepwise relaxation) -- unit tests for determinism and tier behaviour
+- [x] T-005 -- n-puzzle engine: state, moves, row/col multi-slide, solved detection -- unit tests cover all move cases on 3×3..6×6

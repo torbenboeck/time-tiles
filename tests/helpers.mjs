@@ -27,5 +27,5 @@ export function engineSource() {
 // Evaluate the engine region (node-side, DOM-free by construction) and hand back
 // its API. Extend the return list as T-004..T-007 grow the engine.
 export function extractEngine() {
-  return new Function(engineSource() + '\nreturn { GRID_SIZES, solvedBoard, hashSeed, createRng, rngInt, seededShuffle, PROXIMITY_TIERS, tierConstraints, sampleEvents };')();
+  return new Function(engineSource() + '\nreturn { GRID_SIZES, solvedBoard, hashSeed, createRng, rngInt, seededShuffle, PROXIMITY_TIERS, tierConstraints, sampleEvents, gridSizeOf, blankIndex, isSolved, canSlide, slideTap, slideDir, blankNeighbors };')();
 }
