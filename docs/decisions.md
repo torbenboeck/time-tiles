@@ -27,3 +27,37 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 - **Rejected alternative:** sibling bunnys-math-quest's `cd tests && node --test` pattern — works,
   but diverges from this project's normative verification command.
 - **How to reverse:** trivial script edit if a later task needs the sibling pattern.
+
+## DEC-003 [PROVISIONAL] — Engine anchors are JS line comments inside the single <script> (T-002)
+
+- **Choice:** the engine anchors are written `// @@ENGINE_START@@` / `// @@ENGINE_END@@` as JS
+  line comments inside the page's single `<script>` block — the proven bunnys-word-quest pattern
+  (`tests/helpers.mjs` extracts by the marker token). `spec/00-overview.md` (normative) names only
+  the marker tokens; CLAUDE.md depicts them as HTML comments (`<!-- @@ENGINE_START@@ -->`), which
+  would force a second `<script>` block and complicate the proven single-script build pipeline.
+- **Rejected alternative:** HTML-comment anchors around a dedicated engine `<script>` block —
+  satisfies CLAUDE.md's literal depiction but diverges from both siblings and makes build.mjs
+  handle multiple script blocks for no functional gain.
+- **How to reverse:** move the markers and update `tests/helpers.mjs` + `build.mjs` anchor
+  validation; extraction is token-based, so the change is mechanical.
+
+## DEC-004 [PROVISIONAL] — "Intact anchors" (verification #3) means build-time validation in src (T-002)
+
+- **Choice:** `build.mjs` validates that the source `<script>` contains exactly one ordered
+  anchor pair and fails the build otherwise. The anchors do NOT survive into the obfuscated
+  `index.html` (terser strips comments) — tests extract the engine from the readable source,
+  e2e drives the built artifact via the reserved window API, so nothing needs the markers in
+  the shipped file.
+- **Rejected alternative:** preserving the anchor comments through obfuscation — would leak
+  source structure into the shipped artifact and serves no consumer.
+- **How to reverse:** emit the markers around the obfuscated block in `build.mjs` if a later
+  task needs them in the artifact.
+
+## DEC-005 — Codex review gate restored via ChatGPT-subscription login (user decision)
+
+- **Context:** NEEDS-HUMAN escalation 2026-06-11: `codex exec` failed with "Your workspace is
+  out of credits", blocking the VERDICT gate after T-002's implementation.
+- **User's call:** re-authenticate the Codex CLI with `codex login` against a ChatGPT
+  Plus/Pro subscription account (quota follows the subscription; no API credits needed).
+  `CODEX_REVIEW_CMD` unchanged. The escalation entry is cleared; the loop resumes at T-002's
+  review step.
