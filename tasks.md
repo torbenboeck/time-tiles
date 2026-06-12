@@ -21,7 +21,6 @@ This prevents the failure mode where an iteration marks a task done, fails befor
 
 ## Tasks
 
-- [ ] T-017 -- Localisation: dict loader, sync test (identical keys da/en/de), year formatting incl. BC/circa/century/mya -- unit tests per locale
 - [ ] T-018 -- Bunny integration per `spec/05-ui-theming.md` (menu idle, popup speaker, win celebration; prominent in Kids) -- visual check both themes
 - [ ] T-019 -- Generate card assets batch: world (50) — Codex generates images ITSELF from art/assets.json + art/style.md (NEVER via the user's API keys, see `spec/06-assets.md`) with fact-check duty -- validate-assets green for batch, factcheck-report has no OPEN rows
 - [ ] T-020 -- Generate card assets batch: science (35) -- same gates as T-019
@@ -61,3 +60,4 @@ _(completed tasks accumulate below for traceability; Ralph moves `- [x]` lines d
 - [x] T-015 -- Free play mode (grid/category/difficulty pickers, replay seed codes) -- e2e creates and replays a board from its code
 - [x] T-016 -- Kids theme: kids-pool campaign, 4×4 cap, easier Time Duel (3 correct, no reset), timeline strip, brighter skin -- e2e switches theme and verifies pool isolation
 - [x] T-032 -- Splash + startup-rules flow per spec/05 §Screens 1+1b: splash (Bluestar logo) ~2200 ms on every start and FIRST visible paint (no board/menu flash — known bunnys-word-quest bug), early-dismissible, reduced-motion safe; after splash the rules overlay auto-opens with a localised "don't show again" checkbox persisted as a setting (survives reset progress); rules still reachable via book icon (no checkbox there) -- e2e: cold load paints splash before any board/menu element; rules auto-open, checkbox opt-out honoured across reload; dict sync green in all three locales
+- [x] T-017 -- Localisation: dict loader, sync test (identical keys da/en/de), year formatting incl. BC/circa/century/mya -- unit tests per locale

@@ -1,9 +1,11 @@
-// T-008 dict loader tests (scripts/lib/dicts.mjs). The full localisation pass —
-// identical-key-set sync across the three locales, year-formatting coverage —
-// is T-017; here we pin the parser contract the build-time inliner relies on.
+// T-017 localisation pass: dict parser contract (T-008), the cross-locale
+// sync invariants (identical key sets, identical placeholder tokens, every
+// key the UI references exists), and the full per-locale year-formatting
+// matrix per spec/03 §Year display rules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REPO, extractEngine } from './helpers.mjs';
+import fs from 'node:fs';
+import { REPO, SRC_PATH, extractEngine } from './helpers.mjs';
 import { parseDict, loadDicts, DICT_FILES } from '../scripts/lib/dicts.mjs';
 
 const SAMPLE = `# Dictionary — test
@@ -40,30 +42,140 @@ test('parseDict throws on duplicate keys', () => {
   assert.throws(() => parseDict(dup), /duplicate key "game.moves"/);
 });
 
-test('loadDicts loads all three real dicts with the strings T-008 renders', () => {
-  const dicts = loadDicts(REPO);
-  assert.deepEqual(Object.keys(dicts).sort(), Object.keys(DICT_FILES).sort());
-  for (const locale of Object.keys(DICT_FILES)) {
-    for (const key of ['app.title', 'game.moves', 'game.level', 'chapter.label', 'win.title',
-      'tutorial.1.title', 'tutorial.1.body', 'tutorial.2.title', 'tutorial.2.body',
-      'tutorial.3.title', 'tutorial.3.body', 'tutorial.continue']) {
-      assert.ok(dicts[locale][key], `${locale} has ${key}`);
+// --- Cross-locale sync (T-017; CLAUDE.md: the three dicts stay structurally
+// identical) ---------------------------------------------------------------
+
+const DICTS = loadDicts(REPO);
+const LOCALES = Object.keys(DICT_FILES);
+
+test('all three locales expose the identical key set', () => {
+  assert.deepEqual(LOCALES.sort(), Object.keys(DICTS).sort());
+  const [ref, ...rest] = LOCALES;
+  const refKeys = Object.keys(DICTS[ref]).sort();
+  for (const locale of rest) {
+    assert.deepEqual(Object.keys(DICTS[locale]).sort(), refKeys,
+      `${locale} key set differs from ${ref}`);
+  }
+});
+
+test('no dict value is empty', () => {
+  for (const locale of LOCALES) {
+    for (const [key, value] of Object.entries(DICTS[locale])) {
+      assert.ok(value.trim().length > 0, `${locale} ${key} is empty`);
     }
   }
 });
 
-// --- formatYear (engine; minimal T-008 coverage, full matrix in T-017) ---------
+// {token} placeholders are part of a key's contract with fmt(): a locale that
+// drops or renames one silently ships a broken interpolation.
+test('placeholder tokens match across locales for every key', () => {
+  const tokens = (s) => (s.match(/\{[a-zA-Z]+\}/g) || []).sort();
+  const [ref, ...rest] = LOCALES;
+  for (const key of Object.keys(DICTS[ref])) {
+    const want = tokens(DICTS[ref][key]);
+    for (const locale of rest) {
+      assert.deepEqual(tokens(DICTS[locale][key]), want,
+        `${locale} ${key} placeholders differ from ${ref}`);
+    }
+  }
+});
 
-test('formatYear renders BC, circa and mya per spec/03 in all locales', () => {
-  const { formatYear } = extractEngine();
-  assert.equal(formatYear(-44, 'exact', 'da'), '44 f.Kr.');
-  assert.equal(formatYear(-44, 'exact', 'en'), '44 BC');
-  assert.equal(formatYear(-44, 'exact', 'de'), '44 v. Chr.');
-  assert.equal(formatYear(-2560, 'circa', 'da'), 'ca. 2560 f.Kr.');
-  assert.equal(formatYear(-2560, 'circa', 'en'), 'c. 2560 BC');
-  assert.equal(formatYear(1969, 'exact', 'en'), '1969');
-  assert.equal(formatYear(-66000000, 'mya', 'da'), 'ca. 66 mio. år siden');
-  assert.equal(formatYear(-66000000, 'mya', 'en'), 'c. 66 million years ago');
-  assert.equal(formatYear(-66000000, 'mya', 'de'), 'vor ca. 66 Mio. Jahren');
+// Every key the page references resolves in every locale — t() falls back to
+// echoing the raw key, so a miss ships as visible debug text, never an error.
+test('every t()/fmt() key referenced in the source exists in all locales', () => {
+  const src = fs.readFileSync(SRC_PATH, 'utf8');
+  // Boundary keeps createElement('button')/closest('button.tile')/storeGet(...)
+  // out; only bare t('...')/fmt('...') calls count.
+  const re = /(?<![A-Za-z0-9_$])(?:t|fmt)\('([^']+)'/g;
+  const literals = new Set();
+  const prefixes = new Set();
+  for (let m; (m = re.exec(src));) {
+    (m[1].endsWith('.') ? prefixes : literals).add(m[1]);
+  }
+  assert.ok(literals.size >= 40, `suspiciously few keys extracted (${literals.size}) — regex drift?`);
+  for (const locale of LOCALES) {
+    for (const key of literals) {
+      assert.ok(key in DICTS[locale], `${locale} missing literal key "${key}"`);
+    }
+    for (const prefix of prefixes) {
+      assert.ok(Object.keys(DICTS[locale]).some((k) => k.startsWith(prefix)),
+        `${locale} has no key under dynamic prefix "${prefix}"`);
+    }
+  }
+});
+
+// Dynamic-key families composed at runtime ('chapter.' + n etc.) — asserted
+// exhaustively since the prefix check above only proves non-emptiness.
+test('dynamic key families are complete in all locales', () => {
+  const families = [];
+  for (let n = 1; n <= 10; n++) families.push(`chapter.${n}`);
+  for (const c of ['world', 'science', 'art', 'national', 'kids', 'mixed']) families.push(`category.${c}`);
+  for (const d of ['easy', 'medium', 'hard']) families.push(`difficulty.${d}`);
+  for (let n = 1; n <= 3; n++) families.push(`tutorial.${n}.title`, `tutorial.${n}.body`);
+  for (const th of ['standard', 'kids']) families.push(`theme.${th}`);
+  for (const locale of LOCALES) {
+    for (const key of families) {
+      assert.ok(key in DICTS[locale], `${locale} missing family key "${key}"`);
+    }
+  }
+});
+
+// The engine owns year localisation (spec/03 assigns it there; DEC-054) — the
+// dicts must not grow a second, drifting copy.
+test('dicts carry no year.* keys', () => {
+  for (const locale of LOCALES) {
+    const stray = Object.keys(DICTS[locale]).filter((k) => k.startsWith('year.'));
+    assert.deepEqual(stray, [], `${locale} has engine-owned year keys: ${stray}`);
+  }
+});
+
+// --- formatYear: full T-017 matrix per spec/03 §Year display rules ----------
+
+const { formatYear } = extractEngine();
+
+// Each row: [year, precision, da, en, de].
+const YEAR_MATRIX = [
+  // exact AD / BC
+  [1969, 'exact', '1969', '1969', '1969'],
+  [-44, 'exact', '44 f.Kr.', '44 BC', '44 v. Chr.'],
+  // circa AD / BC
+  [1320, 'circa', 'ca. 1320', 'c. 1320', 'ca. 1320'],
+  [-2560, 'circa', 'ca. 2560 f.Kr.', 'c. 2560 BC', 'ca. 2560 v. Chr.'],
+  // century AD — spec/03 example: "1100-tallet" / "12th century" / "12. Jahrhundert"
+  [1150, 'century', '1100-tallet', '12th century', '12. Jahrhundert'],
+  [1101, 'century', '1100-tallet', '12th century', '12. Jahrhundert'],
+  // boundary year 1200 belongs to the 12th century; all locales must agree
+  [1200, 'century', '1100-tallet', '12th century', '12. Jahrhundert'],
+  [150, 'century', '100-tallet', '2nd century', '2. Jahrhundert'],
+  [250, 'century', '200-tallet', '3rd century', '3. Jahrhundert'],
+  [1050, 'century', '1000-tallet', '11th century', '11. Jahrhundert'],
+  [1250, 'century', '1200-tallet', '13th century', '13. Jahrhundert'],
+  [2001, 'century', '2000-tallet', '21st century', '21. Jahrhundert'],
+  [2150, 'century', '2100-tallet', '22nd century', '22. Jahrhundert'],
+  // 1st century has no Danish -tallet form — falls back to "1. århundrede"
+  [50, 'century', '1. århundrede', '1st century', '1. Jahrhundert'],
+  // century BC
+  [-450, 'century', '400-tallet f.Kr.', '5th century BC', '5. Jahrhundert v. Chr.'],
+  [-50, 'century', '1. århundrede f.Kr.', '1st century BC', '1. Jahrhundert v. Chr.'],
+  // decade AD (DEC-054 pins the forms; catalog has no decade entries yet)
+  [1969, 'decade', "1960'erne", '1960s', '1960er-Jahre'],
+  [1840, 'decade', "1840'erne", '1840s', '1840er-Jahre'],
+  // decade BC renders circa-style (DEC-054: no idiomatic BC-decade form)
+  [-250, 'decade', 'ca. 250 f.Kr.', 'c. 250 BC', 'ca. 250 v. Chr.'],
+  // mya — spec/03 example phrasing, rounding to whole millions
+  [-66000000, 'mya', 'ca. 66 mio. år siden', 'c. 66 million years ago', 'vor ca. 66 Mio. Jahren'],
+  [-1700000, 'mya', 'ca. 2 mio. år siden', 'c. 2 million years ago', 'vor ca. 2 Mio. Jahren'],
+];
+
+['da', 'en', 'de'].forEach((locale, i) => {
+  test(`formatYear matrix — ${locale}`, () => {
+    for (const [year, precision, ...expected] of YEAR_MATRIX) {
+      assert.equal(formatYear(year, precision, locale), expected[i],
+        `formatYear(${year}, ${precision}, ${locale})`);
+    }
+  });
+});
+
+test('formatYear rejects unsupported locales', () => {
   assert.throws(() => formatYear(1969, 'exact', 'fr'), /unsupported locale/);
 });

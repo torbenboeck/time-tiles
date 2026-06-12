@@ -70,6 +70,9 @@ markup — are never deferred here; they are fixed or escalated.)
   engine and is spec-exact (pinned by tests in `tests/dicts.test.mjs`).
 - **Suggested fix:** in T-017, either delete the dict `year.*` keys or make the engine read
   them — one source of truth before the localisation matrix lands.
+- **RESOLVED (T-017, DEC-054):** the `year.*` keys were deleted from all three dicts; the
+  engine is the single source of year localisation and `tests/dicts.test.mjs` now rejects
+  any reappearing `year.*` dict key.
 
 ## B-003 — T-003 · catalog tests leave temp dirs behind
 

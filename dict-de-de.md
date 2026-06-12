@@ -105,7 +105,3 @@ dict files (a unit test enforces identical key sets).
 | category.national | Deutsche Geschichte |
 | category.kids | Kindergeschichte |
 | category.mixed | Gemischt |
-| year.bc | v. Chr. |
-| year.circa | ca. |
-| year.mya | vor ca. {n} Mio. Jahren |
-| year.century | {n}. Jahrhundert |

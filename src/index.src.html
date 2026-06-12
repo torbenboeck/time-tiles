@@ -1765,15 +1765,48 @@ function dailyStreak(completedDates, todayStr) {
   }
   return streak;
 }
-// --- Year display (T-008 minimal; spec/03 §Year display rules) -----------------
-// Presentation only — ordering always uses the raw integer year. The shipped
-// catalog uses exact/circa/mya; decade renders circa-style and century as the
-// plain year until T-017 pins their localised forms with per-locale tests.
+// --- Year display (T-017 full matrix; spec/03 §Year display rules) --------------
+// Presentation only — ordering always uses the raw integer year. The engine is
+// the single source of year localisation (spec/03 assigns it here; the dicts
+// carry no year.* strings — DEC-054 resolved backlog B-004 by deleting them).
 const YEAR_L10N = {
   da: { bc: ' f.Kr.', circa: 'ca. ', mya: ['ca. ', ' mio. år siden'] },
   en: { bc: ' BC', circa: 'c. ', mya: ['c. ', ' million years ago'] },
   de: { bc: ' v. Chr.', circa: 'ca. ', mya: ['vor ca. ', ' Mio. Jahren'] }
 };
+
+// English ordinal suffix; 11–13 take "th" regardless of their last digit.
+function enOrdinal(n) {
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 13) return n + 'th';
+  const sfx = { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10];
+  return n + (sfx || 'th');
+}
+
+// Century forms per spec/03 ("1100-tallet" / "12th century" / "12. Jahrhundert").
+// All three locales name the SAME century: the ordinal is derived first, then the
+// Danish -tallet form from its start year, so a boundary year like 1200 (12th
+// century) never drifts across locales. Danish has no idiomatic -tallet form for
+// the 1st century, so that one theoretical case falls back to "1. århundrede".
+function formatCentury(year, locale, l) {
+  const c = Math.ceil(Math.abs(year) / 100);
+  const bc = year < 0 ? l.bc : '';
+  if (locale === 'da') return (c === 1 ? '1. århundrede' : (c - 1) * 100 + '-tallet') + bc;
+  if (locale === 'de') return c + '. Jahrhundert' + bc;
+  return enOrdinal(c) + ' century' + bc;
+}
+
+// Decade forms (spec silent — DEC-054): "1960'erne" / "1960s" / "1960er-Jahre".
+// BC decades have no idiomatic form in any of the three locales; they render
+// circa-style instead ("ca. 250 f.Kr."). The shipped catalog has no decade
+// entries, so this pins the contract ahead of content.
+function formatDecade(year, locale, l) {
+  if (year < 0) return l.circa + Math.abs(year) + l.bc;
+  const d = Math.floor(year / 10) * 10;
+  if (locale === 'da') return d + "'erne";
+  if (locale === 'de') return d + 'er-Jahre';
+  return d + 's';
+}
 
 function formatYear(year, precision, locale) {
   const l = YEAR_L10N[locale];
@@ -1781,8 +1814,10 @@ function formatYear(year, precision, locale) {
   if (precision === 'mya') {
     return l.mya[0] + Math.round(Math.abs(year) / 1e6) + l.mya[1];
   }
+  if (precision === 'century') return formatCentury(year, locale, l);
+  if (precision === 'decade') return formatDecade(year, locale, l);
   const base = year < 0 ? Math.abs(year) + l.bc : String(year);
-  return precision === 'circa' || precision === 'decade' ? l.circa + base : base;
+  return precision === 'circa' ? l.circa + base : base;
 }
 // --- Free play (T-015; spec/04 §Free play) --------------------------------------
 // genFreeLevel(opts) resolves the player's picker choices + a seed into the same

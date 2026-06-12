@@ -105,7 +105,3 @@ dict files (a unit test enforces identical key sets).
 | category.national | Danmarkshistorie |
 | category.kids | Børnenes historie |
 | category.mixed | Blandet |
-| year.bc | f.Kr. |
-| year.circa | ca. |
-| year.mya | for ca. {n} mio. år siden |
-| year.century | {n}-tallet |

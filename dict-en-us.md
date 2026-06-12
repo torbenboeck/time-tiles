@@ -105,7 +105,3 @@ dict files (a unit test enforces identical key sets).
 | category.national | Anglophone History |
 | category.kids | Kids' History |
 | category.mixed | Mixed |
-| year.bc | BC |
-| year.circa | c. |
-| year.mya | about {n} million years ago |
-| year.century | {n}th century |

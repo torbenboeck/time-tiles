@@ -291,7 +291,9 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   two rngs, or inserting a draw between them silently reshuffles every shipped level. Not
   reversible after release; any change is a deliberate board-reset decision.
 
-## DEC-021 [PROVISIONAL][REVISIT] — formatYear ships minimal: decade→circa-style, century→plain year (T-008)
+## DEC-021 [SUPERSEDED by DEC-054] — formatYear ships minimal: decade→circa-style, century→plain year (T-008)
+
+> Superseded in T-017: DEC-054 pins the full century/decade matrix with per-locale tests.
 
 - **Choice:** `formatYear` (engine region) implements spec/03's BC/circa/mya rules for all three
   locales; `decade` renders circa-style ("ca. 1440") and `century` falls back to the plain year.
@@ -853,3 +855,22 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   names a "checkbox" explicitly, and the icon-first rule governs buttons, not form controls.
 - Closing startup rules focuses the Campaign card (the only always-visible mode card);
   the in-game book-icon path keeps handing focus back to the board.
+
+## DEC-054 [PROVISIONAL] — Year-formatting matrix micro-decisions (T-017)
+
+- **Dict `year.*` keys deleted** (resolves backlog B-004): spec/03 §Year display rules
+  assigns year localisation to the engine, the runtime never read the dict copies, and the
+  two encodings had already drifted (`year.mya`/`year.circa`). One source of truth; a test
+  now fails if `year.*` keys reappear in a dict. Reverse: reintroduce the keys and make
+  `formatYear` accept a strings map — the call sites all go through `formatYear`.
+- **Century derivation is ordinal-first** so all three locales always name the SAME
+  century: ordinal `c = ceil(|year|/100)`, Danish renders `(c−1)·100 + "-tallet"`. A
+  boundary year like 1200 is the 12th century in every locale ("1100-tallet", not
+  "1200-tallet"). Rejected: per-locale floor/ceil conventions, which disagree at exact
+  hundreds. Danish has no idiomatic -tallet form for the 1st century (AD or BC), so that
+  theoretical case (no catalog entry uses it) renders "1. århundrede".
+- **Decade forms (spec silent):** "1960'erne" (da) / "1960s" (en) / "1960er-Jahre" (de),
+  decade = `floor(year/10)·10`. BC decades have no idiomatic form in any of the three
+  locales and render circa-style ("ca. 250 f.Kr."). The shipped catalog has no
+  decade-precision entries; this pins the contract ahead of content. Reverse: the forms
+  live in `formatDecade` + the test matrix only.
