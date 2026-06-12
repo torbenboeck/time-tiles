@@ -50,15 +50,29 @@
   /* Confirm dialog (T-029): Home (mid-level) and Restart ask before progress
      is thrown away. Icon-first: ✓ confirms, ✕ cancels (aria-labels from dicts). */
   .confirm-actions{ display:flex; gap:18px; justify-content:center; }
-  /* Rules overlay (T-029, spec/05 game screen): book icon → how-to-play copy. */
+  /* Rules overlay (T-029/T-032, spec/05 game screen + screen 1b): book icon →
+     how-to-play copy; the same overlay auto-opens over the menu (z-30) at
+     startup, so like #settings it must sit above it. The opt-out checkbox row
+     shows only in startup mode; the whole label is the tap target (≥44px). */
+  #rules{ z-index:35; }
   .rules-card{ position:relative; text-align:left; padding:24px 22px 20px; }
   .rules-card h2{ text-align:center; padding:0 28px; }
   .rules-card p{ margin:0; line-height:1.5; }
   .rules-close{ position:absolute; top:8px; right:8px; }
-  /* Splash (T-030, spec/05 screen 1): Bluestar splash logo + app title, cold
-     load only, brief, skippable by tap/click/any key — the math-quest pattern.
-     The logo is a pre-existing brand asset (art/brand/, CLAUDE.md): never
-     regenerated, never restyled. Above everything (overlays top out at z-30). */
+  .rules-optout{
+    display:flex; align-items:center; gap:10px;
+    margin-top:14px; min-height:44px; cursor:pointer;
+  }
+  .rules-optout[hidden]{ display:none; }
+  .rules-optout input{ width:20px; height:20px; accent-color:var(--accent); cursor:pointer; }
+  /* Splash (T-030/T-032, spec/05 screen 1): Bluestar splash logo + app title on
+     EVERY start, skippable early by tap/click/any key. SPLASH_MS (the one
+     tunable constant, in the boot flow) drives both the timeout and the fade's
+     animation-duration; reduced motion drops the fade (static logo, same
+     duration). The logo is a pre-existing brand asset (art/brand/, CLAUDE.md):
+     never regenerated, never restyled. Above everything (overlays top out at
+     z-40) so the splash is the first visible paint — the board/menu/game UI
+     additionally stays [hidden] beneath it (the word-quest flash bug). */
   #splash{
     position:fixed; inset:0; z-index:60; cursor:pointer;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -71,7 +85,7 @@
     margin:0; color:var(--accent);
     font-size:clamp(17px, 5vw, 24px); letter-spacing:2px;
   }
-  #splash.animate{ animation:splash-fade 1.4s ease forwards; }
+  #splash.animate{ animation:splash-fade 2200ms ease forwards; }
   @keyframes splash-fade{ 0%{ opacity:0; } 18%{ opacity:1; } 80%{ opacity:1; } 100%{ opacity:0; } }
   /* Menu screen (T-030, spec/05 screen 2, math-quest menu pattern): title
      header, a vertical stack of icon-led mode cards, the settings/theme/locale
@@ -453,10 +467,12 @@
 </style>
 </head>
 <body>
-<!-- Splash (T-030, spec/05 screen 1): Bluestar splash logo + app title — cold
-     load only, skippable by tap/click/any key. Visible by default so the first
-     paint is the splash, not an empty page; boot hides it for ?level= direct
-     boots (e2e/dev, DEC-033). Brand asset: never regenerate (CLAUDE.md). -->
+<!-- Splash (T-030/T-032, spec/05 screen 1): Bluestar splash logo + app title on
+     EVERY start, skippable early by tap/click/any key. Visible by default so the
+     first paint is the splash, not an empty page (or a flashing board — the
+     word-quest bug); boot hides it for ?level= direct boots (e2e/dev, DEC-033)
+     and BHQ_SKIP_SPLASH test boots (DEC-052). Brand asset: never regenerate
+     (CLAUDE.md). -->
 <div id="splash" role="img" aria-label="Bluestar Games — Bunny's History Quest">
   <img src="art/brand/bluestar-logo-on-dark-splash.png" alt="Bluestar Games" draggable="false">
   <p id="splashTitle">Bunny&rsquo;s History Quest</p>
@@ -600,7 +616,11 @@
 </div>
 <!-- Rules overlay (T-029, spec/05 game screen): the book icon opens it — how to
      play, the chronological goal, the settled marker, the help minigame; copy
-     from the dicts ("short illustrated text"; illustrations land with T-018+). -->
+     from the dicts ("short illustrated text"; illustrations land with T-018+).
+     It doubles as the startup rules (T-032, spec/05 screen 1b): auto-opened
+     after the splash with the opt-out checkbox row visible — a real labelled
+     checkbox (the spec names one explicitly; icon-first governs buttons). The
+     row stays hidden on the book-icon path. -->
 <div id="rules" class="popup" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" hidden>
   <div class="popup-card rules-card">
     <button id="rulesClose" type="button" class="icon-btn rules-close">
@@ -610,6 +630,10 @@
     </button>
     <h2 id="rulesTitle"></h2>
     <p id="rulesBody"></p>
+    <label id="rulesOptOut" class="rules-optout" hidden>
+      <input id="rulesOptOutBox" type="checkbox">
+      <span id="rulesOptOutLabel"></span>
+    </label>
   </div>
 </div>
 <!-- Menu screen (T-030, spec/05 screen 2, math-quest pattern): title header, a
@@ -2056,11 +2080,15 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     let kidsTheme = storeGet('theme') === 'kids';
     // Persisted preferences (spec/05 screen 8). `sound` is stored but consumed
     // only once audio lands (DEC-036); `reducedMotion` applies immediately.
-    const settings = { sound: true, reducedMotion: false };
+    // `hideStartupRules` (T-032, spec/05 screen 1b) lives HERE — the settings
+    // namespace — exactly so reset-progress (which clears only bhq-progress*/
+    // bhq-daily*) leaves the opt-out standing: it is a UI preference.
+    const settings = { sound: true, reducedMotion: false, hideStartupRules: false };
     try {
       const saved = JSON.parse(storeGet('settings') || '{}');
       if (typeof saved.sound === 'boolean') settings.sound = saved.sound;
       if (typeof saved.reducedMotion === 'boolean') settings.reducedMotion = saved.reducedMotion;
+      if (typeof saved.hideStartupRules === 'boolean') settings.hideStartupRules = saved.hideStartupRules;
     } catch (e) { /* corrupt store: defaults win */ }
     function t(key) { return strings[key] !== undefined ? strings[key] : key; }
     function fmt(key, vars) {
@@ -2544,6 +2572,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('rulesClose').setAttribute('aria-label', t('ui.close'));
       el('rulesTitle').textContent = t('rules.title');
       el('rulesBody').textContent = t('rules.body');
+      el('rulesOptOutLabel').textContent = t('rules.dontShowAgain');
       fillCard('menuContinue', 'menu.continue', 'menu.continue.desc');
       fillCard('menuCampaign', 'menu.campaign', 'menu.campaign.desc');
       renderDailyCard();
@@ -3048,14 +3077,34 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
 
     function closeRules() {
       rulesEl.hidden = true;
-      focusBoard();
+      el('rulesOptOut').hidden = true; // book-icon opens never show the row
+      // Startup rules close over the menu (no board yet): focus the menu's
+      // always-present mode card; the in-game path hands back to the board.
+      if (!menuEl.hidden) el('menuCampaign').focus();
+      else focusBoard();
     }
     el('rulesBtn').addEventListener('click', function () {
       if (modalOpen()) return;
+      el('rulesOptOut').hidden = true; // checkbox is startup-only (spec/05 1b)
       rulesEl.hidden = false;
       el('rulesClose').focus();
     });
     el('rulesClose').addEventListener('click', closeRules);
+    // Startup rules (T-032, spec/05 screen 1b): the same overlay, auto-opened
+    // over the menu after every splash unless opted out. The checkbox persists
+    // the opt-out the moment it is toggled (no separate confirm — unchecking
+    // before close must also stick), into the settings namespace so it
+    // survives reset-progress.
+    function openStartupRules() {
+      el('rulesOptOutBox').checked = settings.hideStartupRules;
+      el('rulesOptOut').hidden = false;
+      rulesEl.hidden = false;
+      el('rulesClose').focus();
+    }
+    el('rulesOptOutBox').addEventListener('change', function () {
+      settings.hideStartupRules = el('rulesOptOutBox').checked;
+      saveSettings();
+    });
 
     function render() {
       const blank = game.cells.length - 1;
@@ -3241,17 +3290,25 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       stars: function () { return game ? game.stars : null; }
     };
 
-    // --- Boot flow (T-030, DEC-033) -------------------------------------------
-    // Plain load: splash (cold load, brief, skippable) → menu. A ?level=N URL
-    // boots straight into that level — the e2e/dev affordance (DEC-023) —
-    // skipping splash + menu.
-    const SPLASH_MS = 1500; // covers the 1.4s fade; reduced motion: solid hold
+    // --- Boot flow (T-030/T-032, DEC-033, DEC-052) ----------------------------
+    // Plain load: splash on EVERY start (spec/05 screen 1) → menu → startup
+    // rules unless opted out (screen 1b). A ?level=N URL boots straight into
+    // that level — the e2e/dev affordance (DEC-023) — and window.BHQ_SKIP_SPLASH
+    // boots straight to the menu (the spec'd test hook); both skip the whole
+    // startup ceremony, splash AND auto-rules (DEC-052).
+    // SPLASH_MS is the one tunable constant (spec/05: ≈2200 ms, deliberately
+    // longer than word-quest's 1.3 s); it drives the dismiss timer AND the
+    // fade's animation-duration so the two can never drift apart.
+    const SPLASH_MS = 2200;
     let splashDone = false;
     function dismissSplash() {
       if (splashDone) return;
       splashDone = true;
       splashEl.hidden = true;
       showMenu();
+      // Early dismissal (tap/click/key) continues the same startup flow —
+      // the rules follow the splash however it ended (spec/05 screen 1b).
+      if (!settings.hideStartupRules) openStartupRules();
     }
     splashEl.addEventListener('click', dismissSplash);
 
@@ -3263,8 +3320,19 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       splashDone = true;
       splashEl.hidden = true;
       startGame(levelFromUrl());
+    } else if (window.BHQ_SKIP_SPLASH) {
+      splashDone = true;
+      splashEl.hidden = true;
+      showMenu();
     } else {
-      splashEl.classList.add('animate');
+      // Reduced motion — the explicit setting or the OS preference — keeps the
+      // logo static for the same duration (spec/05 screen 1: no fade, same MS).
+      const staticSplash = settings.reducedMotion ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (!staticSplash) {
+        splashEl.style.animationDuration = SPLASH_MS + 'ms';
+        splashEl.classList.add('animate');
+      }
       setTimeout(dismissSplash, SPLASH_MS);
     }
   });

@@ -135,7 +135,7 @@ try {
   //     live since T-014, Free play since T-015), settings/theme/locale
   //     icon row, Bluestar footer logo, version small print.
   // domcontentloaded: the default 'load' waits for the brand PNGs, by which
-  // time the ~1.5s splash may already have auto-dismissed (it did, flakily).
+  // time the ~2.2s splash may already have auto-dismissed (it did, flakily).
   await page.goto(BUILT_URL, { waitUntil: 'domcontentloaded' });
   assert.equal(await page.locator('#splash').isVisible(), true, 'cold load starts on the splash');
   assert.ok((await page.locator('#splash img').getAttribute('src')).includes('art/brand/bluestar-logo-on-dark-splash.png'),
@@ -146,6 +146,13 @@ try {
   await page.waitForSelector('#menu', { state: 'visible' });
   assert.equal(await page.locator('#splash').isVisible(), false, 'tap skips the splash');
   assert.equal(await page.locator('#menu').isVisible(), true, 'menu follows the splash');
+  // Startup rules (T-032, spec/05 screen 1b) auto-open over the menu on every
+  // start until opted out — the full flow has its own e2e (e2e-startup.mjs);
+  // here they just get closed so the menu checks below see a clean screen.
+  assert.equal(await page.locator('#rules').isVisible(), true, 'startup rules follow the splash (T-032)');
+  assert.equal(await page.locator('#rulesOptOut').isVisible(), true, 'startup open carries the opt-out row');
+  await page.click('#rulesClose');
+  assert.equal(await page.locator('#rules').isVisible(), false, 'startup rules closed');
   assert.equal(await page.locator('#menuTitle').textContent(), EN['app.title']);
   assert.equal(await page.locator('#menuContinue').isVisible(), false, 'no Continue card without a game in progress');
   assert.equal(await page.locator('#menuCampaign .card-title').textContent(), EN['menu.campaign']);
@@ -407,6 +414,7 @@ try {
   await page.reload();
   await page.evaluate(() => document.getElementById('splash').click());
   await page.waitForSelector('#menu', { state: 'visible' });
+  await page.click('#rulesClose'); // startup rules auto-open on every start (T-032)
   await page.click('#menuCampaign');
   await page.waitForSelector('#chapters', { state: 'visible' });
   assert.equal(await page.locator('.chapter-card[data-chapter="1"] .ring-text').textContent(),

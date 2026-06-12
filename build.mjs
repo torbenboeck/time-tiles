@@ -21,7 +21,7 @@ const VERSION = PKG.version;
 
 // Identifiers that must survive obfuscation so tests + e2e can drive the game.
 // Extend as the window test API grows (T-008 e2e onwards).
-const RESERVED = ['BHQ_VERSION', 'BHQ_CATALOG', 'BHQ_DICTS', 'bhqTest'];
+const RESERVED = ['BHQ_VERSION', 'BHQ_CATALOG', 'BHQ_DICTS', 'BHQ_SKIP_SPLASH', 'bhqTest'];
 
 // Runtime-relevant catalog fields. `scene` (image-generation prompt) and `tags`
 // (future content filters) are authoring data the game never reads — inlining

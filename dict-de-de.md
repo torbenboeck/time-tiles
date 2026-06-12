@@ -45,6 +45,7 @@ dict files (a unit test enforces identical key sets).
 | restart.confirm | Dieses Level neu starten? |
 | rules.title | So wird gespielt |
 | rules.body | Schiebe die Karten, bis die Ereignisse in zeitlicher Reihenfolge stehen — das Älteste zuerst, von links nach rechts, von oben nach unten. Richtig platzierte Karten erhalten ein kleines Lorbeerzeichen. Tippe auf die Glühbirne, um einen Blick auf die Jahreszahlen zu gewinnen. |
+| rules.dontShowAgain | Nicht mehr anzeigen |
 | confirm.yes | Ja |
 | confirm.no | Nein |
 | ui.close | Schließen |

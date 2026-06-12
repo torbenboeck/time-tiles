@@ -67,6 +67,7 @@ try {
   await page.goto(BUILT_URL, { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => document.getElementById('splash').click());
   await page.waitForSelector('#menu', { state: 'visible' });
+  await page.click('#rulesClose'); // startup rules auto-open on every start (T-032)
   assert.equal(await bodyKids(), false, 'standard menu carries no kids skin class');
   console.log('ok 1 - standard boot: no kids skin');
 

@@ -46,7 +46,19 @@ The **Bluestar Games logo** ships in `art/brand/` (copied from bunnys-math-quest
 Logos are existing brand assets: never regenerate, never restyle.
 
 ## Screens
-1. **Splash** — Bluestar splash logo, app title, brief load.
+1. **Splash** — Bluestar splash logo, app title. Shown on **every** start for
+   `SPLASH_MS` ≈ 2200 ms (deliberately longer than bunnys-word-quest's 1.3 s; one tunable
+   constant), fade-in/out, dismissible early by tap/click/key; reduced-motion ⇒ static
+   logo, same duration. **The splash is the FIRST visible paint: board/menu/game UI stays
+   hidden until the splash is dismissed.** (bunnys-word-quest has a flash-of-game-board
+   bug here — an e2e MUST assert that no board/menu element is visible before or beneath
+   the splash.) Tests skip via `window.BHQ_SKIP_SPLASH`.
+1b. **Startup rules** — immediately after the splash, on **every** startup, the Rules
+   overlay (the book-icon overlay from screen 5) opens automatically with one extra,
+   localised **"don't show again" checkbox** (unchecked by default). Checking it persists
+   the opt-out as a *setting* (settings namespace; it survives "reset progress" — it is a
+   UI preference, not game progress). The rules remain reachable any time via the book
+   icon; opened that way, the checkbox is absent.
 2. **Menu** — modelled on the math quest menu screen: title header, bunny idle, a vertical
    stack of icon-led mode cards (Campaign map icon, Daily calendar icon, Free play dice icon,
    Continue arrow when a game is in progress), icon row for settings/theme/locale, and

@@ -45,6 +45,7 @@ dict files (a unit test enforces identical key sets).
 | restart.confirm | Vil du begynde forfra på banen? |
 | rules.title | Sådan spiller du |
 | rules.body | Skub kortene, så begivenhederne står i kronologisk rækkefølge — ældst først, fra venstre mod højre, oppefra og ned. Kort på rette plads får et lille laurbærmærke. Tryk på pæren for at vinde et kig på årstallene. |
+| rules.dontShowAgain | Vis ikke igen |
 | confirm.yes | Ja |
 | confirm.no | Nej |
 | ui.close | Luk |

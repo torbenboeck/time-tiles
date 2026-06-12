@@ -828,3 +828,28 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   would wear the kids skin — content/presentation mismatch); skin strictly follows the
   running game (the menu toggle would appear dead until a new game starts).
 - **How to reverse:** presentation-only; `applySkin` call sites are the entire surface.
+
+## DEC-052 [PROVISIONAL] — Test affordances skip the WHOLE startup ceremony (T-032)
+
+- **Context:** spec/05 screen 1 says "Tests skip via `window.BHQ_SKIP_SPLASH`" but is silent on
+  whether that flag (and the older `?level=N` direct boot, DEC-023/DEC-033) also suppresses the
+  screen-1b startup rules that normally follow the splash "on every startup".
+- **Choice:** both test affordances skip the entire ceremony — splash AND auto-opened rules.
+  `BHQ_SKIP_SPLASH` lands on a clean menu; `?level=N` lands in-game (it never shows the menu the
+  rules would open over). The flag exists so tests start from a deterministic, interactable
+  screen; an auto-modal would defeat that. The real flow keeps its own dedicated e2e
+  (tests/e2e-startup.mjs) that uses neither affordance.
+- **Rejected alternative:** flag skips only the splash — every existing e2e boot would then have
+  to close a rules modal first, and the flag would buy tests almost nothing.
+- **How to reverse:** the skip paths are two adjacent branches in the boot flow; move the
+  `openStartupRules()` call if the scope should narrow.
+
+## DEC-053 [PROVISIONAL] — Startup-rules micro-decisions (T-032)
+
+- The opt-out persists the moment the checkbox is toggled (not on overlay close): unchecking
+  before close must stick too, and there is no save/cancel furniture in the overlay to hang a
+  deferred write on. Reverse: move the `saveSettings()` into `closeRules`.
+- The checkbox is a native labelled `<input type="checkbox">`, not an icon toggle: the spec
+  names a "checkbox" explicitly, and the icon-first rule governs buttons, not form controls.
+- Closing startup rules focuses the Campaign card (the only always-visible mode card);
+  the in-game book-icon path keeps handing focus back to the board.

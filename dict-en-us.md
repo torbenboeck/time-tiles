@@ -45,6 +45,7 @@ dict files (a unit test enforces identical key sets).
 | restart.confirm | Start this level over? |
 | rules.title | How to play |
 | rules.body | Slide the cards so the events run in chronological order — oldest first, left to right, top to bottom. Cards in the right spot get a small laurel mark. Tap the light bulb to win a peek at the years. |
+| rules.dontShowAgain | Don't show again |
 | confirm.yes | Yes |
 | confirm.no | No |
 | ui.close | Close |
