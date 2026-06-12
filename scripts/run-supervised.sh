@@ -15,11 +15,13 @@
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# TEMPORARY (DEC-006/DEC-007): default the review gate to Claude while the Codex
-# monthly quota is exhausted (resets 2026-07-06). Export CODEX_REVIEW_CMD to override;
-# restore the codex command as default when quota is back.
-export CODEX_REVIEW_CMD="${CODEX_REVIEW_CMD:-claude -p --model opus}"
-echo "Review gate: $CODEX_REVIEW_CMD"
+# HARD PIN (DEC-007 + DEC-040): the Codex monthly quota is exhausted until 2026-07-06 02:17.
+# A profile-level `export CODEX_REVIEW_CMD=codex ...` (left over from the word-quest setup)
+# kept routing reviews back to the dead Codex gate, so until the quota resets we deliberately
+# IGNORE any inherited value. After 2026-07-06: delete this block, restore the
+# `: "${CODEX_REVIEW_CMD:?set the review gate}"` guard, and log the revert in docs/decisions.md.
+export CODEX_REVIEW_CMD="claude -p"
+echo "Review gate (pinned until 2026-07-06): $CODEX_REVIEW_CMD"
 command -v claude >/dev/null 2>&1 || { echo "ERROR: 'claude' CLI not on PATH."; exit 1; }
 
 MAX_SUPERVISOR_ROUNDS="${MAX_SUPERVISOR_ROUNDS:-12}"

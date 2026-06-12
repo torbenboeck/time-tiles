@@ -90,7 +90,14 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   variable still overrides.
 - **Reverse:** when Codex quota returns (2026-07-06) restore the hard guard / codex default.
 
-e rejected (typo guard), tags must be
+## DEC-007 [PROVISIONAL] — Catalog validator is Node-side (`scripts/lib/catalog.mjs`), not engine-region (T-003)
+
+- **Choice:** the loader+validator lives in a Node module `scripts/lib/catalog.mjs`, shared by
+  tests, `gen-asset-manifest.mjs`, and (later) the build-time catalog inliner. The in-page
+  engine never validates: the catalog is verified at build/test time and inlined as trusted
+  data — runtime has no file IO anyway (single-file, no fetch, spec/00). Validator strictness
+  beyond the spec's letter, all defensible readings of "all fields required": unknown
+  top-level fields and unknown title locales are rejected (typo guard), tags must be
   lowercase `[a-z0-9-]` and unique per event, `precision:"mya"` requires year ≤ −1,000,000
   (spec/03 reserves mya for deep time), and an event whose `category` differs from its
   filename is a hard error (spec/03 file table: filename = category id).
@@ -596,3 +603,24 @@ e rejected (typo guard), tags must be
   reset semantics); array-of-100 stars (sparse object is smaller and versions better).
 - **How to reverse:** normalizeProgress is the single read seam — a schema change ships as a
   migration there; the storage keys stay inside the reset-clearable range.
+
+## DEC-040 — Review gate HARD-PINNED to `claude -p` until the Codex quota resets (2026-07-06)
+
+- **Context:** DEC-007 made Claude the *default* gate but kept the env-var override. A
+  profile-level `export CODEX_REVIEW_CMD` (left over from the bunnys-word-quest setup) kept
+  winning over that default and routed reviews back to the dead Codex gate ("out of
+  credits"). The soft default is not enough on this machine. This is the decision DEC-037
+  flagged as an "unattributed review-gate edit" — now attributed and logged.
+- **Change:** `scripts/run-supervised.sh` ignores any inherited `CODEX_REVIEW_CMD` and
+  hard-pins `claude -p`. The startup line must read
+  `Review gate (pinned until 2026-07-06): claude -p` — if it does not, the pin has been
+  lost (this happened once via the host/VM file-sync race and was restored 2026-06-12).
+- **Reverse (after 2026-07-06 02:17):** delete the pin block, restore the
+  `: "${CODEX_REVIEW_CMD:?set the review gate}"` guard (or the codex default), and log the
+  revert here.
+- **Note:** image-generation tasks T-019…T-024 still require Codex itself (DEC-006 stands).
+- **Editor's note (2026-06-12):** decisions.md contains two entries numbered DEC-007 (gate
+  default vs. catalog validator) — an earlier host/VM sync-race truncation hid the file tail
+  from the worker, which restarted numbering; the same splice clobbered the validator entry's
+  header, restored verbatim from commit 093299c. Numbering left as-is to keep existing
+  cross-references valid.
