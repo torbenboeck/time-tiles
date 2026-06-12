@@ -690,3 +690,61 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   tooling repair, not a product call).
 - **Revisit trigger:** if the system Node is restored to ≥16.17 (or upgraded per DEC-001's
   reverse path), drop the devDependency and this pin.
+
+## DEC-043 [PROVISIONAL] — Daily seed: spec-literal concatenation, theme-agnostic (T-014)
+
+- **Context:** spec/04 gives the daily seed as `hash("bhq-daily" + YYYY-MM-DD + locale)` —
+  no separators, unlike the campaign's colon-delimited seed string (DEC-020 family) — and
+  says kids players get a kids-pool daily "with the same date seed" without defining
+  whether the theme joins the hash input.
+- **Choice:** `hashSeed('bhq-daily' + dateStr + locale)` exactly as written (collision-safe:
+  the date is fixed-width, the locale a fixed two-letter set), and the SAME seed for both
+  themes — the kids daily differs by pool (kids-only) and grid (3×3), not by seed. FROZEN
+  CONTRACT: changing the string swaps every player's daily board.
+- **Rationale:** spec fidelity beats house separator style for a frozen hash input;
+  "same date seed" reads most naturally as "same hash", and pool+grid already make the
+  kids board distinct.
+- **Rejected alternatives:** colon-separated seed string (deviates from the spec's literal
+  formula for zero benefit); adding the theme to the hash (contradicts "same date seed").
+- **How to reverse:** one-line seed-string change — but only before assets/players exist;
+  after release it is a breaking reshuffle by design.
+
+## DEC-044 [PROVISIONAL] — Streak semantics: consecutive days ending today, today grace (T-014)
+
+- **Context:** spec/04 asks for "a simple streak counter" without defining it.
+- **Choice:** `dailyStreak` = number of consecutive completed dates ending at today, where
+  an unsolved today falls back to counting the run ending yesterday (an open day reads as
+  a streak to defend, not a broken one; it joins the count the moment it is solved).
+  Implemented engine-side with pure civil-date math (no Date object — the engine purity
+  gate bans wall-clock surfaces); the UI feeds it the stored dates + the device-local date.
+- **Rejected alternatives:** strict "ends today" counting (a streak would read 0 every
+  morning before the day is played — punishing and confusing); wall-clock inside the engine.
+- **How to reverse:** swap the one pure function; stored data (one key per date) carries
+  every definition.
+
+## DEC-045 [PROVISIONAL] — Daily storage key: `bhq-daily-<date>` (T-014)
+
+- **Context:** spec/04 spells the key `bhq.daily.<date>`; the codebase's storage layer
+  prefixes everything `bhq-` (storeGet/storeSet), and DEC-036's reset already clears the
+  `bhq-daily*` range.
+- **Choice:** `bhq-daily-<date>` via the existing prefix convention — the spec's spelling is
+  read as intent (one namespaced key per date), not as a literal byte contract.
+- **Rejected alternative:** literal `bhq.daily.<date>` (escapes the shared store helpers and
+  the established reset range for no user-visible difference).
+- **How to reverse:** rename the key + a one-shot migration read; data is device-local.
+
+## DEC-046 [PROVISIONAL] — Daily replay allowed; record mirrors the latest solve; one record per date across themes (T-014)
+
+- **Context:** spec/04 logs completion per date and defines the share string, but is silent
+  on replays, on which solve's numbers persist, and on whether themes track separate daily
+  completion.
+- **Choice:** re-entering a solved daily replays the same board; each solve overwrites the
+  date's `{moves, stars}` record (the share string and the win overlay always agree with
+  the run just played); completion is one record per date regardless of theme — the spec's
+  single `bhq.daily.<date>` key has no theme dimension, so solving either theme's board
+  counts the date for the one streak.
+- **Rejected alternatives:** locking a solved daily (spec never forbids replay; punitive);
+  keeping only the first/best result (would desync the overlay from the share string);
+  per-theme daily records (invents a second streak the spec does not have).
+- **How to reverse:** small UI-layer branches (block re-entry, keep-best merge in
+  `saveDailyResult`, or a theme-suffixed key + migration); the engine is untouched.

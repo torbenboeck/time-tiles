@@ -57,6 +57,18 @@ function expectedLevel(levelNo) {
   return { config, events: sample.events, cells: board.cells };
 }
 
+// Node-side regeneration of a daily board (T-014): the page's must match —
+// daily = pure function of (date, locale[, theme pool]), spec/04.
+function expectedDaily(date, kids) {
+  const config = eng.genDailyLevel(date, 'en', kids);
+  const resolved = eng.levelPool(config, CATALOG.byCategory, 'en');
+  const rng = eng.createRng(config.seed);
+  const sample = eng.sampleEvents(resolved.pool, config.cards, rng,
+    { ...config.sample, avoidIds: resolved.avoidIds });
+  const board = eng.shuffleBoard(config.grid, config.shuffle.steps, rng);
+  return { config, events: sample.events, cells: board.cells };
+}
+
 // IDA* over the engine's own move model (admissible heuristic: linear-conflict
 // Manhattan). Returns the list of cell indices to tap, single steps only —
 // trivial work for a 3×3 some ~27 walk-steps from solved.
@@ -119,9 +131,9 @@ try {
   // 0a. Boot flow (T-030, DEC-033): a plain load shows the Bluestar splash
   //     (cold load, skippable), then the menu — the game starts from the
   //     Campaign card. Menu anatomy per spec/05 screen 2: title header,
-  //     icon-led mode cards (Continue hidden — nothing in progress;
-  //     Daily/Free play inert until T-014/T-015), settings/theme/locale icon
-  //     row, Bluestar footer logo, version small print.
+  //     icon-led mode cards (Continue hidden — nothing in progress; Daily
+  //     live since T-014, Free play inert until T-015), settings/theme/locale
+  //     icon row, Bluestar footer logo, version small print.
   // domcontentloaded: the default 'load' waits for the brand PNGs, by which
   // time the ~1.5s splash may already have auto-dismissed (it did, flakily).
   await page.goto(BUILT_URL, { waitUntil: 'domcontentloaded' });
@@ -138,9 +150,11 @@ try {
   assert.equal(await page.locator('#menuContinue').isVisible(), false, 'no Continue card without a game in progress');
   assert.equal(await page.locator('#menuCampaign .card-title').textContent(), EN['menu.campaign']);
   assert.equal(await page.locator('#menuCampaign .card-desc').textContent(), EN['menu.campaign.desc']);
-  assert.equal(await page.locator('#menuDaily').isDisabled(), true, 'Daily is inert until T-014');
+  assert.equal(await page.locator('#menuDaily').isDisabled(), false, 'Daily is live (T-014)');
   assert.equal(await page.locator('#menuFreeplay').isDisabled(), true, 'Free play is inert until T-015');
-  assert.equal(await page.locator('#menuDaily .card-desc').textContent(), EN['menu.soon']);
+  assert.equal(await page.locator('#menuDaily .card-desc').textContent(), EN['menu.daily.desc'],
+    'unsolved today: the standing invitation (spec/04 mode select)');
+  assert.equal(await page.locator('#menuFreeplay .card-desc').textContent(), EN['menu.soon']);
   for (const card of ['menuContinue', 'menuCampaign', 'menuDaily', 'menuFreeplay']) {
     assert.equal(await page.locator(`#${card} .card-icon svg`).count(), 1, `${card} is icon-led (inline SVG)`);
   }
@@ -659,6 +673,86 @@ try {
   assert.equal(await page.locator('#win').isVisible(), false, 'recap closed on the new level');
   assert.equal(await page.locator('#board .tile-year').count(), 0, 'fresh level: years hidden again');
   console.log('ok 17 - hidden-year win: reveal, recap after the beat, progress accrual, next CTA');
+
+  // 18. Daily puzzle (T-014, spec/04): the live menu card enters the
+  //     date-seeded board — standard 4×4 mixed-pool, kids 3×3 kids-pool
+  //     sharing the date seed; page state == Node regeneration both ways.
+  //     Solving the (3×3, IDA*-friendly) kids daily logs the date record,
+  //     shows streak + copy-share on the win overlay instead of a next-level
+  //     CTA, never touches campaign progress, and flips the menu card to
+  //     "solved today"; re-entry replays the identical board.
+  await page.click('#homeBtn'); // level 5, 0 moves: straight to the menu
+  assert.equal(await page.locator('#menu').isVisible(), true);
+  assert.equal(await page.locator('#menuDaily').isDisabled(), false, 'Daily card is live');
+  assert.equal(await page.locator('#menuDaily .card-desc').textContent(), EN['menu.daily.desc'],
+    'nothing solved today yet');
+  // The page's own local date — the daily key for everything below.
+  const today = await page.evaluate(() => {
+    const d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) +
+      '-' + ('0' + d.getDate()).slice(-2);
+  });
+  await page.click('#menuDaily');
+  const dailyCfg = await page.evaluate(() => window.bhqTest.config());
+  assert.equal(dailyCfg.daily, true, 'daily config flagged');
+  assert.equal(dailyCfg.date, today, 'daily uses the device-local date (spec/04)');
+  assert.equal(dailyCfg.grid, 4, 'standard daily is 4×4');
+  assert.equal(await page.locator('#levelLabel').textContent(),
+    EN['menu.daily'] + ' · ' + today, 'HUD labels the daily by mode + date');
+  assert.equal(await page.locator('#board .tile-year').count(), 0, 'daily years are hidden');
+  const expDaily = expectedDaily(today, false);
+  assert.deepEqual(await t.state(), expDaily.cells,
+    'standard daily board == Node regeneration (date+locale seed)');
+  await page.click('#homeBtn'); // 0 moves: no confirm
+  await page.click('#menuTheme'); // → kids
+  await page.click('#menuDaily');
+  const kidsDailyCfg = await page.evaluate(() => window.bhqTest.config());
+  assert.equal(kidsDailyCfg.grid, 3, 'kids daily is 3×3');
+  assert.equal(kidsDailyCfg.kids, true);
+  assert.equal(kidsDailyCfg.seed, dailyCfg.seed, 'kids daily shares the date seed (spec/04)');
+  for (const id of await page.evaluate(() => window.bhqTest.ids())) {
+    assert.ok(id.startsWith('kids-'), `kids daily card ${id} is from the kids pool`);
+  }
+  const expKidsDaily = expectedDaily(today, true);
+  assert.deepEqual(await t.state(), expKidsDaily.cells, 'kids daily board is the seeded one');
+  const kidsProgressBefore = await page.evaluate(() => localStorage.getItem('bhq-progress-kids'));
+  const dailyPath = solve(await t.state());
+  for (const cell of dailyPath) {
+    await page.click(`button[data-cell="${cell}"]`);
+  }
+  assert.equal(await t.solved(), true, 'kids daily solved');
+  await page.waitForSelector('#win', { state: 'visible' });
+  assert.equal(await page.locator('#winNext').isVisible(), false, 'no next-level CTA on a daily');
+  assert.equal(await page.locator('#winShare').isVisible(), true, 'copy-share CTA instead');
+  assert.equal(await page.locator('#winShare').getAttribute('aria-label'), EN['daily.share']);
+  assert.equal(await page.locator('#winStreak').textContent(),
+    EN['daily.streak'].replace('{n}', '1'), 'first daily win: streak of 1');
+  const dailyMoves = await t.moves();
+  const dailyStars = await page.evaluate(() => window.bhqTest.stars());
+  assert.deepEqual(
+    await page.evaluate((d) => JSON.parse(localStorage.getItem('bhq-daily-' + d)), today),
+    { moves: dailyMoves, stars: dailyStars }, 'completion logged per date (spec/04)');
+  assert.equal(await page.evaluate(() => localStorage.getItem('bhq-progress-kids')),
+    kidsProgressBefore, 'a daily win never advances campaign progress (spec/04)');
+  // Share: clipboard write lands "Copied!", a denied clipboard surfaces the
+  // share string itself for a manual copy — both are green here because the
+  // headless context's clipboard permission is environment-dependent.
+  const shareText = EN['daily.share.text'].replace('{date}', today)
+    .replace('{moves}', String(dailyMoves)).replace('{stars}', '★★★'.slice(0, dailyStars));
+  await page.click('#winShare');
+  await page.waitForFunction(() => document.getElementById('winShareMsg').textContent.length > 0);
+  const shareMsg = await page.locator('#winShareMsg').textContent();
+  assert.ok(shareMsg === EN['daily.copied'] || shareMsg === shareText,
+    `share feedback is the copy confirmation or the string itself, got "${shareMsg}"`);
+  await page.click('#winMenu');
+  assert.equal(await page.locator('#menuDaily .card-desc').textContent(),
+    EN['daily.solved'] + ' · ' + EN['daily.streak'].replace('{n}', '1'),
+    'menu card shows today solved + streak (spec/04 mode select)');
+  await page.click('#menuDaily'); // replay is allowed; the record just rewrites
+  assert.deepEqual(await t.state(), expKidsDaily.cells, 're-entry replays the identical dated board');
+  await page.click('#homeBtn');
+  await page.click('#menuTheme'); // back to standard for any later sections
+  console.log('ok 18 - daily: dated seeds page==Node, kids 3×3 solve, streak, share, replay');
 
   assert.deepEqual(pageErrors, [], 'no page/console errors');
   console.log('e2e-play: all green');

@@ -84,6 +84,8 @@ dict files (a unit test enforces identical key sets).
 | daily.streak | Serie: {n} Tage |
 | daily.solved | Heute gelöst |
 | daily.share | Ergebnis kopieren |
+| daily.share.text | Bunny's History Quest — Tagesrätsel {date} — in {moves} Zügen gelöst {stars} |
+| daily.copied | Kopiert! |
 | freeplay.grid | Größe |
 | freeplay.category | Thema |
 | freeplay.difficulty | Schwierigkeit |

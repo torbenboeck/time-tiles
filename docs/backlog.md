@@ -96,3 +96,13 @@ markup — are never deferred here; they are fixed or escalated.)
   `URL` class for importers; harmless today (no consumers yet).
 - **Resolution:** renamed to `BUILT_URL` in T-008 when the e2e became its first consumer,
   as suggested.
+
+## B-003 — T-014 · `daily.streak` pluralization is awkward at n=1
+
+- **Finding (review 20260612-172008, non-blocking):** the single `daily.streak` key renders
+  "Streak: 1 days" / "Stime: 1 dage" / "Serie: 1 Tage" — grammatically off at n=1 in all
+  three locales.
+- **Why deferred:** copy-only, no functional impact; T-017 (localisation pass) is the
+  natural home for a singular/plural key split across the dicts with its sync test.
+- **Suggested fix:** add `daily.streak.one` (or a `{n}`-aware plural rule helper) in T-017
+  and pick the form in `renderDailyCard`/`renderWin`.

@@ -84,6 +84,8 @@ dict files (a unit test enforces identical key sets).
 | daily.streak | Stime: {n} dage |
 | daily.solved | Løst i dag |
 | daily.share | Kopiér resultat |
+| daily.share.text | Bunny's History Quest — dagens puslespil {date} — løst på {moves} træk {stars} |
+| daily.copied | Kopieret! |
 | freeplay.grid | Størrelse |
 | freeplay.category | Tema |
 | freeplay.difficulty | Sværhedsgrad |

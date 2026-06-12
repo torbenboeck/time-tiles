@@ -293,6 +293,10 @@
   .win-tcard .tile-year{ font-size:10px; }
   .win-actions{ display:flex; gap:18px; justify-content:center; margin-top:14px; }
   .win-actions .icon-btn{ margin:0; }
+  /* Daily extras (T-014): streak line above the actions, copy feedback (or
+     the share text itself as the clipboard fallback) below them. */
+  #winStreak{ margin-top:6px; color:#7a5b22; }
+  .share-msg{ margin-top:10px; font-size:13px; min-height:1em; user-select:text; }
   /* .icon-btn sets display:flex, which would override the UA's [hidden] rule —
      the next-level CTA must really disappear on the campaign's last level. */
   .icon-btn[hidden]{ display:none; }
@@ -423,13 +427,17 @@
      first, then this overlay carries the timeline recap (cards in
      chronological order with years), stars, move count and the next-level CTA.
      Bunny celebration joins with T-018. Icon-first actions: home → menu,
-     arrow → next level (hidden on the campaign's last level). -->
+     arrow → next level (hidden on the campaign's last level). A daily win
+     (T-014) swaps the arrow for the streak line + the copy-share button; the
+     live region confirms the copy or shows the share text itself when the
+     clipboard is unavailable. -->
 <div id="win" class="win" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
   <div class="win-card">
     <h2 id="winTitle"></h2>
     <div id="winTimeline" class="win-timeline" role="list"></div>
     <p id="winStars" class="win-stars" role="img"></p>
     <p id="winMoves"></p>
+    <p id="winStreak" hidden></p>
     <div class="win-actions">
       <button id="winMenu" type="button" class="icon-btn">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -441,7 +449,16 @@
           <path d="M5 12 H19 M13 6 L19 12 L13 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
+      <button id="winShare" type="button" class="icon-btn" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="17.5" cy="5.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="17.5" cy="18.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M8.4 10.8 L15.2 6.8 M8.4 13.2 L15.2 17.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
+    <p id="winShareMsg" class="share-msg" aria-live="polite"></p>
   </div>
 </div>
 <!-- Tutorial popup (T-010): shown when a tutorial level (1–3) starts, one idea
@@ -518,8 +535,10 @@
      vertical stack of icon-led mode cards — Continue (arrow, only while a game
      is in progress), Campaign (map), Daily (calendar), Free play (dice) — the
      settings/theme/locale icon row, and the Bluestar footer logo + version.
-     Daily/Free play are inert until T-014/T-015 (DEC-034); the bunny idle
-     sprite is T-018's scope. All card/icon strings come from the dicts. -->
+     Daily is live (T-014) and shows today's solved/unsolved state on its
+     card (spec/04 §Mode select); Free play stays inert until T-015 (DEC-034);
+     the bunny idle sprite is T-018's scope. All card/icon strings come from
+     the dicts. -->
 <section id="menu" class="menu" aria-labelledby="menuTitle" hidden>
   <h2 id="menuTitle"></h2>
   <div class="menu-cards">
@@ -542,7 +561,7 @@
       <span class="card-title"></span>
       <span class="card-desc"></span>
     </button>
-    <button id="menuDaily" type="button" class="mode-card" disabled>
+    <button id="menuDaily" type="button" class="mode-card">
       <span class="card-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" focusable="false">
           <rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
@@ -1191,6 +1210,24 @@ function tierIndexOf(tierId) {
   return Number(tierId.slice(1)) - 1;
 }
 
+// Time-Duel help parameters for a proximity tier (knob 5): the quiz-pair gap
+// shrinks linearly with the tier, kids always get the easier ruleset. Shared
+// by campaign levels and the daily puzzle so "help available as always"
+// (spec/04) rides the exact same ladder.
+function helpParams(tier, kids) {
+  const h = CAMPAIGN_CONFIG.help;
+  const tiers = CAMPAIGN_CONFIG.chapterTiers;
+  const tierSpan = tiers.length ? tierIndexOf(tiers[tiers.length - 1]) : 0;
+  const quizGap = h.quizGapStart - (h.quizGapStart - h.quizGapFloor) *
+    (tierSpan > 0 ? tierIndexOf(tier) / tierSpan : 0);
+  return {
+    required: kids ? h.kidsRequired : h.required,
+    quizMinGap: kids ? h.kidsQuizGap : quizGap,
+    resetOnWrong: !kids,
+    revealMs: h.revealMs
+  };
+}
+
 function genCampaignLevel(levelNo, salt, kids) {
   const cfg = CAMPAIGN_CONFIG;
   if (!Number.isInteger(levelNo) || levelNo < 1 || levelNo > cfg.levels) {
@@ -1218,11 +1255,6 @@ function genCampaignLevel(levelNo, salt, kids) {
   const k = cfg.shuffleK.start +
     (cfg.shuffleK.end - cfg.shuffleK.start) * (levelNo - 1) / (cfg.levels - 1);
 
-  const tierSpan = cfg.chapterTiers.length ? tierIndexOf(cfg.chapterTiers[cfg.chapterTiers.length - 1]) : 0;
-  const quizGap = cfg.help.quizGapStart -
-    (cfg.help.quizGapStart - cfg.help.quizGapFloor) *
-    (tierSpan > 0 ? tierIndexOf(tier) / tierSpan : 0);
-
   return {
     level: levelNo,
     chapter: chapter,
@@ -1235,12 +1267,7 @@ function genCampaignLevel(levelNo, salt, kids) {
     yearsVisible: tutorial,
     tutorial: tutorial,
     shuffle: { k: k, steps: Math.round(k * n * n) },
-    help: {
-      required: kids ? cfg.help.kidsRequired : cfg.help.required,
-      quizMinGap: kids ? cfg.help.kidsQuizGap : quizGap,
-      resetOnWrong: !kids,
-      revealMs: cfg.help.revealMs
-    },
+    help: helpParams(tier, kids),
     // Seed-string format is part of the frozen contract (see header comment).
     seed: hashSeed('bhq-campaign:' + salt + ':' + (kids ? 'kids' : 'standard') + ':' + levelNo)
   };
@@ -1503,6 +1530,95 @@ function chapterStats(progress, chapter, cfg) {
     stars: stars
   };
 }
+// --- Daily puzzle (T-014; spec/04 §Daily puzzle) --------------------------------
+// genDailyLevel(dateStr, locale, kids) resolves a calendar date into the same
+// config shape genCampaignLevel produces, so the one build pipeline
+// (createRng(config.seed) → sampleEvents → shuffleBoard) serves both modes.
+// Pure function of its arguments: the device's local date is read by the UI,
+// never here (CLAUDE.md determinism: daily = date + locale). FROZEN CONTRACT:
+// the seed string is spec/04's literal concatenation
+// hash("bhq-daily" + YYYY-MM-DD + locale) — collision-safe without separators
+// because the date is fixed-width — changing it silently swaps every player's
+// daily board (DEC-043).
+const DAILY_CONFIG = {
+  grid: 4,     // spec/04: fixed 4×4 on Standard…
+  kidsGrid: 3, // …and a 3×3 kids-pool board for the Kids theme, same date seed
+  tier: 'T3',
+  shuffleK: 7
+};
+
+const DAILY_LOCALES = ['da', 'en', 'de'];
+
+function genDailyLevel(dateStr, locale, kids) {
+  if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    throw new Error('genDailyLevel: dateStr must be YYYY-MM-DD, got "' + dateStr + '"');
+  }
+  if (DAILY_LOCALES.indexOf(locale) < 0) {
+    throw new Error('genDailyLevel: unsupported locale "' + locale + '"');
+  }
+  kids = !!kids;
+  const n = kids ? DAILY_CONFIG.kidsGrid : DAILY_CONFIG.grid;
+  return {
+    daily: true,
+    date: dateStr,
+    locale: locale,
+    kids: kids,
+    grid: n,
+    cards: n * n - 1,
+    // Standard daily mixes every standard pool — world + science + art + the
+    // locale's national pool (spec/04); the kids daily draws from the kids
+    // pool alone (the isolation invariant, CLAUDE.md). levelPool implements
+    // both via the same category labels the campaign uses.
+    category: kids ? 'kids' : 'mixed',
+    tier: DAILY_CONFIG.tier,
+    sample: tierConstraints(DAILY_CONFIG.tier, kids),
+    yearsVisible: false, // spec/04: years hidden — the daily has no tutorial
+    tutorial: false,
+    shuffle: {
+      k: DAILY_CONFIG.shuffleK,
+      steps: Math.round(DAILY_CONFIG.shuffleK * n * n)
+    },
+    help: helpParams(DAILY_CONFIG.tier, kids),
+    seed: hashSeed('bhq-daily' + dateStr + locale)
+  };
+}
+
+// --- Daily streak (T-014; spec/04: "a simple streak counter") -------------------
+// Calendar arithmetic without any wall-clock or timezone surface (the engine
+// purity gate bans those outright). days-from-civil (Hinnant's algorithm):
+// YYYY-MM-DD → a linear day count, so "consecutive days" is plain integer math.
+function dateStrToDays(dateStr) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (!m) throw new Error('dateStrToDays: "' + dateStr + '" is not YYYY-MM-DD');
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) {
+    throw new Error('dateStrToDays: "' + dateStr + '" is not a calendar date');
+  }
+  let y = Number(m[1]);
+  if (mo <= 2) y--;
+  const era = Math.floor(y / 400);
+  const yoe = y - era * 400;
+  const doy = Math.floor((153 * (mo + (mo > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+  const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+  return era * 146097 + doe;
+}
+
+// Consecutive completed days ending today — or ending yesterday while today's
+// puzzle is still unsolved: an open day must read as a streak to defend, not
+// a broken one; it joins the count the moment it is solved (DEC-044).
+function dailyStreak(completedDates, todayStr) {
+  const days = new Set();
+  for (const d of completedDates) days.add(dateStrToDays(d));
+  let day = dateStrToDays(todayStr);
+  if (!days.has(day)) day--;
+  let streak = 0;
+  while (days.has(day)) {
+    streak++;
+    day--;
+  }
+  return streak;
+}
 // --- Year display (T-008 minimal; spec/03 §Year display rules) -----------------
 // Presentation only — ordering always uses the raw integer year. The shipped
 // catalog uses exact/circa/mya; decade renders circa-style and century as the
@@ -1589,6 +1705,50 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     storeSet(progressKey(kids), JSON.stringify(progress));
   }
 
+  // Daily completion log (T-014, spec/04): one record per calendar date under
+  // bhq-daily-<date> (the codebase's prefix convention carries the spec's
+  // bhq.daily.<date> intent — DEC-045), inside the bhq-daily* range the reset
+  // below clears. The stored {moves, stars} mirrors the LAST solve of that
+  // date — a replay rewrites the numbers, the date's presence is what feeds
+  // the streak (DEC-046).
+  const DAILY_KEY_PREFIX = 'daily-';
+  function loadDailyResult(date) {
+    let raw = null;
+    try { raw = JSON.parse(storeGet(DAILY_KEY_PREFIX + date) || 'null'); } catch (e) { /* corrupt: unsolved */ }
+    if (raw && Number.isInteger(raw.moves) && raw.moves >= 0 &&
+      Number.isInteger(raw.stars) && raw.stars >= 1 && raw.stars <= 3) {
+      return { moves: raw.moves, stars: raw.stars };
+    }
+    return null;
+  }
+  function saveDailyResult(date, moves, stars) {
+    storeSet(DAILY_KEY_PREFIX + date, JSON.stringify({ moves: moves, stars: stars }));
+  }
+  // Every completed daily date in the store — the streak counter's input.
+  function completedDailyDates() {
+    const dates = [];
+    const prefix = STORE_PREFIX + DAILY_KEY_PREFIX;
+    try {
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const k = window.localStorage.key(i);
+        if (!k || k.indexOf(prefix) !== 0) continue;
+        const date = k.slice(prefix.length);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date)) dates.push(date);
+      }
+    } catch (e) { /* storage denied: no history */ }
+    return dates;
+  }
+
+  // The daily uses the device's local calendar date (spec/04: "no timezone
+  // cleverness in v1") — the one deliberate wall-clock read in the game;
+  // everything downstream of the date string is deterministic (genDailyLevel).
+  function localDateStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' +
+      ('0' + (d.getMonth() + 1)).slice(-2) + '-' +
+      ('0' + d.getDate()).slice(-2);
+  }
+
   // Progress lives under bhq-progress*/bhq-daily* keys (T-012/T-014). The
   // reset clears exactly those: the button says "reset progress", so the
   // locale/theme/settings preferences survive it (DEC-036).
@@ -1662,9 +1822,12 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       (byCategory[e.category] = byCategory[e.category] || []).push(e);
     }
 
-    function startLevel(levelNo) {
-      const config = genCampaignLevel(levelNo, CAMPAIGN_SALT, kidsTheme);
-      const resolved = levelPool(config, byCategory, locale);
+    // Build a playable game from any level config — campaign (genCampaignLevel)
+    // or daily (genDailyLevel); both modes share this one pipeline. A daily
+    // config pins its locale so a restart rebuilds the identical board even
+    // after the menu globe cycled (the seed already encodes that locale).
+    function buildGame(config) {
+      const resolved = levelPool(config, byCategory, config.daily ? config.locale : locale);
       // FROZEN rng-consumption order: one rng from config.seed feeds
       // sampleEvents first, shuffleBoard second (DEC-020). Reordering or
       // inserting a draw silently reshuffles every shipped level.
@@ -1696,27 +1859,42 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     const boardEl = el('board');
     let game = null;
 
-    // (Re)enter a level. Restart re-runs it with the same levelNo: the same
+    // The HUD label: chapter · level for campaign, mode name · date for the
+    // daily — also re-applied on locale changes (applyStrings).
+    function gameLabel(config) {
+      if (config.daily) return t('menu.daily') + ' · ' + config.date;
+      return fmt('chapter.label', { n: config.chapter }) + ' · ' +
+        fmt('game.level', { n: config.level });
+    }
+
+    // (Re)enter a board. Restart re-runs the same config inputs: the same
     // seed rebuilds the identical board with the move counter, help usage and
     // duel streams back at their start state (spec/05 Restart: "same board,
-    // same seed"; duel determinism per DEC-029). Called once at boot and from
-    // the Restart button (T-029).
-    function bootLevel(levelNo) {
+    // same seed"; duel determinism per DEC-029). Called at boot, from the
+    // Restart button (T-029) and the menu mode cards.
+    function enterGame(newGame) {
       clearTimeout(revealTimer);
       clearTimeout(winTimer);
       el('win').hidden = true;
       duelsStarted = 0;
-      game = startLevel(levelNo);
+      game = newGame;
       boardEl.style.setProperty('--n', game.config.grid);
       boardEl.style.gridTemplateColumns = 'repeat(' + game.config.grid + ', var(--tile))';
-      el('levelLabel').textContent =
-        fmt('chapter.label', { n: game.config.chapter }) + ' · ' +
-        fmt('game.level', { n: game.config.level });
+      el('levelLabel').textContent = gameLabel(game.config);
       render();
       // The tutorial popup overlays the freshly rendered board (spec/02:
       // "before" the level = before the player can act on it).
       if (game.config.tutorial) showTutorial(game.config.level);
       else focusBoard();
+    }
+    function bootLevel(levelNo) {
+      enterGame(buildGame(genCampaignLevel(levelNo, CAMPAIGN_SALT, kidsTheme)));
+    }
+    // Restart passes the running game's own (date, locale, kids) so "same
+    // board" holds across a midnight rollover or a menu theme/locale flip;
+    // the menu card enters with today's date and the active preferences.
+    function bootDaily(date, loc, kids) {
+      enterGame(buildGame(genDailyLevel(date, loc, kids)));
     }
 
     // Tutorial popups (T-010, spec/02 §Tutorial): one popup per tutorial level,
@@ -1965,13 +2143,26 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         t('win.stars') + ': ' + fmt('duel.progress', { n: game.stars, m: 3 }));
       el('winMoves').textContent = t('game.moves') + ': ' + game.moves;
       // No next level beyond the campaign's last one — the home icon remains.
-      el('winNext').hidden = game.config.level >= CAMPAIGN_CONFIG.levels;
+      // A daily win has no "next" either: it swaps in the streak line and the
+      // copy-share button (T-014, spec/04).
+      const daily = !!game.config.daily;
+      el('winNext').hidden = daily || game.config.level >= CAMPAIGN_CONFIG.levels;
+      el('winShare').hidden = !daily;
+      el('winStreak').hidden = !daily;
+      el('winShareMsg').textContent = '';
+      if (daily) {
+        el('winStreak').textContent = fmt('daily.streak',
+          { n: dailyStreak(completedDailyDates(), game.config.date) });
+      }
     }
 
     function showWin() {
       renderWin();
       el('win').hidden = false;
-      (el('winNext').hidden ? el('winMenu') : el('winNext')).focus();
+      // Land focus on the primary CTA: next level, the daily's share button,
+      // or — at the campaign's end — home.
+      (!el('winNext').hidden ? el('winNext')
+        : !el('winShare').hidden ? el('winShare') : el('winMenu')).focus();
     }
 
     function startWinSequence() {
@@ -1990,6 +2181,27 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     el('winMenu').addEventListener('click', function () {
       el('win').hidden = true;
       showMenu();
+    });
+
+    // Daily share (T-014, spec/04): a copy-to-clipboard string is the whole
+    // sharing story in v1 — no backend. On a denied/absent clipboard the
+    // string itself appears in the live region, selectable for a manual copy.
+    function dailyShareString() {
+      return fmt('daily.share.text', {
+        date: game.config.date,
+        moves: game.moves,
+        stars: '★★★'.slice(0, game.stars)
+      });
+    }
+    el('winShare').addEventListener('click', function () {
+      const text = dailyShareString();
+      const copied = function () { el('winShareMsg').textContent = t('daily.copied'); };
+      const fallback = function () { el('winShareMsg').textContent = text; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(copied, fallback);
+      } else {
+        fallback();
+      }
     });
 
     // --- Icon HUD bar (T-029) + menu/settings/splash (T-030) ------------------
@@ -2040,10 +2252,11 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('rulesBody').textContent = t('rules.body');
       fillCard('menuContinue', 'menu.continue', 'menu.continue.desc');
       fillCard('menuCampaign', 'menu.campaign', 'menu.campaign.desc');
-      // Daily/Free play descriptions say "coming soon" while the cards are
-      // inert (DEC-034); T-014/T-015 swap in menu.daily.desc/menu.freeplay.desc.
-      fillCard('menuDaily', 'menu.daily', 'menu.soon');
+      renderDailyCard();
+      // Free play's description says "coming soon" while the card is inert
+      // (DEC-034); T-015 swaps in menu.freeplay.desc.
       fillCard('menuFreeplay', 'menu.freeplay', 'menu.soon');
+      el('winShare').setAttribute('aria-label', t('daily.share'));
       el('chaptersTitle').textContent = t('chapters.title');
       el('chaptersBack').setAttribute('aria-label', t('ui.back'));
       el('levelsBack').setAttribute('aria-label', t('ui.back'));
@@ -2070,9 +2283,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('winTimeline').setAttribute('aria-label', t('win.timeline'));
       if (game && game.solved && !el('win').hidden) renderWin();
       if (game) {
-        el('levelLabel').textContent =
-          fmt('chapter.label', { n: game.config.chapter }) + ' · ' +
-          fmt('game.level', { n: game.config.level });
+        el('levelLabel').textContent = gameLabel(game.config);
         render(); // re-draws titles, years and the move counter in the new locale
       }
     }
@@ -2115,10 +2326,25 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     el('confirmNo').addEventListener('click', function () { closeConfirm(false); });
 
     // --- Menu screen (T-030, spec/05 screen 2) --------------------------------
+    // The Daily card carries today's solved/unsolved state (spec/04 §Mode
+    // select): unsolved → the standing invitation, solved → the check-in plus
+    // the streak. Re-rendered on every menu entry — a just-won daily must
+    // show as solved the moment the player is back.
+    function renderDailyCard() {
+      const today = localDateStr();
+      const card = el('menuDaily');
+      card.querySelector('.card-title').textContent = t('menu.daily');
+      card.querySelector('.card-desc').textContent = loadDailyResult(today)
+        ? t('daily.solved') + ' · ' +
+          fmt('daily.streak', { n: dailyStreak(completedDailyDates(), today) })
+        : t('menu.daily.desc');
+    }
+
     function showMenu() {
       // Continue appears only while a game is in progress (spec/05 menu).
       const inProgress = !!game && !game.solved;
       el('menuContinue').hidden = !inProgress;
+      renderDailyCard();
       menuEl.hidden = false;
       (inProgress ? el('menuContinue') : el('menuCampaign')).focus();
     }
@@ -2144,7 +2370,15 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // The Campaign card opens the chapter select (spec/05 screens: menu →
     // chapter → level → game), superseding DEC-039's enter-at-unlocked stub.
     el('menuCampaign').addEventListener('click', showChapters);
-    // menuDaily / menuFreeplay are disabled placeholders until T-014/T-015.
+    // The Daily card enters today's board directly — no sub-screen to pick
+    // (spec/04: one board per date). Re-entering after a solve replays the
+    // same board; the date's record then mirrors the latest solve (DEC-046).
+    el('menuDaily').addEventListener('click', function () {
+      menuEl.hidden = true;
+      mainEl.hidden = false;
+      bootDaily(localDateStr(), locale, kidsTheme);
+    });
+    // menuFreeplay is a disabled placeholder until T-015.
 
     // --- Chapter & level select (T-013, spec/05 screens 3+4) -------------------
     // Both screens render fresh from the ACTIVE theme's stored progress every
@@ -2354,7 +2588,15 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
 
     el('restartBtn').addEventListener('click', function () {
       if (modalOpen()) return;
-      openConfirm('restart.confirm', function () { bootLevel(game.config.level); });
+      openConfirm('restart.confirm', function () {
+        // The running game's own inputs, not today's preferences: "same
+        // board, same seed" must survive midnight and menu toggles.
+        if (game.config.daily) {
+          bootDaily(game.config.date, game.config.locale, game.config.kids);
+        } else {
+          bootLevel(game.config.level);
+        }
+      });
     });
 
     function closeRules() {
@@ -2448,10 +2690,16 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         game.stars = starsFor(game.moves, game.config.shuffle.steps, game.helpsUsed);
         // Persist before any celebration plays: progress must survive a tab
         // closed mid-win. The game's own theme decides the store — the menu
-        // toggle may have flipped since this level started (DEC-035).
-        saveProgress(game.config.kids, applyWin(
-          loadProgress(game.config.kids), game.config.level, game.stars,
-          CAMPAIGN_CONFIG.levels));
+        // toggle may have flipped since this level started (DEC-035). A daily
+        // logs to its date's record instead of campaign progress (spec/04:
+        // free-standing, never advances the campaign).
+        if (game.config.daily) {
+          saveDailyResult(game.config.date, game.moves, game.stars);
+        } else {
+          saveProgress(game.config.kids, applyWin(
+            loadProgress(game.config.kids), game.config.level, game.stars,
+            CAMPAIGN_CONFIG.levels));
+        }
       }
       render(); // a solved board renders with the win year reveal (spec/01)
       if (game.solved) startWinSequence();
