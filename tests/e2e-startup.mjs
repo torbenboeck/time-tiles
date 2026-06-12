@@ -38,9 +38,10 @@ try {
   page.on('pageerror', (e) => pageErrors.push(String(e)));
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
-    // Missing card art is EXPECTED until T-019+ generates the PNGs (DEC-024).
+    // Missing card art is EXPECTED until T-019+ generates the PNGs (DEC-024);
+    // same for the bunny sheet until T-024 (SVG fallback, T-018).
     const url = (m.location() && m.location().url) || '';
-    if (/art\/cards\/[^/]+\.png$/.test(url)) return;
+    if (/art\/(cards|bunny)\/[^/]+\.png$/.test(url)) return;
     pageErrors.push('console.error: ' + m.text());
   });
 

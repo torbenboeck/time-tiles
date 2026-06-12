@@ -874,3 +874,35 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   locales and render circa-style ("ca. 250 f.Kr."). The shipped catalog has no
   decade-precision entries; this pins the contract ahead of content. Reverse: the forms
   live in `formatDecade` + the test matrix only.
+
+## DEC-055 [PROVISIONAL] — Bunny integration micro-decisions (T-018)
+
+- **Sprite + SVG fallback, one boot probe.** Each bunny slot mounts a sprite frame
+  (cropped from `art/bunny/bunny-spritesheet.png` via `background-position`, 6 poses in
+  the art/assets.json prompt order) AND an inline-SVG line-art bunny; a single boot-time
+  `Image()` probe flips `body.bunny-sheet` when the sheet exists. Until T-024 generates
+  the sheet, the fallback is what ships — the math-quest pattern (sprite strip + SVG
+  fallback), minus per-element onerror churn since it is one shared asset.
+- **One static fallback pose.** The SVG fallback is a single front-facing sitting bunny
+  for every slot; pose-specific motion (idle bob / hop / cheer) lives in CSS animations
+  on the holder, so it animates sprite and fallback alike. Rejected: per-pose fallback
+  SVGs — throwaway art, the real poses arrive with the sheet.
+- `[REVISIT]` **Sheet frame ratio.** The manifest sheet is 1536×1024 (6 frames of
+  256×1024); the holders are bunny-shaped (~7:8), so `background-size:600% 100%` will
+  distort the real frames vertically. When T-024 generates the sheet, either pad each
+  pose to the holder ratio in the prompt/composition or retune the holder boxes — a
+  CSS-only change. Invisible today (only the fallback renders).
+- **"Beside the board" → the icon-bar's free right end (Kids).** A 4×4 kids board fills
+  a 360px phone wall-to-wall and the kids timeline strip owns the bottom edge (a fixed
+  lower-corner bunny occluded the strip's first card — caught in the visual check), so
+  the bunny idles docked at the right end of the HUD icon row, beside the board's top
+  corner — the one spot where it occludes nothing at any viewport. Kids-only via
+  `body.kids #boardBunny` — body.kids tracks the running board's own config during play
+  (DEC-051), so a standard game can never show it (spec/05 §Standard: never on or around
+  the board).
+- **Hop trigger = settled-count delta.** The Kids "reacts to correct placements" hop fires
+  when a move strictly increases the number of settled CARDS (blank excluded); a
+  multi-slide settling several cards is still one hop, and the solving move hops nothing —
+  the win-card celebration bunny takes over. Animationend returns the slot to the idle bob.
+- **No new dict keys.** Every bunny is decorative (`aria-hidden`), per spec/05's existing
+  accessibility model; titles/years stay the information carriers.

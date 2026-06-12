@@ -113,10 +113,11 @@ try {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     // Missing card art is an EXPECTED state until T-019+ generates the PNGs:
-    // the renderer falls back to the parchment face (DEC-024). Only failed
-    // loads under art/cards/ are tolerated; everything else still fails.
+    // the renderer falls back to the parchment face (DEC-024); the bunny
+    // sheet is the same until T-024 (SVG fallback, T-018). Only failed loads
+    // under art/cards/ + art/bunny/ are tolerated; everything else still fails.
     const url = (m.location() && m.location().url) || '';
-    if (/art\/cards\/[^/]+\.png$/.test(url)) return;
+    if (/art\/(cards|bunny)\/[^/]+\.png$/.test(url)) return;
     pageErrors.push('console.error: ' + m.text());
   });
 
@@ -172,6 +173,11 @@ try {
   assert.ok((await page.locator('.menu-footer img').getAttribute('src')).includes('art/brand/bluestar-logo-on-dark-menu.png'),
     'menu footer carries the Bluestar menu asset');
   assert.match(await page.locator('#version').textContent(), /^v\d+\.\d+\.\d+$/, 'version small print in the footer');
+  // Menu bunny idle (T-018, spec/05 screen 2): present between the title and
+  // the mode cards, decorative (aria-hidden), SVG fallback until T-024's sheet.
+  assert.equal(await page.locator('#menuBunny').isVisible(), true, 'menu shows the bunny idle (T-018)');
+  assert.equal(await page.locator('#menuBunny').getAttribute('aria-hidden'), 'true', 'menu bunny is decorative');
+  assert.equal(await page.locator('#menuBunny .bunny-fallback svg').count(), 1, 'fallback bunny mounted');
   await page.screenshot({ path: join(SHOTS_DIR, 't030-menu.png') });
   console.log('ok 0a - splash → menu boot flow, menu anatomy per spec/05');
 
@@ -278,6 +284,11 @@ try {
   assert.equal(await page.locator('#tutorialTitle').textContent(), EN['tutorial.1.title']);
   assert.equal(await page.locator('#tutorialBody').textContent(), EN['tutorial.1.body']);
   assert.equal(await page.locator('#tutorialNext').getAttribute('aria-label'), EN['tutorial.continue']);
+  // Bunny speaker (T-018, spec/05: tutorial popups carry the bunny in BOTH themes).
+  assert.equal(await page.locator('#tutorialBunny').isVisible(), true, 'tutorial popup shows the bunny speaker');
+  assert.equal(await page.locator('#tutorialBunny').getAttribute('aria-hidden'), 'true', 'speaker bunny is decorative');
+  // Standard play: the bunny is NEVER on or around the board (spec/05 §Standard).
+  assert.equal(await page.locator('#boardBunny').isVisible(), false, 'no board bunny in Standard play');
   const stateAtPopup = await t.state();
   for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
     await page.keyboard.press(key);
@@ -383,6 +394,10 @@ try {
   assert.equal(await page.locator('#winNext').getAttribute('aria-label'), EN['win.next']);
   assert.equal(await page.locator('#winMenu').isVisible(), true, 'menu CTA beside it');
   assert.equal(await page.locator('#winMenu').getAttribute('aria-label'), EN['hud.home']);
+  // Win celebration bunny (T-018, spec/05: win screen celebration in BOTH themes).
+  assert.equal(await page.locator('#winBunny').isVisible(), true, 'win card shows the celebration bunny');
+  assert.equal(await page.locator('#winBunny').getAttribute('aria-hidden'), 'true', 'win bunny is decorative');
+  await page.screenshot({ path: join(SHOTS_DIR, 't018-win.png') });
   console.log(`ok 6 - scripted solve in ${path.length} taps, win recap (${wantStars} stars, timeline, CTAs)`);
 
   // 6b. Campaign progress persisted on the win (T-012, spec/01 §Persistence):

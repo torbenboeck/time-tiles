@@ -51,9 +51,10 @@ try {
   page.on('pageerror', (e) => pageErrors.push(String(e)));
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
-    // Missing card art is EXPECTED until T-019+ (placeholder face, DEC-024).
+    // Missing card art is EXPECTED until T-019+ (placeholder face, DEC-024);
+    // same for the bunny sheet until T-024 (SVG fallback, T-018).
     const url = (m.location() && m.location().url) || '';
-    if (/art\/cards\/[^/]+\.png$/.test(url)) return;
+    if (/art\/(cards|bunny)\/[^/]+\.png$/.test(url)) return;
     pageErrors.push('console.error: ' + m.text());
   });
 
@@ -102,6 +103,11 @@ try {
   assert.equal(await bodyKids(), true, 'kids game wears the kids skin');
   assert.equal(await page.$eval('button.tile', (el) => getComputedStyle(el).borderTopWidth),
     '3px', 'kids tiles have the thicker border (spec/05)');
+  // Board-side bunny (T-018, spec/05 §Kids: "Bunny idles beside the board") —
+  // visible during kids play, decorative, SVG fallback until T-024's sheet.
+  assert.equal(await page.locator('#boardBunny').isVisible(), true, 'kids play shows the board bunny (T-018)');
+  assert.equal(await page.locator('#boardBunny').getAttribute('aria-hidden'), 'true', 'board bunny is decorative');
+  assert.equal(await page.locator('#boardBunny .bunny-fallback svg').count(), 1, 'fallback bunny mounted');
   assert.equal(await page.locator('#strip').isVisible(), true, 'timeline strip shows on a kids level');
   assert.equal(await page.locator('#strip').getAttribute('aria-label'), EN['game.timeline']);
   assert.equal(await page.locator('#strip .strip-card').count(), 8, 'one strip card per event');
@@ -112,6 +118,70 @@ try {
     'every strip card shows its year (the assist)');
   await page.screenshot({ path: join(SHOTS_DIR, 't016-kids.png') });
   console.log('ok 3 - kids L1: pool isolation, seeded board, strip in order with years, skin');
+
+  // 3b. Hop reaction (T-018, spec/05 §Kids: "reacts to correct placements") —
+  //     the ONE behavioral path of the bunny integration, so it must actually
+  //     run under test: a tap that settles no new card must not hop, a tap
+  //     that settles one must. Both taps are found deterministically in Node
+  //     over the engine's own move model (settled card = tile id == cell,
+  //     blank excluded — the same definition the page uses). An animationstart
+  //     latch beats classList polling: the hop class lives only ~550ms.
+  const settledCards = (cells) =>
+    cells.reduce((n, t, i) => n + (t !== cells.length - 1 && t === i ? 1 : 0), 0);
+  const slideableCells = (cells) => {
+    const out = [];
+    for (let c = 0; c < cells.length; c++) if (eng.canSlide(cells, c)) out.push(c);
+    return out;
+  };
+  // BFS from the start state to the nearest state owning a settling tap; the
+  // path there is all non-settling taps, so the plan exercises both branches.
+  const stateKey = (cells) => cells.join(',');
+  const queue = [{ cells: expK1.cells, taps: [] }];
+  const seen = new Set([stateKey(expK1.cells)]);
+  let plan = null;
+  while (queue.length && !plan) {
+    const { cells, taps } = queue.shift();
+    for (const c of slideableCells(cells)) {
+      const next = eng.slideTap(cells, c).cells;
+      if (settledCards(next) > settledCards(cells)) { plan = { taps, settlingTap: c }; break; }
+      const k = stateKey(next);
+      if (!seen.has(k)) { seen.add(k); queue.push({ cells: next, taps: [...taps, c] }); }
+    }
+    assert.ok(seen.size < 20000, 'settling tap must be reachable near the start state');
+  }
+  assert.ok(plan, 'kids L1 has a reachable settling tap');
+  await page.evaluate(() => {
+    window.__hops = 0;
+    document.getElementById('boardBunny').addEventListener('animationstart', (e) => {
+      if (e.animationName === 'bunny-hop') window.__hops++;
+    });
+  });
+  // No-hop branch first when the BFS path supplies non-settling taps; with a
+  // depth-0 plan the settling tap goes first and a non-settling tap from the
+  // RESULTING state covers the silent branch afterwards.
+  for (const c of plan.taps) {
+    await page.click(`button[data-cell="${c}"]`);
+  }
+  assert.equal(await page.evaluate(() => window.__hops), 0,
+    'no hop while no new card has settled');
+  await page.click(`button[data-cell="${plan.settlingTap}"]`);
+  await page.waitForFunction(() => window.__hops === 1);
+  assert.equal(await page.locator('#boardBunny').isVisible(), true, 'bunny still up after the hop');
+  if (plan.taps.length === 0) {
+    const afterSettle = await page.evaluate(() => window.bhqTest.state());
+    const neutral = slideableCells(afterSettle).find((c) =>
+      settledCards(eng.slideTap(afterSettle, c).cells) <= settledCards(afterSettle));
+    assert.ok(neutral !== undefined, 'a non-settling tap exists after the settle');
+    await page.click(`button[data-cell="${neutral}"]`);
+    assert.equal(await page.evaluate(() => window.__hops), 1, 'no second hop on a non-settling move');
+  }
+  // Leave the board exactly as found for the sections below: restart rebuilds
+  // the same seeded start state (spec/05 Restart) and resets the counters.
+  await page.click('#restartBtn');
+  await page.click('#confirmYes');
+  assert.deepEqual(await page.evaluate(() => window.bhqTest.state()), expK1.cells,
+    'restart returns the seeded start board');
+  console.log('ok 3b - kids hop: silent on non-settling moves, one hop on a settling move');
 
   // 4. Kids grid cap (spec/02): level 41 is the 5×5 band in Standard but
   //    stays 4×4 in Kids, with the strip still on (no tutorial here) while
@@ -182,6 +252,8 @@ try {
   assert.equal(await bodyKids(), false, 'standard game: no kids skin');
   assert.equal(await page.$eval('button.tile', (el) => getComputedStyle(el).borderTopWidth),
     '1px', 'standard tiles keep the thin border');
+  assert.equal(await page.locator('#boardBunny').isVisible(), false,
+    'Standard never shows the bunny around the board (spec/05 §Standard, T-018)');
   for (const id of await ids()) {
     assert.ok(!id.startsWith('kids-'), `standard board never deals kids cards (got ${id})`);
   }

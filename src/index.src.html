@@ -248,6 +248,70 @@
   body.kids .hud{ font-size:15px; }
   body.kids .level-node{ border-radius:14px; }
   body.kids .free-chip{ border-radius:14px; }
+  /* Bunny host (T-018, spec/05 §Bunny role). Every bunny holder carries BOTH
+     representations: a sprite frame cropped from art/bunny/bunny-spritesheet.png
+     (generated in T-024) and an inline-SVG fallback — the math-quest pattern.
+     One boot probe flips the page to sprite mode (body.bunny-sheet); until the
+     sheet exists the fallback is what plays. Decorative only: aria-hidden,
+     pointer-events off, and every animation dies under reduced motion via the
+     global kill rules above. */
+  .bunny{ position:relative; pointer-events:none; }
+  .bunny .bunny-pose, .bunny .bunny-fallback{ display:block; width:100%; height:100%; }
+  .bunny .bunny-fallback svg{ display:block; width:100%; height:100%; }
+  /* 6 poses in one row (art/assets.json order): side idle, front idle, waving,
+     thinking, jump, hop — 600% width shows exactly one frame per holder. */
+  .bunny .bunny-pose{
+    background:url("art/bunny/bunny-spritesheet.png") no-repeat 0 0;
+    background-size:600% 100%;
+  }
+  .bunny .pose-1{ background-position:20% 0; }
+  .bunny .pose-2{ background-position:40% 0; }
+  .bunny .pose-3{ background-position:60% 0; }
+  .bunny .pose-4{ background-position:80% 0; }
+  .bunny .pose-5{ background-position:100% 0; }
+  body:not(.bunny-sheet) .bunny-pose{ display:none; }
+  body.bunny-sheet .bunny-fallback{ display:none; }
+  /* Menu idle (spec/05 screen 2: header → bunny idle → mode cards); the host
+     sits on the dark menu skin, so it wears the muted parchment line colour.
+     Kids gets the bigger, prominent bunny. */
+  .bunny-menu{ width:60px; height:70px; color:var(--muted); }
+  body.kids .bunny-menu{ width:84px; height:98px; }
+  .bunny-idle{ animation:bunny-bob 3.2s ease-in-out infinite; }
+  @keyframes bunny-bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
+  /* Tutorial speaker + win celebration sit on parchment cards: dark sepia ink. */
+  .bunny-speaker{ width:48px; height:56px; margin:0 auto 8px; color:#7a5b22; }
+  body.kids .bunny-speaker{ width:64px; height:74px; }
+  .bunny-win{ width:52px; height:60px; margin:0 auto 6px; color:#7a5b22; }
+  body.kids .bunny-win{ width:80px; height:92px; }
+  .bunny-celebrate{ animation:bunny-cheer .9s ease-in-out infinite; }
+  @keyframes bunny-cheer{
+    0%,100%{ transform:translateY(0) rotate(-3deg); }
+    50%{ transform:translateY(-7px) rotate(3deg); }
+  }
+  /* Board-side bunny: Kids ONLY — Standard never shows the bunny on or around
+     the board during play (spec/05 §Standard, binding). body.kids tracks the
+     RUNNING board's own config during play (DEC-051), so the rule below cannot
+     leak a bunny into a standard game. Docked at the free right end of the
+     icon-bar row, beside the board's top corner: a 4×4 kids board fills a
+     360px phone wall-to-wall, and the kids timeline strip owns the bottom —
+     the HUD row is the one spot the bunny occludes nothing (DEC-055). */
+  #boardBunny{ display:none; }
+  body.kids #boardBunny{
+    display:block; margin-left:auto; align-self:flex-end;
+    width:46px; height:54px; color:var(--muted);
+  }
+  /* One-shot hop on a newly settled card (spec/05 §Kids: "reacts to correct
+     placements"); the class is dropped on animationend so the idle bob (the
+     rule above — lower in the cascade, hence the later declaration wins while
+     hopping) resumes. Sprite mode swaps in the gentle-hop frame meanwhile. */
+  .bunny-hop{ animation:bunny-hop .55s ease; }
+  @keyframes bunny-hop{ 0%,100%{ transform:translateY(0); } 40%{ transform:translateY(-14px); } }
+  /* Sprite mode swaps in the gentle-hop frame for the hop's duration — but only
+     when animations actually run: under reduced motion animationend never fires,
+     the class sticks, and an ungated swap would lock the hop frame forever. */
+  @media (prefers-reduced-motion: no-preference){
+    body.bunny-sheet:not(.reduce-motion) .bunny-hop .bunny-pose{ background-position:100% 0; }
+  }
   /* Timeline strip assist (T-016, spec/01 §Assists): Kids levels (on by
      default, spec/02) and the tutorial levels in both themes — the level's
      events under the board as a left-to-right mini-timeline WITH years,
@@ -510,6 +574,11 @@
         <path d="M10 19 h4 M10.8 21.5 h2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       </svg>
     </button>
+    <!-- Board-side bunny (T-018, spec/05 §Kids): idles at the free right end
+         of the HUD row, beside the board's top corner, and hops when a card
+         settles. CSS keeps it Kids-only — Standard never shows the bunny
+         around the board (spec/05 §Standard). Decorative: aria-hidden. -->
+    <div id="boardBunny" class="bunny bunny-idle" aria-hidden="true"></div>
   </div>
   <div id="board" class="board"></div>
   <!-- Timeline strip (T-016, spec/01 §Assists): Kids + tutorial levels only —
@@ -527,6 +596,9 @@
      clipboard is unavailable. -->
 <div id="win" class="win" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
   <div class="win-card">
+    <!-- Win celebration bunny (T-018, spec/05): small in Standard, bigger in
+         Kids (math-quest-style); the cheer animation obeys reduced motion. -->
+    <div id="winBunny" class="bunny bunny-win bunny-celebrate" aria-hidden="true"></div>
     <h2 id="winTitle"></h2>
     <div id="winTimeline" class="win-timeline" role="list"></div>
     <p id="winStars" class="win-stars" role="img"></p>
@@ -563,6 +635,9 @@
      icon with an aria-label (icon-first UI, spec/05). Bunny speaker: T-018. -->
 <div id="tutorial" class="popup" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle" hidden>
   <div class="popup-card">
+    <!-- Bunny speaker (T-018, spec/05: the bunny appears in tutorial popups
+         "as the speaker" in both themes — waving pose, decorative). -->
+    <div id="tutorialBunny" class="bunny bunny-speaker" aria-hidden="true"></div>
     <h2 id="tutorialTitle"></h2>
     <p id="tutorialBody"></p>
     <button id="tutorialNext" type="button" class="icon-btn">
@@ -646,6 +721,9 @@
      the dicts. -->
 <section id="menu" class="menu" aria-labelledby="menuTitle" hidden>
   <h2 id="menuTitle"></h2>
+  <!-- Menu bunny idle (T-018, spec/05 screen 2: title header → bunny idle →
+       mode cards); discreet in Standard, bigger in Kids. Decorative. -->
+  <div id="menuBunny" class="bunny bunny-menu bunny-idle" aria-hidden="true"></div>
   <div class="menu-cards">
     <button id="menuContinue" type="button" class="mode-card" hidden>
       <span class="card-icon" aria-hidden="true">
@@ -1978,6 +2056,21 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     '<path d="M14.6 11 C15.8 8.2 18.2 6.6 21 6.5 C19.9 9.4 17.5 11 14.6 11 Z" fill="currentColor"/>' +
     '</svg>';
 
+  // Fallback bunny (T-018): a sitting front-facing line-art bunny in the
+  // game's icon stroke style, shown until the T-024 sprite sheet exists (and
+  // forever wherever the sheet fails to load). One static pose for every slot
+  // — the pose-specific motion lives on the holder's CSS animation, which
+  // animates sprite and fallback alike (DEC-055).
+  const BUNNY_SVG = '<svg viewBox="0 0 24 28" aria-hidden="true" focusable="false">' +
+    '<ellipse cx="9" cy="5.4" rx="1.8" ry="4.4" transform="rotate(-14 9 5.4)" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
+    '<ellipse cx="15" cy="5.4" rx="1.8" ry="4.4" transform="rotate(14 15 5.4)" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
+    '<circle cx="12" cy="13.2" r="4.8" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
+    '<circle cx="10.2" cy="12.4" r=".75" fill="currentColor"/>' +
+    '<circle cx="13.8" cy="12.4" r=".75" fill="currentColor"/>' +
+    '<path d="M12 14.4 v1 M10.9 16.4 c.6 .55 1.6 .55 2.2 0" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>' +
+    '<ellipse cx="12" cy="22.6" rx="5.8" ry="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
+    '</svg>';
+
   // Locale default: browser language if supported, else en-US (spec/05).
   function detectLocale() {
     const lang = ((navigator.language || 'en')).toLowerCase();
@@ -2249,6 +2342,56 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       focusBoard();
     }
     tutorialNextBtn.addEventListener('click', dismissTutorial);
+
+    // --- Bunny host (T-018, spec/05 §Bunny role) -------------------------------
+    // Four fixed slots: menu idle + tutorial speaker + win celebration (both
+    // themes, spec/05 §Standard's exhaustive list) and the Kids-only
+    // board-side idle (CSS gates it on body.kids). Each slot mounts a sprite
+    // frame AND the SVG fallback; one boot probe decides which one shows for
+    // the whole page — a single shared asset needs no per-element onerror.
+    // Frame order pins art/assets.json's bunny-spritesheet prompt.
+    const BUNNY_POSE = { sideIdle: 0, frontIdle: 1, wave: 2, think: 3, cheer: 4, hop: 5 };
+    function mountBunny(id, pose) {
+      const holder = el(id);
+      const sprite = document.createElement('span');
+      sprite.className = 'bunny-pose pose-' + pose;
+      holder.appendChild(sprite);
+      const fallback = document.createElement('span');
+      fallback.className = 'bunny-fallback';
+      fallback.innerHTML = BUNNY_SVG;
+      holder.appendChild(fallback);
+    }
+    mountBunny('menuBunny', BUNNY_POSE.sideIdle);
+    mountBunny('tutorialBunny', BUNNY_POSE.wave);
+    mountBunny('winBunny', BUNNY_POSE.cheer);
+    mountBunny('boardBunny', BUNNY_POSE.frontIdle);
+    const bunnyProbe = new Image();
+    bunnyProbe.onload = function () { document.body.classList.add('bunny-sheet'); };
+    bunnyProbe.src = 'art/bunny/bunny-spritesheet.png';
+
+    // Kids reaction (spec/05 §Kids: "reacts to correct placements (small
+    // hop)"): one-shot hop, retriggerable mid-flight via the reflow trick;
+    // animationend hands the animation slot back to the idle bob.
+    const boardBunnyEl = el('boardBunny');
+    function hopBoardBunny() {
+      boardBunnyEl.classList.remove('bunny-hop');
+      void boardBunnyEl.offsetWidth; // restart the CSS animation from 0
+      boardBunnyEl.classList.add('bunny-hop');
+    }
+    boardBunnyEl.addEventListener('animationend', function (e) {
+      if (e.animationName === 'bunny-hop') boardBunnyEl.classList.remove('bunny-hop');
+    });
+
+    // Settled cards on the board (tile id == its solved cell, spec/01); the
+    // blank is excluded so only a CARD landing home counts as a placement.
+    function settledCount(cells) {
+      const blank = cells.length - 1;
+      let n = 0;
+      for (let i = 0; i < cells.length; i++) {
+        if (cells[i] !== blank && cells[i] === i) n++;
+      }
+      return n;
+    }
 
     // Card-art PNGs land per batch in T-019+ (spec/00: lazy per-level loading
     // with a graceful placeholder when a file is missing). A failed load is
@@ -3213,6 +3356,9 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
 
     function applyMove(result) {
       if (!result) return; // illegal tap / blocked direction
+      // Kids bunny reaction input: did this move settle a NEW card? (Compared
+      // after the move; multi-slides can settle several at once — still one hop.)
+      const settledBefore = game.config.kids ? settledCount(game.cells) : 0;
       game.cells = result.cells;
       game.moves += result.moves;
       if (isSolved(game.cells)) {
@@ -3238,6 +3384,11 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         }
       }
       render(); // a solved board renders with the win year reveal (spec/01)
+      // The win has its own celebration (the win-card bunny): no hop on the
+      // solving move, the overlay is about to take the screen.
+      if (game.config.kids && !game.solved && settledCount(game.cells) > settledBefore) {
+        hopBoardBunny();
+      }
       if (game.solved) startWinSequence();
     }
 

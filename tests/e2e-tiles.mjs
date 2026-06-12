@@ -138,7 +138,7 @@ try {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const url = (m.location() && m.location().url) || '';
-    if (/art\/cards\/[^/]+\.png$/.test(url)) return; // expected until T-019+ (DEC-024)
+    if (/art\/(cards|bunny)\/[^/]+\.png$/.test(url)) return; // expected until T-019+/T-024 (DEC-024, T-018)
     pageErrors.push('console.error: ' + m.text());
   });
 
