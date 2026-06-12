@@ -3,11 +3,13 @@
 // Covers: (T-030) splash → menu boot flow, menu anatomy, locale/theme/settings
 // wiring; deterministic board (page state == Node-side regeneration), tutorial
 // year cartouches, illegal-tap rejection, row/column multi-slide, keyboard
-// moves, tap-to-solve via an IDA* path, win banner, input lock after win,
-// reload determinism, and (T-010) the tutorial popup sequence on levels 1–3
-// plus the year-visibility flip at level 4. Exit 0 = green; any assert throws
-// and exits non-zero. Menu screenshot for the human visual check lands in
-// logs/t030-menu.png (gitignored).
+// moves, tap-to-solve via an IDA* path, (T-012) the win sequence — year
+// reveal, timeline recap, stars, next-level/menu CTAs — per-theme campaign
+// progress persistence and progress-aware campaign entry, input lock after
+// win, reload determinism, and (T-010) the tutorial popup sequence on levels
+// 1–3 plus the year-visibility flip at level 4. Exit 0 = green; any assert
+// throws and exits non-zero. Menu screenshot for the human visual check lands
+// in logs/t030-menu.png (gitignored).
 //
 // Browser provisioning (DEC-018): playwright-core ships no browser; install the
 // revision it pins with `node node_modules/playwright-core/cli.js install chromium`.
@@ -281,6 +283,9 @@ try {
   console.log(`ok 5 - keyboard move (${dir})`);
 
   // 6. Scripted solve: IDA* path from the current state, tapped tile by tile.
+  //    Win sequence (T-012, spec/01): the recap overlay waits out the
+  //    year-reveal beat, then shows the timeline recap (cards in chronological
+  //    order WITH years), stars, move count, and the next-level + menu CTAs.
   assert.equal(await page.evaluate(() => window.bhqTest.stars()), null, 'no stars before the win');
   const path = solve(await t.state());
   for (const cell of path) {
@@ -289,15 +294,31 @@ try {
   assert.equal(await t.solved(), true, 'board must report solved');
   assert.deepEqual(await t.state(), eng.solvedBoard(n), 'final state is the identity permutation');
   assert.equal(await t.moves(), movesSoFar + path.length, 'move counter == taps that shifted tiles');
-  assert.equal(await page.locator('#win').isVisible(), true, 'win banner visible');
-  assert.equal(await page.locator('#winTitle').textContent(), 'Well done!', 'win title from the en dict');
+  assert.equal(await page.locator('#win').isVisible(), false, 'recap waits out the year-reveal beat');
+  await page.waitForSelector('#win', { state: 'visible' });
+  assert.equal(await page.locator('#winTitle').textContent(), EN['win.title'], 'win title from the en dict');
+  assert.deepEqual(await page.$$eval('#winTimeline .win-tcard .tile-title', (els) => els.map((e) => e.textContent)),
+    expected.events.map((e) => e.title.en), 'timeline recap cards in chronological order');
+  assert.deepEqual(await page.$$eval('#winTimeline .win-tcard .tile-year', (els) => els.map((e) => e.textContent)),
+    expected.events.map((e) => eng.formatYear(e.year, e.precision, 'en')), 'every recap card shows its year');
+  assert.equal(await page.locator('#winTimeline').getAttribute('aria-label'), EN['win.timeline']);
   // Star scoring (T-011, spec/01): par = the walk length S, 0 helps used here —
   // the page must agree with the engine's starsFor.
   const wantStars = eng.starsFor(movesSoFar + path.length, expected.config.shuffle.steps, 0);
   assert.equal(await page.evaluate(() => window.bhqTest.stars()), wantStars, 'stars match engine starsFor');
   assert.equal(await page.locator('#winStars').textContent(),
     '★★★'.slice(0, wantStars) + '☆☆☆'.slice(0, 3 - wantStars), 'win banner shows the star rating');
-  console.log(`ok 6 - scripted solve in ${path.length} taps, win detected (${wantStars} stars)`);
+  assert.equal(await page.locator('#winNext').isVisible(), true, 'next-level CTA on a non-final level');
+  assert.equal(await page.locator('#winNext').getAttribute('aria-label'), EN['win.next']);
+  assert.equal(await page.locator('#winMenu').isVisible(), true, 'menu CTA beside it');
+  assert.equal(await page.locator('#winMenu').getAttribute('aria-label'), EN['hud.home']);
+  console.log(`ok 6 - scripted solve in ${path.length} taps, win recap (${wantStars} stars, timeline, CTAs)`);
+
+  // 6b. Campaign progress persisted on the win (T-012, spec/01 §Persistence):
+  //     per-theme key, level 2 unlocked (linear unlock), best stars recorded.
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('bhq-progress-standard'))),
+    { unlocked: 2, stars: { 1: wantStars } }, 'standard progress saved on the win');
+  console.log('ok 6b - progress persisted: level 2 unlocked, stars recorded');
 
   // 7. Input locks after the win (keyboard — the overlay already blocks taps).
   await page.keyboard.press('ArrowUp');
@@ -306,12 +327,46 @@ try {
   assert.equal(await t.moves(), movesSoFar + path.length, 'move counter frozen after win');
   console.log('ok 7 - input locked after win');
 
-  // 8. Reload: same seed, same board (in-page determinism across loads). A
-  //    reload is a cold load again (T-030): splash → menu → campaign.
+  // 7b. The next-level CTA starts level 2 directly (T-012).
+  await page.click('#winNext');
+  assert.equal(await page.locator('#win').isVisible(), false, 'next CTA closes the recap');
+  assert.equal((await page.evaluate(() => window.bhqTest.config())).level, 2, 'next CTA starts level 2');
+  assert.deepEqual(await t.state(), expectedLevel(2).cells, 'level 2 board is the seeded one');
+  assert.equal(await page.locator('#tutorial').isVisible(), true, 'level 2 opens under its tutorial popup');
+  console.log('ok 7b - next-level CTA advances to level 2');
+
+  // 8. Reload: a cold load again (T-030): splash → menu → campaign — which now
+  //    RESUMES at the unlocked level (T-012) on the identical seeded board.
   await page.reload();
   await enterCampaign();
-  assert.deepEqual(await t.state(), state0, 'reload regenerates the identical board');
-  console.log('ok 8 - reload determinism');
+  assert.equal((await page.evaluate(() => window.bhqTest.config())).level, 2,
+    'campaign resumes at the unlocked level after a reload');
+  assert.deepEqual(await t.state(), expectedLevel(2).cells, 'reload regenerates the identical board');
+  console.log('ok 8 - reload: progress-aware campaign entry, deterministic board');
+
+  // 8b. Per-theme isolation (T-012, spec/01: progress per theme!): Kids runs
+  //     its own campaign — fresh at level 1, kids-pool cards only — and the
+  //     Standard progress is untouched by it.
+  await page.click('#tutorialNext'); // level 2's popup blocks the HUD
+  await page.click('#homeBtn');      // 0 moves: straight to the menu
+  await page.click('#menuTheme');    // Standard → Kids
+  await page.click('#menuCampaign');
+  await ready();
+  const kidsCfg = await page.evaluate(() => window.bhqTest.config());
+  assert.equal(kidsCfg.kids, true, 'kids theme generates kids configs');
+  assert.equal(kidsCfg.level, 1, 'kids campaign starts fresh — progress is per theme');
+  for (const id of await page.evaluate(() => window.bhqTest.ids())) {
+    assert.ok(id.startsWith('kids-'), `kids board draws only kids-pool cards (got ${id})`);
+  }
+  assert.equal(await page.evaluate(() => localStorage.getItem('bhq-progress-kids')), null,
+    'no kids win yet, so no kids progress entry');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('bhq-progress-standard'))),
+    { unlocked: 2, stars: { 1: wantStars } }, 'standard progress untouched by kids play');
+  await page.click('#tutorialNext'); // kids L1 popup
+  await page.click('#homeBtn');
+  await page.click('#menuTheme');    // back to Standard for the rest of the run
+  assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'standard');
+  console.log('ok 8b - kids campaign progress independent, standard progress intact');
 
   // 9. Tutorial popup sequence (T-010): popup N before level N, years visible
   //    on every tutorial level. L3 is the mandatory "years disappear from
@@ -490,6 +545,39 @@ try {
   assert.deepEqual(await t.state(), stateMidLevel, 'continue keeps the board state');
   assert.equal(await t.moves(), movesAtMenu, 'continue keeps the move counter');
   console.log('ok 16 - home: no-confirm at 0 moves, mid-level confirm, menu stub round-trip');
+
+  // 17. Win flow on a HIDDEN-year level (T-012, spec/01 §Win sequence): the
+  //     win reveal flips every year cartouche visible the moment the last tile
+  //     lands, the recap follows after the beat, stars honor par/helps, the
+  //     progress store accumulates across levels, and the next-level CTA
+  //     advances mid-campaign. (Level 4: helps were reset to 0 by section 15's
+  //     restart; section 16 left one move on the counter.)
+  // Scoped to #board: the (hidden) recap overlay keeps its own .tile-year
+  // spans in the DOM from any earlier win.
+  assert.equal(await page.locator('#board .tile-year').count(), 0, 'years hidden before the win (level 4)');
+  const path4 = solve(await t.state());
+  for (const cell of path4) {
+    await page.click(`button[data-cell="${cell}"]`);
+  }
+  assert.equal(await t.solved(), true, 'level 4 solved');
+  assert.equal(await page.locator('#board .tile-year').count(), 8, 'win reveal: a year on every card');
+  // During the reveal beat the HUD must already be inert — a pending showWin()
+  // must never fire behind a menu or confirm dialog opened in the gap.
+  await page.click('#homeBtn');
+  assert.equal(await page.locator('#menu').isVisible(), false, 'Home is inert during the reveal beat');
+  await page.click('#restartBtn');
+  assert.equal(await page.locator('#confirm').isVisible(), false, 'Restart is inert during the reveal beat');
+  await page.waitForSelector('#win', { state: 'visible' });
+  const moves4 = await t.moves();
+  const stars4 = eng.starsFor(moves4, expectedLevel(4).config.shuffle.steps, 0);
+  assert.equal(await page.evaluate(() => window.bhqTest.stars()), stars4, 'level 4 stars match starsFor');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('bhq-progress-standard'))),
+    { unlocked: 5, stars: { 1: wantStars, 4: stars4 } }, 'progress accumulates: level 5 unlocked, both ratings kept');
+  await page.click('#winNext');
+  assert.equal((await page.evaluate(() => window.bhqTest.config())).level, 5, 'next CTA starts level 5');
+  assert.equal(await page.locator('#win').isVisible(), false, 'recap closed on the new level');
+  assert.equal(await page.locator('#board .tile-year').count(), 0, 'fresh level: years hidden again');
+  console.log('ok 17 - hidden-year win: reveal, recap after the beat, progress accrual, next CTA');
 
   assert.deepEqual(pageErrors, [], 'no page/console errors');
   console.log('e2e-play: all green');

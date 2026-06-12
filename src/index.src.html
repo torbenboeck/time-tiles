@@ -226,11 +226,38 @@
   .win-card{
     background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
     color:var(--ink); border:2px solid var(--parchment-edge); border-radius:12px;
-    padding:28px 36px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.5);
+    padding:24px 22px 18px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.5);
+    max-width:min(92vw, 560px); max-height:88dvh; overflow:auto;
   }
   .win-card h2{ margin:0 0 8px; color:#7a5b22; letter-spacing:1px; font-size:24px; }
   .win-card p{ margin:0; }
   .win-stars{ font-size:26px; letter-spacing:6px; color:#7a5b22; margin:0 0 6px; }
+  /* Timeline recap (T-012, spec/01 §Win sequence): the level's cards in
+     chronological order, left → right, years visible — the educational payoff.
+     Horizontal scroll keeps 35 cards usable on a 360px phone. */
+  .win-timeline{
+    display:flex; gap:8px; overflow-x:auto;
+    margin:0 0 14px; padding:4px 2px 8px;
+    border-bottom:1px solid var(--parchment-edge);
+  }
+  .win-tcard{
+    position:relative; flex:0 0 auto; overflow:hidden;
+    width:76px; height:106px; border-radius:6px;
+    background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
+    border:1px solid var(--parchment-edge);
+    box-shadow:0 1px 3px rgba(0,0,0,.35);
+  }
+  .win-tcard .tile-title{ font-size:10px; }
+  .win-tcard .tile-year{ font-size:10px; }
+  .win-actions{ display:flex; gap:18px; justify-content:center; margin-top:14px; }
+  .win-actions .icon-btn{ margin:0; }
+  /* .icon-btn sets display:flex, which would override the UA's [hidden] rule —
+     the next-level CTA must really disappear on the campaign's last level. */
+  .icon-btn[hidden]{ display:none; }
+  /* Win year reveal (spec/01: cards "flip their year overlay visible"): a brief
+     fade-in, then the cartouches simply stay. */
+  .tile-year.win-in{ animation:year-in .5s ease; }
+  @keyframes year-in{ from{ opacity:0; } to{ opacity:1; } }
   /* Tutorial popup (T-010, spec/02 §Tutorial): modal over the board, one short
      idea per popup, bunny-host styling per the math-quest pattern. The bunny
      speaker sprite itself is T-018; .popup-card is where it will sit. */
@@ -350,15 +377,29 @@
   </div>
   <div id="board" class="board"></div>
 </main>
-<!-- Minimal win banner (T-008). The full win sequence — year reveal, timeline
-     recap, stars, next-level CTA — is T-012. -->
-<div id="win" class="win" role="dialog" aria-labelledby="winTitle" hidden>
+<!-- Win sequence (T-012, spec/01 §Win sequence): the board's year reveal plays
+     first, then this overlay carries the timeline recap (cards in
+     chronological order with years), stars, move count and the next-level CTA.
+     Bunny celebration joins with T-018. Icon-first actions: home → menu,
+     arrow → next level (hidden on the campaign's last level). -->
+<div id="win" class="win" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
   <div class="win-card">
     <h2 id="winTitle"></h2>
-    <!-- Star rating (T-011, spec/01 §Scoring & stars); the full win sequence
-         (year reveal → timeline recap → next-level CTA) is T-012. -->
+    <div id="winTimeline" class="win-timeline" role="list"></div>
     <p id="winStars" class="win-stars" role="img"></p>
     <p id="winMoves"></p>
+    <div class="win-actions">
+      <button id="winMenu" type="button" class="icon-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M3 11.5 L12 4 L21 11.5 V20 a1 1 0 0 1 -1 1 h-5 v-7 h-6 v7 H4 a1 1 0 0 1 -1 -1 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button id="winNext" type="button" class="icon-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 12 H19 M13 6 L19 12 L13 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
   </div>
 </div>
 <!-- Tutorial popup (T-010): shown when a tutorial level (1–3) starts, one idea
@@ -1313,6 +1354,53 @@ function starsFor(moves, par, helpsUsed) {
   if (moves <= STAR_CONFIG.twoStarMoves * par) return 2;
   return 1;
 }
+// --- Campaign progress (T-012; spec/01 §Persistence, spec/02 §Level unlock) ----
+// Standard and Kids progress are tracked independently (spec/01): the UI keeps
+// one stored object per theme and these pure helpers own its shape, so the
+// schema is unit-testable without a DOM. Shape:
+//   { unlocked: N, stars: { levelNo: bestStars } }
+// unlocked = the highest playable level (linear unlock: finishing N unlocks
+// N+1, spec/02); stars keeps the BEST rating per completed level.
+function emptyProgress() {
+  return { unlocked: 1, stars: {} };
+}
+
+// Parse a possibly-corrupt stored value into a valid progress object: numbers
+// clamped into range, junk dropped silently. Corrupt or hand-edited storage
+// must degrade to a fresh start, never crash the boot.
+function normalizeProgress(raw, maxLevels) {
+  const p = emptyProgress();
+  if (!raw || typeof raw !== 'object') return p;
+  if (Number.isInteger(raw.unlocked)) {
+    p.unlocked = Math.min(Math.max(raw.unlocked, 1), maxLevels);
+  }
+  if (raw.stars && typeof raw.stars === 'object') {
+    for (const key in raw.stars) {
+      const lvl = Number(key);
+      const s = raw.stars[key];
+      if (Number.isInteger(lvl) && lvl >= 1 && lvl <= maxLevels &&
+        Number.isInteger(s) && s >= 1 && s <= 3) {
+        p.stars[lvl] = s;
+      }
+    }
+  }
+  return p;
+}
+
+// Record a win: unlock the next level (capped at the campaign end) and keep
+// the best star rating. Pure — returns a fresh object, never mutates input.
+function applyWin(progress, levelNo, stars, maxLevels) {
+  if (!Number.isInteger(levelNo) || levelNo < 1 || levelNo > maxLevels) {
+    throw new Error('applyWin: levelNo must be an integer in 1..' + maxLevels);
+  }
+  if (!Number.isInteger(stars) || stars < 1 || stars > 3) {
+    throw new Error('applyWin: stars must be an integer in 1..3');
+  }
+  const next = { unlocked: Math.max(progress.unlocked, Math.min(levelNo + 1, maxLevels)), stars: {} };
+  for (const k in progress.stars) next.stars[k] = progress.stars[k];
+  next.stars[levelNo] = Math.max(progress.stars[levelNo] || 0, stars);
+  return next;
+}
 // --- Year display (T-008 minimal; spec/03 §Year display rules) -----------------
 // Presentation only — ordering always uses the raw integer year. The shipped
 // catalog uses exact/circa/mya; decade renders circa-style and century as the
@@ -1381,7 +1469,25 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
   function storeSet(key, value) {
     try { window.localStorage.setItem(STORE_PREFIX + key, value); } catch (e) { /* see above */ }
   }
-  // Progress will live under bhq-progress*/bhq-daily* keys (T-012/T-014). The
+  // Campaign progress (T-012, spec/01 §Persistence): one object per theme —
+  // Standard and Kids are tracked independently — under bhq-progress-<theme>
+  // (within the bhq-progress* range the reset below clears). The engine owns
+  // the schema (emptyProgress/normalizeProgress/applyWin); these wrappers just
+  // marshal it through guarded storage, so a denied or corrupt store degrades
+  // to a fresh start, never a crash.
+  function progressKey(kids) {
+    return 'progress-' + (kids ? 'kids' : 'standard');
+  }
+  function loadProgress(kids) {
+    let raw = null;
+    try { raw = JSON.parse(storeGet(progressKey(kids)) || 'null'); } catch (e) { /* corrupt: fresh start */ }
+    return normalizeProgress(raw, CAMPAIGN_CONFIG.levels);
+  }
+  function saveProgress(kids, progress) {
+    storeSet(progressKey(kids), JSON.stringify(progress));
+  }
+
+  // Progress lives under bhq-progress*/bhq-daily* keys (T-012/T-014). The
   // reset clears exactly those: the button says "reset progress", so the
   // locale/theme/settings preferences survive it (DEC-036).
   function clearProgress() {
@@ -1495,6 +1601,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // the Restart button (T-029).
     function bootLevel(levelNo) {
       clearTimeout(revealTimer);
+      clearTimeout(winTimer);
+      el('win').hidden = true;
       duelsStarted = 0;
       game = startLevel(levelNo);
       boardEl.style.setProperty('--n', game.config.grid);
@@ -1694,6 +1802,94 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     el('duelQuit').addEventListener('click', closeDuel);
     helpBtn.addEventListener('click', startDuel);
 
+    // --- Win sequence (T-012, spec/01 §Win sequence) ---------------------------
+    // Solve → the board's year cartouches flip visible (the win reveal) → a
+    // short beat → the win overlay: timeline recap (the level's cards in
+    // chronological order with years — the educational payoff), stars, move
+    // count, and the next-level CTA. Reduced motion skips the beat (instant
+    // state changes, spec/05). The recap is rendered as an overlay strip rather
+    // than a literal board-morph animation (DEC-038). Bunny celebration: T-018.
+    const WIN_REVEAL_MS = 1600; // how long the years-on-board beat holds
+    let winTimer = 0;
+
+    function renderWinTimeline() {
+      const strip = el('winTimeline');
+      strip.textContent = '';
+      // game.events is ascending by year (sampleEvents sorts): index order IS
+      // chronological order.
+      for (const ev of game.events) {
+        const card = document.createElement('div');
+        card.className = 'win-tcard';
+        card.setAttribute('role', 'listitem');
+        const year = formatYear(ev.year, ev.precision, locale);
+        card.setAttribute('aria-label', ev.title[locale] + ' — ' + year);
+        if (!missingArt[ev.id]) {
+          const img = document.createElement('img');
+          img.className = 'tile-art';
+          img.alt = ''; // decorative: the band + aria-label carry the title
+          img.setAttribute('aria-hidden', 'true');
+          img.draggable = false;
+          img.loading = 'lazy';
+          img.src = 'art/cards/' + ev.id + '.png';
+          img.onerror = function () {
+            missingArt[ev.id] = true;
+            if (img.parentNode) img.parentNode.removeChild(img);
+          };
+          card.appendChild(img);
+        }
+        const y = document.createElement('span');
+        y.className = 'tile-year';
+        y.textContent = year;
+        card.appendChild(y);
+        const band = document.createElement('span');
+        band.className = 'tile-band';
+        const tl = document.createElement('span');
+        tl.className = 'tile-title';
+        tl.textContent = ev.title[locale];
+        band.appendChild(tl);
+        card.appendChild(band);
+        strip.appendChild(card);
+      }
+    }
+
+    // Content only — applyStrings re-runs this on a locale change so a win
+    // overlay never shows stale strings (no focus moves here).
+    function renderWin() {
+      el('winTitle').textContent = t('win.title');
+      renderWinTimeline();
+      const starsEl = el('winStars');
+      starsEl.textContent = '★★★'.slice(0, game.stars) + '☆☆☆'.slice(0, 3 - game.stars);
+      starsEl.setAttribute('aria-label',
+        t('win.stars') + ': ' + fmt('duel.progress', { n: game.stars, m: 3 }));
+      el('winMoves').textContent = t('game.moves') + ': ' + game.moves;
+      // No next level beyond the campaign's last one — the home icon remains.
+      el('winNext').hidden = game.config.level >= CAMPAIGN_CONFIG.levels;
+    }
+
+    function showWin() {
+      renderWin();
+      el('win').hidden = false;
+      (el('winNext').hidden ? el('winMenu') : el('winNext')).focus();
+    }
+
+    function startWinSequence() {
+      // A pending help-reveal withdrawal must not strip the win reveal.
+      clearTimeout(revealTimer);
+      game.reveal = false;
+      const instant = settings.reducedMotion ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (instant) showWin();
+      else winTimer = setTimeout(showWin, WIN_REVEAL_MS);
+    }
+
+    el('winNext').addEventListener('click', function () {
+      startGame(game.config.level + 1);
+    });
+    el('winMenu').addEventListener('click', function () {
+      el('win').hidden = true;
+      showMenu();
+    });
+
     // --- Icon HUD bar (T-029) + menu/settings/splash (T-030) ------------------
     // Home / Restart / Rules wiring; the Help light-bulb above is T-011. One
     // shared confirm modal guards the destructive buttons (DEC-032): Home asks
@@ -1757,6 +1953,10 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('motionToggle').setAttribute('aria-label', t('settings.reducedMotion'));
       el('resetLabel').textContent = t('settings.reset');
       el('resetProgress').setAttribute('aria-label', t('settings.reset'));
+      el('winMenu').setAttribute('aria-label', t('hud.home'));
+      el('winNext').setAttribute('aria-label', t('win.next'));
+      el('winTimeline').setAttribute('aria-label', t('win.timeline'));
+      if (game && game.solved && !el('win').hidden) renderWin();
       if (game) {
         el('levelLabel').textContent =
           fmt('chapter.label', { n: game.config.chapter }) + ' · ' +
@@ -1765,8 +1965,13 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       }
     }
 
+    // A solved board counts as modal from the moment it solves — NOT just once
+    // the recap overlay shows: during the reveal beat the HUD must already be
+    // inert, or Home/Restart could fire while showWin() is pending and the
+    // recap would later pop behind the menu/confirm and steal focus. The win
+    // overlay's own CTAs (home / next) take over navigation after a solve.
     function modalOpen() {
-      return tutorialOpen || duelOpen() ||
+      return tutorialOpen || duelOpen() || (!!game && game.solved) ||
         !confirmEl.hidden || !rulesEl.hidden || !menuEl.hidden || !settingsEl.hidden;
     }
 
@@ -1822,7 +2027,11 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       else showMenu(); // nothing to lose: no confirm (spec/05 "if mid-level")
     });
     el('menuContinue').addEventListener('click', hideMenu);
-    el('menuCampaign').addEventListener('click', function () { startGame(1); });
+    // Campaign resumes at the highest unlocked level of the ACTIVE theme's
+    // progress (linear unlock, spec/02) — level select itself is T-013.
+    el('menuCampaign').addEventListener('click', function () {
+      startGame(loadProgress(kidsTheme).unlocked);
+    });
     // menuDaily / menuFreeplay are disabled placeholders until T-014/T-015.
 
     // Icon row: settings gear, theme toggle, locale globe (T-030).
@@ -1873,6 +2082,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       openConfirm('settings.reset.confirm', function () {
         clearProgress();
         clearTimeout(revealTimer);
+        clearTimeout(winTimer);
+        el('win').hidden = true;
         game = null; // the in-memory level is progress too
         boardEl.textContent = '';
         mainEl.hidden = true;
@@ -1938,10 +2149,15 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
           laurel.innerHTML = LAUREL_SVG;
           b.appendChild(laurel);
         }
-        if (game.config.yearsVisible || game.reveal) {
+        // Years show on tutorial levels, during a help reveal, and permanently
+        // once solved — the win reveal (spec/01 §Win sequence step 2).
+        if (game.config.yearsVisible || game.reveal || game.solved) {
           const y = document.createElement('span');
           y.className = 'tile-year';
-          if (!game.config.yearsVisible) {
+          if (game.solved && !game.config.yearsVisible) {
+            // Win reveal: fade in once, then stay (spec/01: cards "flip").
+            y.classList.add('win-in');
+          } else if (!game.config.yearsVisible) {
             // Help reward: fade in/out over the configured window (spec/01).
             y.classList.add('reveal');
             y.style.animationDuration = game.config.help.revealMs + 'ms';
@@ -1970,15 +2186,15 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         game.solved = true;
         // Par = the shuffle walk length, known by construction (spec/01).
         game.stars = starsFor(game.moves, game.config.shuffle.steps, game.helpsUsed);
-        el('winTitle').textContent = t('win.title');
-        const starsEl = el('winStars');
-        starsEl.textContent = '★★★'.slice(0, game.stars) + '☆☆☆'.slice(0, 3 - game.stars);
-        starsEl.setAttribute('aria-label',
-          t('win.stars') + ': ' + fmt('duel.progress', { n: game.stars, m: 3 }));
-        el('winMoves').textContent = t('game.moves') + ': ' + game.moves;
-        el('win').hidden = false;
+        // Persist before any celebration plays: progress must survive a tab
+        // closed mid-win. The game's own theme decides the store — the menu
+        // toggle may have flipped since this level started (DEC-035).
+        saveProgress(game.config.kids, applyWin(
+          loadProgress(game.config.kids), game.config.level, game.stars,
+          CAMPAIGN_CONFIG.levels));
       }
-      render();
+      render(); // a solved board renders with the win year reveal (spec/01)
+      if (game.solved) startWinSequence();
     }
 
     boardEl.addEventListener('click', function (e) {

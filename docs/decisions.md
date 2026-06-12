@@ -557,3 +557,42 @@ e rejected (typo guard), tags must be
   scripts/run-supervised.sh` restores DEC-007 behavior. Until then the dirty file is
   expected state, not stranded work.
 - **How to reverse:** one-file checkout; nothing else depends on it.
+
+## DEC-038 [PROVISIONAL] — Win sequence presentation: reveal beat + overlay recap (T-012)
+
+- **Choice:** the win sequence runs as: solve → the board's year cartouches flip visible in
+  place (win reveal, a one-way fade-in that stays) → a 1.6 s beat → a win overlay containing
+  the horizontal timeline recap (the level's cards in chronological order, image + title +
+  year, horizontally scrollable for 6×6), stars, move count, and two icon CTAs — home → menu
+  and arrow → next level (the arrow hides on level 100). Reduced motion (setting or OS media
+  query) skips the beat: the overlay shows immediately. The recap is an overlay strip, NOT a
+  literal FLIP animation of the board morphing into a timeline.
+- **Rationale:** spec/01 says the board "animates into" the recap but pins no mechanics; the
+  educational payoff — every card seen in order with its year — is fully delivered by the
+  overlay, at a fraction of the complexity of a 35-tile FLIP morph in a single-file app.
+- **Rejected alternatives:** literal board-morph FLIP animation (heavy, fragile at 6×6/360px,
+  zero extra information); skipping the on-board reveal and jumping straight to the overlay
+  (loses spec step 2's "cards flip their year overlay visible").
+- **How to reverse:** the beat constant (WIN_REVEAL_MS) and showWin() are one seam; a future
+  task can animate board→strip there without touching the engine or the persistence.
+
+## DEC-039 [PROVISIONAL] — Progress schema, storage keys, campaign entry (T-012)
+
+- **Choice:** campaign progress is `{ unlocked, stars: { levelNo: bestStars } }` per theme,
+  stored under `bhq-progress-standard` / `bhq-progress-kids` (inside the `bhq-progress*` range
+  DEC-036's reset clears; `bhq-` prefix per DEC-035's reading of spec/01's "keys namespaced
+  bhq.*"). Engine-owned pure helpers (emptyProgress/normalizeProgress/applyWin) define the
+  schema: linear unlock capped at level 100, best-stars-kept on replay, corrupt storage
+  normalized to a fresh start. Progress is saved the moment the board solves — before any
+  celebration plays — under the THEME THE GAME WAS STARTED WITH (not the menu toggle's current
+  value). The menu's Campaign card now enters `unlocked` (highest unlocked level), superseding
+  DEC-033's "always level 1"; level select remains T-013.
+- **Rationale:** spec/01 pins per-theme progress + stars in localStorage and spec/02 pins
+  linear unlock; the exact shape/keys are unspecified. Best-stars (not last-stars) matches the
+  chapter-card star totals spec/02 promises. Saving pre-celebration survives a mid-win tab
+  close.
+- **Rejected alternatives:** storing last-run stars (punishes replays); one merged store with
+  a theme field (easy to corrupt both themes at once; per-theme keys align with DEC-036's
+  reset semantics); array-of-100 stars (sparse object is smaller and versions better).
+- **How to reverse:** normalizeProgress is the single read seam — a schema change ships as a
+  migration there; the storage keys stay inside the reset-clearable range.
