@@ -154,7 +154,9 @@ try {
 
   // The fixture image loads; the 7 missing ones error out and are removed.
   await page.waitForFunction(() => {
-    const imgs = document.querySelectorAll('img.tile-art');
+    // #board-scoped: the timeline strip (T-016, visible on tutorial levels)
+    // renders its own art layers — this test is about the TILES.
+    const imgs = document.querySelectorAll('#board img.tile-art');
     return imgs.length === 1 && imgs[0].complete && imgs[0].naturalWidth > 0;
   });
   const facts3 = await tileFacts(page);
@@ -165,7 +167,7 @@ try {
   assert.match(artTile.artIds[0], new RegExp('art/cards/' + fixtureId + '\\.png$'),
     'art src follows the catalog id naming (spec/03)');
   const yearFs = await page.evaluate(() =>
-    Math.min(...Array.from(document.querySelectorAll('.tile-year'))
+    Math.min(...Array.from(document.querySelectorAll('#board .tile-year'))
       .map((y) => parseFloat(getComputedStyle(y).fontSize))));
   assert.ok(yearFs >= 10, `year cartouche font >= 10px (got ${yearFs})`);
   console.log('ok 1 - 3x3 anatomy: art + fallback faces, full titles, no clipping, cartouches');
@@ -198,7 +200,7 @@ try {
   // the fixture event may legitimately keep its art layer if sampled here too.
   const fixtureOn71 = exp71.events.filter((e) => e.id === fixtureId).length;
   await page.waitForFunction((want) =>
-    document.querySelectorAll('img.tile-art').length === want, fixtureOn71);
+    document.querySelectorAll('#board img.tile-art').length === want, fixtureOn71);
   // Portrait tiles (DEC-025) give the band enough height that NO catalog title
   // clips, even at 6×6 — the strongest form of "ellipsis forbidden".
   const facts6 = await tileFacts(page);

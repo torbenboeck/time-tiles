@@ -799,3 +799,32 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   spec/05's theme-level cap, and is content-unsafe at 6×6 with a 35-card pool).
 - **How to reverse:** widen `freeGrids` (one function) once the kids pool grows and the product
   call is made; codes for larger kids grids would start decoding instead of rejecting.
+
+## DEC-050 [PROVISIONAL] — Timeline strip: always-on when kids or tutorial, no toggle in v1 (T-016)
+
+- **Context:** spec/01 calls the strip "an optional strip" for "Kids + tutorial only";
+  spec/02 and spec/05 say it is "on by default" in Kids. "Optional"/"by default" imply a
+  toggle, but no spec passage defines one (the spec/05 settings list has no strip row).
+- **Choice:** the strip renders whenever `config.kids || config.tutorial` (kids campaign/
+  daily/free levels, and tutorial levels 1–3 in both themes) and is hidden everywhere
+  else. No user-facing toggle in v1 — "on by default" is satisfied, and the only surface
+  the spec defines (settings, spec/05 screen 8) lists no strip control to build.
+- **Rejected alternative:** inventing a settings row for it (adds unspecified UI; the
+  settings screen contents are spec-enumerated).
+- **How to reverse:** the visibility rule is one expression in `renderStrip`; a settings
+  toggle would persist alongside sound/reducedMotion and AND into that expression.
+
+## DEC-051 [PROVISIONAL] — Kids skin follows what is on screen (T-016)
+
+- **Context:** spec/05 says theme is "switchable from the main menu at any time", and
+  DEC-035 already rules that the CONTENT switch applies from the next game start (an
+  in-progress board is never reshuffled). The spec is silent on when the presentation
+  skin applies, and on which skin an in-progress board of the OTHER theme should wear.
+- **Choice:** one body class (`body.kids`) set by what is currently shown: menu/select
+  screens preview the toggled theme immediately (instant feedback on the toggle), and
+  entering or resuming a board applies that board's own `config.kids` — content and
+  presentation never disagree on a visible board.
+- **Rejected alternatives:** skin strictly follows the toggle (a continued standard board
+  would wear the kids skin — content/presentation mismatch); skin strictly follows the
+  running game (the menu toggle would appear dead until a new game starts).
+- **How to reverse:** presentation-only; `applySkin` call sites are the entire surface.

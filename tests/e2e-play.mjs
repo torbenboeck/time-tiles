@@ -294,7 +294,9 @@ try {
 
   // 2. Placeholder faces: 8 title tiles, year cartouches visible (tutorial).
   assert.equal(await page.locator('button.tile').count(), 8);
-  assert.equal(await page.locator('.tile-year').count(), 8, 'tutorial level shows a year on every card');
+  // Scoped to #board: the timeline strip (T-016) shows on tutorial levels and
+  // carries its own .tile-year spans — this assert is about the TILES.
+  assert.equal(await page.locator('#board .tile-year').count(), 8, 'tutorial level shows a year on every card');
   const wantYear = eng.formatYear(expected.events[0].year, expected.events[0].precision, 'en');
   const cellOfTile0 = state0.indexOf(0);
   assert.equal(await page.locator(`button[data-cell="${cellOfTile0}"] .tile-year`).textContent(),
@@ -472,7 +474,7 @@ try {
     assert.equal(await page.locator('#tutorial').isVisible(), true, `L${lvl} starts under tutorial popup ${lvl}`);
     assert.equal(await page.locator('#tutorialTitle').textContent(), EN[`tutorial.${lvl}.title`]);
     assert.equal(await page.locator('#tutorialBody').textContent(), EN[`tutorial.${lvl}.body`]);
-    assert.equal(await page.locator('.tile-year').count(), 8, `years visible on tutorial level ${lvl}`);
+    assert.equal(await page.locator('#board .tile-year').count(), 8, `years visible on tutorial level ${lvl}`);
     if (lvl === 3) await page.keyboard.press('Enter');
     else await page.click('#tutorialNext');
     assert.equal(await page.locator('#tutorial').isVisible(), false, `popup ${lvl} dismissed`);

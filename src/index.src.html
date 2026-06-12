@@ -212,6 +212,54 @@
     *{ animation:none !important; transition:none !important; }
   }
   body.reduce-motion *{ animation:none !important; transition:none !important; }
+  /* Kids skin (T-016, spec/05 §Kids): same layout, brighter warm palette,
+     rounder corners, bigger buttons and text, thicker tile borders. Pure
+     presentation — variable overrides plus a few size bumps under one body
+     class. The class follows what is on screen (DEC-051): menu screens
+     preview the toggled theme, an entered board wears its own config's skin. */
+  body.kids{
+    --bg:#553a1d; --bg-edge:#3a2710;
+    --parchment:#fdf1cd; --parchment-dark:#f3dba4; --parchment-edge:#cfa45e;
+    --ink:#46311a; --muted:#d9b98c; --accent:#f4b942;
+  }
+  body.kids .tile{ border-width:3px; border-radius:12px; }
+  body.kids .board{ border-width:3px; border-radius:16px; }
+  body.kids .icon-btn{ width:52px; height:52px; }
+  body.kids .mode-card{ border-radius:18px; }
+  body.kids .card-title{ font-size:19px; }
+  body.kids .card-desc{ font-size:14px; }
+  body.kids .popup-card{ border-radius:18px; }
+  body.kids .popup-card p{ font-size:17px; }
+  body.kids .win-card{ border-radius:18px; }
+  body.kids .hud{ font-size:15px; }
+  body.kids .level-node{ border-radius:14px; }
+  body.kids .free-chip{ border-radius:14px; }
+  /* Timeline strip assist (T-016, spec/01 §Assists): Kids levels (on by
+     default, spec/02) and the tutorial levels in both themes — the level's
+     events under the board as a left-to-right mini-timeline WITH years,
+     teaching "earlier → left/top". Recap-card anatomy at a smaller size;
+     horizontal scroll keeps 15 cards usable on a 360px phone. */
+  .time-strip{
+    display:flex; gap:6px; overflow-x:auto;
+    max-width:min(92vw, 480px); margin:0 auto 18px; padding:6px 4px;
+    background:linear-gradient(160deg, #4a3a24, #382b18);
+    border:1px solid var(--parchment-edge); border-radius:8px;
+  }
+  .time-strip[hidden]{ display:none; }
+  .strip-card{
+    position:relative; flex:0 0 auto; overflow:hidden;
+    width:64px; height:88px; border-radius:5px;
+    background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
+    border:1px solid var(--parchment-edge);
+    box-shadow:0 1px 3px rgba(0,0,0,.35);
+  }
+  .strip-card .tile-title{ font-size:10px; }
+  /* The year IS the assist: long forms ("about 66 million years ago") must
+     wrap on the narrow card, not clip behind the nowrap cartouche default. */
+  .strip-card .tile-year{
+    font-size:10px; white-space:normal;
+    text-align:right; max-width:calc(100% - 10px);
+  }
   main[hidden]{ display:none; }
   /* Board: n×n tile grid + the single empty cell. --n is set inline by the
      renderer; --tile lives HERE (not :root) because custom properties resolve
@@ -448,6 +496,10 @@
     </button>
   </div>
   <div id="board" class="board"></div>
+  <!-- Timeline strip (T-016, spec/01 §Assists): Kids + tutorial levels only —
+       the level's events in chronological order with years, the "earlier →
+       left/top" teaching aid. Rendered by renderStrip; hidden elsewhere. -->
+  <div id="strip" class="time-strip" role="list" hidden></div>
 </main>
 <!-- Win sequence (T-012, spec/01 §Win sequence): the board's year reveal plays
      first, then this overlay carries the timeline recap (cards in
@@ -2070,6 +2122,15 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         fmt('game.level', { n: config.level });
     }
 
+    // Kids skin (T-016, spec/05 §Kids): one body class drives the brighter
+    // palette/sizing overrides. The skin follows what is on screen (DEC-051):
+    // menu screens preview the toggled theme immediately; a board always
+    // wears its own config's skin — content and presentation never disagree
+    // mid-level, even after a menu theme flip (DEC-035 keeps the content).
+    function applySkin(kids) {
+      document.body.classList.toggle('kids', !!kids);
+    }
+
     // (Re)enter a board. Restart re-runs the same config inputs: the same
     // seed rebuilds the identical board with the move counter, help usage and
     // duel streams back at their start state (spec/05 Restart: "same board,
@@ -2081,10 +2142,12 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('win').hidden = true;
       duelsStarted = 0;
       game = newGame;
+      applySkin(game.config.kids);
       boardEl.style.setProperty('--n', game.config.grid);
       boardEl.style.gridTemplateColumns = 'repeat(' + game.config.grid + ', var(--tile))';
       el('levelLabel').textContent = gameLabel(game.config);
       render();
+      renderStrip();
       // The tutorial popup overlays the freshly rendered board (spec/02:
       // "before" the level = before the player can act on it).
       if (game.config.tutorial) showTutorial(game.config.level);
@@ -2295,14 +2358,15 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     const WIN_REVEAL_MS = 1600; // how long the years-on-board beat holds
     let winTimer = 0;
 
-    function renderWinTimeline() {
-      const strip = el('winTimeline');
-      strip.textContent = '';
+    // Shared timeline-card renderer (T-012 recap + T-016 strip): the level's
+    // cards left → right in chronological order, each with its year visible.
+    function renderTimelineCards(holder, cls) {
+      holder.textContent = '';
       // game.events is ascending by year (sampleEvents sorts): index order IS
       // chronological order.
       for (const ev of game.events) {
         const card = document.createElement('div');
-        card.className = 'win-tcard';
+        card.className = cls;
         card.setAttribute('role', 'listitem');
         const year = formatYear(ev.year, ev.precision, locale);
         card.setAttribute('aria-label', ev.title[locale] + ' — ' + year);
@@ -2331,8 +2395,23 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         tl.textContent = ev.title[locale];
         band.appendChild(tl);
         card.appendChild(band);
-        strip.appendChild(card);
+        holder.appendChild(card);
       }
+    }
+    function renderWinTimeline() {
+      renderTimelineCards(el('winTimeline'), 'win-tcard');
+    }
+
+    // Timeline strip (T-016, spec/01 §Assists): shown on Kids levels (on by
+    // default per spec/02 — no toggle in v1, DEC-050) and on the tutorial
+    // levels in both themes; hidden everywhere else. Content is static within
+    // a level — rendered on entry and on locale changes, not per move.
+    function renderStrip() {
+      const strip = el('strip');
+      const on = !!game && (!!game.config.kids || !!game.config.tutorial);
+      strip.hidden = !on;
+      if (on) renderTimelineCards(strip, 'strip-card');
+      else strip.textContent = '';
     }
 
     // Content only — applyStrings re-runs this on a locale change so a win
@@ -2507,10 +2586,12 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('winMenu').setAttribute('aria-label', t('hud.home'));
       el('winNext').setAttribute('aria-label', t('win.next'));
       el('winTimeline').setAttribute('aria-label', t('win.timeline'));
+      el('strip').setAttribute('aria-label', t('game.timeline'));
       if (game && game.solved && !el('win').hidden) renderWin();
       if (game) {
         el('levelLabel').textContent = gameLabel(game.config);
         render(); // re-draws titles, years and the move counter in the new locale
+        renderStrip(); // strip titles/years follow the locale too
       }
     }
 
@@ -2568,6 +2649,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     function showMenu() {
+      applySkin(kidsTheme); // the menu previews the toggled theme (DEC-051)
       // Continue appears only while a game is in progress (spec/05 menu).
       const inProgress = !!game && !game.solved;
       el('menuContinue').hidden = !inProgress;
@@ -2576,6 +2658,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       (inProgress ? el('menuContinue') : el('menuCampaign')).focus();
     }
     function hideMenu() { // the Continue path: resume the level untouched
+      applySkin(game.config.kids); // the resumed board's own skin (DEC-051)
       menuEl.hidden = true;
       focusBoard();
     }
@@ -2893,6 +2976,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     el('menuTheme').addEventListener('click', function () {
       kidsTheme = !kidsTheme;
       storeSet('theme', kidsTheme ? 'kids' : 'standard');
+      applySkin(kidsTheme); // instant skin preview on the menu (DEC-051)
       applyStrings(); // the aria-label announces the active theme
     });
     el('menuLocale').addEventListener('click', function () {
@@ -3172,6 +3256,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     splashEl.addEventListener('click', dismissSplash);
 
     applyStrings();
+    applySkin(kidsTheme); // the splash/menu wear the persisted theme's skin
     applyMotion();
     renderToggles();
     if (/[?&]level=/.test(window.location.search)) {

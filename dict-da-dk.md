@@ -59,6 +59,7 @@ dict files (a unit test enforces identical key sets).
 | win.stars | Stjerner |
 | win.next | Næste bane |
 | win.timeline | Tidslinjen |
+| game.timeline | Tidslinje |
 | tutorial.1.title | Velkommen! |
 | tutorial.1.body | Skub kortene på plads, så historien står i rækkefølge: ældst først, fra venstre mod højre, oppefra og ned. |
 | tutorial.2.title | Sådan spiller du |

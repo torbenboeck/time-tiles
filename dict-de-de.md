@@ -59,6 +59,7 @@ dict files (a unit test enforces identical key sets).
 | win.stars | Sterne |
 | win.next | Nächstes Level |
 | win.timeline | Die Zeitleiste |
+| game.timeline | Zeitleiste |
 | tutorial.1.title | Willkommen! |
 | tutorial.1.body | Schiebe die Karten so, dass die Geschichte in der richtigen Reihenfolge steht: das Älteste zuerst, von links nach rechts, von oben nach unten. |
 | tutorial.2.title | So wird gespielt |

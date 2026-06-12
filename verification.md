@@ -19,6 +19,7 @@ Acceptance criteria for what "done" means. `/verify` runs each `Check`, updates 
 | 9 | Card art recognisable at 55 px tile size (spot-check per batch) | `manual` |   |   |
 | 10 | Deploy folder runs from file:// double-click | `manual` |   |   |
 | 11 | Tile anatomy per spec/05: art layer + fallback, full-title band ≥10px, cartouche, settled laurel — at 3×3 and 6×6 / 360px | `node tests/e2e-tiles.mjs` |   |   |
+| 12 | Kids theme: theme switch, pool isolation both ways, 4×4 cap, timeline strip rules, easier duel (3 correct, no reset), kids skin | `node tests/e2e-kids.mjs` |   |   |
 
 _(Add criteria as features land. Prefer executable `Check` cells — wrap the command in backticks. Use `manual` only when there's no other choice.)_
 
