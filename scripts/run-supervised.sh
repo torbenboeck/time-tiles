@@ -15,7 +15,11 @@
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-: "${CODEX_REVIEW_CMD:?Set CODEX_REVIEW_CMD first (see docs/codex-review-setup.md).}"
+# TEMPORARY (DEC-006/DEC-007): default the review gate to Claude while the Codex
+# monthly quota is exhausted (resets 2026-07-06). Export CODEX_REVIEW_CMD to override;
+# restore the codex command as default when quota is back.
+export CODEX_REVIEW_CMD="${CODEX_REVIEW_CMD:-claude -p --model opus}"
+echo "Review gate: $CODEX_REVIEW_CMD"
 command -v claude >/dev/null 2>&1 || { echo "ERROR: 'claude' CLI not on PATH."; exit 1; }
 
 MAX_SUPERVISOR_ROUNDS="${MAX_SUPERVISOR_ROUNDS:-12}"
