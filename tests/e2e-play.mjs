@@ -1,15 +1,19 @@
 // T-008 e2e smoke: drives the BUILT artifact (index.html — run `node build.mjs`
 // first) in headless Chromium through a full scripted solve of campaign level 1.
-// Covers: deterministic board (page state == Node-side regeneration), tutorial
+// Covers: (T-030) splash → menu boot flow, menu anatomy, locale/theme/settings
+// wiring; deterministic board (page state == Node-side regeneration), tutorial
 // year cartouches, illegal-tap rejection, row/column multi-slide, keyboard
 // moves, tap-to-solve via an IDA* path, win banner, input lock after win,
 // reload determinism, and (T-010) the tutorial popup sequence on levels 1–3
 // plus the year-visibility flip at level 4. Exit 0 = green; any assert throws
-// and exits non-zero.
+// and exits non-zero. Menu screenshot for the human visual check lands in
+// logs/t030-menu.png (gitignored).
 //
 // Browser provisioning (DEC-018): playwright-core ships no browser; install the
 // revision it pins with `node node_modules/playwright-core/cli.js install chromium`.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { join } from 'node:path'; // not `path`: section 6 names its solve route `path`
 import { chromium } from 'playwright-core';
 import { REPO, BUILT_URL, EVENTS_DIR, extractEngine } from './helpers.mjs';
 import { loadCatalog } from '../scripts/lib/catalog.mjs';
@@ -17,8 +21,15 @@ import { loadDicts } from '../scripts/lib/dicts.mjs';
 
 // The page runs locale en-US (launch option below): popup strings must match
 // the en dict — read through the same loader the build inlines with, so the
-// assertions track the dict files instead of hardcoding copies.
-const EN = loadDicts(REPO)['en-US'];
+// assertions track the dict files instead of hardcoding copies. DE/DA cover
+// the menu's live locale cycling (T-030).
+const DICTS = loadDicts(REPO);
+const EN = DICTS['en-US'];
+const DE = DICTS['de-DE'];
+const DA = DICTS['da-DK'];
+
+const SHOTS_DIR = join(REPO, 'logs');
+fs.mkdirSync(SHOTS_DIR, { recursive: true });
 
 const eng = extractEngine();
 const CATALOG = loadCatalog(EVENTS_DIR);
@@ -93,14 +104,101 @@ try {
   });
 
   const ready = () => page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length > 0);
-  await page.goto(BUILT_URL);
-  await ready();
+  // Pass the cold-load splash + menu (T-030) into campaign level 1. The splash
+  // also auto-dismisses (~1.5s), so the skip click goes through evaluate —
+  // race-free even if the timer beat us to it (dismiss is idempotent).
+  const enterCampaign = async () => {
+    await page.evaluate(() => document.getElementById('splash').click());
+    await page.waitForSelector('#menu', { state: 'visible' });
+    await page.click('#menuCampaign');
+    await ready();
+  };
 
   const t = {
     state: () => page.evaluate(() => window.bhqTest.state()),
     moves: () => page.evaluate(() => window.bhqTest.moves()),
     solved: () => page.evaluate(() => window.bhqTest.solved()),
   };
+
+  // 0a. Boot flow (T-030, DEC-033): a plain load shows the Bluestar splash
+  //     (cold load, skippable), then the menu — the game starts from the
+  //     Campaign card. Menu anatomy per spec/05 screen 2: title header,
+  //     icon-led mode cards (Continue hidden — nothing in progress;
+  //     Daily/Free play inert until T-014/T-015), settings/theme/locale icon
+  //     row, Bluestar footer logo, version small print.
+  // domcontentloaded: the default 'load' waits for the brand PNGs, by which
+  // time the ~1.5s splash may already have auto-dismissed (it did, flakily).
+  await page.goto(BUILT_URL, { waitUntil: 'domcontentloaded' });
+  assert.equal(await page.locator('#splash').isVisible(), true, 'cold load starts on the splash');
+  assert.ok((await page.locator('#splash img').getAttribute('src')).includes('art/brand/bluestar-logo-on-dark-splash.png'),
+    'splash shows the Bluestar splash asset');
+  assert.equal(await page.locator('#splashTitle').textContent(), EN['app.title'], 'splash carries the app title');
+  // Skip via a synthetic click: race-free against the auto-dismiss timer.
+  await page.evaluate(() => document.getElementById('splash').click());
+  await page.waitForSelector('#menu', { state: 'visible' });
+  assert.equal(await page.locator('#splash').isVisible(), false, 'tap skips the splash');
+  assert.equal(await page.locator('#menu').isVisible(), true, 'menu follows the splash');
+  assert.equal(await page.locator('#menuTitle').textContent(), EN['app.title']);
+  assert.equal(await page.locator('#menuContinue').isVisible(), false, 'no Continue card without a game in progress');
+  assert.equal(await page.locator('#menuCampaign .card-title').textContent(), EN['menu.campaign']);
+  assert.equal(await page.locator('#menuCampaign .card-desc').textContent(), EN['menu.campaign.desc']);
+  assert.equal(await page.locator('#menuDaily').isDisabled(), true, 'Daily is inert until T-014');
+  assert.equal(await page.locator('#menuFreeplay').isDisabled(), true, 'Free play is inert until T-015');
+  assert.equal(await page.locator('#menuDaily .card-desc').textContent(), EN['menu.soon']);
+  for (const card of ['menuContinue', 'menuCampaign', 'menuDaily', 'menuFreeplay']) {
+    assert.equal(await page.locator(`#${card} .card-icon svg`).count(), 1, `${card} is icon-led (inline SVG)`);
+  }
+  assert.equal(await page.locator('#menuSettings').getAttribute('aria-label'), EN['menu.settings']);
+  assert.equal(await page.locator('#menuTheme').getAttribute('aria-label'),
+    EN['menu.theme'] + ': ' + EN['theme.standard']);
+  assert.equal(await page.locator('#menuLocale').getAttribute('aria-label'), EN['settings.language']);
+  assert.ok((await page.locator('.menu-footer img').getAttribute('src')).includes('art/brand/bluestar-logo-on-dark-menu.png'),
+    'menu footer carries the Bluestar menu asset');
+  assert.match(await page.locator('#version').textContent(), /^v\d+\.\d+\.\d+$/, 'version small print in the footer');
+  await page.screenshot({ path: join(SHOTS_DIR, 't030-menu.png') });
+  console.log('ok 0a - splash → menu boot flow, menu anatomy per spec/05');
+
+  // 0b. The locale globe cycles en → de → da → en, re-rendering strings live
+  //     and tracking document.lang; the theme icon toggles Standard ↔ Kids.
+  await page.click('#menuLocale');
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'de-DE');
+  assert.equal(await page.locator('#menuSettings').getAttribute('aria-label'), DE['menu.settings']);
+  assert.equal(await page.locator('#menuCampaign .card-title').textContent(), DE['menu.campaign']);
+  await page.click('#menuLocale');
+  assert.equal(await page.locator('#menuSettings').getAttribute('aria-label'), DA['menu.settings']);
+  await page.click('#menuLocale');
+  assert.equal(await page.locator('#menuSettings').getAttribute('aria-label'), EN['menu.settings']);
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en-US');
+  await page.click('#menuTheme');
+  assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'kids');
+  assert.equal(await page.locator('#menuTheme').getAttribute('aria-label'),
+    EN['menu.theme'] + ': ' + EN['theme.kids']);
+  await page.click('#menuTheme');
+  assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'standard');
+  console.log('ok 0b - locale cycle (en→de→da→en) and theme toggle');
+
+  // 0c. Settings overlay (spec/05 screen 8): the gear opens it; the
+  //     reduced-motion toggle flips aria-pressed + the body class live;
+  //     Escape closes the overlay.
+  await page.click('#menuSettings');
+  assert.equal(await page.locator('#settings').isVisible(), true, 'gear opens the settings overlay');
+  assert.equal(await page.locator('#settingsTitle').textContent(), EN['menu.settings']);
+  assert.equal(await page.locator('#soundToggle').getAttribute('aria-pressed'), 'true', 'sound defaults on');
+  assert.equal(await page.locator('#motionToggle').getAttribute('aria-pressed'), 'false');
+  await page.click('#motionToggle');
+  assert.equal(await page.locator('#motionToggle').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.evaluate(() => document.body.classList.contains('reduce-motion')), true,
+    'reduced motion applies immediately');
+  await page.click('#motionToggle');
+  assert.equal(await page.evaluate(() => document.body.classList.contains('reduce-motion')), false);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#settings').isVisible(), false, 'Escape closes settings');
+  console.log('ok 0c - settings overlay: sound/reduced-motion toggles, Escape');
+
+  // 0d. The Campaign card starts level 1 (DEC-033) — under tutorial popup 1.
+  await page.click('#menuCampaign');
+  await ready();
+  assert.equal(await page.locator('#menu').isVisible(), false, 'campaign leaves the menu');
 
   // 0. Tutorial popup before L1 (T-010, spec/02 §Tutorial): popup 1 visible
   //    with the dict strings, board input blocked while open, icon-button
@@ -208,9 +306,10 @@ try {
   assert.equal(await t.moves(), movesSoFar + path.length, 'move counter frozen after win');
   console.log('ok 7 - input locked after win');
 
-  // 8. Reload: same seed, same board (in-page determinism across loads).
+  // 8. Reload: same seed, same board (in-page determinism across loads). A
+  //    reload is a cold load again (T-030): splash → menu → campaign.
   await page.reload();
-  await ready();
+  await enterCampaign();
   assert.deepEqual(await t.state(), state0, 'reload regenerates the identical board');
   console.log('ok 8 - reload determinism');
 
@@ -361,14 +460,16 @@ try {
   assert.equal(await page.evaluate(() => window.bhqTest.helps()), 0, 'restart resets help usage');
   console.log('ok 15 - restart: confirm dialog, cancel path, same seeded board, counters reset');
 
-  // 16. Home (T-029): with 0 moves it goes straight to the menu (stub until
-  //     T-030, DEC-031); mid-level it confirms first (spec/05 "if mid-level");
-  //     Continue resumes the level untouched.
+  // 16. Home (T-029/T-030): with 0 moves it goes straight to the menu;
+  //     mid-level it confirms first (spec/05 "if mid-level"); the Continue
+  //     mode card shows only while a game is in progress and resumes the
+  //     level untouched.
   assert.equal(await page.locator('#homeBtn').getAttribute('aria-label'), EN['hud.home']);
   await page.click('#homeBtn');
   assert.equal(await page.locator('#confirm').isVisible(), false, 'no confirm with no progress to lose');
   assert.equal(await page.locator('#menu').isVisible(), true, 'home goes to the menu');
-  assert.equal(await page.locator('#menuContinue').getAttribute('aria-label'), EN['menu.continue']);
+  assert.equal(await page.locator('#menuContinue').isVisible(), true, 'Continue card shows with a game in progress');
+  assert.equal(await page.locator('#menuContinue .card-title').textContent(), EN['menu.continue']);
   await page.click('#menuContinue');
   assert.equal(await page.locator('#menu').isVisible(), false, 'continue resumes the game');
   const stateBeforeHome = await t.state();

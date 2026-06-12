@@ -10,6 +10,19 @@ markup — are never deferred here; they are fixed or escalated.)
 
 ---
 
+## B-008 — T-030 · reset-progress path has no e2e coverage
+
+- **Finding (reviews 20260612-113755 / 20260612-114427, non-blocking):** the settings
+  overlay's reset-progress flow (confirm dialog → `clearProgress`) is the one path that
+  mutates `localStorage` broadly, yet e2e 0c only exercises the sound/reduced-motion
+  toggles.
+- **Why deferred:** risk is low today — no `bhq-progress*`/`bhq-daily*` keys exist until
+  T-012/T-014 land, and `clearProgress` is prefix-scoped and try-guarded; the assert is
+  only meaningful once real progress exists.
+- **Suggested fix:** in T-012, after the win-flow persistence assert, drive
+  settings → reset-progress → confirm and assert progress keys are gone while
+  `bhq-locale`/`bhq-theme`/`bhq-settings` survive.
+
 ## B-007 — T-011 · Time Duel / win-screen polish: pair-swap beat, dedicated stars aria string
 
 - **Finding (review 20260612-003621, non-blocking):** (a) on a correct-but-not-won answer

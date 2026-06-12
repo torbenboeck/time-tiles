@@ -55,12 +55,32 @@
   .rules-card h2{ text-align:center; padding:0 28px; }
   .rules-card p{ margin:0; line-height:1.5; }
   .rules-close{ position:absolute; top:8px; right:8px; }
-  /* Menu stub (T-029, DEC-031): Home's destination until the real menu screen
-     lands in T-030 — full screen, same skin as the page, continue resumes. */
-  .menu{
-    position:fixed; inset:0; z-index:30;
+  /* Splash (T-030, spec/05 screen 1): Bluestar splash logo + app title, cold
+     load only, brief, skippable by tap/click/any key — the math-quest pattern.
+     The logo is a pre-existing brand asset (art/brand/, CLAUDE.md): never
+     regenerated, never restyled. Above everything (overlays top out at z-30). */
+  #splash{
+    position:fixed; inset:0; z-index:60; cursor:pointer;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:22px;
+    gap:20px;
+    background:radial-gradient(ellipse at 50% 30%, var(--bg) 60%, var(--bg-edge));
+  }
+  #splash[hidden]{ display:none; }
+  #splash img{ width:min(420px, 70vw); height:auto; }
+  #splash p{
+    margin:0; color:var(--accent);
+    font-size:clamp(17px, 5vw, 24px); letter-spacing:2px;
+  }
+  #splash.animate{ animation:splash-fade 1.4s ease forwards; }
+  @keyframes splash-fade{ 0%{ opacity:0; } 18%{ opacity:1; } 80%{ opacity:1; } 100%{ opacity:0; } }
+  /* Menu screen (T-030, spec/05 screen 2, math-quest menu pattern): title
+     header, a vertical stack of icon-led mode cards, the settings/theme/locale
+     icon row, Bluestar footer logo + version small print. The bunny idle
+     sprite joins with T-018. Scrolls if a short viewport requires it. */
+  .menu{
+    position:fixed; inset:0; z-index:30; overflow:auto;
+    display:flex; flex-direction:column; align-items:center; gap:20px;
+    padding:30px 16px 18px;
     background:radial-gradient(ellipse at 50% 30%, var(--bg) 60%, var(--bg-edge));
   }
   .menu[hidden]{ display:none; }
@@ -68,6 +88,63 @@
     color:var(--accent); font-size:clamp(20px, 6vw, 28px);
     letter-spacing:2px; font-weight:normal; margin:0;
   }
+  .menu-cards{ width:100%; max-width:420px; display:flex; flex-direction:column; gap:12px; }
+  /* Mode cards: icon-led (inline-SVG icon tile at the left), title + short
+     description — the visible text IS the accessible name; the icon-only rule
+     (spec/05 icon-first UI) applies to captionless buttons, mode cards carry
+     text exactly like the math-quest menu cards. */
+  .mode-card{
+    display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto;
+    column-gap:14px; align-items:center; text-align:left;
+    padding:14px 16px; cursor:pointer; font:inherit; color:var(--ink);
+    background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
+    border:1px solid var(--parchment-edge); border-radius:12px;
+    box-shadow:0 4px 14px rgba(0,0,0,.4);
+  }
+  .mode-card:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  .mode-card[hidden]{ display:none; }
+  /* Daily/Free play ship later (T-014/T-015): present per the spec's menu
+     layout but inert and dimmed until their modes exist (DEC-034). */
+  .mode-card:disabled{ opacity:.45; cursor:default; }
+  .card-icon{
+    grid-row:1 / span 2; width:46px; height:46px; padding:10px;
+    background:rgba(59,44,26,.85); color:var(--parchment); border-radius:10px;
+  }
+  .card-icon svg{ display:block; width:100%; height:100%; }
+  .card-title{ font-size:17px; letter-spacing:.5px; }
+  .card-desc{ font-size:13px; color:#6b5639; }
+  .menu-icons{ display:flex; gap:14px; }
+  .menu-icons .icon-btn{ margin:0; position:relative; }
+  /* Current-locale badge on the globe icon: a glyph, not a caption. */
+  .locale-badge{
+    position:absolute; right:-3px; bottom:-3px; padding:1px 3px; border-radius:4px;
+    background:var(--accent); color:var(--bg-edge);
+    font-size:9px; line-height:1.2; letter-spacing:.5px;
+  }
+  .menu-footer{ margin-top:auto; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .menu-footer img{ width:140px; max-width:40vw; height:auto; opacity:.85; user-select:none; }
+  /* Settings overlay (T-030, spec/05 screen 8): icon-led rows — sound,
+     reduced motion, reset progress. Language/theme live as dedicated icons in
+     the menu icon row (DEC-036). */
+  .settings-card{ position:relative; text-align:left; padding:24px 24px 20px; min-width:250px; }
+  .settings-card h2{ text-align:center; padding:0 28px; }
+  .settings-row{ display:flex; align-items:center; gap:12px; margin:14px 0 0; }
+  .settings-row .icon-btn{ margin:0; flex:0 0 auto; }
+  .settings-row .icon-btn[aria-pressed="false"]{ opacity:.45; }
+  .settings-row span{ font-size:15px; }
+  /* Stacking: the settings overlay opens OVER the menu (z-30), and the shared
+     confirm modal opens over settings (reset progress) — the .popup default
+     (z-20) would bury both under the menu. */
+  #settings{ z-index:35; }
+  #confirm{ z-index:40; }
+  /* Reduced motion (spec/05 accessibility): the OS preference and the explicit
+     setting (body class) both kill animations; instant state changes stay —
+     e.g. the help reveal renders solid and is withdrawn by its timer. */
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+  body.reduce-motion *{ animation:none !important; transition:none !important; }
+  main[hidden]{ display:none; }
   /* Board: n×n tile grid + the single empty cell. --n is set inline by the
      renderer; --tile lives HERE (not :root) because custom properties resolve
      var() at the element that defines them — on :root, --n would always be 3.
@@ -229,7 +306,15 @@
 </style>
 </head>
 <body>
-<main>
+<!-- Splash (T-030, spec/05 screen 1): Bluestar splash logo + app title — cold
+     load only, skippable by tap/click/any key. Visible by default so the first
+     paint is the splash, not an empty page; boot hides it for ?level= direct
+     boots (e2e/dev, DEC-033). Brand asset: never regenerate (CLAUDE.md). -->
+<div id="splash" role="img" aria-label="Bluestar Games — Bunny's History Quest">
+  <img src="art/brand/bluestar-logo-on-dark-splash.png" alt="Bluestar Games" draggable="false">
+  <p id="splashTitle">Bunny&rsquo;s History Quest</p>
+</div>
+<main hidden>
   <h1 id="appTitle">Bunny&rsquo;s History Quest</h1>
   <div class="hud">
     <span id="levelLabel"></span>
@@ -264,7 +349,6 @@
     </button>
   </div>
   <div id="board" class="board"></div>
-  <p id="version" class="version"></p>
 </main>
 <!-- Minimal win banner (T-008). The full win sequence — year reveal, timeline
      recap, stars, next-level CTA — is T-012. -->
@@ -347,17 +431,130 @@
     <p id="rulesBody"></p>
   </div>
 </div>
-<!-- Menu stub (T-029, DEC-031 provisional): the Home destination until T-030
-     builds the real menu screen. Continue (arrow, per the spec/05 menu's
-     "Continue arrow when a game is in progress") resumes the level untouched. -->
+<!-- Menu screen (T-030, spec/05 screen 2, math-quest pattern): title header, a
+     vertical stack of icon-led mode cards — Continue (arrow, only while a game
+     is in progress), Campaign (map), Daily (calendar), Free play (dice) — the
+     settings/theme/locale icon row, and the Bluestar footer logo + version.
+     Daily/Free play are inert until T-014/T-015 (DEC-034); the bunny idle
+     sprite is T-018's scope. All card/icon strings come from the dicts. -->
 <section id="menu" class="menu" aria-labelledby="menuTitle" hidden>
   <h2 id="menuTitle"></h2>
-  <button id="menuContinue" type="button" class="icon-btn">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M5 12 H19 M13 6 L19 12 L13 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  </button>
+  <div class="menu-cards">
+    <button id="menuContinue" type="button" class="mode-card" hidden>
+      <span class="card-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M5 12 H19 M13 6 L19 12 L13 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="card-title"></span>
+      <span class="card-desc"></span>
+    </button>
+    <button id="menuCampaign" type="button" class="mode-card">
+      <span class="card-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M3 6 L9 4 L15 6 L21 4 V18 L15 20 L9 18 L3 20 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M9 4 V18 M15 6 V20" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+      </span>
+      <span class="card-title"></span>
+      <span class="card-desc"></span>
+    </button>
+    <button id="menuDaily" type="button" class="mode-card" disabled>
+      <span class="card-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M3.5 9.5 H20.5 M8 3 V6.5 M16 3 V6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M8 13.5 h2.5 M13.5 13.5 H16 M8 17 h2.5 M13.5 17 H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="card-title"></span>
+      <span class="card-desc"></span>
+    </button>
+    <button id="menuFreeplay" type="button" class="mode-card" disabled>
+      <span class="card-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="9" cy="9" r="1.3" fill="currentColor"/>
+          <circle cx="15" cy="9" r="1.3" fill="currentColor"/>
+          <circle cx="12" cy="12" r="1.3" fill="currentColor"/>
+          <circle cx="9" cy="15" r="1.3" fill="currentColor"/>
+          <circle cx="15" cy="15" r="1.3" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="card-title"></span>
+      <span class="card-desc"></span>
+    </button>
+  </div>
+  <div class="menu-icons">
+    <button id="menuSettings" type="button" class="icon-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 7 H20 M4 12 H20 M4 17 H20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="9" cy="7" r="2" fill="currentColor"/>
+        <circle cx="15.5" cy="12" r="2" fill="currentColor"/>
+        <circle cx="7" cy="17" r="2" fill="currentColor"/>
+      </svg>
+    </button>
+    <button id="menuTheme" type="button" class="icon-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="15" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M9 10 C7.2 7.4 7.2 4.4 9 2.8 C10.8 4 11.3 6.8 10.6 9.6 M15 10 C16.8 7.4 16.8 4.4 15 2.8 C13.2 4 12.7 6.8 13.4 9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="10" cy="14.4" r=".9" fill="currentColor"/>
+        <circle cx="14" cy="14.4" r=".9" fill="currentColor"/>
+      </svg>
+    </button>
+    <button id="menuLocale" type="button" class="icon-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M3.5 12 H20.5 M12 3.5 C15.2 6 15.2 18 12 20.5 C8.8 18 8.8 6 12 3.5 Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      </svg>
+      <span id="localeBadge" class="locale-badge" aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="menu-footer">
+    <!-- Discreet studio mark, math-quest placement; brand name is a proper
+         noun — no i18n. Pre-existing asset (CLAUDE.md): never regenerate. -->
+    <img src="art/brand/bluestar-logo-on-dark-menu.png" alt="Bluestar Games" draggable="false">
+    <p id="version" class="version"></p>
+  </div>
 </section>
+<!-- Settings overlay (T-030, spec/05 screen 8): icon-led rows. Sound is a
+     persisted preference consumed once audio lands; reduced motion applies
+     immediately (body class); reset progress confirms first (DEC-036). -->
+<div id="settings" class="popup" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+  <div class="popup-card settings-card">
+    <button id="settingsClose" type="button" class="icon-btn rules-close">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <h2 id="settingsTitle"></h2>
+    <div class="settings-row">
+      <button id="soundToggle" type="button" class="icon-btn" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 9.5 H7.5 L12 5.5 V18.5 L7.5 14.5 H4 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M15.5 9 C17 10.5 17 13.5 15.5 15 M18 6.5 C21 9.5 21 14.5 18 17.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <span id="soundLabel"></span>
+    </div>
+    <div class="settings-row">
+      <button id="motionToggle" type="button" class="icon-btn" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M3.5 8 H12.5 a2.5 2.5 0 1 0 -2.5 -2.5 M3.5 12.5 H16.5 a2.8 2.8 0 1 1 -2.8 2.8 M3.5 17 H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <span id="motionLabel"></span>
+    </div>
+    <div class="settings-row">
+      <button id="resetProgress" type="button" class="icon-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 7 H19 M9 7 V5 a1 1 0 0 1 1 -1 h4 a1 1 0 0 1 1 1 V7 M7 7 L8 20 a1 1 0 0 0 1 1 h6 a1 1 0 0 0 1 -1 L17 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <span id="resetLabel"></span>
+    </div>
+  </div>
+</div>
 <script>
 // @@ENGINE_START@@
 // Pure engine region: everything between the anchors must evaluate in plain Node
@@ -1174,6 +1371,31 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
 
   function el(id) { return document.getElementById(id); }
 
+  // localStorage is the game's only persistence channel (spec/00, local-only).
+  // Guarded: file:// or hardened privacy modes may deny access — the game must
+  // still run, preferences just won't survive the session.
+  const STORE_PREFIX = 'bhq-';
+  function storeGet(key) {
+    try { return window.localStorage.getItem(STORE_PREFIX + key); } catch (e) { return null; }
+  }
+  function storeSet(key, value) {
+    try { window.localStorage.setItem(STORE_PREFIX + key, value); } catch (e) { /* see above */ }
+  }
+  // Progress will live under bhq-progress*/bhq-daily* keys (T-012/T-014). The
+  // reset clears exactly those: the button says "reset progress", so the
+  // locale/theme/settings preferences survive it (DEC-036).
+  function clearProgress() {
+    try {
+      const doomed = [];
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const k = window.localStorage.key(i);
+        if (k && (k.indexOf(STORE_PREFIX + 'progress') === 0 ||
+          k.indexOf(STORE_PREFIX + 'daily') === 0)) doomed.push(k);
+      }
+      for (const k of doomed) window.localStorage.removeItem(k);
+    } catch (e) { /* storage denied: nothing was persisted anyway */ }
+  }
+
   // Readable-source mode (no build ran): events come only from the catalog
   // (CLAUDE.md integrity invariant), so there is nothing real to render —
   // show the empty-board silhouette instead of inventing card content.
@@ -1191,10 +1413,35 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     el('version').textContent = 'v' + window.BHQ_VERSION;
     const catalog = window.BHQ_CATALOG;
     const dicts = window.BHQ_DICTS;
-    if (!catalog || !dicts) { renderDevPlaceholder(); return; }
+    if (!catalog || !dicts) {
+      // Readable-source mode: no inlined data, so no menu flow either — show
+      // the silhouette straight away.
+      el('splash').hidden = true;
+      document.querySelector('main').hidden = false;
+      renderDevPlaceholder();
+      return;
+    }
 
-    const locale = detectLocale();
-    const strings = dicts[LOCALE_KEYS[locale]] || dicts['en-US'];
+    // Locale: persisted choice first (the menu globe cycles it, T-030), else
+    // the browser language, else en-US (spec/05 Localisation).
+    const LOCALE_CYCLE = ['da', 'en', 'de'];
+    let locale = (function () {
+      const saved = storeGet('locale');
+      return LOCALE_CYCLE.indexOf(saved) >= 0 ? saved : detectLocale();
+    })();
+    let strings = dicts[LOCALE_KEYS[locale]] || dicts['en-US'];
+    // Theme is a content/presentation switch picked in the menu (spec/05); it
+    // applies from the NEXT game start — an in-progress board is never
+    // reshuffled under the player (DEC-035).
+    let kidsTheme = storeGet('theme') === 'kids';
+    // Persisted preferences (spec/05 screen 8). `sound` is stored but consumed
+    // only once audio lands (DEC-036); `reducedMotion` applies immediately.
+    const settings = { sound: true, reducedMotion: false };
+    try {
+      const saved = JSON.parse(storeGet('settings') || '{}');
+      if (typeof saved.sound === 'boolean') settings.sound = saved.sound;
+      if (typeof saved.reducedMotion === 'boolean') settings.reducedMotion = saved.reducedMotion;
+    } catch (e) { /* corrupt store: defaults win */ }
     function t(key) { return strings[key] !== undefined ? strings[key] : key; }
     function fmt(key, vars) {
       let s = t(key);
@@ -1208,7 +1455,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     function startLevel(levelNo) {
-      const config = genCampaignLevel(levelNo, CAMPAIGN_SALT);
+      const config = genCampaignLevel(levelNo, CAMPAIGN_SALT, kidsTheme);
       const resolved = levelPool(config, byCategory, locale);
       // FROZEN rng-consumption order: one rng from config.seed feeds
       // sampleEvents first, shuffleBoard second (DEC-020). Reordering or
@@ -1229,7 +1476,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       };
     }
 
-    // Until level select lands (T-013) the page boots campaign level 1.
+    // Campaign play starts at level 1 until level select lands (T-013).
     // ?level=N (1..100) is a dev/e2e affordance: T-009's acceptance needs a
     // 6×6 board, which the UI cannot otherwise reach yet (DEC-023). Anything
     // malformed or out of range falls back to level 1.
@@ -1239,7 +1486,6 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       return lvl >= 1 && lvl <= CAMPAIGN_CONFIG.levels ? lvl : 1;
     }
     const boardEl = el('board');
-    el('appTitle').textContent = t('app.title');
     let game = null;
 
     // (Re)enter a level. Restart re-runs it with the same levelNo: the same
@@ -1285,7 +1531,6 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       // (the focused dismiss button just vanished with the popup).
       focusBoard();
     }
-    tutorialNextBtn.setAttribute('aria-label', t('tutorial.continue'));
     tutorialNextBtn.addEventListener('click', dismissTutorial);
 
     // Card-art PNGs land per batch in T-019+ (spec/00: lazy per-level loading
@@ -1330,10 +1575,6 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     let duel = null;      // engine machine while the modal is up
     let duelsStarted = 0; // seeds each duel of this level differently
     let revealTimer = 0;
-    el('duelTitle').textContent = t('duel.title');
-    el('duelPrompt').textContent = t('duel.question');
-    el('duelQuit').setAttribute('aria-label', t('duel.quit'));
-    helpBtn.setAttribute('aria-label', t('hud.help'));
     duelFlashEl.innerHTML = LAUREL_SVG;
 
     function duelOpen() { return !duelEl.hidden; }
@@ -1453,30 +1694,80 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     el('duelQuit').addEventListener('click', closeDuel);
     helpBtn.addEventListener('click', startDuel);
 
-    // --- Icon HUD bar (T-029, spec/05 game screen) ----------------------------
+    // --- Icon HUD bar (T-029) + menu/settings/splash (T-030) ------------------
     // Home / Restart / Rules wiring; the Help light-bulb above is T-011. One
-    // shared confirm modal guards the two destructive buttons (DEC-032): Home
-    // asks only mid-level — spec/05's "confirm if mid-level" — Restart always
-    // asks. Home's destination is the menu stub until T-030 lands (DEC-031).
+    // shared confirm modal guards the destructive buttons (DEC-032): Home asks
+    // only mid-level — spec/05's "confirm if mid-level" — Restart always asks,
+    // and reset-progress (settings) asks too. Home leads to the menu screen.
     const confirmEl = el('confirm');
     const rulesEl = el('rules');
     const menuEl = el('menu');
+    const settingsEl = el('settings');
+    const splashEl = el('splash');
+    const mainEl = document.querySelector('main');
     let confirmAction = null; // runs when ✓ is tapped; dropped on ✕/Escape
 
-    el('homeBtn').setAttribute('aria-label', t('hud.home'));
-    el('restartBtn').setAttribute('aria-label', t('hud.restart'));
-    el('rulesBtn').setAttribute('aria-label', t('hud.rules'));
-    el('confirmYes').setAttribute('aria-label', t('confirm.yes'));
-    el('confirmNo').setAttribute('aria-label', t('confirm.no'));
-    el('rulesClose').setAttribute('aria-label', t('ui.close'));
-    el('rulesTitle').textContent = t('rules.title');
-    el('rulesBody').textContent = t('rules.body');
-    el('menuTitle').textContent = t('app.title');
-    el('menuContinue').setAttribute('aria-label', t('menu.continue'));
+    // Mode-card text: the visible title + description ARE the card's
+    // accessible name — no aria-label override (the icon-only rule applies to
+    // captionless buttons; mode cards carry text like the math-quest menu).
+    function fillCard(id, titleKey, descKey) {
+      const card = el(id);
+      card.querySelector('.card-title').textContent = t(titleKey);
+      card.querySelector('.card-desc').textContent = t(descKey);
+    }
+
+    // One idempotent pass over every static label, run at boot and re-run on
+    // each locale or theme change so the whole UI re-reads the active dict
+    // live (T-030; the full localisation acceptance pass is T-017).
+    function applyStrings() {
+      document.documentElement.lang = LOCALE_KEYS[locale];
+      document.title = t('app.title');
+      el('appTitle').textContent = t('app.title');
+      el('splashTitle').textContent = t('app.title');
+      el('menuTitle').textContent = t('app.title');
+      tutorialNextBtn.setAttribute('aria-label', t('tutorial.continue'));
+      el('duelTitle').textContent = t('duel.title');
+      el('duelPrompt').textContent = t('duel.question');
+      el('duelQuit').setAttribute('aria-label', t('duel.quit'));
+      helpBtn.setAttribute('aria-label', t('hud.help'));
+      el('homeBtn').setAttribute('aria-label', t('hud.home'));
+      el('restartBtn').setAttribute('aria-label', t('hud.restart'));
+      el('rulesBtn').setAttribute('aria-label', t('hud.rules'));
+      el('confirmYes').setAttribute('aria-label', t('confirm.yes'));
+      el('confirmNo').setAttribute('aria-label', t('confirm.no'));
+      el('rulesClose').setAttribute('aria-label', t('ui.close'));
+      el('rulesTitle').textContent = t('rules.title');
+      el('rulesBody').textContent = t('rules.body');
+      fillCard('menuContinue', 'menu.continue', 'menu.continue.desc');
+      fillCard('menuCampaign', 'menu.campaign', 'menu.campaign.desc');
+      // Daily/Free play descriptions say "coming soon" while the cards are
+      // inert (DEC-034); T-014/T-015 swap in menu.daily.desc/menu.freeplay.desc.
+      fillCard('menuDaily', 'menu.daily', 'menu.soon');
+      fillCard('menuFreeplay', 'menu.freeplay', 'menu.soon');
+      el('menuSettings').setAttribute('aria-label', t('menu.settings'));
+      el('menuTheme').setAttribute('aria-label',
+        t('menu.theme') + ': ' + t(kidsTheme ? 'theme.kids' : 'theme.standard'));
+      el('menuLocale').setAttribute('aria-label', t('settings.language'));
+      el('localeBadge').textContent = locale.toUpperCase();
+      el('settingsTitle').textContent = t('menu.settings');
+      el('settingsClose').setAttribute('aria-label', t('ui.close'));
+      el('soundLabel').textContent = t('settings.sound');
+      el('soundToggle').setAttribute('aria-label', t('settings.sound'));
+      el('motionLabel').textContent = t('settings.reducedMotion');
+      el('motionToggle').setAttribute('aria-label', t('settings.reducedMotion'));
+      el('resetLabel').textContent = t('settings.reset');
+      el('resetProgress').setAttribute('aria-label', t('settings.reset'));
+      if (game) {
+        el('levelLabel').textContent =
+          fmt('chapter.label', { n: game.config.chapter }) + ' · ' +
+          fmt('game.level', { n: game.config.level });
+        render(); // re-draws titles, years and the move counter in the new locale
+      }
+    }
 
     function modalOpen() {
       return tutorialOpen || duelOpen() ||
-        !confirmEl.hidden || !rulesEl.hidden || !menuEl.hidden;
+        !confirmEl.hidden || !rulesEl.hidden || !menuEl.hidden || !settingsEl.hidden;
     }
 
     // Hand focus back to the board after an overlay closes, so keyboard play
@@ -1497,18 +1788,33 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       confirmAction = null;
       confirmEl.hidden = true;
       if (confirmed && action) action();
+      // Hand focus back to where the confirm came from: the settings overlay
+      // (reset progress) or the board (Home/Restart).
+      else if (!settingsEl.hidden) el('settingsClose').focus();
       else focusBoard();
     }
     el('confirmYes').addEventListener('click', function () { closeConfirm(true); });
     el('confirmNo').addEventListener('click', function () { closeConfirm(false); });
 
+    // --- Menu screen (T-030, spec/05 screen 2) --------------------------------
     function showMenu() {
+      // Continue appears only while a game is in progress (spec/05 menu).
+      const inProgress = !!game && !game.solved;
+      el('menuContinue').hidden = !inProgress;
       menuEl.hidden = false;
-      el('menuContinue').focus();
+      (inProgress ? el('menuContinue') : el('menuCampaign')).focus();
     }
-    function hideMenu() {
+    function hideMenu() { // the Continue path: resume the level untouched
       menuEl.hidden = true;
       focusBoard();
+    }
+    // Enter a level from the menu (or the ?level direct boot). Campaign always
+    // starts at level 1 until progress (T-012) and level select (T-013) land
+    // (DEC-033); leaving a mid-level game was already confirmed at Home time.
+    function startGame(levelNo) {
+      menuEl.hidden = true;
+      mainEl.hidden = false;
+      bootLevel(levelNo);
     }
     el('homeBtn').addEventListener('click', function () {
       if (modalOpen()) return;
@@ -1516,6 +1822,64 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       else showMenu(); // nothing to lose: no confirm (spec/05 "if mid-level")
     });
     el('menuContinue').addEventListener('click', hideMenu);
+    el('menuCampaign').addEventListener('click', function () { startGame(1); });
+    // menuDaily / menuFreeplay are disabled placeholders until T-014/T-015.
+
+    // Icon row: settings gear, theme toggle, locale globe (T-030).
+    el('menuTheme').addEventListener('click', function () {
+      kidsTheme = !kidsTheme;
+      storeSet('theme', kidsTheme ? 'kids' : 'standard');
+      applyStrings(); // the aria-label announces the active theme
+    });
+    el('menuLocale').addEventListener('click', function () {
+      locale = LOCALE_CYCLE[(LOCALE_CYCLE.indexOf(locale) + 1) % LOCALE_CYCLE.length];
+      strings = dicts[LOCALE_KEYS[locale]] || dicts['en-US'];
+      storeSet('locale', locale);
+      applyStrings();
+    });
+
+    // --- Settings overlay (T-030, spec/05 screen 8) ---------------------------
+    function openSettings() {
+      settingsEl.hidden = false;
+      el('settingsClose').focus();
+    }
+    function closeSettings() {
+      settingsEl.hidden = true;
+      el('menuSettings').focus(); // settings opens only from the menu icon row
+    }
+    el('menuSettings').addEventListener('click', openSettings);
+    el('settingsClose').addEventListener('click', closeSettings);
+
+    function renderToggles() {
+      el('soundToggle').setAttribute('aria-pressed', String(settings.sound));
+      el('motionToggle').setAttribute('aria-pressed', String(settings.reducedMotion));
+    }
+    function saveSettings() { storeSet('settings', JSON.stringify(settings)); }
+    function applyMotion() {
+      document.body.classList.toggle('reduce-motion', settings.reducedMotion);
+    }
+    el('soundToggle').addEventListener('click', function () {
+      settings.sound = !settings.sound;
+      saveSettings();
+      renderToggles();
+    });
+    el('motionToggle').addEventListener('click', function () {
+      settings.reducedMotion = !settings.reducedMotion;
+      saveSettings();
+      applyMotion();
+      renderToggles();
+    });
+    el('resetProgress').addEventListener('click', function () {
+      openConfirm('settings.reset.confirm', function () {
+        clearProgress();
+        clearTimeout(revealTimer);
+        game = null; // the in-memory level is progress too
+        boardEl.textContent = '';
+        mainEl.hidden = true;
+        settingsEl.hidden = true;
+        showMenu();
+      });
+    });
 
     el('restartBtn').addEventListener('click', function () {
       if (modalOpen()) return;
@@ -1618,7 +1982,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     boardEl.addEventListener('click', function (e) {
-      if (tutorialOpen || game.solved) return;
+      if (!game || tutorialOpen || game.solved) return;
       const btn = e.target.closest('button.tile');
       if (!btn) return;
       applyMove(slideTap(game.cells, Number(btn.dataset.cell)));
@@ -1632,6 +1996,12 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       W: 'up', S: 'down', A: 'left', D: 'right'
     };
     document.addEventListener('keydown', function (e) {
+      if (!splashEl.hidden) {
+        // Any key skips the splash (math-quest convention).
+        e.preventDefault();
+        dismissSplash();
+        return;
+      }
       if (tutorialOpen) {
         // Modal blocks play; Enter/Space dismiss (math-quest convention).
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissTutorial(); }
@@ -1651,8 +2021,12 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         if (e.key === 'Escape') closeRules();
         return;
       }
-      if (!menuEl.hidden) return; // the menu stub blocks board input
-      if (game.solved) return;
+      if (!settingsEl.hidden) {
+        if (e.key === 'Escape') closeSettings();
+        return;
+      }
+      if (!menuEl.hidden) return; // the menu blocks board input
+      if (!game || game.solved) return;
       const dir = KEY_DIRS[e.key];
       if (!dir) return;
       e.preventDefault(); // arrows must move tiles, not scroll the page
@@ -1663,18 +2037,43 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // build.mjs RESERVED so the name survives obfuscation. Reads only: the e2e
     // drives the game through the real UI (clicks/keys), never through here.
     window.bhqTest = {
-      locale: locale,
-      state: function () { return game.cells.slice(); },
-      config: function () { return JSON.parse(JSON.stringify(game.config)); },
-      moves: function () { return game.moves; },
-      solved: function () { return game.solved; },
-      titles: function () { return game.events.map(function (e) { return e.title[locale]; }); },
-      ids: function () { return game.events.map(function (e) { return e.id; }); },
-      helps: function () { return game.helpsUsed; },
-      stars: function () { return game.stars; }
+      locale: function () { return locale; },
+      theme: function () { return kidsTheme ? 'kids' : 'standard'; },
+      state: function () { return game ? game.cells.slice() : []; },
+      config: function () { return game ? JSON.parse(JSON.stringify(game.config)) : null; },
+      moves: function () { return game ? game.moves : 0; },
+      solved: function () { return game ? game.solved : false; },
+      titles: function () { return game ? game.events.map(function (e) { return e.title[locale]; }) : []; },
+      ids: function () { return game ? game.events.map(function (e) { return e.id; }) : []; },
+      helps: function () { return game ? game.helpsUsed : 0; },
+      stars: function () { return game ? game.stars : null; }
     };
 
-    bootLevel(levelFromUrl());
+    // --- Boot flow (T-030, DEC-033) -------------------------------------------
+    // Plain load: splash (cold load, brief, skippable) → menu. A ?level=N URL
+    // boots straight into that level — the e2e/dev affordance (DEC-023) —
+    // skipping splash + menu.
+    const SPLASH_MS = 1500; // covers the 1.4s fade; reduced motion: solid hold
+    let splashDone = false;
+    function dismissSplash() {
+      if (splashDone) return;
+      splashDone = true;
+      splashEl.hidden = true;
+      showMenu();
+    }
+    splashEl.addEventListener('click', dismissSplash);
+
+    applyStrings();
+    applyMotion();
+    renderToggles();
+    if (/[?&]level=/.test(window.location.search)) {
+      splashDone = true;
+      splashEl.hidden = true;
+      startGame(levelFromUrl());
+    } else {
+      splashEl.classList.add('animate');
+      setTimeout(dismissSplash, SPLASH_MS);
+    }
   });
 })();
 </script>

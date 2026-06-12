@@ -142,8 +142,9 @@ try {
     pageErrors.push('console.error: ' + m.text());
   });
 
-  // --- 3x3, tutorial (level 1) -----------------------------------------------
-  await page.goto(BUILT_URL);
+  // --- 3x3, tutorial (level 1, via ?level: a plain load lands on the T-030
+  //     menu — the direct boot keeps this an anatomy-only test) ---------------
+  await page.goto(BUILT_URL + '?level=1');
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length > 0);
   // Level 1 opens under its tutorial popup (T-010) — dismiss it so the anatomy
   // pass sees the bare board and the ok-2 tile click isn't intercepted.

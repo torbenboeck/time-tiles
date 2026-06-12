@@ -478,3 +478,82 @@ e rejected (typo guard), tags must be
   (contradicts "if mid-level").
 - **How to reverse:** each rule is one branch in the HUD wiring block (`openConfirm` callers,
   `bootLevel`); the modal is one HTML block.
+
+## DEC-033 [PROVISIONAL] — Boot flow: splash → menu; ?level stays the direct boot (T-030)
+
+- **Choice:** a plain load shows the splash (cold load, ~1.5 s, skippable by tap/click/any key,
+  math-quest pattern), then the menu; the game starts from the Campaign card at level 1 (until
+  progress/level select land in T-012/T-013). The `?level=N` URL parameter (DEC-023) now also
+  skips splash + menu and boots straight into the level — keeping every existing e2e/dev path
+  one navigation long. Clicking Campaign while another game is in progress starts fresh without
+  an extra confirm: leaving the level was already confirmed at Home time (DEC-032), and the
+  Continue card sits directly above as the resume path.
+- **Rationale:** spec/05 screens 1–2 make splash → menu the entry; the spec is silent on what
+  Campaign does before level select exists, and level 1 is the only state-free defensible start.
+- **Rejected alternatives:** booting into the board as before (contradicts spec/05's screen
+  flow); confirming on Campaign-while-in-progress (double confirm for the same loss).
+- **How to reverse:** T-012/T-013 replace `startGame(1)` with the progress/level-select route;
+  the boot branch is one `if` at the bottom of the UI region.
+
+## DEC-034 [PROVISIONAL] [REVISIT] — Daily/Free play mode cards render disabled until T-014/T-015 (T-030)
+
+- **Choice:** the Daily (calendar) and Free play (dice) cards are present per the spec/05 menu
+  layout but `disabled`, dimmed, with a "coming soon" description (`menu.soon`); the real
+  descriptions (`menu.daily.desc`/`menu.freeplay.desc`) are staged in all three dicts for
+  T-014/T-015 to swap in when the modes ship.
+- **Rationale:** the spec pins the menu's four-card anatomy now; hiding the cards would make
+  T-030's "visual check vs math quest menu" unrepresentative, while enabling them would dead-end.
+- **Rejected alternatives:** hiding the cards (menu doesn't match spec/05 screen 2); wiring them
+  to stubs (worse than honest inertness).
+- **How to reverse:** T-014/T-015 remove the `disabled` attribute and swap the desc key.
+
+## DEC-035 [PROVISIONAL] — Preferences persist in localStorage; theme applies from the next game (T-030)
+
+- **Choice:** locale (`bhq-locale`), theme (`bhq-theme`) and settings (`bhq-settings`) persist in
+  localStorage, read through guarded helpers (storage denial ⇒ session-only prefs, never a
+  crash). CLAUDE.md's "localStorage for progress only" is read as "localStorage is the only
+  persistence channel — no cookies/IndexedDB/network", not as forbidding preferences: spec/05's
+  settings screen and per-theme progress are meaningless without persisted choices. The theme
+  toggle takes effect from the NEXT game start; an in-progress board is never reshuffled under
+  the player (the engine already supports kids configs end-to-end; the kids skin/e2e is T-016).
+- **Rationale:** above; reading the rule maximally literally would contradict spec/05.
+- **Rejected alternatives:** session-only preferences (locale reset on every visit — hostile);
+  re-generating the live board on theme switch (destroys progress silently).
+- **How to reverse:** drop the three `storeSet` call sites; keys are namespaced `bhq-`.
+
+## DEC-036 [PROVISIONAL] — Settings overlay v1: sound, reduced motion, reset progress (T-030)
+
+- **Choice:** the gear opens an icon-led overlay with three rows: sound on/off (persisted flag,
+  consumed when audio lands — no audio system exists yet), reduced motion (applies immediately:
+  body class kills animations, instant state changes stay; the OS media query gets the same
+  treatment), and reset progress (confirm dialog; clears only `bhq-progress*`/`bhq-daily*` keys
+  plus the in-memory game — the label says *progress*, so locale/theme/settings survive).
+  Language and theme are NOT duplicated inside the overlay: the menu icon row owns them (the
+  task line pins "settings/theme/locale icon row").
+- **Rationale:** spec/05 screen 8 lists language/theme/sound/reduced-motion/reset; everything is
+  reachable, just split between the icon row and the overlay without duplication.
+- **Rejected alternatives:** a gear that does nothing (fails review, fails users); duplicating
+  language/theme rows (two sources of truth for one setting in one screen).
+- **How to reverse:** the overlay is one HTML block + one wiring block; rows can be added or
+  re-homed without engine impact.
+
+## DEC-037 [PROVISIONAL] [REVISIT] — Unattributed review-gate edit left uncommitted (T-030 iteration)
+
+- **Observation:** during the T-030 iteration, `scripts/run-supervised.sh` was modified
+  (mtime 2026-06-12 11:42:20, not by this worker) to HARD-PIN the review gate to
+  `claude -p`, ignoring any inherited `CODEX_REVIEW_CMD`. The edit's comment cites
+  "DEC-008", but DEC-008 is an unrelated decision (T-004 pair proximity) — the change is
+  effectively undocumented. It also contradicts DEC-006/DEC-007 ("Exporting the variable
+  still overrides", user decisions) and drops the `--model opus` reviewer strength.
+  Plausible author: the user hot-fixing the gate flapping problem (DEC-007 context) in a
+  parallel terminal; could not be confirmed from inside the loop.
+- **Choice:** EXCLUDE the edit from the T-030 commit and leave it uncommitted in the
+  working tree — neither committing an undocumented gate change this worker didn't author,
+  nor reverting what may be the user's own hot-fix. T-030's PASS verdict
+  (docs/reviews/20260612-114427.md) was produced with the explicit stronger gate
+  `CODEX_REVIEW_CMD='claude -p --model opus'`, so it does not depend on the edit.
+- **For the user / next iteration:** if the hard pin is wanted, bless it — give it its own
+  DEC number, restore `--model opus`, and commit it deliberately. If not, `git checkout --
+  scripts/run-supervised.sh` restores DEC-007 behavior. Until then the dirty file is
+  expected state, not stranded work.
+- **How to reverse:** one-file checkout; nothing else depends on it.

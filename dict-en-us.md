@@ -16,10 +16,16 @@ dict files (a unit test enforces identical key sets).
 |---|---|
 | app.title | Bunny's History Quest |
 | menu.campaign | Campaign |
+| menu.campaign.desc | 100 levels through history |
 | menu.daily | Daily puzzle |
+| menu.daily.desc | Today's challenge |
 | menu.freeplay | Free play |
+| menu.freeplay.desc | Your board, your rules |
 | menu.settings | Settings |
 | menu.continue | Continue |
+| menu.continue.desc | Pick up where you left off |
+| menu.soon | Coming soon |
+| menu.theme | Theme |
 | theme.standard | Standard |
 | theme.kids | Kids |
 | settings.language | Language |
