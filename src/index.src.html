@@ -137,6 +137,48 @@
      (z-20) would bury both under the menu. */
   #settings{ z-index:35; }
   #confirm{ z-index:40; }
+  /* Chapter/level select (T-013, spec/05 screens 3+4): full-screen siblings of
+     the menu (same skin, same stacking), each headed by a back icon + title
+     row. Chapter cards reuse the mode-card anatomy with a progress ring in the
+     icon slot; level nodes are a 5-column grid of number buttons. */
+  .select-head{
+    display:flex; align-items:center; gap:12px;
+    width:100%; max-width:420px;
+  }
+  .select-head .icon-btn{ margin:0; flex:0 0 auto; }
+  .select-head h2{ flex:1; text-align:center; padding-right:56px; /* visually re-center over the back icon */ }
+  .chapter-card .card-icon{ background:none; padding:0; color:var(--ink); }
+  .chapter-card:disabled{ opacity:.45; cursor:default; }
+  /* Progress ring (spec/02: "Chapters show a progress ring"): track circle +
+     a stroke-dashoffset arc set inline by the renderer; the completed count
+     sits in the middle. pathLength=100 keeps the dash math unit-free. */
+  .ring-track{ fill:none; stroke:rgba(59,44,26,.25); stroke-width:3.5; }
+  .ring-arc{
+    fill:none; stroke:#7a5b22; stroke-width:3.5; stroke-linecap:round;
+    transform:rotate(-90deg); transform-origin:50% 50%;
+  }
+  .ring-text{ font-size:9.5px; fill:var(--ink); }
+  /* Star total + the locked padlock share the second card line. */
+  .chapter-stars{ font-size:13px; color:#7a5b22; letter-spacing:1px; }
+  .chapter-lock{ width:15px; height:15px; color:#6b5639; display:inline-block; vertical-align:-2px; }
+  .chapter-lock svg{ display:block; width:100%; height:100%; }
+  .level-grid{
+    display:grid; grid-template-columns:repeat(5, 1fr); gap:10px;
+    width:100%; max-width:420px;
+  }
+  .level-node{
+    min-height:56px; padding:6px 2px; cursor:pointer; font:inherit;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2px; color:var(--ink);
+    background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
+    border:1px solid var(--parchment-edge); border-radius:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,.35);
+  }
+  .level-node:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  .level-node:disabled{ opacity:.45; cursor:default; }
+  .level-no{ font-size:17px; }
+  .level-stars{ font-size:10px; letter-spacing:1px; color:#7a5b22; min-height:1.1em; }
+  .level-node .chapter-lock{ width:13px; height:13px; }
   /* Reduced motion (spec/05 accessibility): the OS preference and the explicit
      setting (body class) both kill animations; instant state changes stay —
      e.g. the help reveal renders solid and is withdrawn by its timer. */
@@ -557,6 +599,36 @@
     <img src="art/brand/bluestar-logo-on-dark-menu.png" alt="Bluestar Games" draggable="false">
     <p id="version" class="version"></p>
   </div>
+</section>
+<!-- Chapter select (T-013, spec/05 screen 3): 10 chapter cards — name,
+     progress ring (completed levels of 10) and star total; chapters whose
+     first level is still locked are inert (linear unlock, spec/02). The back
+     arrow returns to the menu. Cards are rendered by the UI from the active
+     theme's progress. -->
+<section id="chapters" class="menu" aria-labelledby="chaptersTitle" hidden>
+  <div class="select-head">
+    <button id="chaptersBack" type="button" class="icon-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M19 12 H5 M11 6 L5 12 L11 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <h2 id="chaptersTitle"></h2>
+  </div>
+  <div id="chapterList" class="menu-cards"></div>
+</section>
+<!-- Level select (T-013, spec/05 screen 4): the chosen chapter's 10 level
+     nodes, linear unlock — completed nodes show their best stars, the locked
+     ones a padlock. Back returns to the chapter select. -->
+<section id="levels" class="menu" aria-labelledby="levelsTitle" hidden>
+  <div class="select-head">
+    <button id="levelsBack" type="button" class="icon-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M19 12 H5 M11 6 L5 12 L11 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <h2 id="levelsTitle"></h2>
+  </div>
+  <div id="levelGrid" class="level-grid"></div>
 </section>
 <!-- Settings overlay (T-030, spec/05 screen 8): icon-led rows. Sound is a
      persisted preference consumed once audio lands; reduced motion applies
@@ -1401,6 +1473,36 @@ function applyWin(progress, levelNo, stars, maxLevels) {
   next.stars[levelNo] = Math.max(progress.stars[levelNo] || 0, stars);
   return next;
 }
+// --- Chapter summary (T-013; spec/02 §Level unlock & progress) -----------------
+// One pure summary per chapter card: the chapter's level range, whether it is
+// reachable (linear unlock — its first level must be unlocked), how many of its
+// levels are completed (drives the progress ring) and its star total (spec/02:
+// "total stars shown on the chapter card"). A level counts as completed exactly
+// when it has a star rating — stars are only ever recorded by a win.
+function chapterStats(progress, chapter, cfg) {
+  cfg = cfg || CAMPAIGN_CONFIG;
+  const chapters = cfg.levels / cfg.chapterSize;
+  if (!Number.isInteger(chapter) || chapter < 1 || chapter > chapters) {
+    throw new Error('chapterStats: chapter must be an integer in 1..' + chapters);
+  }
+  const first = (chapter - 1) * cfg.chapterSize + 1;
+  const last = chapter * cfg.chapterSize;
+  let completed = 0;
+  let stars = 0;
+  for (let lvl = first; lvl <= last; lvl++) {
+    const s = progress.stars[lvl];
+    if (s) { completed++; stars += s; }
+  }
+  return {
+    chapter: chapter,
+    first: first,
+    last: last,
+    size: cfg.chapterSize,
+    unlocked: progress.unlocked >= first,
+    completed: completed,
+    stars: stars
+  };
+}
 // --- Year display (T-008 minimal; spec/03 §Year display rules) -----------------
 // Presentation only — ordering always uses the raw integer year. The shipped
 // catalog uses exact/circa/mya; decade renders circa-style and century as the
@@ -1898,6 +2000,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     const confirmEl = el('confirm');
     const rulesEl = el('rules');
     const menuEl = el('menu');
+    const chaptersEl = el('chapters');
+    const levelsEl = el('levels');
     const settingsEl = el('settings');
     const splashEl = el('splash');
     const mainEl = document.querySelector('main');
@@ -1940,6 +2044,14 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       // inert (DEC-034); T-014/T-015 swap in menu.daily.desc/menu.freeplay.desc.
       fillCard('menuDaily', 'menu.daily', 'menu.soon');
       fillCard('menuFreeplay', 'menu.freeplay', 'menu.soon');
+      el('chaptersTitle').textContent = t('chapters.title');
+      el('chaptersBack').setAttribute('aria-label', t('ui.back'));
+      el('levelsBack').setAttribute('aria-label', t('ui.back'));
+      // Select screens carry locale-sensitive content (chapter names, labels):
+      // re-render whichever is open so a locale change shows live (the globe
+      // sits on the menu, but a stale hidden screen must not flash old text).
+      if (!chaptersEl.hidden) renderChapters();
+      if (!levelsEl.hidden) renderLevels();
       el('menuSettings').setAttribute('aria-label', t('menu.settings'));
       el('menuTheme').setAttribute('aria-label',
         t('menu.theme') + ': ' + t(kidsTheme ? 'theme.kids' : 'theme.standard'));
@@ -1972,7 +2084,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // overlay's own CTAs (home / next) take over navigation after a solve.
     function modalOpen() {
       return tutorialOpen || duelOpen() || (!!game && game.solved) ||
-        !confirmEl.hidden || !rulesEl.hidden || !menuEl.hidden || !settingsEl.hidden;
+        !confirmEl.hidden || !rulesEl.hidden || !menuEl.hidden ||
+        !chaptersEl.hidden || !levelsEl.hidden || !settingsEl.hidden;
     }
 
     // Hand focus back to the board after an overlay closes, so keyboard play
@@ -2013,11 +2126,12 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       menuEl.hidden = true;
       focusBoard();
     }
-    // Enter a level from the menu (or the ?level direct boot). Campaign always
-    // starts at level 1 until progress (T-012) and level select (T-013) land
-    // (DEC-033); leaving a mid-level game was already confirmed at Home time.
+    // Enter a level from the level select (or the ?level direct boot); leaving
+    // a mid-level game was already confirmed at Home time.
     function startGame(levelNo) {
       menuEl.hidden = true;
+      chaptersEl.hidden = true;
+      levelsEl.hidden = true;
       mainEl.hidden = false;
       bootLevel(levelNo);
     }
@@ -2027,12 +2141,158 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       else showMenu(); // nothing to lose: no confirm (spec/05 "if mid-level")
     });
     el('menuContinue').addEventListener('click', hideMenu);
-    // Campaign resumes at the highest unlocked level of the ACTIVE theme's
-    // progress (linear unlock, spec/02) — level select itself is T-013.
-    el('menuCampaign').addEventListener('click', function () {
-      startGame(loadProgress(kidsTheme).unlocked);
-    });
+    // The Campaign card opens the chapter select (spec/05 screens: menu →
+    // chapter → level → game), superseding DEC-039's enter-at-unlocked stub.
+    el('menuCampaign').addEventListener('click', showChapters);
     // menuDaily / menuFreeplay are disabled placeholders until T-014/T-015.
+
+    // --- Chapter & level select (T-013, spec/05 screens 3+4) -------------------
+    // Both screens render fresh from the ACTIVE theme's stored progress every
+    // time they open (and on locale changes), so a win or theme switch is
+    // always reflected. Linear unlock (spec/02): a chapter is reachable when
+    // its first level is unlocked; a level when levelNo ≤ progress.unlocked.
+    const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      '<rect x="5" y="10.5" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>' +
+      '<path d="M8.5 10.5 V7.5 a3.5 3.5 0 0 1 7 0 V10.5" fill="none" stroke="currentColor" stroke-width="1.8"/>' +
+      '</svg>';
+
+    let chapterShown = 1; // the chapter the level select is browsing
+
+    // Progress ring (spec/02: "Chapters show a progress ring"): a circle with
+    // pathLength=100, so the dashoffset is simply the missing percentage. The
+    // completed count repeats in the middle — the ring is never the only
+    // signal (spec/05 accessibility).
+    function ringSvg(completed, size) {
+      const pct = Math.round(100 * completed / size);
+      return '<svg viewBox="0 0 36 36" aria-hidden="true" focusable="false">' +
+        '<circle class="ring-track" cx="18" cy="18" r="15.5"/>' +
+        '<circle class="ring-arc" cx="18" cy="18" r="15.5" pathLength="100"' +
+        ' stroke-dasharray="100" stroke-dashoffset="' + (100 - pct) + '"/>' +
+        '<text class="ring-text" x="18" y="21.5" text-anchor="middle">' +
+        completed + '/' + size + '</text>' +
+        '</svg>';
+    }
+
+    function renderChapters() {
+      const progress = loadProgress(kidsTheme);
+      const list = el('chapterList');
+      list.textContent = '';
+      const count = CAMPAIGN_CONFIG.levels / CAMPAIGN_CONFIG.chapterSize;
+      for (let ch = 1; ch <= count; ch++) {
+        const stats = chapterStats(progress, ch);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'mode-card chapter-card';
+        card.dataset.chapter = ch;
+        card.disabled = !stats.unlocked;
+        // The visible text is terse (name, ring count, star total); the
+        // aria-label says the same in words.
+        card.setAttribute('aria-label', t('chapter.' + ch) + ' — ' +
+          fmt('chapter.progress', { n: stats.completed, m: stats.size }) +
+          ' — ' + (stats.unlocked ? t('win.stars') + ': ' + stats.stars : t('ui.locked')));
+        const icon = document.createElement('span');
+        icon.className = 'card-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.innerHTML = ringSvg(stats.completed, stats.size);
+        card.appendChild(icon);
+        const title = document.createElement('span');
+        title.className = 'card-title';
+        title.textContent = t('chapter.' + ch);
+        card.appendChild(title);
+        const sub = document.createElement('span');
+        sub.className = 'card-desc chapter-stars';
+        sub.setAttribute('aria-hidden', 'true');
+        if (stats.unlocked) {
+          sub.textContent = '★ ' + stats.stars;
+        } else {
+          sub.innerHTML = '<span class="chapter-lock">' + LOCK_SVG + '</span>';
+        }
+        card.appendChild(sub);
+        list.appendChild(card);
+      }
+    }
+
+    function renderLevels() {
+      const progress = loadProgress(kidsTheme);
+      const stats = chapterStats(progress, chapterShown);
+      el('levelsTitle').textContent = t('chapter.' + chapterShown);
+      const grid = el('levelGrid');
+      grid.textContent = '';
+      for (let lvl = stats.first; lvl <= stats.last; lvl++) {
+        const node = document.createElement('button');
+        node.type = 'button';
+        node.className = 'level-node';
+        node.dataset.level = lvl;
+        const locked = lvl > progress.unlocked;
+        const best = progress.stars[lvl] || 0;
+        node.disabled = locked;
+        node.setAttribute('aria-label', fmt('game.level', { n: lvl }) +
+          (locked ? ' — ' + t('ui.locked')
+            : best ? ' — ' + t('win.stars') + ': ' + fmt('duel.progress', { n: best, m: 3 })
+              : ''));
+        const no = document.createElement('span');
+        no.className = 'level-no';
+        no.setAttribute('aria-hidden', 'true');
+        no.textContent = lvl;
+        node.appendChild(no);
+        const row = document.createElement('span');
+        row.className = 'level-stars';
+        row.setAttribute('aria-hidden', 'true');
+        if (locked) {
+          row.innerHTML = '<span class="chapter-lock">' + LOCK_SVG + '</span>';
+        } else if (best) {
+          row.textContent = '★★★'.slice(0, best) + '☆☆☆'.slice(0, 3 - best);
+        }
+        node.appendChild(row);
+        grid.appendChild(node);
+      }
+    }
+
+    function showChapters() {
+      menuEl.hidden = true;
+      levelsEl.hidden = true;
+      renderChapters();
+      chaptersEl.hidden = false;
+      // Land focus on the furthest reachable chapter — the one the player is
+      // actually progressing through (always unlocked by construction).
+      const current = Math.ceil(loadProgress(kidsTheme).unlocked / CAMPAIGN_CONFIG.chapterSize);
+      const target = el('chapterList').querySelector('[data-chapter="' + current + '"]');
+      (target || el('chaptersBack')).focus();
+    }
+
+    function showLevels(ch) {
+      chapterShown = ch;
+      chaptersEl.hidden = true;
+      renderLevels();
+      levelsEl.hidden = false;
+      // Focus the frontier level when it is in this chapter, else the chapter's
+      // first node (a replay visit to a completed chapter).
+      const unlocked = loadProgress(kidsTheme).unlocked;
+      const lvl = Math.min(Math.max(unlocked, (ch - 1) * CAMPAIGN_CONFIG.chapterSize + 1),
+        ch * CAMPAIGN_CONFIG.chapterSize);
+      const target = el('levelGrid').querySelector('[data-level="' + lvl + '"]:not([disabled])') ||
+        el('levelGrid').querySelector('.level-node:not([disabled])');
+      (target || el('levelsBack')).focus();
+    }
+
+    function closeChapters() { // back: chapter select → menu
+      chaptersEl.hidden = true;
+      showMenu();
+    }
+    function closeLevels() { // back: level select → chapter select
+      levelsEl.hidden = true;
+      showChapters();
+    }
+    el('chaptersBack').addEventListener('click', closeChapters);
+    el('levelsBack').addEventListener('click', closeLevels);
+    el('chapterList').addEventListener('click', function (e) {
+      const card = e.target.closest('button.chapter-card');
+      if (card) showLevels(Number(card.dataset.chapter));
+    });
+    el('levelGrid').addEventListener('click', function (e) {
+      const node = e.target.closest('button.level-node');
+      if (node) startGame(Number(node.dataset.level));
+    });
 
     // Icon row: settings gear, theme toggle, locale globe (T-030).
     el('menuTheme').addEventListener('click', function () {
@@ -2239,6 +2499,16 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       }
       if (!settingsEl.hidden) {
         if (e.key === 'Escape') closeSettings();
+        return;
+      }
+      if (!chaptersEl.hidden) {
+        // Escape = the back arrow (chapter select → menu).
+        if (e.key === 'Escape') closeChapters();
+        return;
+      }
+      if (!levelsEl.hidden) {
+        // Escape = the back arrow (level select → chapter select).
+        if (e.key === 'Escape') closeLevels();
         return;
       }
       if (!menuEl.hidden) return; // the menu blocks board input

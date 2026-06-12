@@ -1,7 +1,10 @@
 // T-008 e2e smoke: drives the BUILT artifact (index.html — run `node build.mjs`
 // first) in headless Chromium through a full scripted solve of campaign level 1.
 // Covers: (T-030) splash → menu boot flow, menu anatomy, locale/theme/settings
-// wiring; deterministic board (page state == Node-side regeneration), tutorial
+// wiring; (T-013) chapter select (progress rings, star totals, linear chapter
+// lock) and level select (10 nodes, linear unlock, per-node stars), the
+// menu → chapter → level → game path and per-theme select-screen isolation;
+// deterministic board (page state == Node-side regeneration), tutorial
 // year cartouches, illegal-tap rejection, row/column multi-slide, keyboard
 // moves, tap-to-solve via an IDA* path, (T-012) the win sequence — year
 // reveal, timeline recap, stars, next-level/menu CTAs — per-theme campaign
@@ -106,15 +109,6 @@ try {
   });
 
   const ready = () => page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length > 0);
-  // Pass the cold-load splash + menu (T-030) into campaign level 1. The splash
-  // also auto-dismisses (~1.5s), so the skip click goes through evaluate —
-  // race-free even if the timer beat us to it (dismiss is idempotent).
-  const enterCampaign = async () => {
-    await page.evaluate(() => document.getElementById('splash').click());
-    await page.waitForSelector('#menu', { state: 'visible' });
-    await page.click('#menuCampaign');
-    await ready();
-  };
 
   const t = {
     state: () => page.evaluate(() => window.bhqTest.state()),
@@ -197,10 +191,64 @@ try {
   assert.equal(await page.locator('#settings').isVisible(), false, 'Escape closes settings');
   console.log('ok 0c - settings overlay: sound/reduced-motion toggles, Escape');
 
-  // 0d. The Campaign card starts level 1 (DEC-033) — under tutorial popup 1.
+  // 0d. Chapter select (T-013, spec/05 screen 3): the Campaign card opens it —
+  //     10 chapter cards with a progress ring + star total; only chapter 1 is
+  //     reachable on fresh progress (linear unlock, spec/02); the rest are
+  //     inert with a padlock. Back arrow and Escape both return to the menu.
   await page.click('#menuCampaign');
-  await ready();
+  await page.waitForSelector('#chapters', { state: 'visible' });
   assert.equal(await page.locator('#menu').isVisible(), false, 'campaign leaves the menu');
+  assert.equal(await page.locator('#chaptersTitle').textContent(), EN['chapters.title']);
+  assert.equal(await page.locator('#chaptersBack').getAttribute('aria-label'), EN['ui.back']);
+  assert.equal(await page.locator('.chapter-card').count(), 10, '10 chapter cards');
+  assert.equal(await page.locator('.chapter-card .ring-arc').count(), 10, 'every card carries a progress ring');
+  for (let ch = 1; ch <= 10; ch++) {
+    const card = page.locator(`.chapter-card[data-chapter="${ch}"]`);
+    assert.equal(await card.locator('.card-title').textContent(), EN[`chapter.${ch}`],
+      `chapter ${ch} card carries its dict name`);
+    assert.equal(await card.locator('.ring-text').textContent(), '0/10', 'fresh ring is empty');
+    assert.equal(await card.isDisabled(), ch !== 1, `fresh progress: only chapter 1 is reachable (ch ${ch})`);
+  }
+  assert.equal(await page.locator('.chapter-card[data-chapter="1"] .chapter-stars').textContent(),
+    '★ 0', 'star total on the reachable card');
+  assert.equal(await page.locator('.chapter-card[data-chapter="2"] .chapter-lock').count(), 1,
+    'locked chapters show the padlock');
+  assert.ok((await page.locator('.chapter-card[data-chapter="2"]').getAttribute('aria-label')).includes(EN['ui.locked']),
+    'locked chapter announces itself');
+  await page.click('#chaptersBack');
+  assert.equal(await page.locator('#menu').isVisible(), true, 'back arrow returns to the menu');
+  await page.click('#menuCampaign');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#menu').isVisible(), true, 'Escape returns to the menu too');
+  await page.click('#menuCampaign');
+  console.log('ok 0d - chapter select: 10 ringed cards, linear lock, back/Escape');
+
+  // 0e. Level select (T-013, spec/05 screen 4): chapter 1 opens its 10 nodes —
+  //     only level 1 unlocked on fresh progress; back/Escape return to the
+  //     chapter select; tapping the unlocked node starts the game.
+  await page.click('.chapter-card[data-chapter="1"]');
+  await page.waitForSelector('#levels', { state: 'visible' });
+  assert.equal(await page.locator('#chapters').isVisible(), false, 'level select replaces the chapter select');
+  assert.equal(await page.locator('#levelsTitle').textContent(), EN['chapter.1'],
+    'level select is headed by the chapter name');
+  assert.equal(await page.locator('.level-node').count(), 10, '10 level nodes');
+  for (let lvl = 1; lvl <= 10; lvl++) {
+    const node = page.locator(`.level-node[data-level="${lvl}"]`);
+    assert.equal(await node.locator('.level-no').textContent(), String(lvl));
+    assert.equal(await node.isDisabled(), lvl !== 1, `fresh progress: only level 1 is playable (lvl ${lvl})`);
+  }
+  assert.equal(await page.locator('.level-node[data-level="2"] .chapter-lock').count(), 1,
+    'locked nodes show the padlock');
+  assert.ok((await page.locator('.level-node[data-level="2"]').getAttribute('aria-label')).includes(EN['ui.locked']),
+    'locked node announces itself');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#chapters').isVisible(), true, 'Escape returns to the chapter select');
+  await page.click('.chapter-card[data-chapter="1"]');
+  await page.click('.level-node[data-level="1"]');
+  await ready();
+  assert.equal(await page.locator('#levels').isVisible(), false, 'starting a level leaves the select screens');
+  assert.equal((await page.evaluate(() => window.bhqTest.config())).level, 1, 'node 1 starts level 1');
+  console.log('ok 0e - level select: 10 nodes, linear unlock, node starts the game');
 
   // 0. Tutorial popup before L1 (T-010, spec/02 §Tutorial): popup 1 visible
   //    with the dict strings, board input blocked while open, icon-button
@@ -335,14 +383,37 @@ try {
   assert.equal(await page.locator('#tutorial').isVisible(), true, 'level 2 opens under its tutorial popup');
   console.log('ok 7b - next-level CTA advances to level 2');
 
-  // 8. Reload: a cold load again (T-030): splash → menu → campaign — which now
-  //    RESUMES at the unlocked level (T-012) on the identical seeded board.
+  // 8. Reload: a cold load again (T-030): splash → menu → campaign. The select
+  //    screens render the persisted progress (T-013): chapter 1's ring counts
+  //    the level-1 win and carries its stars; node 1 is replayable with its
+  //    best rating, node 2 is the unlocked frontier, node 3 still locked.
+  //    Picking node 2 regenerates the identical seeded board.
   await page.reload();
-  await enterCampaign();
+  await page.evaluate(() => document.getElementById('splash').click());
+  await page.waitForSelector('#menu', { state: 'visible' });
+  await page.click('#menuCampaign');
+  await page.waitForSelector('#chapters', { state: 'visible' });
+  assert.equal(await page.locator('.chapter-card[data-chapter="1"] .ring-text').textContent(),
+    '1/10', 'ring counts the level-1 win after the reload');
+  assert.equal(await page.locator('.chapter-card[data-chapter="1"] .chapter-stars').textContent(),
+    '★ ' + wantStars, 'chapter star total reflects the recorded rating');
+  assert.equal(await page.locator('.chapter-card[data-chapter="2"]').isDisabled(), true,
+    'chapter 2 stays locked at unlocked=2');
+  await page.click('.chapter-card[data-chapter="1"]');
+  await page.waitForSelector('#levels', { state: 'visible' });
+  assert.equal(await page.locator('.level-node[data-level="1"]').isDisabled(), false, 'completed level replayable');
+  assert.equal(await page.locator('.level-node[data-level="1"] .level-stars').textContent(),
+    '★★★'.slice(0, wantStars) + '☆☆☆'.slice(0, 3 - wantStars), 'node 1 shows its best stars');
+  assert.equal(await page.locator('.level-node[data-level="2"]').isDisabled(), false, 'frontier level unlocked');
+  assert.equal(await page.locator('.level-node[data-level="2"] .level-stars').textContent(), '',
+    'no stars on an unplayed node');
+  assert.equal(await page.locator('.level-node[data-level="3"]').isDisabled(), true, 'level 3 still locked');
+  await page.click('.level-node[data-level="2"]');
+  await ready();
   assert.equal((await page.evaluate(() => window.bhqTest.config())).level, 2,
-    'campaign resumes at the unlocked level after a reload');
+    'the frontier node starts level 2');
   assert.deepEqual(await t.state(), expectedLevel(2).cells, 'reload regenerates the identical board');
-  console.log('ok 8 - reload: progress-aware campaign entry, deterministic board');
+  console.log('ok 8 - reload: select screens render persisted progress, deterministic board');
 
   // 8b. Per-theme isolation (T-012, spec/01: progress per theme!): Kids runs
   //     its own campaign — fresh at level 1, kids-pool cards only — and the
@@ -351,6 +422,16 @@ try {
   await page.click('#homeBtn');      // 0 moves: straight to the menu
   await page.click('#menuTheme');    // Standard → Kids
   await page.click('#menuCampaign');
+  await page.waitForSelector('#chapters', { state: 'visible' });
+  assert.equal(await page.locator('.chapter-card[data-chapter="1"] .ring-text').textContent(),
+    '0/10', 'kids chapter select renders the KIDS progress — fresh ring');
+  assert.equal(await page.locator('.chapter-card[data-chapter="2"]').isDisabled(), true,
+    'kids chapter 2 locked on fresh kids progress');
+  await page.click('.chapter-card[data-chapter="1"]');
+  await page.waitForSelector('#levels', { state: 'visible' });
+  assert.equal(await page.locator('.level-node[data-level="2"]').isDisabled(), true,
+    'kids level 2 locked — the Standard unlock does not leak across themes');
+  await page.click('.level-node[data-level="1"]');
   await ready();
   const kidsCfg = await page.evaluate(() => window.bhqTest.config());
   assert.equal(kidsCfg.kids, true, 'kids theme generates kids configs');

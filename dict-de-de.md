@@ -67,6 +67,10 @@ dict files (a unit test enforces identical key sets).
 | tutorial.3.body | Die ersten 3 Level zeigen die Jahreszahlen. Ab dem nächsten Level sind sie verborgen — tippe auf die Glühbirne und gewinne einen Blick im Zeitduell! |
 | tutorial.continue | Weiter |
 | chapter.label | Kapitel {n} |
+| chapters.title | Kapitel |
+| chapter.progress | {n} von {m} Leveln |
+| ui.back | Zurück |
+| ui.locked | Gesperrt |
 | chapter.1 | Weltgeschichte I |
 | chapter.2 | Wissenschaft & Erfindungen I |
 | chapter.3 | Kunst & Kultur I |

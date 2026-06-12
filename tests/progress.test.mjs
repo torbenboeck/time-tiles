@@ -85,3 +85,68 @@ test('normalizeProgress: a saved progress object round-trips JSON unchanged', ()
   p = eng.applyWin(p, 2, 1, MAX);
   assert.deepEqual(eng.normalizeProgress(JSON.parse(JSON.stringify(p)), MAX), p);
 });
+
+// --- chapterStats (T-013, spec/02 §Level unlock & progress) ------------------
+
+const CH_SIZE = eng.CAMPAIGN_CONFIG.chapterSize;
+const CHAPTERS = MAX / CH_SIZE;
+
+test('chapterStats: fresh progress — only chapter 1 unlocked, all rings empty', () => {
+  const p = eng.emptyProgress();
+  for (let ch = 1; ch <= CHAPTERS; ch++) {
+    const s = eng.chapterStats(p, ch);
+    assert.deepEqual(s, {
+      chapter: ch,
+      first: (ch - 1) * CH_SIZE + 1,
+      last: ch * CH_SIZE,
+      size: CH_SIZE,
+      unlocked: ch === 1,
+      completed: 0,
+      stars: 0
+    });
+  }
+});
+
+test('chapterStats: completed levels and star totals stay within their chapter', () => {
+  let p = eng.emptyProgress();
+  p = eng.applyWin(p, 1, 3, MAX);
+  p = eng.applyWin(p, 2, 2, MAX);
+  // An out-of-order replayed win deep in chapter 2's range must not leak back.
+  p = eng.normalizeProgress({ unlocked: 15, stars: { ...p.stars, 12: 1 } }, MAX);
+  const ch1 = eng.chapterStats(p, 1);
+  assert.equal(ch1.completed, 2, 'levels 1+2 completed in chapter 1');
+  assert.equal(ch1.stars, 5, 'chapter 1 star total is 3+2');
+  const ch2 = eng.chapterStats(p, 2);
+  assert.equal(ch2.completed, 1, 'level 12 belongs to chapter 2');
+  assert.equal(ch2.stars, 1);
+  assert.equal(eng.chapterStats(p, 3).completed, 0);
+});
+
+test('chapterStats: a chapter unlocks exactly when its first level does', () => {
+  const cases = [
+    [10, 1],  // level 10 unlocked: chapter 2's first (11) still locked
+    [11, 2],  // level 11 unlocked: chapter 2 reachable
+    [MAX, CHAPTERS] // campaign end: everything reachable
+  ];
+  for (const [unlocked, reachable] of cases) {
+    const p = eng.normalizeProgress({ unlocked }, MAX);
+    for (let ch = 1; ch <= CHAPTERS; ch++) {
+      assert.equal(eng.chapterStats(p, ch).unlocked, ch <= reachable,
+        `unlocked=${unlocked}: chapter ${ch} reachable iff ${ch} <= ${reachable}`);
+    }
+  }
+});
+
+test('chapterStats: a fully completed chapter fills its ring and caps its stars', () => {
+  let p = eng.emptyProgress();
+  for (let lvl = 1; lvl <= CH_SIZE; lvl++) p = eng.applyWin(p, lvl, 3, MAX);
+  const s = eng.chapterStats(p, 1);
+  assert.equal(s.completed, CH_SIZE);
+  assert.equal(s.stars, 3 * CH_SIZE);
+});
+
+test('chapterStats: rejects out-of-range chapters', () => {
+  for (const ch of [0, CHAPTERS + 1, 1.5, '1', null]) {
+    assert.throws(() => eng.chapterStats(eng.emptyProgress(), ch), /chapter/);
+  }
+});

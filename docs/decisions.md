@@ -624,3 +624,69 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   from the worker, which restarted numbering; the same splice clobbered the validator entry's
   header, restored verbatim from commit 093299c. Numbering left as-is to keep existing
   cross-references valid.
+
+## DEC-041 [PROVISIONAL] — Chapter/level select presentation & flow (T-013)
+
+- **Renumbering note:** the T-013 worker iteration originally logged this entry as "DEC-040"
+  in its (uncommitted) working tree — the two 2026-06-12 reviews of T-013 cite it under that
+  number. The same-day sync-race restore commit (03d2e97) took DEC-040 for the review-gate
+  pin and overwrote the working-tree decisions.md, losing this entry; it is re-logged here
+  as DEC-041. Where the T-013 reviews say "DEC-040", read DEC-041.
+- **Choice:** the Campaign card opens a chapter select (10 cards), then a level select
+  (the chapter's 10 nodes in a 5-column grid), then the game — superseding DEC-039's
+  enter-at-`unlocked` stub. Both screens are full-screen siblings of the menu (same skin)
+  rendered fresh from the ACTIVE theme's stored progress on every open and on locale change.
+  Linear unlock (spec/02): a chapter is reachable iff its first level is unlocked; a level
+  iff `levelNo <= progress.unlocked`; locked items are disabled buttons whose aria-label
+  announces `ui.locked`. The progress ring is an SVG circle with `pathLength=100` (dashoffset
+  = missing percentage), `aria-hidden`, with the completed count repeated as center text and
+  in the card's aria-label, so the ring is never the only signal (spec/05 a11y). Chapter
+  cards reuse the mode-card anatomy (ring in the icon slot, star total / padlock on the
+  second line). Back arrows are inline-SVG icon buttons; Escape mirrors back at both levels
+  (level select → chapter select → menu) while board input stays blocked via `modalOpen()`.
+  Focus lands on the frontier: the furthest reachable chapter, and the frontier level when
+  it is in the shown chapter (else the chapter's first node). `chapterStats` (range,
+  unlocked, completed count, star total) lives in the engine region, DOM-free, unit-tested.
+  `?level=` stays the direct boot, bypassing the select screens (DEC-033).
+- **Rationale:** spec/05 names the screens and spec/02 pins linear unlock, progress rings
+  and chapter star totals, but is silent on layout, focus, Escape semantics and where the
+  summary math lives; these are the smallest choices consistent with the existing menu
+  patterns (DEC-031/DEC-033) and the engine-pure testing rule.
+- **Rejected alternatives:** a single combined chapter+level screen (cramped at 360px with
+  10×10 levels); computing chapter summaries in the UI layer (untestable in Node, would
+  duplicate progress-schema knowledge outside the engine); keeping DEC-039's
+  straight-to-`unlocked` entry as the default with select screens as an extra menu item
+  (spec/05's screen flow is menu → chapter → level → game).
+- **How to reverse:** presentation-only over the DEC-039 progress schema — the select
+  screens are two `<section>`s + renderers and the pure `chapterStats` helper; any redesign
+  swaps the renderers without touching progress storage or generation.
+- **Review nits (2026-06-12, non-blocking, kept as-is):** `duel.progress` ("{n} of {m}") is
+  reused for the level-node star aria-label and `chapter.progress` is aria-only — both
+  deliberate to keep the dict surface minimal; dedicated keys can land with T-017 if the
+  localisation pass wants finer copy.
+
+## DEC-042 [PROVISIONAL][REVISIT] — Test runtime pinned repo-locally: `node@16.20.2` devDependency (T-013 iteration)
+
+- **Context:** the gate `node --test tests/` (DEC-002) was authored and verified on
+  Node 16.20.2 (DEC-001, DEC-012). The host's system Node now reports **16.15.0**
+  (`C:\Program Files\nodejs`), which predates the `--test` flag (added 16.17) — the gate
+  fails with `bad option: --test` before running a single test. No other Node ≥16.17
+  exists on the machine (no nvm/volta/WSL distro), and DEC-001 already ruled that the loop
+  must not upgrade the system Node (system-level change outside the repo).
+- **Choice:** pin the previously-verified runtime inside the repo:
+  `npm install --save-dev --save-exact node@16.20.2`. `npm test` / `npm run build` prepend
+  `node_modules/.bin`, so the package's shim resolves before the system Node and the gate
+  commands run unchanged on 16.20.2. Direct script runs (e2e) use
+  `./node_modules/node/bin/node.exe` explicitly — the package's extensionless
+  `node_modules/.bin/node` shim is a blank placeholder that breaks under Git Bash, so
+  prefer `npm test`/`npm run build` or the `.exe` path, never the bare shim.
+- **Rationale:** restores the exact runtime every existing green verification was produced
+  on; zero gate-semantics change; fully inside the repo; reversible by dropping one
+  devDependency. 16.20.2 (not 18/22) keeps the DEC-001 playwright-core 1.44 pin honest and
+  avoids re-verifying the suite on a new major.
+- **Rejected alternatives:** upgrading system Node (forbidden by DEC-001's reasoning);
+  rewriting the gate for 16.15 (weakens/forks the normative test command); halting
+  (`verification.md` would be unrunnable on this host for every remaining task — this is a
+  tooling repair, not a product call).
+- **Revisit trigger:** if the system Node is restored to ≥16.17 (or upgraded per DEC-001's
+  reverse path), drop the devDependency and this pin.

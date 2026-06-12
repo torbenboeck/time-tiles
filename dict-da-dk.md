@@ -67,6 +67,10 @@ dict files (a unit test enforces identical key sets).
 | tutorial.3.body | De første 3 baner viser årstallene. Fra næste bane er de skjult — men tryk på pæren, så kan du vinde et kig ved at klare Tidsduellen! |
 | tutorial.continue | Videre |
 | chapter.label | Kapitel {n} |
+| chapters.title | Kapitler |
+| chapter.progress | {n} af {m} baner |
+| ui.back | Tilbage |
+| ui.locked | Låst |
 | chapter.1 | Verdenshistorie I |
 | chapter.2 | Videnskab & opfindelser I |
 | chapter.3 | Kunst & kultur I |

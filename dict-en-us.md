@@ -67,6 +67,10 @@ dict files (a unit test enforces identical key sets).
 | tutorial.3.body | The first 3 levels show the years. From the next level they are hidden — but tap the light bulb to win a peek by beating the Time Duel! |
 | tutorial.continue | Continue |
 | chapter.label | Chapter {n} |
+| chapters.title | Chapters |
+| chapter.progress | {n} of {m} levels |
+| ui.back | Back |
+| ui.locked | Locked |
 | chapter.1 | World History I |
 | chapter.2 | Science & Inventions I |
 | chapter.3 | Art & Culture I |
