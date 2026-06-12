@@ -19,6 +19,7 @@ dict files (a unit test enforces identical key sets).
 | menu.daily | Daily puzzle |
 | menu.freeplay | Free play |
 | menu.settings | Settings |
+| menu.continue | Continue |
 | theme.standard | Standard |
 | theme.kids | Kids |
 | settings.language | Language |
@@ -38,6 +39,9 @@ dict files (a unit test enforces identical key sets).
 | restart.confirm | Start this level over? |
 | rules.title | How to play |
 | rules.body | Slide the cards so the events run in chronological order — oldest first, left to right, top to bottom. Cards in the right spot get a small laurel mark. Tap the light bulb to win a peek at the years. |
+| confirm.yes | Yes |
+| confirm.no | No |
+| ui.close | Close |
 | duel.title | The Time Duel |
 | duel.question | Which came first? |
 | duel.progress | {n} of {m} |

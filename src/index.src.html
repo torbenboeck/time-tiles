@@ -34,13 +34,40 @@
     letter-spacing:2px; font-weight:normal; margin:0 0 20px;
   }
   /* HUD line above the board: chapter/level label + move counter (spec/05
-     game screen; the icon HUD bar is T-029). */
+     game screen). */
   .hud{
     display:flex; justify-content:space-between; align-items:center; gap:16px;
     max-width:min(92vw, 480px); margin:0 auto 10px;
     color:var(--muted); font-size:14px; letter-spacing:.5px;
   }
-  .hud .icon-btn{ margin:0; }
+  /* Icon HUD bar (T-029, spec/05 game screen): exactly four icon buttons in a
+     left-aligned row directly above the board — the math-quest pattern. */
+  .icon-bar{
+    display:flex; gap:8px; justify-content:flex-start;
+    max-width:min(92vw, 480px); margin:0 auto 10px;
+  }
+  .icon-bar .icon-btn{ margin:0; }
+  /* Confirm dialog (T-029): Home (mid-level) and Restart ask before progress
+     is thrown away. Icon-first: ✓ confirms, ✕ cancels (aria-labels from dicts). */
+  .confirm-actions{ display:flex; gap:18px; justify-content:center; }
+  /* Rules overlay (T-029, spec/05 game screen): book icon → how-to-play copy. */
+  .rules-card{ position:relative; text-align:left; padding:24px 22px 20px; }
+  .rules-card h2{ text-align:center; padding:0 28px; }
+  .rules-card p{ margin:0; line-height:1.5; }
+  .rules-close{ position:absolute; top:8px; right:8px; }
+  /* Menu stub (T-029, DEC-031): Home's destination until the real menu screen
+     lands in T-030 — full screen, same skin as the page, continue resumes. */
+  .menu{
+    position:fixed; inset:0; z-index:30;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:22px;
+    background:radial-gradient(ellipse at 50% 30%, var(--bg) 60%, var(--bg-edge));
+  }
+  .menu[hidden]{ display:none; }
+  .menu h2{
+    color:var(--accent); font-size:clamp(20px, 6vw, 28px);
+    letter-spacing:2px; font-weight:normal; margin:0;
+  }
   /* Board: n×n tile grid + the single empty cell. --n is set inline by the
      renderer; --tile lives HERE (not :root) because custom properties resolve
      var() at the element that defines them — on :root, --n would always be 3.
@@ -206,15 +233,35 @@
   <h1 id="appTitle">Bunny&rsquo;s History Quest</h1>
   <div class="hud">
     <span id="levelLabel"></span>
-    <!-- Help light-bulb (T-011, spec/05 game screen): opens the Time Duel.
-         The full four-button icon HUD bar lands in T-029. -->
+    <span id="moveCounter"></span>
+  </div>
+  <!-- Icon HUD bar (T-029, spec/05 game screen): exactly four inline-SVG icon
+       buttons above the board — home / restart / rules / help light-bulb —
+       44×44 targets, aria-labels set from the dicts at boot (icon-first UI). -->
+  <div class="icon-bar">
+    <button id="homeBtn" type="button" class="icon-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M3 11.5 L12 4 L21 11.5 V20 a1 1 0 0 1 -1 1 h-5 v-7 h-6 v7 H4 a1 1 0 0 1 -1 -1 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <button id="restartBtn" type="button" class="icon-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M19 12 a7 7 0 1 1 -2.1 -5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M17 3 L17 7 L13 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <button id="rulesBtn" type="button" class="icon-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 5.5 C6.5 4 9.5 4 12 5.5 C14.5 4 17.5 4 20 5.5 V18.5 C17.5 17 14.5 17 12 18.5 C9.5 17 6.5 17 4 18.5 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M12 5.5 V18.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      </svg>
+    </button>
     <button id="helpBtn" type="button" class="icon-btn">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M12 2.5 a6.2 6.2 0 0 0 -3.6 11.2 c.9 .7 1.4 1.5 1.6 2.5 h4 c.2 -1 .7 -1.8 1.6 -2.5 A6.2 6.2 0 0 0 12 2.5 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
         <path d="M10 19 h4 M10.8 21.5 h2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       </svg>
     </button>
-    <span id="moveCounter"></span>
   </div>
   <div id="board" class="board"></div>
   <p id="version" class="version"></p>
@@ -266,6 +313,51 @@
     <span id="duelFlash" class="duel-flash" aria-hidden="true"></span>
   </div>
 </div>
+<!-- Confirm dialog (T-029, spec/05 game screen): one shared modal guarding the
+     two destructive HUD buttons — Home asks only mid-level (progress to lose),
+     Restart always asks. The message is set per use; ✓ confirms, ✕ cancels. -->
+<div id="confirm" class="popup" role="dialog" aria-modal="true" aria-labelledby="confirmMsg" hidden>
+  <div class="popup-card">
+    <p id="confirmMsg"></p>
+    <div class="confirm-actions">
+      <button id="confirmYes" type="button" class="icon-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 12.5 L10 17.5 L19 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button id="confirmNo" type="button" class="icon-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+<!-- Rules overlay (T-029, spec/05 game screen): the book icon opens it — how to
+     play, the chronological goal, the settled marker, the help minigame; copy
+     from the dicts ("short illustrated text"; illustrations land with T-018+). -->
+<div id="rules" class="popup" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" hidden>
+  <div class="popup-card rules-card">
+    <button id="rulesClose" type="button" class="icon-btn rules-close">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <h2 id="rulesTitle"></h2>
+    <p id="rulesBody"></p>
+  </div>
+</div>
+<!-- Menu stub (T-029, DEC-031 provisional): the Home destination until T-030
+     builds the real menu screen. Continue (arrow, per the spec/05 menu's
+     "Continue arrow when a game is in progress") resumes the level untouched. -->
+<section id="menu" class="menu" aria-labelledby="menuTitle" hidden>
+  <h2 id="menuTitle"></h2>
+  <button id="menuContinue" type="button" class="icon-btn">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M5 12 H19 M13 6 L19 12 L13 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+</section>
 <script>
 // @@ENGINE_START@@
 // Pure engine region: everything between the anchors must evaluate in plain Node
@@ -1146,14 +1238,30 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       const lvl = m ? parseInt(m[1], 10) : NaN;
       return lvl >= 1 && lvl <= CAMPAIGN_CONFIG.levels ? lvl : 1;
     }
-    const game = startLevel(levelFromUrl());
     const boardEl = el('board');
-    boardEl.style.setProperty('--n', game.config.grid);
-    boardEl.style.gridTemplateColumns = 'repeat(' + game.config.grid + ', var(--tile))';
     el('appTitle').textContent = t('app.title');
-    el('levelLabel').textContent =
-      fmt('chapter.label', { n: game.config.chapter }) + ' · ' +
-      fmt('game.level', { n: game.config.level });
+    let game = null;
+
+    // (Re)enter a level. Restart re-runs it with the same levelNo: the same
+    // seed rebuilds the identical board with the move counter, help usage and
+    // duel streams back at their start state (spec/05 Restart: "same board,
+    // same seed"; duel determinism per DEC-029). Called once at boot and from
+    // the Restart button (T-029).
+    function bootLevel(levelNo) {
+      clearTimeout(revealTimer);
+      duelsStarted = 0;
+      game = startLevel(levelNo);
+      boardEl.style.setProperty('--n', game.config.grid);
+      boardEl.style.gridTemplateColumns = 'repeat(' + game.config.grid + ', var(--tile))';
+      el('levelLabel').textContent =
+        fmt('chapter.label', { n: game.config.chapter }) + ' · ' +
+        fmt('game.level', { n: game.config.level });
+      render();
+      // The tutorial popup overlays the freshly rendered board (spec/02:
+      // "before" the level = before the player can act on it).
+      if (game.config.tutorial) showTutorial(game.config.level);
+      else focusBoard();
+    }
 
     // Tutorial popups (T-010, spec/02 §Tutorial): one popup per tutorial level,
     // shown whenever that level starts — popup N for level N, keyed
@@ -1175,8 +1283,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       tutorialOpen = false;
       // Hand focus to the board so keyboard play continues seamlessly
       // (the focused dismiss button just vanished with the popup).
-      const first = boardEl.querySelector('button.tile');
-      if (first) first.focus();
+      focusBoard();
     }
     tutorialNextBtn.setAttribute('aria-label', t('tutorial.continue'));
     tutorialNextBtn.addEventListener('click', dismissTutorial);
@@ -1279,7 +1386,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     function startDuel() {
-      if (tutorialOpen || game.solved || duelOpen()) return;
+      if (modalOpen() || game.solved) return;
       const seed = hashSeed('bhq-duel:' + game.config.seed + ':' + duelsStarted);
       duelsStarted++;
       duel = createTimeDuel(
@@ -1297,8 +1404,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     function closeDuel() {
       duel = null;
       duelEl.hidden = true;
-      const first = boardEl.querySelector('button.tile');
-      if (first) first.focus();
+      focusBoard();
     }
 
     function flashLaurel() {
@@ -1346,6 +1452,86 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
     el('duelQuit').addEventListener('click', closeDuel);
     helpBtn.addEventListener('click', startDuel);
+
+    // --- Icon HUD bar (T-029, spec/05 game screen) ----------------------------
+    // Home / Restart / Rules wiring; the Help light-bulb above is T-011. One
+    // shared confirm modal guards the two destructive buttons (DEC-032): Home
+    // asks only mid-level — spec/05's "confirm if mid-level" — Restart always
+    // asks. Home's destination is the menu stub until T-030 lands (DEC-031).
+    const confirmEl = el('confirm');
+    const rulesEl = el('rules');
+    const menuEl = el('menu');
+    let confirmAction = null; // runs when ✓ is tapped; dropped on ✕/Escape
+
+    el('homeBtn').setAttribute('aria-label', t('hud.home'));
+    el('restartBtn').setAttribute('aria-label', t('hud.restart'));
+    el('rulesBtn').setAttribute('aria-label', t('hud.rules'));
+    el('confirmYes').setAttribute('aria-label', t('confirm.yes'));
+    el('confirmNo').setAttribute('aria-label', t('confirm.no'));
+    el('rulesClose').setAttribute('aria-label', t('ui.close'));
+    el('rulesTitle').textContent = t('rules.title');
+    el('rulesBody').textContent = t('rules.body');
+    el('menuTitle').textContent = t('app.title');
+    el('menuContinue').setAttribute('aria-label', t('menu.continue'));
+
+    function modalOpen() {
+      return tutorialOpen || duelOpen() ||
+        !confirmEl.hidden || !rulesEl.hidden || !menuEl.hidden;
+    }
+
+    // Hand focus back to the board after an overlay closes, so keyboard play
+    // continues seamlessly (the focused overlay button just vanished).
+    function focusBoard() {
+      const first = boardEl.querySelector('button.tile');
+      if (first) first.focus();
+    }
+
+    function openConfirm(msgKey, action) {
+      el('confirmMsg').textContent = t(msgKey);
+      confirmAction = action;
+      confirmEl.hidden = false;
+      el('confirmNo').focus(); // cancel is the safe default under a double-tap
+    }
+    function closeConfirm(confirmed) {
+      const action = confirmAction;
+      confirmAction = null;
+      confirmEl.hidden = true;
+      if (confirmed && action) action();
+      else focusBoard();
+    }
+    el('confirmYes').addEventListener('click', function () { closeConfirm(true); });
+    el('confirmNo').addEventListener('click', function () { closeConfirm(false); });
+
+    function showMenu() {
+      menuEl.hidden = false;
+      el('menuContinue').focus();
+    }
+    function hideMenu() {
+      menuEl.hidden = true;
+      focusBoard();
+    }
+    el('homeBtn').addEventListener('click', function () {
+      if (modalOpen()) return;
+      if (game.moves > 0 && !game.solved) openConfirm('home.confirm', showMenu);
+      else showMenu(); // nothing to lose: no confirm (spec/05 "if mid-level")
+    });
+    el('menuContinue').addEventListener('click', hideMenu);
+
+    el('restartBtn').addEventListener('click', function () {
+      if (modalOpen()) return;
+      openConfirm('restart.confirm', function () { bootLevel(game.config.level); });
+    });
+
+    function closeRules() {
+      rulesEl.hidden = true;
+      focusBoard();
+    }
+    el('rulesBtn').addEventListener('click', function () {
+      if (modalOpen()) return;
+      rulesEl.hidden = false;
+      el('rulesClose').focus();
+    });
+    el('rulesClose').addEventListener('click', closeRules);
 
     function render() {
       const blank = game.cells.length - 1;
@@ -1456,6 +1642,16 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         if (e.key === 'Escape') closeDuel();
         return;
       }
+      if (!confirmEl.hidden) {
+        // Escape = the cancel ✕; Enter/Space activate the focused icon natively.
+        if (e.key === 'Escape') closeConfirm(false);
+        return;
+      }
+      if (!rulesEl.hidden) {
+        if (e.key === 'Escape') closeRules();
+        return;
+      }
+      if (!menuEl.hidden) return; // the menu stub blocks board input
       if (game.solved) return;
       const dir = KEY_DIRS[e.key];
       if (!dir) return;
@@ -1478,11 +1674,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       stars: function () { return game.stars; }
     };
 
-    render();
-    // The popup overlays the freshly rendered board (spec/02: "before" the
-    // level = before the player can act on it; input stays blocked until
-    // dismissed).
-    if (game.config.tutorial) showTutorial(game.config.level);
+    bootLevel(levelFromUrl());
   });
 })();
 </script>

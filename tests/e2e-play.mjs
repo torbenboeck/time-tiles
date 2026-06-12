@@ -318,6 +318,78 @@ try {
   assert.notDeepEqual(await t.state(), stateAfterDuels, 'board playable again after quitting');
   console.log('ok 13 - duel quit paths (✕ and Escape): no penalty, no reward');
 
+  // 14. Rules overlay (T-029, spec/05 game screen): the book icon opens the
+  //     dict copy; ✕ and Escape close it; board input is blocked while open.
+  const KEY_OF = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+  assert.equal(await page.locator('#rulesBtn').getAttribute('aria-label'), EN['hud.rules']);
+  await page.click('#rulesBtn');
+  assert.equal(await page.locator('#rules').isVisible(), true, 'book icon opens the rules overlay');
+  assert.equal(await page.locator('#rulesTitle').textContent(), EN['rules.title']);
+  assert.equal(await page.locator('#rulesBody').textContent(), EN['rules.body']);
+  assert.equal(await page.locator('#rulesClose').getAttribute('aria-label'), EN['ui.close']);
+  const stateAtRules = await t.state();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowLeft');
+  assert.deepEqual(await t.state(), stateAtRules, 'no board moves behind the rules overlay');
+  await page.click('#rulesClose');
+  assert.equal(await page.locator('#rules').isVisible(), false, 'the ✕ closes the rules');
+  await page.click('#rulesBtn');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#rules').isVisible(), false, 'Escape closes the rules');
+  console.log('ok 14 - rules overlay: dict copy, ✕/Escape close, input blocked');
+
+  // 15. Restart (T-029): the circular-arrow icon asks first (always — spec/05);
+  //     cancel keeps everything; confirm rebuilds the same seeded board with
+  //     moves and help usage back at 0.
+  assert.equal(await page.locator('#restartBtn').getAttribute('aria-label'), EN['hud.restart']);
+  const stateBeforeRestart = await t.state();
+  const movesBeforeRestart = await t.moves();
+  assert.ok(movesBeforeRestart > 0, 'mid-level before the restart checks');
+  await page.click('#restartBtn');
+  assert.equal(await page.locator('#confirm').isVisible(), true, 'restart always confirms');
+  assert.equal(await page.locator('#confirmMsg').textContent(), EN['restart.confirm']);
+  assert.equal(await page.locator('#confirmYes').getAttribute('aria-label'), EN['confirm.yes']);
+  assert.equal(await page.locator('#confirmNo').getAttribute('aria-label'), EN['confirm.no']);
+  await page.click('#confirmNo');
+  assert.equal(await page.locator('#confirm').isVisible(), false, 'the ✕ cancels');
+  assert.deepEqual(await t.state(), stateBeforeRestart, 'cancel keeps the board');
+  assert.equal(await t.moves(), movesBeforeRestart, 'cancel keeps the move counter');
+  await page.click('#restartBtn');
+  await page.click('#confirmYes');
+  assert.deepEqual(await t.state(), expectedLevel(4).cells, 'restart = same board, same seed');
+  assert.equal(await t.moves(), 0, 'restart resets the move counter');
+  assert.equal(await page.evaluate(() => window.bhqTest.helps()), 0, 'restart resets help usage');
+  console.log('ok 15 - restart: confirm dialog, cancel path, same seeded board, counters reset');
+
+  // 16. Home (T-029): with 0 moves it goes straight to the menu (stub until
+  //     T-030, DEC-031); mid-level it confirms first (spec/05 "if mid-level");
+  //     Continue resumes the level untouched.
+  assert.equal(await page.locator('#homeBtn').getAttribute('aria-label'), EN['hud.home']);
+  await page.click('#homeBtn');
+  assert.equal(await page.locator('#confirm').isVisible(), false, 'no confirm with no progress to lose');
+  assert.equal(await page.locator('#menu').isVisible(), true, 'home goes to the menu');
+  assert.equal(await page.locator('#menuContinue').getAttribute('aria-label'), EN['menu.continue']);
+  await page.click('#menuContinue');
+  assert.equal(await page.locator('#menu').isVisible(), false, 'continue resumes the game');
+  const stateBeforeHome = await t.state();
+  const dirHome = ['up', 'down', 'left', 'right'].find((d) => eng.slideDir(stateBeforeHome, d));
+  await page.keyboard.press(KEY_OF[dirHome]);
+  const stateMidLevel = await t.state();
+  await page.click('#homeBtn');
+  assert.equal(await page.locator('#confirm').isVisible(), true, 'mid-level home asks first');
+  assert.equal(await page.locator('#confirmMsg').textContent(), EN['home.confirm']);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#confirm').isVisible(), false, 'Escape cancels the confirm');
+  assert.deepEqual(await t.state(), stateMidLevel, 'cancelled home changes nothing');
+  await page.click('#homeBtn');
+  await page.click('#confirmYes');
+  assert.equal(await page.locator('#menu').isVisible(), true, 'confirmed home reaches the menu');
+  const movesAtMenu = await t.moves();
+  await page.click('#menuContinue');
+  assert.deepEqual(await t.state(), stateMidLevel, 'continue keeps the board state');
+  assert.equal(await t.moves(), movesAtMenu, 'continue keeps the move counter');
+  console.log('ok 16 - home: no-confirm at 0 moves, mid-level confirm, menu stub round-trip');
+
   assert.deepEqual(pageErrors, [], 'no page/console errors');
   console.log('e2e-play: all green');
 } finally {
