@@ -21,7 +21,6 @@ This prevents the failure mode where an iteration marks a task done, fails befor
 
 ## Tasks
 
-- [ ] T-015 -- Free play mode (grid/category/difficulty pickers, replay seed codes) -- e2e creates and replays a board from its code
 - [ ] T-016 -- Kids theme: kids-pool campaign, 4×4 cap, easier Time Duel (3 correct, no reset), timeline strip, brighter skin -- e2e switches theme and verifies pool isolation
 - [ ] T-017 -- Localisation: dict loader, sync test (identical keys da/en/de), year formatting incl. BC/circa/century/mya -- unit tests per locale
 - [ ] T-018 -- Bunny integration per `spec/05-ui-theming.md` (menu idle, popup speaker, win celebration; prominent in Kids) -- visual check both themes
@@ -60,3 +59,4 @@ _(completed tasks accumulate below for traceability; Ralph moves `- [x]` lines d
 - [x] T-030 -- Menu screen per math quest pattern: splash with Bluestar logo, icon-led mode cards, settings/theme/locale icon row, Bluestar menu-footer logo -- visual check vs bunnys-math-quest menu
 - [x] T-013 -- Chapter/level select screens with linear unlock and progress rings -- e2e navigates menu → chapter → level → game
 - [x] T-014 -- Daily puzzle mode per `spec/04-modes.md` (date+locale seed, streak, share string) -- unit test: same date+locale ⇒ same board; different locale ⇒ different
+- [x] T-015 -- Free play mode (grid/category/difficulty pickers, replay seed codes) -- e2e creates and replays a board from its code

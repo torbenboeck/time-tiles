@@ -93,6 +93,10 @@ dict files (a unit test enforces identical key sets).
 | difficulty.medium | Mellem |
 | difficulty.hard | Svær |
 | freeplay.seed | Banekode |
+| freeplay.start | Start |
+| freeplay.seed.play | Spil banekode |
+| freeplay.seed.invalid | Koden virker ikke — tjek den og prøv igen |
+| game.par | Par |
 | category.world | Verdenshistorie |
 | category.science | Videnskab & opfindelser |
 | category.art | Kunst & kultur |

@@ -103,8 +103,7 @@
   }
   .mode-card:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
   .mode-card[hidden]{ display:none; }
-  /* Daily/Free play ship later (T-014/T-015): present per the spec's menu
-     layout but inert and dimmed until their modes exist (DEC-034). */
+  /* Disabled cards dim (today only locked chapter cards reuse this anatomy). */
   .mode-card:disabled{ opacity:.45; cursor:default; }
   .card-icon{
     grid-row:1 / span 2; width:46px; height:46px; padding:10px;
@@ -179,6 +178,33 @@
   .level-no{ font-size:17px; }
   .level-stars{ font-size:10px; letter-spacing:1px; color:#7a5b22; min-height:1.1em; }
   .level-node .chapter-lock{ width:13px; height:13px; }
+  /* Free play setup (T-015, spec/04): labelled chip rows. Chips reuse the
+     parchment skin; the selected chip flips to the dark icon-button treatment
+     so the choice reads at a glance, with aria-pressed carrying it for AT. */
+  .free-form{ width:100%; max-width:420px; display:flex; flex-direction:column; gap:8px; }
+  .free-label{ color:var(--muted); font-size:14px; letter-spacing:.5px; }
+  .free-options{ display:flex; flex-wrap:wrap; gap:8px; }
+  .free-chip{
+    min-height:44px; padding:8px 14px; cursor:pointer; font:inherit; font-size:15px;
+    color:var(--ink);
+    background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
+    border:1px solid var(--parchment-edge); border-radius:10px;
+  }
+  .free-chip:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  .free-chip[aria-pressed="true"]{
+    background:rgba(59,44,26,.85); color:var(--parchment); border-color:var(--accent);
+  }
+  .free-start{ margin:10px auto 0; }
+  .free-code-row{ display:flex; gap:8px; margin-top:12px; }
+  .free-code-row input{
+    flex:1; min-width:0; min-height:44px; padding:8px 12px; font:inherit; font-size:15px;
+    color:var(--ink); text-transform:uppercase;
+    background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
+    border:1px solid var(--parchment-edge); border-radius:10px;
+  }
+  .free-code-row input:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  .free-code-row .icon-btn{ margin:0; flex:0 0 auto; }
+  #freeCodeMsg{ margin-top:0; }
   /* Reduced motion (spec/05 accessibility): the OS preference and the explicit
      setting (body class) both kill animations; instant state changes stay —
      e.g. the help reveal renders solid and is withdrawn by its timer. */
@@ -437,6 +463,9 @@
     <div id="winTimeline" class="win-timeline" role="list"></div>
     <p id="winStars" class="win-stars" role="img"></p>
     <p id="winMoves"></p>
+    <!-- Free play (T-015, spec/04): the replay code — selectable for a manual
+         copy; stars are hidden, winMoves carries moves vs par instead. -->
+    <p id="winCode" class="share-msg" hidden></p>
     <p id="winStreak" hidden></p>
     <div class="win-actions">
       <button id="winMenu" type="button" class="icon-btn">
@@ -536,7 +565,7 @@
      is in progress), Campaign (map), Daily (calendar), Free play (dice) — the
      settings/theme/locale icon row, and the Bluestar footer logo + version.
      Daily is live (T-014) and shows today's solved/unsolved state on its
-     card (spec/04 §Mode select); Free play stays inert until T-015 (DEC-034);
+     card (spec/04 §Mode select); Free play opens its setup screen (T-015);
      the bunny idle sprite is T-018's scope. All card/icon strings come from
      the dicts. -->
 <section id="menu" class="menu" aria-labelledby="menuTitle" hidden>
@@ -572,7 +601,7 @@
       <span class="card-title"></span>
       <span class="card-desc"></span>
     </button>
-    <button id="menuFreeplay" type="button" class="mode-card" disabled>
+    <button id="menuFreeplay" type="button" class="mode-card">
       <span class="card-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" focusable="false">
           <rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
@@ -648,6 +677,47 @@
     <h2 id="levelsTitle"></h2>
   </div>
   <div id="levelGrid" class="level-grid"></div>
+</section>
+<!-- Free play setup (T-015, spec/04 §Free play): grid / category / difficulty
+     pickers, the start button, and the replay-code entry. Option chips carry
+     their text — the icon-first rule binds captionless ACTION buttons; chips
+     are content choices like the mode cards (DEC-048). Category options come
+     from the active theme: Standard picks any standard pool or mixed, Kids has
+     exactly its own pool (the isolation invariant, CLAUDE.md). -->
+<section id="freeplay" class="menu" aria-labelledby="freeplayTitle" hidden>
+  <div class="select-head">
+    <button id="freeplayBack" type="button" class="icon-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M19 12 H5 M11 6 L5 12 L11 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <h2 id="freeplayTitle"></h2>
+  </div>
+  <div class="free-form">
+    <span id="freeGridLabel" class="free-label"></span>
+    <div id="freeGrid" class="free-options" role="group" aria-labelledby="freeGridLabel"></div>
+    <span id="freeCategoryLabel" class="free-label"></span>
+    <div id="freeCategory" class="free-options" role="group" aria-labelledby="freeCategoryLabel"></div>
+    <span id="freeDifficultyLabel" class="free-label"></span>
+    <div id="freeDifficulty" class="free-options" role="group" aria-labelledby="freeDifficultyLabel"></div>
+    <button id="freeStart" type="button" class="icon-btn free-start">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M8 5 L19 12 L8 19 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <!-- Replay-code entry (spec/04): type a code from a win screen to rebuild
+         that exact board. Invalid input lands a polite message, never an
+         exception (decodeFreeCode returns null). -->
+    <div class="free-code-row">
+      <input id="freeCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button id="freeCodePlay" type="button" class="icon-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 12 H19 M13 6 L19 12 L13 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    <p id="freeCodeMsg" class="share-msg" aria-live="polite"></p>
+  </div>
 </section>
 <!-- Settings overlay (T-030, spec/05 screen 8): icon-led rows. Sound is a
      persisted preference consumed once audio lands; reduced motion applies
@@ -1638,6 +1708,136 @@ function formatYear(year, precision, locale) {
   const base = year < 0 ? Math.abs(year) + l.bc : String(year);
   return precision === 'circa' || precision === 'decade' ? l.circa + base : base;
 }
+// --- Free play (T-015; spec/04 §Free play) --------------------------------------
+// genFreeLevel(opts) resolves the player's picker choices + a seed into the same
+// config shape the campaign and daily generators produce, so the one build
+// pipeline (createRng(config.seed) → sampleEvents → shuffleBoard) serves all
+// three modes. Pure function of opts: spec/04's wall-clock-based random seed is
+// drawn in the UI — like the daily's date — and in here a seed is just a
+// uint32, so a replay code reproduces the exact board (CLAUDE.md determinism:
+// free play = a pure function of its seed).
+
+// Difficulty → (temporal tier, shuffle-depth k), the spec/04 table:
+// Easy (T1, 4) / Medium (T3, 7) / Hard (T5, 10).
+const FREE_DIFFICULTIES = {
+  easy: { tier: 'T1', shuffleK: 4 },
+  medium: { tier: 'T3', shuffleK: 7 },
+  hard: { tier: 'T5', shuffleK: 10 }
+};
+
+// Categories a theme may pick from (spec/04: any single category available in
+// the active theme+locale, or "mixed"). Kids has exactly its own pool — the
+// isolation invariant leaves nothing else to choose (CLAUDE.md).
+function freeCategories(kids) {
+  return kids ? ['kids'] : ['mixed'].concat(STANDARD_CATEGORIES);
+}
+
+// Grids a theme may pick from. The 4×4 kids cap is a THEME property (spec/05
+// "grid capped at 4×4"), not just a campaign band — and the 35-card kids pool
+// could not reliably feed a 35-tile 6×6 board anyway (DEC-049).
+function freeGrids(kids) {
+  return kids
+    ? GRID_SIZES.filter(function (n) { return n <= CAMPAIGN_CONFIG.kidsGridCap; })
+    : GRID_SIZES;
+}
+
+function genFreeLevel(opts) {
+  opts = opts || {};
+  const n = opts.grid;
+  const grids = freeGrids(!!opts.kids);
+  if (grids.indexOf(n) < 0) {
+    throw new Error('genFreeLevel: grid must be one of ' + grids.join('/') +
+      (opts.kids ? ' (kids cap, spec/05)' : ''));
+  }
+  const diff = FREE_DIFFICULTIES[opts.difficulty];
+  if (!diff) {
+    throw new Error('genFreeLevel: unknown difficulty "' + opts.difficulty + '"');
+  }
+  if (DAILY_LOCALES.indexOf(opts.locale) < 0) {
+    throw new Error('genFreeLevel: unsupported locale "' + opts.locale + '"');
+  }
+  const kids = !!opts.kids;
+  if (freeCategories(kids).indexOf(opts.category) < 0) {
+    throw new Error('genFreeLevel: category "' + opts.category +
+      '" is not available to the ' + (kids ? 'kids' : 'standard') + ' theme');
+  }
+  if (!Number.isInteger(opts.seed) || opts.seed < 0 || opts.seed > 0xFFFFFFFF) {
+    throw new Error('genFreeLevel: seed must be a uint32');
+  }
+  return {
+    free: true,
+    locale: opts.locale,
+    kids: kids,
+    grid: n,
+    cards: n * n - 1,
+    category: opts.category,
+    difficulty: opts.difficulty,
+    tier: diff.tier,
+    sample: tierConstraints(diff.tier, kids),
+    yearsVisible: false, // free play has no tutorial; the help peek is the assist
+    tutorial: false,
+    shuffle: { k: diff.shuffleK, steps: Math.round(diff.shuffleK * n * n) },
+    help: helpParams(diff.tier, kids),
+    seed: opts.seed
+  };
+}
+
+// --- Replay codes (T-015; spec/04: a "replay seed" code is shown on the win
+// screen and can be entered to replay the exact board) ---------------------------
+// Format: <grid><category><difficulty><locale>-<seed base36>, e.g. "4WME-K7QZ2" —
+// short enough to copy by hand, no URL routing (the spec's word-quest-style
+// in-app code, DEC-047). The theme is derived from the category (kids ⇔ the
+// kids pool), so a code pins EVERYTHING a board is a function of: the pool
+// (category + locale + theme), the tier + depth (difficulty), grid and seed.
+// Decoding is forgiving about case, whitespace and the dash; anything else
+// returns null — the UI says "invalid code", it never throws at the player.
+const FREE_CODE_CATEGORY = { W: 'world', S: 'science', A: 'art', N: 'national', M: 'mixed', K: 'kids' };
+const FREE_CODE_DIFFICULTY = { E: 'easy', M: 'medium', H: 'hard' };
+const FREE_CODE_LOCALE = { D: 'da', E: 'en', G: 'de' };
+
+// Reverse lookup into the char tables; an unencodable value is a programming
+// error (encode runs on engine-built configs), so it fails loudly.
+function freeCodeCharOf(table, value, what) {
+  for (const c in table) {
+    if (table[c] === value) return c;
+  }
+  throw new Error('encodeFreeCode: unencodable ' + what + ' "' + value + '"');
+}
+
+// Accepts any object carrying the free-play identity fields — a genFreeLevel
+// config or a decodeFreeCode result round-trip alike.
+function encodeFreeCode(config) {
+  if (!Number.isInteger(config.seed) || config.seed < 0 || config.seed > 0xFFFFFFFF) {
+    throw new Error('encodeFreeCode: seed must be a uint32');
+  }
+  return config.grid +
+    freeCodeCharOf(FREE_CODE_CATEGORY, config.category, 'category') +
+    freeCodeCharOf(FREE_CODE_DIFFICULTY, config.difficulty, 'difficulty') +
+    freeCodeCharOf(FREE_CODE_LOCALE, config.locale, 'locale') +
+    '-' + config.seed.toString(36).toUpperCase();
+}
+
+// → genFreeLevel-ready opts, or null when the string is not a valid code.
+function decodeFreeCode(str) {
+  if (typeof str !== 'string') return null;
+  const m = /^([3-6])([WSANMK])([EMH])([DEG])-?([0-9A-Z]{1,7})$/
+    .exec(str.toUpperCase().replace(/\s+/g, ''));
+  if (!m) return null;
+  const seed = parseInt(m[5], 36);
+  if (seed > 0xFFFFFFFF) return null; // 7 base36 chars can overflow a uint32
+  const category = FREE_CODE_CATEGORY[m[2]];
+  const kids = category === 'kids';
+  const grid = Number(m[1]);
+  if (freeGrids(kids).indexOf(grid) < 0) return null; // kids cap (spec/05)
+  return {
+    grid: grid,
+    category: category,
+    difficulty: FREE_CODE_DIFFICULTY[m[3]],
+    locale: FREE_CODE_LOCALE[m[4]],
+    kids: kids,
+    seed: seed
+  };
+}
 // @@ENGINE_END@@
 
 // --- UI region (T-008 vertical slice, T-009 tile renderer) ---------------------
@@ -1822,12 +2022,13 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       (byCategory[e.category] = byCategory[e.category] || []).push(e);
     }
 
-    // Build a playable game from any level config — campaign (genCampaignLevel)
-    // or daily (genDailyLevel); both modes share this one pipeline. A daily
-    // config pins its locale so a restart rebuilds the identical board even
-    // after the menu globe cycled (the seed already encodes that locale).
+    // Build a playable game from any level config — campaign (genCampaignLevel),
+    // daily (genDailyLevel) or free play (genFreeLevel); all modes share this
+    // one pipeline. Daily and free configs pin their locale so a restart (or a
+    // replay code) rebuilds the identical board even after the menu globe
+    // cycled; campaign configs carry none and use the active locale.
     function buildGame(config) {
-      const resolved = levelPool(config, byCategory, config.daily ? config.locale : locale);
+      const resolved = levelPool(config, byCategory, config.locale || locale);
       // FROZEN rng-consumption order: one rng from config.seed feeds
       // sampleEvents first, shuffleBoard second (DEC-020). Reordering or
       // inserting a draw silently reshuffles every shipped level.
@@ -1860,9 +2061,11 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     let game = null;
 
     // The HUD label: chapter · level for campaign, mode name · date for the
-    // daily — also re-applied on locale changes (applyStrings).
+    // daily, mode name · grid for free play — re-applied on locale changes
+    // (applyStrings).
     function gameLabel(config) {
       if (config.daily) return t('menu.daily') + ' · ' + config.date;
+      if (config.free) return t('menu.freeplay') + ' · ' + config.grid + '×' + config.grid;
       return fmt('chapter.label', { n: config.chapter }) + ' · ' +
         fmt('game.level', { n: config.level });
     }
@@ -2137,16 +2340,27 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     function renderWin() {
       el('winTitle').textContent = t('win.title');
       renderWinTimeline();
+      // A free-play win shows moves vs par and the replay code INSTEAD of
+      // stars (spec/04: "stars are not recorded; show moves vs par only" and
+      // the code "is shown on the win screen").
+      const free = !!game.config.free;
       const starsEl = el('winStars');
-      starsEl.textContent = '★★★'.slice(0, game.stars) + '☆☆☆'.slice(0, 3 - game.stars);
-      starsEl.setAttribute('aria-label',
-        t('win.stars') + ': ' + fmt('duel.progress', { n: game.stars, m: 3 }));
-      el('winMoves').textContent = t('game.moves') + ': ' + game.moves;
+      starsEl.hidden = free;
+      if (!free) {
+        starsEl.textContent = '★★★'.slice(0, game.stars) + '☆☆☆'.slice(0, 3 - game.stars);
+        starsEl.setAttribute('aria-label',
+          t('win.stars') + ': ' + fmt('duel.progress', { n: game.stars, m: 3 }));
+      }
+      el('winMoves').textContent = t('game.moves') + ': ' + game.moves +
+        (free ? ' · ' + t('game.par') + ': ' + game.config.shuffle.steps : '');
+      el('winCode').hidden = !free;
+      el('winCode').textContent = free
+        ? t('freeplay.seed') + ': ' + encodeFreeCode(game.config) : '';
       // No next level beyond the campaign's last one — the home icon remains.
       // A daily win has no "next" either: it swaps in the streak line and the
-      // copy-share button (T-014, spec/04).
+      // copy-share button (T-014, spec/04). Free play is free-standing too.
       const daily = !!game.config.daily;
-      el('winNext').hidden = daily || game.config.level >= CAMPAIGN_CONFIG.levels;
+      el('winNext').hidden = daily || free || game.config.level >= CAMPAIGN_CONFIG.levels;
       el('winShare').hidden = !daily;
       el('winStreak').hidden = !daily;
       el('winShareMsg').textContent = '';
@@ -2214,6 +2428,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     const menuEl = el('menu');
     const chaptersEl = el('chapters');
     const levelsEl = el('levels');
+    const freeplayEl = el('freeplay');
     const settingsEl = el('settings');
     const splashEl = el('splash');
     const mainEl = document.querySelector('main');
@@ -2253,9 +2468,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       fillCard('menuContinue', 'menu.continue', 'menu.continue.desc');
       fillCard('menuCampaign', 'menu.campaign', 'menu.campaign.desc');
       renderDailyCard();
-      // Free play's description says "coming soon" while the card is inert
-      // (DEC-034); T-015 swaps in menu.freeplay.desc.
-      fillCard('menuFreeplay', 'menu.freeplay', 'menu.soon');
+      fillCard('menuFreeplay', 'menu.freeplay', 'menu.freeplay.desc');
       el('winShare').setAttribute('aria-label', t('daily.share'));
       el('chaptersTitle').textContent = t('chapters.title');
       el('chaptersBack').setAttribute('aria-label', t('ui.back'));
@@ -2265,6 +2478,19 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       // sits on the menu, but a stale hidden screen must not flash old text).
       if (!chaptersEl.hidden) renderChapters();
       if (!levelsEl.hidden) renderLevels();
+      // Free play setup (T-015): heading, group labels, action aria-labels,
+      // and the code field's accessible name; chip captions are dict strings,
+      // so re-render the rows when the screen is up.
+      el('freeplayTitle').textContent = t('menu.freeplay');
+      el('freeplayBack').setAttribute('aria-label', t('ui.back'));
+      el('freeGridLabel').textContent = t('freeplay.grid');
+      el('freeCategoryLabel').textContent = t('freeplay.category');
+      el('freeDifficultyLabel').textContent = t('freeplay.difficulty');
+      el('freeStart').setAttribute('aria-label', t('freeplay.start'));
+      el('freeCode').setAttribute('aria-label', t('freeplay.seed'));
+      el('freeCode').setAttribute('placeholder', t('freeplay.seed'));
+      el('freeCodePlay').setAttribute('aria-label', t('freeplay.seed.play'));
+      if (!freeplayEl.hidden) renderFreeplay();
       el('menuSettings').setAttribute('aria-label', t('menu.settings'));
       el('menuTheme').setAttribute('aria-label',
         t('menu.theme') + ': ' + t(kidsTheme ? 'theme.kids' : 'theme.standard'));
@@ -2296,7 +2522,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     function modalOpen() {
       return tutorialOpen || duelOpen() || (!!game && game.solved) ||
         !confirmEl.hidden || !rulesEl.hidden || !menuEl.hidden ||
-        !chaptersEl.hidden || !levelsEl.hidden || !settingsEl.hidden;
+        !chaptersEl.hidden || !levelsEl.hidden || !freeplayEl.hidden ||
+        !settingsEl.hidden;
     }
 
     // Hand focus back to the board after an overlay closes, so keyboard play
@@ -2378,7 +2605,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       mainEl.hidden = false;
       bootDaily(localDateStr(), locale, kidsTheme);
     });
-    // menuFreeplay is a disabled placeholder until T-015.
+    // The Free play card opens the setup screen (T-015, spec/04 §Free play).
+    el('menuFreeplay').addEventListener('click', showFreeplay);
 
     // --- Chapter & level select (T-013, spec/05 screens 3+4) -------------------
     // Both screens render fresh from the ACTIVE theme's stored progress every
@@ -2528,6 +2756,139 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       if (node) startGame(Number(node.dataset.level));
     });
 
+    // --- Free play setup (T-015, spec/04 §Free play) ---------------------------
+    // Three chip pickers (grid / category / difficulty), Start, and the
+    // replay-code entry. Picks are sticky for the session; the category list
+    // comes from the ACTIVE theme (Standard: mixed + the four standard pools;
+    // Kids: exactly the kids pool — the isolation invariant), so a pick that
+    // no longer applies re-defaults to the theme's first option (DEC-048).
+    const freePick = { grid: 4, category: 'mixed', difficulty: 'medium' };
+
+    function renderFreeChips(holder, options, current) {
+      holder.textContent = '';
+      for (const opt of options) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'free-chip';
+        chip.dataset.value = opt.value;
+        chip.textContent = opt.label;
+        // The chip row is a pick-one group: aria-pressed marks the choice
+        // (the visible text is the accessible name, like the mode cards).
+        chip.setAttribute('aria-pressed', String(String(opt.value) === String(current)));
+        holder.appendChild(chip);
+      }
+    }
+
+    function renderFreeplay() {
+      const cats = freeCategories(kidsTheme);
+      if (cats.indexOf(freePick.category) < 0) freePick.category = cats[0];
+      const grids = freeGrids(kidsTheme);
+      if (grids.indexOf(freePick.grid) < 0) freePick.grid = grids[grids.length - 1];
+      renderFreeChips(el('freeGrid'), grids.map(function (n) {
+        return { value: n, label: n + '×' + n };
+      }), freePick.grid);
+      renderFreeChips(el('freeCategory'), cats.map(function (c) {
+        return { value: c, label: t('category.' + c) };
+      }), freePick.category);
+      renderFreeChips(el('freeDifficulty'), Object.keys(FREE_DIFFICULTIES).map(function (d) {
+        return { value: d, label: t('difficulty.' + d) };
+      }), freePick.difficulty);
+    }
+
+    el('freeGrid').addEventListener('click', function (e) {
+      const chip = e.target.closest('button.free-chip');
+      if (!chip) return;
+      freePick.grid = Number(chip.dataset.value);
+      renderFreeplay();
+    });
+    el('freeCategory').addEventListener('click', function (e) {
+      const chip = e.target.closest('button.free-chip');
+      if (!chip) return;
+      freePick.category = chip.dataset.value;
+      renderFreeplay();
+    });
+    el('freeDifficulty').addEventListener('click', function (e) {
+      const chip = e.target.closest('button.free-chip');
+      if (!chip) return;
+      freePick.difficulty = chip.dataset.value;
+      renderFreeplay();
+    });
+
+    function showFreeplay() {
+      menuEl.hidden = true;
+      renderFreeplay();
+      el('freeCode').value = '';
+      el('freeCodeMsg').textContent = '';
+      freeplayEl.hidden = false;
+      el('freeStart').focus();
+    }
+    function closeFreeplay() { // back: free play setup → menu
+      freeplayEl.hidden = true;
+      showMenu();
+    }
+    el('freeplayBack').addEventListener('click', closeFreeplay);
+
+    // The spec's "seeded random (Date.now() based)" — the mode's one
+    // wall-clock read, in the UI like the daily's date; mixed with
+    // Math.random so two boards started in the same millisecond still
+    // differ. Everything downstream is a pure function of the uint32
+    // (which IS the replay code's payload).
+    function randomFreeSeed() {
+      return (Date.now() ^ Math.floor(Math.random() * 0x100000000)) >>> 0;
+    }
+
+    // The identity fields a free board is a function of — what the replay
+    // code encodes, and what a restart must reuse verbatim.
+    function freeOptsOf(config) {
+      return {
+        grid: config.grid,
+        category: config.category,
+        difficulty: config.difficulty,
+        locale: config.locale,
+        kids: config.kids,
+        seed: config.seed
+      };
+    }
+
+    function bootFree(opts) {
+      freeplayEl.hidden = true;
+      menuEl.hidden = true;
+      mainEl.hidden = false;
+      enterGame(buildGame(genFreeLevel(opts)));
+    }
+
+    el('freeStart').addEventListener('click', function () {
+      bootFree({
+        grid: freePick.grid,
+        category: freePick.category,
+        difficulty: freePick.difficulty,
+        locale: locale,
+        kids: kidsTheme,
+        seed: randomFreeSeed()
+      });
+    });
+
+    // Replay-code entry: a valid code rebuilds the exact board — including
+    // its own theme pool and locale, like a daily restart (the code pins
+    // them; the active menu preferences are untouched). Invalid input lands
+    // a polite live-region message and keeps the player on the picker.
+    function playFreeCode() {
+      const opts = decodeFreeCode(el('freeCode').value);
+      if (!opts) {
+        el('freeCodeMsg').textContent = t('freeplay.seed.invalid');
+        return;
+      }
+      el('freeCodeMsg').textContent = '';
+      bootFree(opts);
+    }
+    el('freeCodePlay').addEventListener('click', playFreeCode);
+    el('freeCode').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        playFreeCode();
+      }
+    });
+
     // Icon row: settings gear, theme toggle, locale globe (T-030).
     el('menuTheme').addEventListener('click', function () {
       kidsTheme = !kidsTheme;
@@ -2593,6 +2954,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         // board, same seed" must survive midnight and menu toggles.
         if (game.config.daily) {
           bootDaily(game.config.date, game.config.locale, game.config.kids);
+        } else if (game.config.free) {
+          bootFree(freeOptsOf(game.config));
         } else {
           bootLevel(game.config.level);
         }
@@ -2686,19 +3049,24 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       game.moves += result.moves;
       if (isSolved(game.cells)) {
         game.solved = true;
-        // Par = the shuffle walk length, known by construction (spec/01).
-        game.stars = starsFor(game.moves, game.config.shuffle.steps, game.helpsUsed);
-        // Persist before any celebration plays: progress must survive a tab
-        // closed mid-win. The game's own theme decides the store — the menu
-        // toggle may have flipped since this level started (DEC-035). A daily
-        // logs to its date's record instead of campaign progress (spec/04:
-        // free-standing, never advances the campaign).
-        if (game.config.daily) {
-          saveDailyResult(game.config.date, game.moves, game.stars);
-        } else {
-          saveProgress(game.config.kids, applyWin(
-            loadProgress(game.config.kids), game.config.level, game.stars,
-            CAMPAIGN_CONFIG.levels));
+        // Free play records nothing (spec/04: never affects campaign progress,
+        // stars are not recorded) — game.stars stays null, moves vs par carry
+        // the score on the win screen.
+        if (!game.config.free) {
+          // Par = the shuffle walk length, known by construction (spec/01).
+          game.stars = starsFor(game.moves, game.config.shuffle.steps, game.helpsUsed);
+          // Persist before any celebration plays: progress must survive a tab
+          // closed mid-win. The game's own theme decides the store — the menu
+          // toggle may have flipped since this level started (DEC-035). A daily
+          // logs to its date's record instead of campaign progress (spec/04:
+          // free-standing, never advances the campaign).
+          if (game.config.daily) {
+            saveDailyResult(game.config.date, game.moves, game.stars);
+          } else {
+            saveProgress(game.config.kids, applyWin(
+              loadProgress(game.config.kids), game.config.level, game.stars,
+              CAMPAIGN_CONFIG.levels));
+          }
         }
       }
       render(); // a solved board renders with the win year reveal (spec/01)
@@ -2757,6 +3125,12 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       if (!levelsEl.hidden) {
         // Escape = the back arrow (level select → chapter select).
         if (e.key === 'Escape') closeLevels();
+        return;
+      }
+      if (!freeplayEl.hidden) {
+        // Escape = the back arrow (free play setup → menu). Everything else
+        // (incl. WASD in the code field) belongs to the screen, not the board.
+        if (e.key === 'Escape') closeFreeplay();
         return;
       }
       if (!menuEl.hidden) return; // the menu blocks board input

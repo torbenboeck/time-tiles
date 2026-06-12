@@ -748,3 +748,54 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   per-theme daily records (invents a second streak the spec does not have).
 - **How to reverse:** small UI-layer branches (block re-entry, keep-best merge in
   `saveDailyResult`, or a theme-suffixed key + migration); the engine is untouched.
+
+## DEC-047 [PROVISIONAL] — Free-play replay code: `<grid><cat><diff><locale>-<seed base36>` (T-015)
+
+- **Context:** spec/04 wants a "replay seed" code shown on the win screen and enterable to
+  replay the exact board, "same mechanism as word quest preset codes — simple, no URL routing".
+  Word quest's presets turn out to be a plain 1..36 level picker, so the *mechanism* being
+  referenced is "an in-app code, no URL routing", not a concrete format.
+- **Choice:** a compact human-typeable code, e.g. `4WME-K7QZ2`: grid digit, category letter
+  (W/S/A/N/M/K), difficulty letter (E/M/H), locale letter (D/E/G), dash, seed in uppercase
+  base36. The theme is derived from the category (kids ⇔ kids pool), so the code pins
+  everything a board is a function of: pool (category+locale+theme), tier+depth (difficulty),
+  grid, seed. Decoding is forgiving (case, whitespace, optional dash) and returns null on
+  anything invalid — the UI shows a polite message, never an exception.
+- **Rejected alternatives:** encoding only the seed (the board also depends on grid/category/
+  difficulty/locale — a bare seed could not rebuild it); URL params (spec explicitly waives
+  routing); JSON/base64 blobs (not typeable from a phone screen).
+- **How to reverse:** codes are ephemeral (shown on win screens, stored nowhere), so the format
+  can change freely until release; after release, keep `decodeFreeCode` accepting old shapes.
+
+## DEC-048 [PROVISIONAL] — Free-play setup screen: text chips with aria-pressed; sticky picks; defaults 4×4 / mixed / medium (T-015)
+
+- **Context:** spec/04 lists the three pickers but not their presentation or defaults; spec/05's
+  icon-first rule says buttons are icons, "no visible text labels on buttons".
+- **Choice:** picker options are parchment text chips ("3×3", "World History", "Easy") with
+  aria-pressed marking the pick — the icon-first rule is read as binding captionless ACTION
+  buttons (start/back/submit are icons with aria-labels), while option chips are content
+  choices, the same reading the menu mode cards already established. Picks are sticky for the
+  session, defaulting to 4×4 / mixed / medium (the campaign's own mid-band). When a theme
+  switch invalidates a pick (kids ⇔ standard), the category re-defaults to the theme's first
+  option and the grid to the largest grid the theme allows. (Wording corrected per review
+  20260612-174645 minor #2; the implementation always behaved this way.)
+- **Rejected alternatives:** icon-only pickers (grids/categories/difficulties have no obvious
+  pictograms; inventing them harms comprehension and a11y); select dropdowns (poor touch
+  targets, off-pattern); persisting picks to localStorage (not progress, not asked for).
+- **How to reverse:** presentation-only — swap the chip renderer; the engine contract
+  (genFreeLevel opts) is untouched.
+
+## DEC-049 [PROVISIONAL] — Kids free play caps the grid at 4×4 (T-015)
+
+- **Context:** spec/04's free-play grid list is 3×3..6×6 with no theme qualifier; spec/05 states
+  the Kids theme is "grid capped at 4×4" (pointing at spec/02, which phrases the cap inside the
+  campaign structure). The two readings conflict for kids free play. The kids pool also has
+  exactly 35 events — a 6×6 board needs all 35 with strictly distinct years, which the catalog
+  does not guarantee, so an uncapped kids 6×6 could throw at generation time.
+- **Choice:** treat the 4×4 cap as a THEME property: kids free play offers 3×3/4×4 only
+  (`freeGrids(kids)`), genFreeLevel rejects larger kids grids, and decodeFreeCode treats such
+  codes as invalid. Standard free play keeps the full 3..6 range.
+- **Rejected alternative:** uncapped kids grids per a literal spec/04 reading (contradicts
+  spec/05's theme-level cap, and is content-unsafe at 6×6 with a 35-card pool).
+- **How to reverse:** widen `freeGrids` (one function) once the kids pool grows and the product
+  call is made; codes for larger kids grids would start decoding instead of rejecting.

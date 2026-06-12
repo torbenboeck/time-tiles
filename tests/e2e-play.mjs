@@ -132,7 +132,7 @@ try {
   //     (cold load, skippable), then the menu — the game starts from the
   //     Campaign card. Menu anatomy per spec/05 screen 2: title header,
   //     icon-led mode cards (Continue hidden — nothing in progress; Daily
-  //     live since T-014, Free play inert until T-015), settings/theme/locale
+  //     live since T-014, Free play since T-015), settings/theme/locale
   //     icon row, Bluestar footer logo, version small print.
   // domcontentloaded: the default 'load' waits for the brand PNGs, by which
   // time the ~1.5s splash may already have auto-dismissed (it did, flakily).
@@ -151,10 +151,10 @@ try {
   assert.equal(await page.locator('#menuCampaign .card-title').textContent(), EN['menu.campaign']);
   assert.equal(await page.locator('#menuCampaign .card-desc').textContent(), EN['menu.campaign.desc']);
   assert.equal(await page.locator('#menuDaily').isDisabled(), false, 'Daily is live (T-014)');
-  assert.equal(await page.locator('#menuFreeplay').isDisabled(), true, 'Free play is inert until T-015');
+  assert.equal(await page.locator('#menuFreeplay').isDisabled(), false, 'Free play is live (T-015)');
   assert.equal(await page.locator('#menuDaily .card-desc').textContent(), EN['menu.daily.desc'],
     'unsolved today: the standing invitation (spec/04 mode select)');
-  assert.equal(await page.locator('#menuFreeplay .card-desc').textContent(), EN['menu.soon']);
+  assert.equal(await page.locator('#menuFreeplay .card-desc').textContent(), EN['menu.freeplay.desc']);
   for (const card of ['menuContinue', 'menuCampaign', 'menuDaily', 'menuFreeplay']) {
     assert.equal(await page.locator(`#${card} .card-icon svg`).count(), 1, `${card} is icon-led (inline SVG)`);
   }
@@ -753,6 +753,111 @@ try {
   await page.click('#homeBtn');
   await page.click('#menuTheme'); // back to standard for any later sections
   console.log('ok 18 - daily: dated seeds page==Node, kids 3×3 solve, streak, share, replay');
+
+  // 19. Free play (T-015, spec/04 §Free play): the menu card opens the setup
+  //     screen; chips pick grid/category/difficulty (theme-scoped lists);
+  //     Start enters a seeded random board; the win overlay shows moves vs
+  //     par and the replay code INSTEAD of stars; campaign progress is
+  //     untouched; and entering the code — lowercase, decoding is forgiving —
+  //     rebuilds the exact same board (the T-015 acceptance).
+  assert.equal(await page.locator('#menu').isVisible(), true, 'back on the menu after section 18');
+  assert.equal(await page.locator('#menuFreeplay').isDisabled(), false, 'Free play card is live (T-015)');
+  assert.equal(await page.locator('#menuFreeplay .card-desc').textContent(), EN['menu.freeplay.desc']);
+  await page.click('#menuFreeplay');
+  await page.waitForSelector('#freeplay', { state: 'visible' });
+  assert.equal(await page.locator('#freeplayTitle').textContent(), EN['menu.freeplay']);
+  assert.deepEqual(await page.$$eval('#freeGrid .free-chip', (els) => els.map((e) => e.textContent)),
+    ['3×3', '4×4', '5×5', '6×6'], 'standard grid chips');
+  assert.deepEqual(await page.$$eval('#freeCategory .free-chip', (els) => els.map((e) => e.dataset.value)),
+    ['mixed', 'world', 'science', 'art', 'national'], 'standard category chips: mixed + the four pools');
+  assert.equal(await page.locator('#freeCategory .free-chip[data-value="world"]').textContent(),
+    EN['category.world'], 'chips carry dict labels');
+  assert.deepEqual(await page.$$eval('#freeDifficulty .free-chip', (els) => els.map((e) => e.dataset.value)),
+    ['easy', 'medium', 'hard']);
+  assert.equal(await page.locator('#freeGrid .free-chip[aria-pressed="true"]').getAttribute('data-value'),
+    '4', 'defaults to 4×4');
+  // Kids theme: exactly the kids pool, grids capped at 4×4 (spec/05).
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#menu').isVisible(), true, 'Escape returns to the menu');
+  await page.click('#menuTheme'); // → kids
+  await page.click('#menuFreeplay');
+  assert.deepEqual(await page.$$eval('#freeCategory .free-chip', (els) => els.map((e) => e.dataset.value)),
+    ['kids'], 'kids theme has exactly its own pool (isolation invariant)');
+  assert.deepEqual(await page.$$eval('#freeGrid .free-chip', (els) => els.map((e) => e.textContent)),
+    ['3×3', '4×4'], 'kids grids cap at 4×4 (spec/05)');
+  await page.click('#freeplayBack');
+  await page.click('#menuTheme'); // back to standard
+  await page.click('#menuFreeplay');
+  // Pick a 3×3 easy world board (IDA*-friendly) and start it.
+  await page.click('#freeGrid .free-chip[data-value="3"]');
+  assert.equal(await page.locator('#freeGrid .free-chip[data-value="3"]').getAttribute('aria-pressed'),
+    'true', 'chip pick sticks');
+  await page.click('#freeCategory .free-chip[data-value="world"]');
+  await page.click('#freeDifficulty .free-chip[data-value="easy"]');
+  const progressBeforeFree = await page.evaluate(() => localStorage.getItem('bhq-progress-standard'));
+  await page.click('#freeStart');
+  await ready();
+  const freeCfg = await page.evaluate(() => window.bhqTest.config());
+  assert.equal(freeCfg.free, true, 'free config flagged');
+  assert.equal(freeCfg.grid, 3);
+  assert.equal(freeCfg.category, 'world');
+  assert.equal(freeCfg.difficulty, 'easy');
+  assert.equal(freeCfg.tier, 'T1', 'easy maps to T1 (spec/04)');
+  assert.equal(freeCfg.shuffle.steps, 36, 'easy maps to k=4: 4·3² steps');
+  assert.equal(freeCfg.locale, 'en', 'the config pins the active locale');
+  assert.equal(await page.locator('#levelLabel').textContent(),
+    EN['menu.freeplay'] + ' · 3×3', 'HUD labels free play by mode + grid');
+  assert.equal(await page.locator('#board .tile-year').count(), 0, 'free play hides the years');
+  const freeIds = await page.evaluate(() => window.bhqTest.ids());
+  for (const id of freeIds) {
+    assert.ok(id.startsWith('world-'), `single-category board draws only that pool (got ${id})`);
+  }
+  // Solve it: the win overlay carries moves vs par + the replay code, no stars,
+  // no next-level CTA, and nothing lands in campaign progress (spec/04).
+  const freeState = await t.state();
+  const freePath = solve(freeState);
+  for (const cell of freePath) {
+    await page.click(`button[data-cell="${cell}"]`);
+  }
+  assert.equal(await t.solved(), true, 'free board solved');
+  await page.waitForSelector('#win', { state: 'visible' });
+  assert.equal(await page.locator('#winStars').isVisible(), false, 'no stars on a free-play win (spec/04)');
+  assert.equal(await page.evaluate(() => window.bhqTest.stars()), null, 'stars are not recorded');
+  const freeMoves = await t.moves();
+  assert.equal(await page.locator('#winMoves').textContent(),
+    `${EN['game.moves']}: ${freeMoves} · ${EN['game.par']}: ${freeCfg.shuffle.steps}`,
+    'win shows moves vs par (spec/04)');
+  assert.equal(await page.locator('#winNext').isVisible(), false, 'no next-level CTA in free play');
+  assert.equal(await page.locator('#winShare').isVisible(), false, 'no daily share button either');
+  const codeLine = await page.locator('#winCode').textContent();
+  assert.ok(codeLine.startsWith(EN['freeplay.seed'] + ': '), `replay code line is labeled (got "${codeLine}")`);
+  const freeCode = codeLine.slice(EN['freeplay.seed'].length + 2);
+  assert.equal(freeCode, eng.encodeFreeCode(freeCfg), 'the shown code is the engine encoding of the config');
+  assert.equal(await page.evaluate(() => localStorage.getItem('bhq-progress-standard')), progressBeforeFree,
+    'free play never affects campaign progress (spec/04)');
+  // Replay from the code: an invalid code lands the polite message and stays
+  // on the picker; the real code (lowercased) rebuilds the exact board.
+  await page.click('#winMenu');
+  await page.click('#menuFreeplay');
+  await page.fill('#freeCode', 'not a code');
+  await page.click('#freeCodePlay');
+  assert.equal(await page.locator('#freeplay').isVisible(), true, 'invalid code stays on the picker');
+  assert.equal(await page.locator('#freeCodeMsg').textContent(), EN['freeplay.seed.invalid']);
+  await page.fill('#freeCode', freeCode.toLowerCase());
+  await page.keyboard.press('Enter'); // the field submits on Enter too
+  await ready();
+  const replayCfg = await page.evaluate(() => window.bhqTest.config());
+  assert.equal(replayCfg.seed, freeCfg.seed, 'replay reuses the encoded seed');
+  assert.equal(replayCfg.difficulty, 'easy', 'replay reuses the encoded difficulty');
+  assert.deepEqual(await page.evaluate(() => window.bhqTest.ids()), freeIds, 'replay deals the same cards');
+  assert.deepEqual(await t.state(), freeState, 'replay rebuilds the exact board from its code');
+  // Restart inside the replay keeps the same board ("same board, same seed").
+  const dirFree = ['up', 'down', 'left', 'right'].find((d) => eng.slideDir(freeState, d));
+  await page.keyboard.press(KEY_OF[dirFree]);
+  await page.click('#restartBtn');
+  await page.click('#confirmYes');
+  assert.deepEqual(await t.state(), freeState, 'free-play restart = same board, same seed');
+  console.log('ok 19 - free play: theme-scoped pickers, par win + replay code, code round-trip');
 
   assert.deepEqual(pageErrors, [], 'no page/console errors');
   console.log('e2e-play: all green');

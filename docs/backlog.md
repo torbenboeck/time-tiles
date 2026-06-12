@@ -106,3 +106,24 @@ markup — are never deferred here; they are fixed or escalated.)
   natural home for a singular/plural key split across the dicts with its sync test.
 - **Suggested fix:** add `daily.streak.one` (or a `{n}`-aware plural rule helper) in T-017
   and pick the form in `renderDailyCard`/`renderWin`.
+
+## B-004 — T-015 · Time Duel pool follows the active UI locale, not the pinned config locale
+
+- **Finding (review 20260612-174645, minor #1):** inside a free-play (and daily) game the
+  Time Duel draws its pairs from the *active* locale's national pool, not the locale pinned
+  in `config.locale` — a replay code played under a different UI locale gets duel pairs from
+  the other national pool. The board itself is correctly pinned; only the duel side-pool drifts.
+- **Why deferred:** byte-for-byte parity with the daily mode's pre-existing behavior, so it is
+  not a regression; no determinism impact on the board or its solvability; user-visible only
+  in the cross-locale-replay corner case.
+- **Suggested fix:** thread `config.locale` into the duel's pool resolution alongside the
+  board's, in one place for daily + free.
+
+## B-005 — T-015 · Stale star string lingers in the hidden `#winStars` element on a free win
+
+- **Finding (review 20260612-174645, minor #3):** a previous campaign win's star markup stays
+  in `#winStars` while the free-play win screen hides it in favor of moves-vs-par; invisible
+  and inert.
+- **Why deferred:** zero user-visible or a11y effect (element is hidden); cosmetic DOM hygiene.
+- **Suggested fix:** clear `#winStars` textContent whenever the win screen renders a non-starred
+  mode, next time the win renderer is touched.

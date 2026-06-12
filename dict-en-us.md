@@ -93,6 +93,10 @@ dict files (a unit test enforces identical key sets).
 | difficulty.medium | Medium |
 | difficulty.hard | Hard |
 | freeplay.seed | Board code |
+| freeplay.start | Start |
+| freeplay.seed.play | Play board code |
+| freeplay.seed.invalid | That code doesn't work — check it and try again |
+| game.par | Par |
 | category.world | World History |
 | category.science | Science & Inventions |
 | category.art | Art & Culture |
