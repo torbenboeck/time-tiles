@@ -21,7 +21,6 @@ This prevents the failure mode where an iteration marks a task done, fails befor
 
 ## Tasks
 
-- [ ] T-026 -- Performance/polish: 6×6 on 360px viewport, lazy image loading with placeholder fallback -- e2e mobile run green
 - [ ] T-027 -- Deploy script + version bump (pattern from bunnys-math-quest) -- `node scripts/deploy.mjs` produces runnable `deploy/<version>/`
 - [ ] T-031 -- ESLint (flat config, pinned to a Node-16-compatible major; per global linting rule) wired into the merge gate: ban nondeterminism tokens in the engine region, floating promises, unused bindings -- lint runs green and is part of self-verify
 
@@ -64,3 +63,4 @@ _(completed tasks accumulate below for traceability; Ralph moves `- [x]` lines d
 - [x] T-017 -- Localisation: dict loader, sync test (identical keys da/en/de), year formatting incl. BC/circa/century/mya -- unit tests per locale
 - [x] T-018 -- Bunny integration per `spec/05-ui-theming.md` (menu idle, popup speaker, win celebration; prominent in Kids) -- visual check both themes
 - [x] T-025 -- Accessibility pass per `spec/05-ui-theming.md` (keyboard play, focus, live region, reduced motion) -- e2e keyboard-solves a level
+- [x] T-026 -- Performance/polish: 6×6 on 360px viewport, lazy image loading with placeholder fallback -- e2e mobile run green

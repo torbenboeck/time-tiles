@@ -939,3 +939,47 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 - **How to reverse:** the format lives entirely in `announceMove` + the six `a11y.*` dict
   keys; change the template or drop the lead-tile rule there. Tagged `[PROVISIONAL]` —
   revisit if multi-slide announcements prove confusing in real screen-reader use.
+
+## DEC-058 — Board width budget includes inter-tile gaps; chrome trimmed to keep ~50px tiles (T-026)
+
+- **Context:** the `--tile` width clamp reserved a flat 60px of horizontal chrome but ignored
+  the `(n-1)×6px` inter-tile gaps. Those gaps grow with the grid, so at 6×6 on a 360px phone
+  the centred game `<main>` (a shrink-to-fit flex item in the body's centering flexbox)
+  measured ~390px and the document scrolled ~15px horizontally each side — a real mobile-first
+  defect surfaced by T-026's 6×6/360px e2e (`tests/e2e-mobile.mjs`).
+- **Decision:** subtract the gaps from the width budget — `(100vw - 32px - (n-1)*6px)/n` — AND
+  reclaim the 30px the gaps cost by trimming game-screen chrome rather than shrinking the tile:
+  game-screen `main` horizontal padding 16→8px and `.board` padding 12→6px. Net fixed chrome
+  is now 32px (main 2×8 + board 2×6 + border 2×2). This keeps the 6×6 tile at ~50px, which is
+  what lets the longest catalog title still render unclipped (DEC-025) — the alternative
+  (leaving the budget at 60 and letting the tile fall to ~45px) reintroduced title clipping,
+  caught by `tests/e2e-tiles.mjs` (band-must-not-clip). The board now exactly fits 360px with
+  no horizontal document overflow; 3×3/4×4/5×5 are unaffected (their gaps are smaller and the
+  tile is cap- or height-bound there).
+- **Rejected alternatives:** (a) shrinking the tile to 45px — broke the unclipped-title
+  invariant; (b) raising the portrait ratio so a 45px tile gets a taller band — the height
+  budget `(100dvh-270)/n` caps tile height, so a narrower tile can't gain enough height for the
+  extra wrapped lines; (c) `overflow-x:hidden` on the body — hides the symptom, leaves the
+  board genuinely off-centre. Menu/chapter/level/free-play screens are separate `<section>`s,
+  so trimming `main` padding touches only the game screen.
+- **How to reverse:** the budget constant and gap term live in the single `.board --tile`
+  clamp; the paddings in `main` and `.board`. Revert all three together. Not provisional — it
+  is a measured fit against a hard spec requirement (spec/05: readable, unclipped, ≥44px tap
+  targets at 6×6/360px), regression-guarded by e2e-tiles + e2e-mobile.
+
+## DEC-059 — Tile images carry `decoding="async"`; per-level lazy loading (T-026)
+
+- **Context:** spec/00 calls for "lazy per-level loading with a graceful placeholder". The
+  board fully rebuilds its DOM on every move, so an image-heavy board re-creates every tile's
+  `<img>` each move once real card art exists (T-019+).
+- **Decision:** every card-art `<img>` (board, win/timeline recap, duel) gets
+  `decoding="async"` so image decode never blocks the move-render critical path; the board and
+  recap imgs also keep `loading="lazy"` (the two large, always-visible duel cards load eagerly,
+  which is correct). "Lazy per-level" is satisfied structurally — only the current board's art
+  is ever requested, and the `missingArt` cache means a file known absent is never re-requested
+  on subsequent re-renders (so a missing-art board creates zero `<img>` after the first render).
+- **Rejected alternatives:** diffing/reusing tile DOM across moves instead of a full rebuild —
+  a larger, riskier refactor of the heavily-tested render path for art that does not exist yet;
+  deferred (no backlog entry needed — `missingArt` already makes today's missing-art game
+  churn-free, and `decoding=async` covers the art-present case). 
+- **How to reverse:** drop the `img.decoding`/`img.loading` lines at the three render sites.

@@ -28,7 +28,10 @@
     -webkit-tap-highlight-color:transparent;
     user-select:none; -webkit-user-select:none;
   }
-  main{ text-align:center; padding:24px 16px; }
+  /* Game screen only (menu/chapter/level/free-play are separate <section>s).
+     Slim horizontal padding so the 6×6 board keeps its ~50px tiles AND the
+     centred <main> still fits a 360px phone (T-026, DEC-058). */
+  main{ text-align:center; padding:24px 8px; }
   h1{
     color:var(--accent); font-size:clamp(20px, 6vw, 30px);
     letter-spacing:2px; font-weight:normal; margin:0 0 20px;
@@ -345,12 +348,18 @@
      Tiles never go below the 44px touch-target minimum (spec/05). Cards are
      PORTRAIT (7:5, height-budget capped): the spec pins a square GRID, not
      square tiles, and the extra band height is what lets every catalog title
-     render unclipped at 6×6 / 360px (DEC-025). */
+     render unclipped at 6×6 / 360px (DEC-025).
+     The width budget reserves 32px of fixed chrome (game-screen main padding
+     2×8 + board padding 2×6 + board border 2×2) PLUS the (n-1)×6px inter-tile
+     gaps, which grow with the grid. Omitting the gaps overflowed the centred
+     <main> by ~30px at 6×6 on a 360px phone; reclaiming it from the chrome
+     (rather than shrinking the tile) keeps the ~50px tile that lets the longest
+     catalog title still render unclipped at 6×6 (DEC-025, T-026, DEC-058). */
   .board{
-    --tile: clamp(44px, min(calc((100vw - 60px) / var(--n, 3)), calc((100dvh - 270px) / var(--n, 3) / 1.55)), 110px);
+    --tile: clamp(44px, min(calc((100vw - 32px - (var(--n, 3) - 1) * 6px) / var(--n, 3)), calc((100dvh - 270px) / var(--n, 3) / 1.55)), 110px);
     --tile-h: clamp(44px, min(calc(var(--tile) * 1.55), calc((100dvh - 270px) / var(--n, 3))), 154px);
     display:grid; grid-template-columns:repeat(3, var(--tile)); gap:6px;
-    justify-content:center; padding:12px;
+    justify-content:center; padding:6px;
     background:linear-gradient(160deg, #4a3a24, #382b18);
     border:2px solid var(--parchment-edge); border-radius:10px;
     width:max-content; margin:0 auto 18px;
@@ -2466,6 +2475,9 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         img.alt = ''; // decorative: the band carries the title
         img.setAttribute('aria-hidden', 'true');
         img.draggable = false;
+        // The two duel cards are large and immediately visible, so they load
+        // eagerly (no `loading=lazy`); the async decode hint still applies.
+        img.decoding = 'async';
         img.src = 'art/cards/' + ev.id + '.png';
         img.onerror = function () {
           missingArt[ev.id] = true;
@@ -2597,6 +2609,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
           img.setAttribute('aria-hidden', 'true');
           img.draggable = false;
           img.loading = 'lazy';
+          img.decoding = 'async';
           img.src = 'art/cards/' + ev.id + '.png';
           img.onerror = function () {
             missingArt[ev.id] = true;
@@ -3326,7 +3339,13 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
           img.alt = ''; // decorative: the band + aria-label carry the title
           img.setAttribute('aria-hidden', 'true');
           img.draggable = false;
+          // Lazy per-level loading + a placeholder fallback (spec/00; T-026):
+          // only the current board's art is requested, decode is kept off the
+          // move-render critical path (the board fully rebuilds each move), and
+          // a missing/failed file degrades to the parchment tile face (DEC-024),
+          // remembered so re-renders never re-request a file known absent.
           img.loading = 'lazy';
+          img.decoding = 'async';
           img.src = 'art/cards/' + ev.id + '.png';
           img.onerror = function () {
             missingArt[ev.id] = true;
