@@ -403,6 +403,11 @@ try {
   assert.equal(await page.evaluate(() => window.bhqTest.stars()), wantStars, 'stars match engine starsFor');
   assert.equal(await page.locator('#winStars').textContent(),
     '★★★'.slice(0, wantStars) + '☆☆☆'.slice(0, 3 - wantStars), 'win banner shows the star rating');
+  // The star image carries a dedicated "{n} of {m} stars" aria-label (T-036),
+  // not the reused duel-progress "{n} of {m}" phrasing.
+  assert.equal(await page.locator('#winStars').getAttribute('aria-label'),
+    EN['win.stars.aria'].replace('{n}', String(wantStars)).replace('{m}', '3'),
+    'win stars expose the dedicated stars aria string');
   assert.equal(await page.locator('#winNext').isVisible(), true, 'next-level CTA on a non-final level');
   assert.equal(await page.locator('#winNext').getAttribute('aria-label'), EN['win.next']);
   assert.equal(await page.locator('#winMenu').isVisible(), true, 'menu CTA beside it');
@@ -539,6 +544,10 @@ try {
   const earlierOf = (ids) => (YEAR_OF.get(ids[0]) < YEAR_OF.get(ids[1]) ? ids[0] : ids[1]);
   const laterOf = (ids) => (YEAR_OF.get(ids[0]) < YEAR_OF.get(ids[1]) ? ids[1] : ids[0]);
   const clickDuelCard = (id) => page.click(`.duel-card[data-id="${id}"]`);
+  // After a correct (non-winning) answer the next pair holds ~300ms before it
+  // swaps in (T-036, skipped under reduced motion); wait the beat out so we
+  // read/click the NEW pair, not the still-shown old one.
+  const settleSwap = () => page.waitForFunction(() => !window.bhqTest.duelSwapping());
   const dotsOn = () => page.locator('#duelDots .dot.on').count();
 
   assert.equal(await page.locator('#helpBtn').getAttribute('aria-label'), EN['hud.help']);
@@ -564,7 +573,13 @@ try {
     'pair year gap honors the level quizMinGap');
 
   await clickDuelCard(earlierOf(pair));
+  // The hold is set synchronously as the click handler fires (cleared 300ms
+  // later), so it reads true here with motion on — positively proving the beat
+  // engages, not just that it eventually settles (T-036).
+  assert.equal(await page.evaluate(() => window.bhqTest.duelSwapping()), true,
+    'correct answer holds the next pair before swapping (T-036)');
   assert.equal(await dotsOn(), 1, 'correct answer fills a dot');
+  await settleSwap();
   pair = await duelPairIds();
   await clickDuelCard(laterOf(pair));
   assert.equal(await dotsOn(), 0, 'wrong answer resets the dots (Standard)');
@@ -576,6 +591,7 @@ try {
   //     year cartouches show for 5 seconds, then disappear (spec/01 reward).
   for (let i = 0; i < config4.help.required; i++) {
     await clickDuelCard(earlierOf(await duelPairIds()));
+    await settleSwap(); // resolves instantly on the winning tap (no swap hold)
   }
   assert.equal(await page.locator('#duelMsg').textContent(), EN['duel.reward']);
   await page.waitForSelector('#duel', { state: 'hidden' });
@@ -960,10 +976,28 @@ try {
   for (let k = 0; k < 3; k++) {
     assert.deepEqual(await duelPairIds(), pinnedSeq[k],
       `duel pair ${k} follows the pinned config locale, not the UI globe (T-034)`);
-    if (k < 2) await clickDuelCard(earlierOf(await duelPairIds())); // advance without winning
+    if (k < 2) { // advance without winning
+      await clickDuelCard(earlierOf(await duelPairIds()));
+      await settleSwap();
+    }
   }
   await page.click('#duelQuit');
   console.log('ok 20 - Time Duel pool follows the pinned config locale (T-034/B-004)');
+
+  // 21. Reduced motion skips the correct-answer pair-swap hold (T-036): under
+  //     the OS preference a correct answer advances synchronously — no
+  //     duelSwapping beat — so the next pair is in place immediately. (The
+  //     motion-on hold is what every settleSwap above waits out.)
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.click('#helpBtn');
+  await page.waitForSelector('#duel', { state: 'visible' });
+  await clickDuelCard(earlierOf(await duelPairIds()));
+  assert.equal(await page.evaluate(() => window.bhqTest.duelSwapping()), false,
+    'reduced motion: no swap hold — the pair swaps in synchronously (T-036)');
+  assert.equal(await dotsOn(), 1, 'reduced-motion correct answer still scores the dot');
+  await page.click('#duelQuit');
+  await page.emulateMedia({ reducedMotion: null });
+  console.log('ok 21 - reduced motion skips the duel pair-swap hold (T-036)');
 
   assert.deepEqual(pageErrors, [], 'no page/console errors');
   console.log('e2e-play: all green');

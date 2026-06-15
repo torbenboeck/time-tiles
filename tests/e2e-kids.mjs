@@ -210,6 +210,9 @@ try {
   const earlierOf = (p) => (YEAR_OF.get(p[0]) < YEAR_OF.get(p[1]) ? p[0] : p[1]);
   const laterOf = (p) => (YEAR_OF.get(p[0]) < YEAR_OF.get(p[1]) ? p[1] : p[0]);
   const dotsOn = () => page.locator('#duelDots .dot.on').count();
+  // A correct (non-winning) answer holds the next pair ~300ms before swapping
+  // it in (T-036); wait it out before reading/clicking the new pair.
+  const settleSwap = () => page.waitForFunction(() => !window.bhqTest.duelSwapping());
   assert.equal(k41.help.required, 3, 'kids duel needs 3 correct');
   assert.equal(k41.help.resetOnWrong, false, 'kids duel never resets');
   assert.equal(k41.help.quizMinGap, 300, 'kids quiz pairs stay ≥ 300 years apart');
@@ -223,6 +226,7 @@ try {
   assert.ok(Math.abs(YEAR_OF.get(pair[0]) - YEAR_OF.get(pair[1])) >= 300, 'kids pair gap ≥ 300');
   await page.click(`.duel-card[data-id="${earlierOf(pair)}"]`);
   assert.equal(await dotsOn(), 1, 'correct answer fills a dot');
+  await settleSwap();
   pair = await duelPairIds();
   await page.click(`.duel-card[data-id="${laterOf(pair)}"]`);
   assert.equal(await dotsOn(), 1, 'wrong answer does NOT reset the dots (Kids)');
@@ -230,6 +234,7 @@ try {
   assert.deepEqual(await duelPairIds(), pair, 'the same pair stays for the retry');
   for (let i = 0; i < 2; i++) {
     await page.click(`.duel-card[data-id="${earlierOf(await duelPairIds())}"]`);
+    await settleSwap(); // resolves instantly on the winning (3rd) tap
   }
   assert.equal(await page.locator('#duelMsg').textContent(), EN['duel.reward'],
     '3rd correct wins the duel');

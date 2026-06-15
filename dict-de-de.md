@@ -64,6 +64,7 @@ dict files (a unit test enforces identical key sets).
 | duel.quit | Duell verlassen |
 | win.title | Gut gemacht! |
 | win.stars | Sterne |
+| win.stars.aria | {n} von {m} Sternen |
 | win.next | Nächstes Level |
 | win.timeline | Die Zeitleiste |
 | game.timeline | Zeitleiste |

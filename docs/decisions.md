@@ -1177,3 +1177,33 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   singular form for a streak of 1.
 - **How to reverse:** delete the `.one` keys and `fmtN`, restore `fmt('daily.streak', {n})` at the
   two call sites.
+
+## DEC-069 — Duel pair-swap hold + dedicated `win.stars.aria` key (T-036 / B-007)
+
+- **Context:** B-007 flagged two presentation gaps: (a) a correct-but-not-won duel answer swapped
+  the next pair in synchronously under the laurel flash (abrupt), and (b) the `#winStars`
+  aria-label reused the duel-progress "{n} of {m}" string instead of a dedicated "x of 3 stars"
+  phrase.
+- **Decisions:**
+  - **Hold:** add `DUEL_SWAP_MS = 300`; on a correct-but-not-won answer light the new progress dot
+    immediately (instant feedback) but hold the card swap 300 ms so the laurel flash lands first.
+    A `duelSwapping` flag gates `onDuelCard` during the hold — the engine has already drawn the
+    next pair, so a tap on the still-shown old pair would mismatch; the flag absorbs it. The hold
+    is skipped entirely under reduced motion (in-app setting OR OS preference) via a new shared
+    `prefersReducedMotion()` helper that also replaces the two pre-existing inline copies of that
+    expression (win reveal, splash) — one source so the three call sites can't drift.
+    `closeDuel` clears the pending timer and resets the flag; the timer callback re-checks
+    `duel && !duel.won()` so a quit/Escape/win during the hold can't render into a dead duel.
+  - **Stars aria:** add `win.stars.aria` ("{n} of {m} stars" / "{n} af {m} stjerner" /
+    "{n} von {m} Sternen") to all three dicts and use it for the win-screen stars AND the
+    level-select node aria-label. The total uses the plural noun, so no n=1 singular split is
+    needed (unlike daily.streak). **Kept** the existing `win.stars` ("Stars") key — it is still
+    used as the chapter-card star-total label ("Stars: 12"), a different semantic from "n of m".
+- **Test affordance:** added `window.bhqTest.duelSwapping()` so e2e can deterministically wait out
+  the hold (`settleSwap`) instead of racing it; e2e-play/e2e-kids wait after each correct
+  non-winning tap, e2e-play step 21 asserts reduced motion skips the hold (synchronous swap), and
+  step 6 asserts the dedicated stars aria string.
+- **How to reverse:** drop the `duelSwapping`/`swapTimer`/`DUEL_SWAP_MS` branch (call `renderDuel()`
+  directly), remove the `bhqTest.duelSwapping` hook + `settleSwap` waits, and point the two stars
+  aria sites back at `t('win.stars') + ': ' + fmt('duel.progress', …)`; `win.stars.aria` can stay
+  or be deleted from the dicts. `prefersReducedMotion()` can be inlined back if desired.

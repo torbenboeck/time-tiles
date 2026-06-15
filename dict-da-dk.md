@@ -64,6 +64,7 @@ dict files (a unit test enforces identical key sets).
 | duel.quit | Forlad duellen |
 | win.title | Flot klaret! |
 | win.stars | Stjerner |
+| win.stars.aria | {n} af {m} stjerner |
 | win.next | Næste bane |
 | win.timeline | Tidslinjen |
 | game.timeline | Tidslinje |

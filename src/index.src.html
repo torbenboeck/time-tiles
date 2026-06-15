@@ -2457,7 +2457,18 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // per-level duel counter (DEC-029) — fully deterministic, like every other
     // generator in the game. The reward pipeline: win → short confirmation
     // beat → modal closes → year cartouches show for config.help.revealMs.
+    // Reduced motion = the in-app setting OR the OS/browser preference. Used to
+    // skip non-essential animation beats (the duel pair-swap hold, the win
+    // reveal, the splash fade) per spec/05. One source so the three call sites
+    // can't drift.
+    function prefersReducedMotion() {
+      return settings.reducedMotion ||
+        !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
     const DUEL_REWARD_MS = 1200; // how long the "well done" beat stays up
+    const DUEL_SWAP_MS = 300;    // beat to let the laurel flash land before the
+                                 // next pair swaps in (B-007); skipped if reduced motion
     const duelEl = el('duel');
     const duelCardEls = [el('duelCardA'), el('duelCardB')];
     const duelDotsEl = el('duelDots');
@@ -2467,6 +2478,9 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     let duel = null;      // engine machine while the modal is up
     let duelsStarted = 0; // seeds each duel of this level differently
     let revealTimer = 0;
+    let swapTimer = 0;        // pending pair-swap hold after a correct answer
+    let duelSwapping = false; // true during the hold: taps are ignored so the
+                              // engine state (already advanced) can't desync
     duelFlashEl.innerHTML = LAUREL_SVG;
 
     function duelOpen() { return !duelEl.hidden; }
@@ -2544,6 +2558,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // Quit any time: no penalty, no reward (spec/01) — also the plain close
     // path once a won duel's reward beat has played out.
     function closeDuel() {
+      clearTimeout(swapTimer);
+      duelSwapping = false;
       duel = null;
       duelEl.hidden = true;
       focusBoard();
@@ -2569,7 +2585,10 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     function onDuelCard(btn) {
-      if (!duel || duel.won()) return; // modal closing after a win
+      // Ignore taps while the modal is closing after a win, or during the
+      // post-correct swap hold (the engine has already drawn the next pair, so
+      // a tap on the still-shown old pair would not match — guard it).
+      if (!duel || duel.won() || duelSwapping) return;
       const result = duel.answer(btn.dataset.id);
       if (result.correct) {
         duelMsgEl.textContent = t('duel.correct');
@@ -2584,7 +2603,24 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         duelMsgEl.textContent = t('duel.reward');
         renderDuelDots(result.progress);
         setTimeout(function () { closeDuel(); revealYears(); }, DUEL_REWARD_MS);
+      } else if (result.correct) {
+        // Correct but not yet won: light the new dot immediately, then hold the
+        // laurel beat before swapping the next pair in so the swap doesn't snap
+        // under the flash (B-007). Reduced motion skips the hold.
+        renderDuelDots(result.progress);
+        if (prefersReducedMotion()) {
+          renderDuel();
+        } else {
+          duelSwapping = true;
+          clearTimeout(swapTimer);
+          swapTimer = setTimeout(function () {
+            duelSwapping = false;
+            if (duel && !duel.won()) renderDuel();
+          }, DUEL_SWAP_MS);
+        }
       } else {
+        // Wrong: the same pair stays for a retry — re-render to reflect any
+        // progress reset (Standard's resetOnWrong) in the dots.
         renderDuel();
       }
     }
@@ -2676,7 +2712,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       if (!free) {
         starsEl.textContent = '★★★'.slice(0, game.stars) + '☆☆☆'.slice(0, 3 - game.stars);
         starsEl.setAttribute('aria-label',
-          t('win.stars') + ': ' + fmt('duel.progress', { n: game.stars, m: 3 }));
+          fmt('win.stars.aria', { n: game.stars, m: 3 }));
       }
       el('winMoves').textContent = t('game.moves') + ': ' + game.moves +
         (free ? ' · ' + t('game.par') + ': ' + game.config.shuffle.steps : '');
@@ -2710,8 +2746,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       // A pending help-reveal withdrawal must not strip the win reveal.
       clearTimeout(revealTimer);
       game.reveal = false;
-      const instant = settings.reducedMotion ||
-        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const instant = prefersReducedMotion();
       if (instant) showWin();
       else winTimer = setTimeout(showWin, WIN_REVEAL_MS);
     }
@@ -3026,7 +3061,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         node.disabled = locked;
         node.setAttribute('aria-label', fmt('game.level', { n: lvl }) +
           (locked ? ' — ' + t('ui.locked')
-            : best ? ' — ' + t('win.stars') + ': ' + fmt('duel.progress', { n: best, m: 3 })
+            : best ? ' — ' + fmt('win.stars.aria', { n: best, m: 3 })
               : ''));
         const no = document.createElement('span');
         no.className = 'level-no';
@@ -3595,7 +3630,10 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       titles: function () { return game ? game.events.map(function (e) { return e.title[locale]; }) : []; },
       ids: function () { return game ? game.events.map(function (e) { return e.id; }) : []; },
       helps: function () { return game ? game.helpsUsed : 0; },
-      stars: function () { return game ? game.stars : null; }
+      stars: function () { return game ? game.stars : null; },
+      // True during the post-correct pair-swap hold (T-036): lets the e2e wait
+      // out the beat before reading/clicking the next pair, instead of racing it.
+      duelSwapping: function () { return duelSwapping; }
     };
 
     // --- Boot flow (T-030/T-032, DEC-033, DEC-052) ----------------------------
@@ -3635,8 +3673,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     } else {
       // Reduced motion — the explicit setting or the OS preference — keeps the
       // logo static for the same duration (spec/05 screen 1: no fade, same MS).
-      const staticSplash = settings.reducedMotion ||
-        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const staticSplash = prefersReducedMotion();
       if (!staticSplash) {
         splashEl.style.animationDuration = SPLASH_MS + 'ms';
         splashEl.classList.add('animate');
