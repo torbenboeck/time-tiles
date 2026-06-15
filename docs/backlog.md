@@ -145,6 +145,9 @@ markup — are never deferred here; they are fixed or escalated.)
   next time the file is touched.
 
 ## B-001 — T-002 · `npm test` mutates the committed `index.html` (non-reproducible obfuscation)
+- **RESOLVED (2026-06-15, T-039 / DEC-072):** a fixed obfuscator `seed` (0x42424851) makes the
+  build byte-reproducible; two new `tests/build.test.mjs` tests assert two builds are byte-identical
+  and that a rebuild leaves the on-disk `index.html` unmodified. `npm test` no longer dirties the tree.
 - **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-039.
 
 - **Finding (review 20260611-215348, non-blocking):** `tests/build.test.mjs` shells out to

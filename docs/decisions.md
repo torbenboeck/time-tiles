@@ -1248,3 +1248,23 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   scoped to the font-cache fix. Real card art remains tracked by the still-blocked T-019…T-024.
 - **How to reverse:** revert the `key` line back to `span.textContent` (re-introduces the stale-fit
   bug once in-place tile-size switches exist).
+
+## DEC-072 — T-039 · pin a fixed obfuscator `seed` for byte-reproducible builds
+
+- **Context:** B-001 → T-039. `javascript-obfuscator` was invoked with no `seed`, so it drew on
+  `Math.random` for its string-array shuffle and hexadecimal identifier names — every `node build.mjs`
+  produced a structurally-different `index.html`. Because `tests/build.test.mjs` shells out to the
+  build, a plain `npm test` left the committed artifact dirty (confirmed: two consecutive builds
+  differed at char 96968).
+- **Decision:** set a constant `seed: 0x42424851` ("BBHQ") in the obfuscate options. With the seed
+  pinned, terser (already deterministic) + the obfuscator yield byte-identical output for unchanged
+  source; rebuilt `index.html` twice and confirmed `cmp` byte-identical. The seed value is arbitrary
+  (any constant works); chosen as a memorable hex tag. This touches only the build artifact, never
+  the game's runtime determinism invariant (which concerns seeded level generation, not build bytes).
+- **Tests:** added two gate-safe tests to `tests/build.test.mjs` — (1) two consecutive builds are
+  byte-identical; (2) snapshot-then-rebuild leaves the on-disk `index.html` unchanged. Both compare
+  bytes only and never consult git HEAD, so they stay green pre-commit (a HEAD-diff test would go red
+  during self-verify because the freshly-seeded artifact differs from the old committed one — the gate
+  runs before the commit, so it cannot assume HEAD already holds the new build).
+- **How to reverse:** delete the `seed` line (output reverts to nondeterministic) and drop the two
+  reproducibility tests. Bump the seed deliberately if a fresh obfuscation layout is ever wanted.

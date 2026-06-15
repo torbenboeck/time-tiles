@@ -89,6 +89,13 @@ async function build() {
   if (ter.error) throw ter.error;
 
   const obf = JavaScriptObfuscator.obfuscate(ter.code, {
+    // Fixed seed => byte-reproducible obfuscation (B-001/T-039): the obfuscator
+    // otherwise draws on Math.random for string-array shuffling and hex identifier
+    // names, so the same source produced a different index.html each run and a
+    // build dirtied the committed artifact. A constant seed pins all that PRNG
+    // state, so two builds of unchanged source are byte-identical. Bump the seed
+    // only if you deliberately want fresh obfuscation layout.
+    seed: 0x42424851, // "BBHQ"
     compact: true,
     stringArray: true,
     stringArrayThreshold: 0.75,

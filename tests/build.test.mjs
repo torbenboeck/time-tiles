@@ -56,6 +56,31 @@ test('build runs green and emits an obfuscated single-file index.html', () => {
   assert.ok(!/<script[^>]*\bsrc\s*=/i.test(built), 'no external <script src>');
 });
 
+test('build is byte-reproducible: two consecutive builds match (T-039)', () => {
+  // The obfuscator's fixed seed must pin its PRNG (string-array shuffle + hex
+  // identifier names) so unchanged source yields the identical artifact. Without
+  // it, every build/test run drew fresh random layout and dirtied the committed
+  // index.html (B-001). Build twice and compare the bytes.
+  execFileSync(process.execPath, ['build.mjs'], { cwd: REPO, encoding: 'utf8' });
+  const first = fs.readFileSync(BUILT_PATH);
+  execFileSync(process.execPath, ['build.mjs'], { cwd: REPO, encoding: 'utf8' });
+  const second = fs.readFileSync(BUILT_PATH);
+  assert.ok(first.equals(second), 'two consecutive builds must be byte-identical');
+});
+
+test('build does not mutate the on-disk index.html (T-039)', () => {
+  // The dirty-tree symptom of B-001: a build (or `npm test`, which shells out to
+  // build.mjs) used to leave the working tree modified. Snapshot the current
+  // artifact, rebuild, and assert the bytes are unchanged. Gate-safe — it never
+  // consults git HEAD, so it stays green pre-commit (the committed artifact is a
+  // fresh build by the project's commit rule; an earlier suite test rebuilds it
+  // first, so the snapshot reflects a current build regardless of commit state).
+  const before = fs.readFileSync(BUILT_PATH);
+  execFileSync(process.execPath, ['build.mjs'], { cwd: REPO, encoding: 'utf8' });
+  const after = fs.readFileSync(BUILT_PATH);
+  assert.ok(before.equals(after), 'rebuilding must not change index.html on disk');
+});
+
 test('build inlines the runtime catalog and dicts (T-008)', () => {
   const built = fs.readFileSync(BUILT_PATH, 'utf8');
 
