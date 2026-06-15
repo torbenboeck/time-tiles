@@ -6,11 +6,16 @@
   "type": "module",
   "scripts": {
     "test": "cd tests && node --test",
+    "lint": "node scripts/lint.mjs",
     "build": "node build.mjs",
     "bump": "node scripts/bump-version.mjs",
     "deploy": "node scripts/deploy.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "8.57.1",
+    "eslint": "8.57.1",
+    "eslint-plugin-promise": "6.6.0",
+    "globals": "13.24.0",
     "javascript-obfuscator": "^4.1.1",
     "node": "16.20.2",
     "playwright-core": "~1.44.0",

@@ -110,4 +110,8 @@ and keep going; reserve halting for genuine user product/values calls that are c
 - No CDN, no fetch at runtime — single-file means single-file. `localStorage` for progress only.
 - **Test command:** `cd tests && node --test` (unit: generator, solvability, catalog, dict sync).
 - **E2E:** Playwright scripts in `tests/` (`e2e-*.mjs`), pattern as in bunnys-math-quest.
+- **Lint (merge gate, T-031):** `npm run lint` (ESLint 8 flat config via `scripts/lint.mjs`).
+  Mechanically enforces the determinism invariant — no wall-clock / `Math.random` in the
+  extracted engine region — plus unused bindings and promise hygiene on the Node modules.
+  Part of self-verify: tests + build + lint must be green before review/commit.
 - **Build:** `node build.mjs`. **Deploy:** `node scripts/deploy.mjs` → `deploy/<version>/`.

@@ -167,7 +167,7 @@ async function runManifest(path, opts) {
 
     console.log(`  gen ${entry.id || entry.file}  [${entry.kind || "2d"} via ${providerName}]`);
     await provider(entry, { out: entry.file, prompt: composePrompt(entry, globalStyle), dryRun: opts.dryRun });
-    await new Promise((r) => setTimeout(r, 800)); // gentle pacing
+    await new Promise((resolve) => { setTimeout(resolve, 800); }); // gentle pacing
   }
   console.log("gen-image: done.");
 }

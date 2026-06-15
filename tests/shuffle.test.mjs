@@ -13,7 +13,7 @@ import { extractEngine } from './helpers.mjs';
 
 const {
   GRID_SIZES, solvedBoard, hashSeed, createRng, rngInt, seededShuffle,
-  blankIndex, isSolved, canSlide, slideTap, blankNeighbors,
+  isSolved, canSlide, slideTap, blankNeighbors,
   countInversions, isSolvable, solveEstimate, SHUFFLE_CONFIG, shuffleBoard
 } = extractEngine();
 

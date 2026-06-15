@@ -6,6 +6,56 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-061 — ESLint 8 flat config; engine determinism enforced via an extracted region (T-031)
+
+- **Choice:** the merge-gate linter is ESLint **8.57.1** (flat config, `eslint.config.mjs`),
+  driven by `scripts/lint.mjs` (`npm run lint`). The headline mechanical rule is the project's
+  determinism invariant: `scripts/lint.mjs` extracts the DOM-free engine region from
+  src/index.src.html (the same `@@ENGINE@@` anchors `tests/helpers.mjs` uses) into a gitignored
+  `eslint-tmp/engine.generated.mjs`, and a `no-restricted-syntax` block bans `new Date`/`Date()`,
+  `Date.*`, `Math.random` and `performance.*` there. The general config adds `no-unused-vars`
+  (unused bindings) and `eslint-plugin-promise` (promise hygiene) on the hand-written Node
+  modules (build, scripts, tests), on top of `eslint:recommended`.
+- **Why ESLint 8, not 9:** package.json pins a Node-16 floor; ESLint 9 requires Node ≥18. 8.57
+  is the last Node-16-compatible major and supports flat config. (`globals@13`,
+  `eslint-plugin-promise@6` chosen for the same Node-16 reason.)
+- **Why extract the engine instead of linting the HTML:** the engine lives inside a `<script>`
+  in src/index.src.html; ESLint can't parse HTML without a plugin, and even with one the ban
+  must apply ONLY to the engine — the UI region legitimately reads the clock (daily date,
+  free-play default seed). Extraction scopes the ban precisely. `no-unused-vars`/`no-undef` are
+  off for the extracted slice because its public API is consumed outside the slice (UI +
+  `extractEngine()`), so its top-level decls would read as unused; dead engine code is instead
+  caught by the engine unit tests. The flat-config engine via `FlatESLint`
+  (`eslint/use-at-your-own-risk`) is used directly because ESLint 8's stable `ESLint` class
+  still defaults to the legacy eslintrc resolver. The tmp dir is `eslint-tmp/` (no leading dot)
+  so ESLint's default dotfile ignore doesn't silently skip the determinism check.
+- **Rejected alternatives:** (a) `eslint-plugin-html` over the whole `<script>` — can't scope the
+  ban to the engine; (b) regex-generating an `export {…}` of every engine symbol to keep
+  `no-unused-vars` on for the slice — fragile (misses multi-decl/destructure forms) and could
+  spuriously fail the gate forever; (c) ESLint 9 — breaks the Node-16 floor.
+- **How to reverse:** delete `eslint.config.mjs`, `scripts/lint.mjs`, the `lint` npm script,
+  the `eslint-tmp/` gitignore line, verification.md row 15, and the four lint devDeps.
+
+## DEC-062 [PROVISIONAL][REVISIT] — "Floating promises" via eslint-plugin-promise, not type-aware (T-031)
+
+- **Context:** T-031 asks the linter to catch "floating promises". True detection of a bare
+  unawaited async *call* (`doAsync();` as a statement) needs type information — only
+  `@typescript-eslint/no-floating-promises` does it.
+- **Choice:** do NOT add a TypeScript toolchain. Cover promise hygiene with
+  `eslint-plugin-promise` (`catch-or-return`, `no-return-wrap`, `valid-params`,
+  `no-new-statics`, `param-names`) plus core `no-promise-executor-return`. This catches
+  unterminated `.then()` chains and executor footguns (it already found and fixed the
+  `setTimeout` executor-return bug in `scripts/gen-image.mjs`), but not bare unawaited calls.
+- **Rationale / rejected alternative:** the Node-16-compatible typescript-eslint major (v6)
+  lacks `no-floating-promises`'s `allowForKnownSafeCalls` option, so `node:test`'s
+  `test()`/`describe()` statements (which return promises) would flood the unit-test suite with
+  false positives, and dragging a full TS type-checking program into a vanilla single-file JS
+  game is disproportionate. Promise discipline is otherwise maintained by the async/await style
+  (every e2e/test step is awaited) and the Codex review gate.
+- **How to reverse / [REVISIT]:** when the Node floor moves to ≥18 (allowing typescript-eslint
+  v8) or the project adopts TypeScript, add type-aware `no-floating-promises` with
+  `allowForKnownSafeCalls` for the test runner and drop this note.
+
 ## DEC-060 [PROVISIONAL] — Deploy layout: ship runtime `art/`, plain-copy `deploy/latest/` (T-027)
 
 - **Choice:** `scripts/deploy.mjs` (pattern from bunnys-math-quest) writes `deploy/<version>/`
