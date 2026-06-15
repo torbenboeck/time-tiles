@@ -90,6 +90,7 @@ dict files (a unit test enforces identical key sets).
 | chapter.9 | Across the Ages |
 | chapter.10 | The Grand Finale |
 | daily.streak | Streak: {n} days |
+| daily.streak.one | Streak: {n} day |
 | daily.solved | Solved today |
 | daily.share | Copy result |
 | daily.share.text | Bunny's History Quest daily {date} — solved in {moves} moves {stars} |

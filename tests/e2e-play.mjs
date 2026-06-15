@@ -764,7 +764,8 @@ try {
   assert.equal(await page.locator('#winShare').isVisible(), true, 'copy-share CTA instead');
   assert.equal(await page.locator('#winShare').getAttribute('aria-label'), EN['daily.share']);
   assert.equal(await page.locator('#winStreak').textContent(),
-    EN['daily.streak'].replace('{n}', '1'), 'first daily win: streak of 1');
+    EN['daily.streak.one'].replace('{n}', '1'),
+    'first daily win: streak of 1 uses the singular form (T-035)');
   const dailyMoves = await t.moves();
   const dailyStars = await page.evaluate(() => window.bhqTest.stars());
   assert.deepEqual(
@@ -784,7 +785,7 @@ try {
     `share feedback is the copy confirmation or the string itself, got "${shareMsg}"`);
   await page.click('#winMenu');
   assert.equal(await page.locator('#menuDaily .card-desc').textContent(),
-    EN['daily.solved'] + ' · ' + EN['daily.streak'].replace('{n}', '1'),
+    EN['daily.solved'] + ' · ' + EN['daily.streak.one'].replace('{n}', '1'),
     'menu card shows today solved + streak (spec/04 mode select)');
   await page.click('#menuDaily'); // replay is allowed; the record just rewrites
   assert.deepEqual(await t.state(), expKidsDaily.cells, 're-entry replays the identical dated board');

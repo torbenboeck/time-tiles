@@ -113,9 +113,34 @@ test('dynamic key families are complete in all locales', () => {
   for (const d of ['easy', 'medium', 'hard']) families.push(`difficulty.${d}`);
   for (let n = 1; n <= 3; n++) families.push(`tutorial.${n}.title`, `tutorial.${n}.body`);
   for (const th of ['standard', 'kids']) families.push(`theme.${th}`);
+  // daily.streak is chosen at runtime by fmtN (T-035): base = "other"/plural,
+  // .one = singular for n===1. Both are dynamic, so the static t()/fmt() key
+  // scan above can't see them — assert the pair exists in every locale.
+  families.push('daily.streak', 'daily.streak.one');
   for (const locale of LOCALES) {
     for (const key of families) {
       assert.ok(key in DICTS[locale], `${locale} missing family key "${key}"`);
+    }
+  }
+});
+
+// T-035 / B-003: the streak counter must read grammatically at n=1. fmtN picks
+// `daily.streak.one` (singular) for n===1 and the base (plural) otherwise; this
+// mirrors that selector against the real dicts so a regression in either the
+// singular wording or the {n} token is caught at unit level.
+test('daily.streak renders grammatically for n=1 and n>1 in all locales', () => {
+  const pick = (strings, key, n) =>
+    (n === 1 && (key + '.one') in strings ? strings[key + '.one'] : strings[key])
+      .replace('{n}', String(n));
+  const expected = {
+    'en-US': { 1: 'Streak: 1 day', 2: 'Streak: 2 days' },
+    'da-DK': { 1: 'Stime: 1 dag', 2: 'Stime: 2 dage' },
+    'de-DE': { 1: 'Serie: 1 Tag', 2: 'Serie: 2 Tage' },
+  };
+  for (const locale of LOCALES) {
+    for (const n of [1, 2]) {
+      assert.equal(pick(DICTS[locale], 'daily.streak', n), expected[locale][n],
+        `${locale} streak at n=${n}`);
     }
   }
 });

@@ -1159,3 +1159,21 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   that maps to "menu" would invent an affordance the spec doesn't show.
 - **How to reverse:** add `if (e.key === 'Escape') { el('win').hidden = true; showMenu(); }`
   to the win keydown branch if a keyboard dismiss is later wanted.
+
+## DEC-068 — Streak pluralisation via `.one` sibling key + `fmtN` selector (T-035 / B-003)
+
+- **Context:** `daily.streak` was "Streak: {n} days" / "Stime: {n} dage" / "Serie: {n} Tage",
+  so n=1 rendered ungrammatically ("Streak: 1 days"). The task offered two routes: a
+  `daily.streak.one` key, or a generic `{n}`-aware plural helper.
+- **Decision:** do BOTH minimally — add a `daily.streak.one` singular sibling in all three dicts
+  AND a tiny `fmtN(key, n, vars)` selector that prefers `key + '.one'` when n===1 and that key
+  exists, else the base ("other"/plural) form. da/en/de all use a one/other split, so this covers
+  every shipped locale; a future CLDR-style locale would extend the selector, not the call sites.
+  Rejected the pure-helper-only option (no `.one` key) because the singular wording must live in
+  the dict, not in code; rejected an inline `n===1 ? ... : ...` at each call site as duplicated.
+- **Coverage:** `fmtN` chooses the key dynamically, so the static t()/fmt() key scan can't see it —
+  added `daily.streak`/`daily.streak.one` to the dynamic-families assertion plus a focused
+  per-locale n=1/n=2 rendering test in `tests/dicts.test.mjs`; e2e-play step 18 now expects the
+  singular form for a streak of 1.
+- **How to reverse:** delete the `.one` keys and `fmtN`, restore `fmt('daily.streak', {n})` at the
+  two call sites.

@@ -90,6 +90,7 @@ dict files (a unit test enforces identical key sets).
 | chapter.9 | Quer durch die Zeit |
 | chapter.10 | Das große Finale |
 | daily.streak | Serie: {n} Tage |
+| daily.streak.one | Serie: {n} Tag |
 | daily.solved | Heute gelöst |
 | daily.share | Ergebnis kopieren |
 | daily.share.text | Bunny's History Quest — Tagesrätsel {date} — in {moves} Zügen gelöst {stars} |

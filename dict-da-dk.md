@@ -90,6 +90,7 @@ dict files (a unit test enforces identical key sets).
 | chapter.9 | På tværs af tiden |
 | chapter.10 | Den store finale |
 | daily.streak | Stime: {n} dage |
+| daily.streak.one | Stime: {n} dag |
 | daily.solved | Løst i dag |
 | daily.share | Kopiér resultat |
 | daily.share.text | Bunny's History Quest — dagens puslespil {date} — løst på {moves} træk {stars} |

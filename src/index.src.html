@@ -2246,6 +2246,15 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       for (const name in vars) s = s.replace('{' + name + '}', vars[name]);
       return s;
     }
+    // Count-aware plural (T-035 / B-003): a key may carry a `.one` sibling for
+    // the n===1 form — da/en/de all split one/other for the streak counter
+    // ("1 day", not "1 days"). Prefer `.one` when n===1, else the base (the
+    // "other"/plural form). New locales with richer plural rules would extend
+    // this selector; today's three only need one/other.
+    function fmtN(key, n, vars) {
+      const oneKey = key + '.one';
+      return fmt(n === 1 && oneKey in strings ? oneKey : key, vars);
+    }
 
     const byCategory = {};
     for (const e of catalog) {
@@ -2683,8 +2692,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('winStreak').hidden = !daily;
       el('winShareMsg').textContent = '';
       if (daily) {
-        el('winStreak').textContent = fmt('daily.streak',
-          { n: dailyStreak(completedDailyDates(), game.config.date) });
+        const n = dailyStreak(completedDailyDates(), game.config.date);
+        el('winStreak').textContent = fmtN('daily.streak', n, { n });
       }
     }
 
@@ -2883,10 +2892,13 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       const today = localDateStr();
       const card = el('menuDaily');
       card.querySelector('.card-title').textContent = t('menu.daily');
-      card.querySelector('.card-desc').textContent = loadDailyResult(today)
-        ? t('daily.solved') + ' · ' +
-          fmt('daily.streak', { n: dailyStreak(completedDailyDates(), today) })
-        : t('menu.daily.desc');
+      if (loadDailyResult(today)) {
+        const n = dailyStreak(completedDailyDates(), today);
+        card.querySelector('.card-desc').textContent =
+          t('daily.solved') + ' · ' + fmtN('daily.streak', n, { n });
+      } else {
+        card.querySelector('.card-desc').textContent = t('menu.daily.desc');
+      }
     }
 
     function showMenu() {
