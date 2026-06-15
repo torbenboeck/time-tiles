@@ -897,6 +897,73 @@ try {
   assert.deepEqual(await t.state(), freeState, 'free-play restart = same board, same seed');
   console.log('ok 19 - free play: theme-scoped pickers, par win + replay code, code round-trip');
 
+  // 20. Time Duel pool follows the PINNED config locale, not the active UI globe
+  //     (T-034 / B-004). A replay code carries its own locale; played under a
+  //     different UI locale the duel must still draw its pairs from the code's
+  //     national pool — the same pool the board was built from. Before the fix
+  //     the duel used the active UI `locale`, so a cross-locale replay drew
+  //     pairs from the wrong national pool.
+  await page.click('#homeBtn'); // the replay sits at 0 moves after its restart → straight to the menu
+  await page.waitForSelector('#menu', { state: 'visible' });
+  // Park the UI globe on en so it differs from the da-pinned code below (the
+  // globe cycles en→de→da→en).
+  for (let i = 0; i < 3 && (await page.evaluate(() => window.bhqTest.locale())) !== 'en'; i++) {
+    await page.click('#menuLocale');
+  }
+  assert.equal(await page.evaluate(() => window.bhqTest.locale()), 'en',
+    'UI globe parked on en for the cross-locale duel test');
+
+  // A free code pinned to da (≠ the en UI). Engine-side expectation: the duel
+  // pair stream computed from the PINNED-locale pool (what the fix must do) vs
+  // the active-UI pool (the pre-fix bug) — they must diverge, or the test is
+  // vacuous. The pinned stream must surface da's national pool and never any
+  // other locale's national cards.
+  const daDuelCfg = eng.genFreeLevel({ grid: 4, category: 'mixed', difficulty: 'medium', locale: 'da', seed: 0x2222 });
+  const daDuelCode = eng.encodeFreeCode(daDuelCfg);
+  const duelSeqFor = (poolLocale, n) => {
+    const { pool, avoidIds } = eng.levelPool(daDuelCfg, CATALOG.byCategory, daDuelCfg.locale);
+    const rng = eng.createRng(daDuelCfg.seed);
+    const sample = eng.sampleEvents(pool, daDuelCfg.cards, rng, { ...daDuelCfg.sample, avoidIds });
+    const boardIds = sample.events.map((e) => e.id);
+    const seed = eng.hashSeed('bhq-duel:' + daDuelCfg.seed + ':0'); // duelsStarted resets to 0 per game
+    const duel = eng.createTimeDuel(eng.themePool(CATALOG.byCategory, poolLocale, daDuelCfg.kids),
+      boardIds, daDuelCfg.help, seed);
+    const out = [];
+    for (let k = 0; k < n; k++) {
+      const p = duel.pair();
+      out.push(p.map((e) => e.id));
+      const [a, b] = p;
+      duel.answer(a.year < b.year ? a.id : b.id);
+    }
+    return out;
+  };
+  const pinnedSeq = duelSeqFor('da', 3); // correct: follows config.locale
+  const uiSeq = duelSeqFor('en', 3);     // the pre-fix behavior: follows the UI globe
+  assert.notDeepEqual(pinnedSeq, uiSeq, 'da/en duel pools must diverge or the test proves nothing');
+  assert.ok(pinnedSeq.flat().some((id) => /^national-da-/.test(id)),
+    'the pinned-locale duel surfaces its own national pool');
+  assert.ok(!pinnedSeq.flat().some((id) => /^national-(?!da-)/.test(id)),
+    'no wrong-locale national card in the pinned pool');
+
+  await page.click('#menuFreeplay');
+  await page.waitForSelector('#freeplay', { state: 'visible' });
+  await page.fill('#freeCode', daDuelCode.toLowerCase());
+  await page.keyboard.press('Enter');
+  await ready();
+  assert.equal((await page.evaluate(() => window.bhqTest.config())).locale, 'da', 'replay pins the code locale');
+  assert.equal(await page.evaluate(() => window.bhqTest.locale()), 'en', 'while the UI globe stays on en');
+
+  // Walk the first three duel pairs; each must match the PINNED-locale stream.
+  await page.click('#helpBtn');
+  assert.equal(await page.locator('#duel').isVisible(), true, 'light-bulb opens the duel');
+  for (let k = 0; k < 3; k++) {
+    assert.deepEqual(await duelPairIds(), pinnedSeq[k],
+      `duel pair ${k} follows the pinned config locale, not the UI globe (T-034)`);
+    if (k < 2) await clickDuelCard(earlierOf(await duelPairIds())); // advance without winning
+  }
+  await page.click('#duelQuit');
+  console.log('ok 20 - Time Duel pool follows the pinned config locale (T-034/B-004)');
+
   assert.deepEqual(pageErrors, [], 'no page/console errors');
   console.log('e2e-play: all green');
 } finally {

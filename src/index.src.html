@@ -2516,8 +2516,14 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       if (modalOpen() || game.solved) return;
       const seed = hashSeed('bhq-duel:' + game.config.seed + ':' + duelsStarted);
       duelsStarted++;
+      // Pool follows the board's PINNED locale (game.config.locale), not the
+      // active UI globe — so a replay code (or daily) played under a different
+      // UI locale still draws its duel pairs from the same national pool the
+      // board was built from (T-034/B-004). `|| locale` keeps campaign (which
+      // pins no locale) on the active UI locale, exactly like buildGame's
+      // levelPool resolution above.
       duel = createTimeDuel(
-        themePool(byCategory, locale, game.config.kids),
+        themePool(byCategory, game.config.locale || locale, game.config.kids),
         game.events.map(function (e) { return e.id; }),
         game.config.help, seed);
       duelMsgEl.textContent = '';

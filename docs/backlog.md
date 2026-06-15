@@ -10,6 +10,27 @@ markup — are never deferred here; they are fixed or escalated.)
 
 ---
 
+## B-010 — T-042 · `tests/e2e-tiles.mjs` red since placeholder art landed (its "7 of 8 card images missing" premise is now stale)
+
+- **Finding (probe 2026-06-15, discovered during T-034):** `node tests/e2e-tiles.mjs` times out at
+  line 156, which `waitForFunction(() => imgs.length === 1 && imgs[0].complete …)` — it assumes
+  exactly **one** `#board img.tile-art` loads and the other seven 404 and get removed (true while no
+  real card art existed). DEC-065/T-042 (commit `cfd207a`) added swappable procedural placeholders at
+  **every** card path, so all eight tiles now load art and the `=== 1` wait never settles. Confirmed
+  **pre-existing and unrelated to T-034**: it fails identically against the committed `index.html`
+  (before any T-034 edit), and T-034 touches only the Time-Duel pool locale + a free-play e2e step.
+- **Why deferred (for T-034):** not a game defect — the board renders and plays with placeholder
+  faces (e2e-mobile step 3 "placeholder fallback: parchment faces … plays across a move" is green);
+  reversible test-only staleness; does not block T-034, whose own gate (unit `node --test` 170/170 +
+  build + lint + e2e-play incl. the new step 20) is fully green. NOT deferrable-forever: it is
+  `verification.md` criterion #11 and T-028's sweep will hit it.
+- **Suggested fix (own task, or fold into T-028 alongside T-019…T-024 real art):** rework the
+  anatomy test's art-loading waits for the placeholder reality — either drive it with a controlled
+  fixture set (delete/empty the eight paths the seeded L1 board uses so the missing-art fallback path
+  is still exercised), or assert "all tiles carry a loaded `tile-art` image" and move the
+  missing-art-fallback assertion to a dedicated fixture. Re-check the same file's 6×6 art-count waits
+  while there (same B-005 note that flagged the e2e art-count assumptions as art batches land).
+
 ## B-009 — T-027 · `node --test tests/` directory form broken under Node 22 (system Node upgraded 16→22)
 
 - **Finding (probe 2026-06-15, T-027):** the project's normative test command `node --test tests/`

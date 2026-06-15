@@ -6,6 +6,33 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-067 — Time Duel pool follows the board's PINNED config locale, not the active UI globe (T-034)
+
+- **Context (B-004):** inside a free-play or daily game the board is built from `config.locale`
+  (`buildGame` → `levelPool(config, …, config.locale || locale)`), but `startDuel` resolved the
+  Time-Duel side-pool from the *active UI* `locale` closure variable. A replay code (or daily)
+  played under a different UI globe drew its duel pairs from the wrong national pool — the board
+  was pinned, the duel drifted.
+- **Decision:** thread the same `game.config.locale || locale` the board uses into the duel's
+  `themePool(...)` call, in one place that covers daily + free. The `|| locale` fallback keeps
+  campaign (which pins no locale) on the active UI globe, exactly as the board does.
+- **"Is the current daily-parity behavior actually correct?" (the task's explicit ask):** No.
+  The pre-fix duel drew from the UI locale for *every* mode; the backlog called this "byte-for-byte
+  parity with daily" only to argue it was not a free-play *regression*, not to bless it. spec/01
+  §Assists says the duel cards come from "the active theme+**locale** pool"; for a board pinned to
+  `config.locale` the in-play locale *is* `config.locale`, and the whole point of pinning (DEC-029,
+  replay determinism) is that a code replays identically regardless of the menu globe. Pinning the
+  duel to `config.locale` is the spec-consistent, determinism-preserving reading. The fix corrects
+  daily *and* free in the one shared line.
+- **Determinism note:** unchanged seeding (`hashSeed('bhq-duel:'+config.seed+':'+duelsStarted)`);
+  the pool is now a pure function of `config` (seed+locale+kids) instead of depending on the live
+  UI locale, which is *more* deterministic, not less. No board/solvability impact.
+- **Test:** `tests/e2e-play.mjs` step 20 plays a `da`-pinned replay code under the `en` UI globe and
+  asserts the first three duel pairs match the engine-computed `da`-pool stream (and never a
+  non-`da` national card); the engine `themePool` locale resolution is already unit-pinned in
+  `tests/duel.test.mjs`. Tagged `[PROVISIONAL]` only in that a future explicit "[OPEN]" spec call
+  could choose UI-locale duels; reverse by restoring the bare `locale` argument in `startDuel`.
+
 ## DEC-061 — ESLint 8 flat config; engine determinism enforced via an extracted region (T-031)
 
 - **Choice:** the merge-gate linter is ESLint **8.57.1** (flat config, `eslint.config.mjs`),
