@@ -21,8 +21,6 @@ This prevents the failure mode where an iteration marks a task done, fails befor
 
 ## Tasks
 
-- [ ] T-031 -- ESLint (flat config, pinned to a Node-16-compatible major; per global linting rule) wired into the merge gate: ban nondeterminism tokens in the engine region, floating promises, unused bindings -- lint runs green and is part of self-verify
-
 _(T-019…T-024 below are BLOCKED-BY-EXTERNAL-DEPENDENCY: Codex workspace out of credits, quota resets 2026-07-06 02:17 — probed 2026-06-13, see DEC-006 + backlog B-006. They require Codex's built-in image generation and must NOT be worked via the user's API keys. Resume them when Codex quota is back.)_
 
 - [ ] T-019 -- Generate card assets batch: world (50) — Codex generates images ITSELF from art/assets.json + art/style.md (NEVER via the user's API keys, see `spec/06-assets.md`) with fact-check duty -- validate-assets green for batch, factcheck-report has no OPEN rows
@@ -64,3 +62,4 @@ _(completed tasks accumulate below for traceability; Ralph moves `- [x]` lines d
 - [x] T-025 -- Accessibility pass per `spec/05-ui-theming.md` (keyboard play, focus, live region, reduced motion) -- e2e keyboard-solves a level
 - [x] T-026 -- Performance/polish: 6×6 on 360px viewport, lazy image loading with placeholder fallback -- e2e mobile run green
 - [x] T-027 -- Deploy script + version bump (pattern from bunnys-math-quest) -- `node scripts/deploy.mjs` produces runnable `deploy/<version>/` (also fixed the Node-22-red test command → `cd tests && node --test`, resolving B-009 / DEC-002)
+- [x] T-031 -- ESLint (flat config, ESLint 8.57 / Node-16 floor) wired into the merge gate: bans nondeterminism tokens in the extracted engine region, promise hygiene + unused bindings on Node modules; self-test proves the ban fires -- `npm run lint` green and part of self-verify (DEC-061/062)
