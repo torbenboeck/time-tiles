@@ -5,8 +5,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/",
-    "build": "node build.mjs"
+    "test": "cd tests && node --test",
+    "build": "node build.mjs",
+    "bump": "node scripts/bump-version.mjs",
+    "deploy": "node scripts/deploy.mjs"
   },
   "devDependencies": {
     "javascript-obfuscator": "^4.1.1",

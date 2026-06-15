@@ -6,6 +6,30 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-060 [PROVISIONAL] — Deploy layout: ship runtime `art/`, plain-copy `deploy/latest/` (T-027)
+
+- **Choice:** `scripts/deploy.mjs` (pattern from bunnys-math-quest) writes `deploy/<version>/`
+  containing the built `index.html`, the three `dict-*.md` source-of-truth files, a
+  `version.txt`, and the **runtime** `art/` tree. Two sub-decisions the spec under-determines:
+  1. **`art/` minus authoring inputs.** The game loads images from `art/` relative to
+     `index.html` (`art/cards/<id>.png`, `art/bunny/…`, `art/brand/…`), so `art/` must ship —
+     but `art/assets.json`, `art/style.md`, and `art/reference/` are image-generation inputs the
+     running game never reads, so they are excluded (`ART_AUTHORING` skip-set). Today only
+     `art/brand/` exists (cards/bunny are the blocked T-019…T-024), so the folder is runnable
+     with placeholder card fallbacks (T-026) and real brand logos.
+  2. **`deploy/latest/` is a plain recursive copy**, not a junction/symlink. `docs/ship-deploy-workflow.md`
+     says "prefer a plain copy over a junction/symlink", and a plain copy sidesteps the Windows
+     symlink-staging hazard entirely (no `deploy/latest` entry can be captured as git mode 120000).
+- **Rejected alternative:** (a) copy the whole `art/` tree including authoring files — bloats the
+  release with generation inputs; (b) math-quest's junction-first `deploy/latest` — reintroduces
+  the documented symlink hazard for no benefit on a local-only, copy-cheap single-file artifact.
+- **How to reverse:** edit `FILES` / `ART_AUTHORING` in `scripts/deploy.mjs`; switch `latest` back
+  to a junction by restoring the math-quest `mklink /J` branch. No game code depends on this.
+- **Build-freshness guard:** `assertFreshBuild()` aborts unless `index.html` carries
+  `window.BHQ_VERSION = "<package.json version>"` (build.mjs stamps it), enforcing bump → build →
+  deploy. History Quest has no `sw.js` yet (PWA is the blocked T-024), so only `index.html` is
+  checked; add the `sw.js` cache-name check when T-024 lands.
+
 ## DEC-001 [PROVISIONAL][REVISIT] — Pin `playwright-core@~1.44` to match Node 16 runtime (T-001)
 
 - **Choice:** declare `playwright-core` (the import the sibling repos' e2e scripts use) pinned
@@ -19,14 +43,28 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 - **Revisit trigger:** T-008 (first e2e) — also decide browser provisioning there (playwright-core
   ships no browsers; sibling repos use a CI-installed Chromium).
 
-## DEC-002 [PROVISIONAL] — Test invocation is `node --test tests/` from repo root (T-001)
+## DEC-002 [PROVISIONAL] — Test invocation is `cd tests && node --test` (T-001; revised T-027)
 
-- **Choice:** `package.json` `test` script runs `node --test tests/` from the repo root, exactly
-  matching the check in `verification.md` criterion #2. Test files are named `*.test.mjs` so the
-  Node 16 test-runner directory discovery finds them.
-- **Rejected alternative:** sibling bunnys-math-quest's `cd tests && node --test` pattern — works,
-  but diverges from this project's normative verification command.
-- **How to reverse:** trivial script edit if a later task needs the sibling pattern.
+- **Choice (revised T-027):** `package.json` `test`, `verification.md` #2, and the CLAUDE.md
+  Runtime "Test command" all run `cd tests && node --test` (the sibling bunnys-math-quest pattern).
+  Node's test-runner auto-discovery picks up exactly the `*.test.mjs` unit files (168 tests) and
+  skips the `e2e-*.mjs` / `helpers.mjs` non-unit files, which don't match the test-file naming
+  convention. The tests resolve their fixture/catalog paths via `import.meta.url`, not cwd, so the
+  `cd` is harmless.
+- **Why revised:** the original `node --test tests/` (directory form) worked under Node 16.20.2
+  (DEC-001's runtime) but **fails with `MODULE_NOT_FOUND` under Node 22** — the system Node was
+  upgraded 16→22 (DEC-001's named revisit trigger). The intermediate fix `node --test tests/*.test.mjs`
+  passed under bash (the shell expands the glob to explicit paths) but **still failed via `npm test`**:
+  npm runs scripts through cmd.exe, which doesn't glob, and Node's own glob matched nothing on the
+  cmd-passed pattern (0 tests). `cd tests && node --test` is the only form verified green across
+  bash, cmd.exe, and `npm test` (168/168 each). Caught by the T-027 Codex review chain
+  (docs/reviews/20260615-101753.md) under the non-negotiable "Never commit red" invariant — the fix
+  lived in `package.json`, a file T-027 already touched, so it was applied here, not deferred.
+  Resolves backlog B-009.
+- **Rejected alternative:** `node --test tests/` (Node-16-only); `node --test tests/*.test.mjs`
+  (bash-only — breaks the `npm test` gate via cmd.exe); deferring to T-028 (leaves the canonical
+  gate documented-red on `main`).
+- **How to reverse:** trivial script edit if a later task needs a different pattern.
 
 ## DEC-003 [PROVISIONAL] — Engine anchors are JS line comments inside the single <script> (T-002)
 

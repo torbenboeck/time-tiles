@@ -1,0 +1,93 @@
+/* Per-version deploy: copy the built single-file artifact + the runtime art/ assets into
+   deploy/<version>/ and point deploy/latest/ at it. Local-only — no PR, no remote
+   (see docs/ship-deploy-workflow.md). Idempotent: re-running for the same version wipes
+   and rewrites the folder cleanly. Run after a passing `npm run build` (bump -> build -> deploy).
+
+   History Quest serves card/bunny/brand images from art/ relative to index.html
+   (e.g. art/cards/<id>.png), so the runnable folder must carry art/ minus authoring files. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+const VERSION = PKG.version;
+
+const DEPLOY = path.join(ROOT, 'deploy');
+const DEST = path.join(DEPLOY, VERSION);
+const LATEST = path.join(DEPLOY, 'latest');
+
+// Top-level files copied verbatim into every version folder. dict-*.md are inlined into
+// index.html at build time (window.BHQ_DICTS), but ship as source-of-truth references.
+// The PWA/static-host files don't exist until T-024 lands — skip-missing handles that.
+const FILES = ['index.html', 'dict-da-dk.md', 'dict-en-us.md', 'dict-de-de.md',
+  'manifest.webmanifest', 'sw.js', 'netlify.toml', '.nojekyll'];
+
+// art/ entries that are authoring-only (image-generation inputs / reference shots) — never
+// referenced by the running game, so they stay out of the deploy folder. Everything else
+// under art/ (brand/, cards/, bunny/, …) is a runtime asset and ships. These names live only
+// at the TOP level of art/, so `skip` is applied to the first readdir and intentionally not
+// threaded into the recursion (a nested file that happened to share a name must still ship).
+const ART_AUTHORING = new Set(['assets.json', 'style.md', 'reference']);
+
+function copyDirRecursive(src, dst, skip) {
+  fs.mkdirSync(dst, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    if (skip && skip.has(entry.name)) continue;
+    const s = path.join(src, entry.name), d = path.join(dst, entry.name);
+    if (entry.isDirectory()) copyDirRecursive(s, d); // no `skip`: top-level-only filter, by design
+    else fs.copyFileSync(s, d);
+  }
+}
+
+// Refuse to deploy a stale build: build.mjs stamps package.json's version into index.html
+// as window.BHQ_VERSION. If it lags package.json, the build ran before the bump — rebuild
+// before deploying (bump -> build -> deploy).
+function assertFreshBuild() {
+  const idxPath = path.join(ROOT, 'index.html');
+  if (!fs.existsSync(idxPath)) {
+    console.error('deploy: ABORT — index.html missing. Run `npm run build` first.');
+    process.exit(1);
+  }
+  const idx = fs.readFileSync(idxPath, 'utf8');
+  if (!idx.includes(`window.BHQ_VERSION = "${VERSION}"`)) {
+    console.error(`deploy: ABORT — index.html not stamped with v${VERSION}. ` +
+      'Run `npm run build` after bumping (bump -> build -> deploy).');
+    process.exit(1);
+  }
+}
+
+function deploy() {
+  assertFreshBuild();
+  // Truly idempotent: wipe the version folder first so a re-run can't leave stale files
+  // (e.g. an asset removed since the last deploy of this version). DEST is a plain directory.
+  fs.rmSync(DEST, { recursive: true, force: true });
+  fs.mkdirSync(DEST, { recursive: true });
+
+  let copied = 0;
+  for (const f of FILES) {
+    const src = path.join(ROOT, f);
+    if (fs.existsSync(src)) { fs.copyFileSync(src, path.join(DEST, f)); copied++; }
+    else console.warn(`deploy: skip missing ${f}`);
+  }
+
+  // Ship the runtime art/ tree (brand logos, card art, bunny sheet) minus authoring inputs.
+  const artSrc = path.join(ROOT, 'art');
+  if (fs.existsSync(artSrc) && fs.statSync(artSrc).isDirectory()) {
+    copyDirRecursive(artSrc, path.join(DEST, 'art'), ART_AUTHORING);
+    copied++;
+  }
+
+  fs.writeFileSync(path.join(DEST, 'version.txt'), VERSION + '\n', 'utf8');
+
+  // Re-point deploy/latest at this version as a PLAIN COPY (not a junction/symlink). This
+  // avoids the Windows symlink-staging hazard (deploy/latest captured as git mode 120000)
+  // and matches docs/ship-deploy-workflow.md ("prefer a plain copy over a junction/symlink").
+  // Idempotent: remove any prior latest (file, dir, or stale link) first.
+  try { fs.rmSync(LATEST, { recursive: true, force: true }); } catch { /* nothing there */ }
+  copyDirRecursive(DEST, LATEST);
+
+  console.log(`deploy: v${VERSION} -> deploy/${VERSION}/ (${copied} items), latest=copy`);
+}
+
+deploy();

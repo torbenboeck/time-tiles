@@ -10,6 +10,33 @@ markup — are never deferred here; they are fixed or escalated.)
 
 ---
 
+## B-009 — T-027 · `node --test tests/` directory form broken under Node 22 (system Node upgraded 16→22)
+
+- **Finding (probe 2026-06-15, T-027):** the project's normative test command `node --test tests/`
+  (CLAUDE.md "Test command", `verification.md` criterion #2, `package.json` `test` script, DEC-002)
+  now fails with `MODULE_NOT_FOUND` — Node 22 treats the bare `tests/` positional as a module
+  entrypoint and tries to `require('…/tests')`. DEC-001/DEC-002 were written for Node 16.20.2 at
+  `C:\Program Files\nodejs`, where the directory form discovered `*.test.mjs`; that path now
+  resolves to **v22.13.0** (the system Node was upgraded — this is DEC-001's named "Node upgraded
+  to ≥18/22" revisit trigger landing). The suite itself is fully green: `node --test tests/*.test.mjs`
+  (shell-expanded paths) and `cd tests && node --test` both report **168 pass / 0 fail**.
+- **Why deferred:** environmental, not a code/determinism/solvability defect; the tests pass under
+  a working invocation, the game is unaffected, and the fix is reversible. Out of scope for a
+  deploy-script task (would bundle a Node-runtime migration touching normative docs). NOT
+  deferrable-forever: it blocks `verification.md` criterion #2 (and the `npm test` gate) — T-028's
+  sweep will hit it.
+- **Suggested fix (own task, or fold into T-028):** change the command to the Node-16-and-22-safe
+  `node --test tests/*.test.mjs` in `package.json`, `CLAUDE.md`, and `verification.md` #2 (the shell
+  expands the glob, so explicit file paths reach Node on both versions); update DEC-002 to record
+  the Node-22 form. Also revisit DEC-001's playwright-core pin (≥18 now available) while there.
+- **RESOLVED (T-027, DEC-002 revised):** the T-027 Codex review (20260615-101753) flagged this as
+  blocking under "Never commit red", so the fix was applied in-PR rather than deferred.
+  `package.json`, `verification.md` #2, and the CLAUDE.md test command now run
+  `cd tests && node --test` (the sibling pattern) — the only form verified green across bash,
+  cmd.exe, **and** `npm test` (168/168 each). The intermediate `node --test tests/*.test.mjs`
+  passed under bash but still failed via `npm test`/cmd.exe (glob not expanded → 0 tests), so it
+  was rejected. DEC-002 updated. The DEC-001 playwright-core pin revisit remains open (not blocking).
+
 ## B-008 — T-030 · reset-progress path has no e2e coverage
 
 - **Finding (reviews 20260612-113755 / 20260612-114427, non-blocking):** the settings

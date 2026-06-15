@@ -108,6 +108,6 @@ and keep going; reserve halting for genuine user product/values calls that are c
 - Engine code DOM-free between `<!-- @@ENGINE_START@@ -->` / `<!-- @@ENGINE_END@@ -->` anchors so
   tests can extract it.
 - No CDN, no fetch at runtime — single-file means single-file. `localStorage` for progress only.
-- **Test command:** `node --test tests/` (unit: generator, solvability, catalog, dict sync).
+- **Test command:** `cd tests && node --test` (unit: generator, solvability, catalog, dict sync).
 - **E2E:** Playwright scripts in `tests/` (`e2e-*.mjs`), pattern as in bunnys-math-quest.
 - **Build:** `node build.mjs`. **Deploy:** `node scripts/deploy.mjs` → `deploy/<version>/`.

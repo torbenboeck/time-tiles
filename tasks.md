@@ -21,7 +21,6 @@ This prevents the failure mode where an iteration marks a task done, fails befor
 
 ## Tasks
 
-- [ ] T-027 -- Deploy script + version bump (pattern from bunnys-math-quest) -- `node scripts/deploy.mjs` produces runnable `deploy/<version>/`
 - [ ] T-031 -- ESLint (flat config, pinned to a Node-16-compatible major; per global linting rule) wired into the merge gate: ban nondeterminism tokens in the engine region, floating promises, unused bindings -- lint runs green and is part of self-verify
 
 _(T-019…T-024 below are BLOCKED-BY-EXTERNAL-DEPENDENCY: Codex workspace out of credits, quota resets 2026-07-06 02:17 — probed 2026-06-13, see DEC-006 + backlog B-006. They require Codex's built-in image generation and must NOT be worked via the user's API keys. Resume them when Codex quota is back.)_
@@ -64,3 +63,4 @@ _(completed tasks accumulate below for traceability; Ralph moves `- [x]` lines d
 - [x] T-018 -- Bunny integration per `spec/05-ui-theming.md` (menu idle, popup speaker, win celebration; prominent in Kids) -- visual check both themes
 - [x] T-025 -- Accessibility pass per `spec/05-ui-theming.md` (keyboard play, focus, live region, reduced motion) -- e2e keyboard-solves a level
 - [x] T-026 -- Performance/polish: 6×6 on 360px viewport, lazy image loading with placeholder fallback -- e2e mobile run green
+- [x] T-027 -- Deploy script + version bump (pattern from bunnys-math-quest) -- `node scripts/deploy.mjs` produces runnable `deploy/<version>/` (also fixed the Node-22-red test command → `cd tests && node --test`, resolving B-009 / DEC-002)

@@ -9,7 +9,7 @@ Acceptance criteria for what "done" means. `/verify` runs each `Check`, updates 
 | # | Criterion | Check | Status | Last output |
 |---|---|---|---|---|
 | 1 | Catalog valid: 220 events, schema OK, unique ids, titles ≤55 chars ×3 locales | `node scripts/gen-asset-manifest.mjs` |   |   |
-| 2 | Unit tests green (engine, sampler, solvability ×1000 seeds/grid, dicts sync, year formatting) | `node --test tests/` |   |   |
+| 2 | Unit tests green (engine, sampler, solvability ×1000 seeds/grid, dicts sync, year formatting) | `cd tests && node --test` |   |   |
 | 3 | Build green: src → obfuscated index.html with intact anchors | `node build.mjs` |   |   |
 | 4 | E2E: campaign play, tutorial popups, win flow, daily, free play, kids theme, keyboard, mobile 360px | `node tests/e2e-play.mjs` |   |   |
 | 5 | Every generated board is solvable (parity check across seeds) — covered in #2 but called out as release-blocking | `node --test tests/shuffle.test.mjs` |   |   |
