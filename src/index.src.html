@@ -2436,11 +2436,14 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // title fits 2 lines, never below the 10px readability floor (spec/05); at
     // the floor the band grows extra lines instead of truncating (ellipsis is
     // forbidden), and the CSS max-height caps it at the tile edge as the very
-    // last resort. Cached per title — tile size is constant within a level, so
-    // only the first render pays the layout measurements.
+    // last resort. Cached per (title, tilePx) — the fitted size depends on both
+    // the text and the tile width, and an in-place level switch (T-013) can
+    // change tilePx for a title we've already seen (B-005/DEC-064), so the key
+    // must include tilePx or a stale fit leaks across grid sizes.
     const bandFontCache = {};
     function fitBandFont(span, tilePx) {
-      const cached = bandFontCache[span.textContent];
+      const key = span.textContent + '@' + tilePx;
+      const cached = bandFontCache[key];
       if (cached) { span.style.fontSize = cached + 'px'; return; }
       let fs = Math.max(10, Math.min(15, Math.round(tilePx / 7)));
       span.style.fontSize = fs + 'px';
@@ -2448,7 +2451,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         fs--;
         span.style.fontSize = fs + 'px';
       }
-      bandFontCache[span.textContent] = fs;
+      bandFontCache[key] = fs;
     }
 
     // --- Time Duel (T-011, spec/01 §Assists; spec/05 §Time Duel modal) --------

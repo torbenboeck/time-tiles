@@ -1225,3 +1225,26 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   no-baked-text / 55 px recognisability) — reverted them so the commit stays scoped. Real card
   art remains tracked by the (still Codex-blocked) T-019…T-024.
 - **How to reverse:** drop the `else` branch (the hidden element will again carry stale markup).
+
+## DEC-071 — T-038 · key `bandFontCache` on `(title, tilePx)`; revert a stray review-run asset
+
+- **Context:** B-005 → T-038. `fitBandFont` memoised the fitted title-band font size keyed on
+  `span.textContent` alone. The fitted size depends on **both** the title text and the tile width;
+  once T-013-style in-place level switching changes `tilePx` for an already-seen title, the cache
+  would return a stale fit sized for the previous grid.
+- **Decision:** key the cache on `span.textContent + '@' + tilePx` (the exact fix prescribed in
+  the backlog). One-liner, sits outside the DOM-free ENGINE region, so determinism/lint invariants
+  are untouched. No unit test: `fitBandFont` is DOM-rendering code (uses `getBoundingClientRect`),
+  not extractable to Node, and the bug has no live repro until in-place level switching lands — it
+  ships as a correct forward guard (the adversarial review concurred and PASSed on this basis).
+- **Stray review-run asset reverted (recurrence of DEC-070's note):** running
+  `scripts/codex-review.sh` again regenerated a placeholder into real art — this time
+  `art/cards/world-002.png` (30 935 B marked placeholder → 3.7 MB / 1254×1254 unmarked AI image).
+  It carries no `bhq-placeholder` tEXt marker, is ~120× the other cards, and bypasses the asset
+  gate (validate-assets / factcheck / no-baked-text / 55 px recognisability) — and real card art is
+  explicitly Codex-blocked until the quota resets 2026-07-06 (DEC-065). I never touched this path
+  for T-038, so it is an out-of-scope working-tree side-effect of the review tool. Restored it to
+  the committed placeholder (`git checkout HEAD -- art/cards/world-002.png`) so the commit stays
+  scoped to the font-cache fix. Real card art remains tracked by the still-blocked T-019…T-024.
+- **How to reverse:** revert the `key` line back to `span.textContent` (re-introduces the stale-fit
+  bug once in-place tile-size switches exist).

@@ -105,6 +105,9 @@ markup — are never deferred here; they are fixed or escalated.)
   and `aria-describedby="tutorialBody"` on the dialog.
 
 ## B-005 — T-009 · `bandFontCache` keyed on title text only; stale if T-013 switches levels in place
+- **RESOLVED (2026-06-15, T-038 \ DEC-071):** `fitBandFont` now keys the cache on
+  `span.textContent + '@' + tilePx`, so a tile-size change for an already-seen title no longer
+  returns a stale fit. Forward guard for in-place level switching; adversarial review PASSed.
 - **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-038.
 
 - **Finding (review 20260611-235703, non-blocking):** the title-band font cache and the
