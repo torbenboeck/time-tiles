@@ -67,6 +67,11 @@ markup — are never deferred here; they are fixed or escalated.)
 
 ## B-006 — T-010 · tutorial popup dialog: no focus trap, no `aria-describedby`
 - **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-033.
+- **RESOLVED (T-033, DEC-066):** shared `trapTab` helper now traps Tab/Shift+Tab in the
+  tutorial, win, and Time-Duel aria-modal dialogs (filtered to enabled+visible focusables);
+  the tutorial dialog gained `aria-describedby="tutorialBody"`. e2e-play asserts focus never
+  leaves the open tutorial dialog. (T-025's broader focus management for confirm/rules/settings
+  remains its own scope; this fixes the three modals B-006 named.)
 
 - **Finding (review 20260612-001245, non-blocking):** the `aria-modal="true"` tutorial
   dialog doesn't trap Tab — keyboard focus can reach board buttons behind the overlay

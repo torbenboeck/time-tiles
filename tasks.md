@@ -21,7 +21,6 @@ This prevents the failure mode where an iteration marks a task done, fails befor
 
 ## Tasks
 
-- [ ] T-033 -- Tutorial popup: add a focus trap (shared with the win/Time-Duel modals) + `aria-describedby` linking the dialog to its body text (backlog B-006 — tutorial popup a11y) -- e2e asserts Tab cycles only within the open dialog; dialog exposes `aria-describedby`
 - [ ] T-034 -- Time Duel: thread `config.locale` into the duel pool resolution so the pool follows the pinned config locale, not the active UI locale (backlog B-004 — Time Duel locale) -- unit/e2e: duel pool is resolved from `config.locale`; decide+log if current daily-parity behavior is actually correct
 - [ ] T-035 -- Localisation: fix `daily.streak` pluralization at n=1 (add `daily.streak.one` or a `{n}`-aware plural helper) (backlog B-003 — daily.streak plural) -- n=1 renders grammatically in all three locales; dict-sync test green
 - [ ] T-036 -- Win/Time-Duel polish: ~300 ms correct-answer hold before the pair swap (skipped under reduced motion) + dedicated `win.stars.aria` "{n} of {m} stars" key in all three dicts (backlog B-007 — duel/win polish) -- reduced-motion path skips the hold; aria key present; dict-sync green
@@ -73,4 +72,5 @@ _(completed tasks accumulate below for traceability; Ralph moves `- [x]` lines d
 - [x] T-026 -- Performance/polish: 6×6 on 360px viewport, lazy image loading with placeholder fallback -- e2e mobile run green
 - [x] T-027 -- Deploy script + version bump (pattern from bunnys-math-quest) -- `node scripts/deploy.mjs` produces runnable `deploy/<version>/` (also fixed the Node-22-red test command → `cd tests && node --test`, resolving B-009 / DEC-002)
 - [x] T-031 -- ESLint (flat config, ESLint 8.57 / Node-16 floor) wired into the merge gate: bans nondeterminism tokens in the extracted engine region, promise hygiene + unused bindings on Node modules; self-test proves the ban fires -- `npm run lint` green and part of self-verify (DEC-061/062)
+- [x] T-033 -- Tutorial popup: shared Tab focus trap (`trapTab`, applied to the tutorial, win, and Time-Duel aria-modal dialogs) + `aria-describedby="tutorialBody"` on the tutorial dialog (backlog B-006) -- e2e-play asserts Tab/Shift+Tab keep focus inside the open tutorial dialog and the dialog exposes `aria-describedby`; win modal also gains its first keydown branch (DEC-066: trap Tab, no Escape binding)
 - [x] T-042 -- Temporary swappable placeholder art for all 227 non-manual assets (procedural, no API keys, NO baked-in text, tagged PNG `bhq-placeholder=1`) so the board is playable and `validate-assets` is green while Codex art is pending (DEC-065) -- `node scripts/validate-assets.mjs` green; real art still tracked by T-019…T-024

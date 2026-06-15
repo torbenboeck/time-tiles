@@ -289,6 +289,19 @@ try {
   assert.equal(await page.locator('#tutorialBunny').getAttribute('aria-hidden'), 'true', 'speaker bunny is decorative');
   // Standard play: the bunny is NEVER on or around the board (spec/05 §Standard).
   assert.equal(await page.locator('#boardBunny').isVisible(), false, 'no board bunny in Standard play');
+  // Focus trap + aria-describedby (T-033, B-006): the aria-modal tutorial dialog
+  // links its body text and Tab/Shift+Tab must cycle ONLY within it — keyboard
+  // focus must never reach the board/HUD behind the overlay.
+  assert.equal(await page.locator('#tutorial').getAttribute('aria-describedby'), 'tutorialBody',
+    'tutorial dialog describes itself via its body text');
+  assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), 'tutorialNext',
+    'tutorial popup lands focus on its continue button');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.getElementById('tutorial').contains(document.activeElement)), true,
+    'Tab keeps focus inside the open tutorial dialog');
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await page.evaluate(() => document.getElementById('tutorial').contains(document.activeElement)), true,
+    'Shift+Tab keeps focus inside the open tutorial dialog');
   const stateAtPopup = await t.state();
   for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
     await page.keyboard.press(key);

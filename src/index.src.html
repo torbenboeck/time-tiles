@@ -655,7 +655,7 @@
 <!-- Tutorial popup (T-010): shown when a tutorial level (1–3) starts, one idea
      per popup (spec/02). Strings come from the dicts; the dismiss button is an
      icon with an aria-label (icon-first UI, spec/05). Bunny speaker: T-018. -->
-<div id="tutorial" class="popup" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle" hidden>
+<div id="tutorial" class="popup" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle" aria-describedby="tutorialBody" hidden>
   <div class="popup-card">
     <!-- Bunny speaker (T-018, spec/05: the bunny appears in tutorial popups
          "as the speaker" in both themes — waving pose, decorative). -->
@@ -3475,6 +3475,33 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       w: 'up', s: 'down', a: 'left', d: 'right',
       W: 'up', S: 'down', A: 'left', D: 'right'
     };
+    // Shared focus trap (T-033): while an aria-modal dialog is open, Tab and
+    // Shift+Tab must cycle only within it — keyboard focus must never reach the
+    // board/HUD behind the overlay (the aria-modal="true" contract). One helper
+    // for the tutorial, win, and Time Duel dialogs. Filters to currently visible
+    // focusables (offsetParent != null) so a conditionally-hidden action — e.g.
+    // the win screen's #winShare / #winNext — is skipped, not focused.
+    function trapTab(dialogEl, e) {
+      if (e.key !== 'Tab') return;
+      const all = dialogEl.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      const focusable = [];
+      for (let i = 0; i < all.length; i++) {
+        if (!all[i].disabled && all[i].offsetParent !== null) focusable.push(all[i]);
+      }
+      e.preventDefault();
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      const idx = focusable.indexOf(active);
+      let next;
+      if (idx === -1) next = first; // focus was outside the dialog — pull it in
+      else if (e.shiftKey) next = idx === 0 ? last : focusable[idx - 1];
+      else next = idx === focusable.length - 1 ? first : focusable[idx + 1];
+      next.focus();
+    }
+
     document.addEventListener('keydown', function (e) {
       if (!splashEl.hidden) {
         // Any key skips the splash (math-quest convention).
@@ -3484,11 +3511,19 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       }
       if (tutorialOpen) {
         // Modal blocks play; Enter/Space dismiss (math-quest convention).
+        if (e.key === 'Tab') { trapTab(tutorialEl, e); return; }
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissTutorial(); }
+        return;
+      }
+      if (!el('win').hidden) {
+        // Win celebration modal: trap Tab within the action row; no Escape — the
+        // win is left via its own menu/next/share actions, not a cancel.
+        if (e.key === 'Tab') trapTab(el('win'), e);
         return;
       }
       if (duelOpen()) {
         // The duel blocks board input; Escape = the quit ✕ (no penalty).
+        if (e.key === 'Tab') { trapTab(duelEl, e); return; }
         if (e.key === 'Escape') closeDuel();
         return;
       }

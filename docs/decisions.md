@@ -1121,3 +1121,14 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   same paths in place when quota returns, clearing the marker.
 - **How to reverse:** delete the generated PNGs (any file whose PNG metadata has `bhq-placeholder=1`)
   and `scripts/gen-placeholders.py`; the manifest and game are unchanged.
+
+## DEC-066 — Win-modal focus trap has no Escape binding (T-033, trivial)
+
+- **Context:** T-033 adds a shared Tab focus trap to the tutorial, win, and Time-Duel
+  aria-modal dialogs. The duel binds Escape (= its ✕ quit); the win modal has no ✕/cancel
+  affordance — it is left via its own menu/next/share actions.
+- **Decision:** trap Tab in the win modal but bind no Escape key, matching the markup
+  (win-card carries no close button, unlike duel/confirm/rules/settings). Adding an Escape
+  that maps to "menu" would invent an affordance the spec doesn't show.
+- **How to reverse:** add `if (e.key === 'Escape') { el('win').hidden = true; showMenu(); }`
+  to the win keydown branch if a keyboard dismiss is later wanted.
