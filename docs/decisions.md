@@ -1290,3 +1290,22 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   recognisability). T-040 never touches art; these are out-of-scope working-tree side-effects of the
   review tooling. Real card art stays owned by the still-blocked T-019…T-024.
 - **How to reverse:** drop the `t` parameter and the `t.after` line (temp dirs leak again).
+
+## DEC-074 — T-041 · e2e coverage for the reset-progress settings path
+
+- **Context:** B-008 → T-041. The settings overlay's reset-progress flow (confirm dialog →
+  `clearProgress`) is the one path that mutates `localStorage` broadly, yet it had no e2e — only
+  the sound/reduced-motion toggles were exercised.
+- **Decision:** add step 22 to `tests/e2e-play.mjs`, placed last so it runs against a session that
+  has already accrued real progress (a campaign win → `bhq-progress-standard`, a daily win →
+  `bhq-daily-<date>`, and a `bhq-locale` preference from the parked globe). It drives the real UI
+  path (`#menuSettings` → `#resetProgress` → `#confirm` → `#confirmYes`), asserts the confirm copy
+  tracks the dict (`settings.reset.confirm`), then asserts BOTH directions of DEC-036/B-008: every
+  `bhq-progress*`/`bhq-daily*` key is gone AND each non-progress preference survivor is byte-unchanged.
+  Three explicit preconditions guard against a vacuous pass (a progress key, a daily key, and ≥1
+  preference must exist before reset). The key predicate mirrors production `clearProgress` exactly
+  (`STORE_PREFIX + 'progress'`/`'daily'`), so it measures precisely what the button does.
+- **`#homeBtn` goes straight to the menu:** after steps 20–21 the game has 0 board moves (duel
+  interactions never call `applyMove`), so the `moves > 0` home-confirm branch is skipped — no extra
+  dialog to clear before reaching the menu.
+- **How to reverse:** delete step 22.

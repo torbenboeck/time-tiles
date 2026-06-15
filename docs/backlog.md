@@ -59,6 +59,9 @@ markup — are never deferred here; they are fixed or escalated.)
   was rejected. DEC-002 updated. The DEC-001 playwright-core pin revisit remains open (not blocking).
 
 ## B-008 — T-030 · reset-progress path has no e2e coverage
+- **RESOLVED (2026-06-15, T-041 / DEC-074):** `tests/e2e-play.mjs` step 22 drives the real
+  settings → reset-progress → confirm path against a session with accrued progress and asserts every
+  `bhq-progress*`/`bhq-daily*` key is cleared while preference keys survive byte-unchanged.
 - **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-041.
 
 - **Finding (reviews 20260612-113755 / 20260612-114427, non-blocking):** the settings
@@ -220,3 +223,20 @@ markup — are never deferred here; they are fixed or escalated.)
   DEC-005), re-probe with `echo "Reply with exactly one line: OK" | codex exec --sandbox
   read-only -`, then run T-019…T-024 in queue order. tasks.md keeps them pending under a
   BLOCKED banner; remove the banner when unblocked.
+
+## B-011 — T-041 (review 20260615-174105) · two OPEN fact-check items surfaced in the Codex side log
+- **Finding:** `art/cards/_factcheck-codex.md` (a Codex-side append-only fact-check log, untracked,
+  pre-dating this task) carries two `OPEN` discrepancy rows not yet merged into the normative
+  `docs/factcheck-report.md`: (1) **world-003** `scene` — naked Olympic runners is conventionally
+  placed ~720 BC (Orsippus), not the 776 BC first-Olympics date, so depict the stadion runners
+  clothed/non-explicit; (2) **world-006** `year/title` — "Building of the Great Wall begins" at
+  c. 221 BC overstates Qin's role (Qin connected/extended pre-existing Warring-States walls rather
+  than beginning the tradition). Both concern authoring data (the image `scene` prompt / title
+  framing), not a shipped runtime year that breaks the game today.
+- **Why deferred:** out of scope for a test-only reset-progress task; these are editorial
+  catalog-framing calls tied to the Codex-blocked asset track (T-019…T-024, B-006), and the log
+  itself states the user merges them later. Merging them now would flip verification criterion #7
+  (no OPEN rows) red outside its proper sweep and bundle catalog edits into an unrelated commit.
+- **Suggested fix:** when the asset/fact-check track resumes (Codex quota back, 2026-07-06), merge
+  these two rows into `docs/factcheck-report.md` as OPEN per spec/06, adjust the world-003 `scene`
+  prompt and reconsider world-006's title/precision, then clear the rows once resolved.

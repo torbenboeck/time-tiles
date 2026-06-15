@@ -1006,6 +1006,47 @@ try {
   await page.emulateMedia({ reducedMotion: null });
   console.log('ok 21 - reduced motion skips the duel pair-swap hold (T-036)');
 
+  // 22. Reset-progress (settings) clears every bhq-progress*/bhq-daily* key while
+  //     the UI preferences (locale/theme/settings — incl. the startup-rules
+  //     opt-out) survive (T-041 / B-008, spec/04 + DEC-036). This is the one path
+  //     that mutates localStorage broadly and it had no e2e until now. The assert
+  //     is only meaningful with real progress present, which this long session has
+  //     built up by here: a campaign win (bhq-progress-standard) and a daily win
+  //     (bhq-daily-<date>); the parked globe leaves a bhq-locale preference.
+  await page.click('#homeBtn'); // the duel-only replay sits at 0 board moves → straight to the menu
+  await page.waitForSelector('#menu', { state: 'visible' });
+  const isProgressKey = (k) => k.indexOf('bhq-progress') === 0 || k.indexOf('bhq-daily') === 0;
+  const lsSnapshot = () => page.evaluate(() => {
+    const o = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); }
+    return o;
+  });
+  const lsBefore = await lsSnapshot();
+  const survivorsBefore = Object.fromEntries(Object.entries(lsBefore).filter(([k]) => !isProgressKey(k)));
+  assert.ok(Object.keys(lsBefore).some((k) => k.indexOf('bhq-progress') === 0),
+    'precondition: a bhq-progress* key exists before reset (else the test is vacuous)');
+  assert.ok(Object.keys(lsBefore).some((k) => k.indexOf('bhq-daily') === 0),
+    'precondition: a bhq-daily* key exists before reset (else the test is vacuous)');
+  assert.ok(Object.keys(survivorsBefore).length > 0,
+    'precondition: at least one preference key (e.g. bhq-locale) exists to prove it survives');
+
+  await page.click('#menuSettings');
+  await page.waitForSelector('#settings', { state: 'visible' });
+  await page.click('#resetProgress');
+  await page.waitForSelector('#confirm', { state: 'visible' });
+  assert.equal(await page.locator('#confirmMsg').textContent(), EN['settings.reset.confirm'],
+    'reset asks for confirmation first (no silent wipe)');
+  await page.click('#confirmYes');
+  await page.waitForSelector('#menu', { state: 'visible' }); // reset returns to the menu
+
+  const lsAfter = await lsSnapshot();
+  assert.deepEqual(Object.keys(lsAfter).filter(isProgressKey), [],
+    'reset-progress clears every bhq-progress*/bhq-daily* key');
+  for (const [k, v] of Object.entries(survivorsBefore)) {
+    assert.equal(lsAfter[k], v, `preference ${k} survives reset-progress unchanged`);
+  }
+  console.log('ok 22 - reset-progress clears progress/daily keys, preserves preferences (T-041/B-008)');
+
   assert.deepEqual(pageErrors, [], 'no page/console errors');
   console.log('e2e-play: all green');
 } finally {
