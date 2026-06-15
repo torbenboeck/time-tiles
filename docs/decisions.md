@@ -1268,3 +1268,25 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   runs before the commit, so it cannot assume HEAD already holds the new build).
 - **How to reverse:** delete the `seed` line (output reverts to nondeterministic) and drop the two
   reproducibility tests. Bump the seed deliberately if a fresh obfuscation layout is ever wanted.
+
+## DEC-073 — T-040 · `t.after` cleanup for catalog test fixtures; revert two more stray review-run assets
+
+- **Context:** B-003 → T-040. `tests/catalog.test.mjs`'s `tmpCatalogDir` helper `mkdtempSync`'d a
+  fixture dir per loader test and never removed it, leaking a handful of `bhq-catalog-*` dirs into
+  the OS temp dir on every run (430 had accumulated historically).
+- **Decision:** thread the node:test context `t` into `tmpCatalogDir(t, files)` and register
+  `t.after(() => fs.rmSync(dir, { recursive: true, force: true }))` inside the helper — one change
+  point covers all five loader call sites (each test signature gains `(t)`). Verified net-zero new
+  temp dirs across a run via Node's own `readdirSync` count (before==after==430). The 430 pre-fix
+  leaks are left in place: deleting them is an out-of-repo filesystem mutation outside this task's
+  scope, and acceptance is "tests leave no temp dirs after the run" (future runs), now satisfied.
+- **Stray review-run assets reverted (third recurrence — see DEC-070/DEC-071):** the adversarial
+  review tool (`claude -p` via `scripts/codex-review.sh`) again regenerated committed
+  `bhq-placeholder` PNGs into large unmarked real AI images — this iteration touched
+  `art/cards/world-004.png` (31 KB placeholder → 3.5 MB, marker gone) during a build/test run, and
+  `art/cards/world-005.png` during the T-040 review. Both restored with `git checkout HEAD -- <path>`:
+  real card art is Codex-blocked until 2026-07-06 (DEC-065/B-006), carries no `bhq-placeholder` tEXt
+  marker, and bypasses the asset gates (validate-assets / factcheck / no-baked-text / 55 px
+  recognisability). T-040 never touches art; these are out-of-scope working-tree side-effects of the
+  review tooling. Real card art stays owned by the still-blocked T-019…T-024.
+- **How to reverse:** drop the `t` parameter and the `t.after` line (temp dirs leak again).

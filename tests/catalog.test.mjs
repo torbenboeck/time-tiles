@@ -140,8 +140,12 @@ test('rejects duplicate ids across the merged catalog', () => {
 
 // --- loader (IO): merge + file/category consistency -----------------------------
 
-function tmpCatalogDir(files) {
+// Build a throwaway catalog dir for a single test. Takes the test context so the
+// fixture is removed via `t.after` once the test finishes — no temp dirs leak into
+// the OS temp dir across a run (B-003 / T-040).
+function tmpCatalogDir(t, files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bhq-catalog-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   for (const [name, content] of Object.entries(files)) {
     fs.writeFileSync(path.join(dir, name),
       typeof content === 'string' ? content : JSON.stringify(content));
@@ -149,8 +153,8 @@ function tmpCatalogDir(files) {
   return dir;
 }
 
-test('loadCatalog merges files and indexes by id and category', () => {
-  const dir = tmpCatalogDir({
+test('loadCatalog merges files and indexes by id and category', (t) => {
+  const dir = tmpCatalogDir(t, {
     'world.json': [ev()],
     'kids.json': [ev({ id: 'kids-001', category: 'kids', year: -66000000, precision: 'mya', tags: ['deep-time'], sub: 'deep-time' })]
   });
@@ -160,25 +164,25 @@ test('loadCatalog merges files and indexes by id and category', () => {
   assert.deepEqual(cat.byCategory.kids.map(e => e.id), ['kids-001']);
 });
 
-test('loadCatalog rejects an event whose category does not match its file', () => {
-  const dir = tmpCatalogDir({ 'kids.json': [ev()] });  // a world event inside kids.json
+test('loadCatalog rejects an event whose category does not match its file', (t) => {
+  const dir = tmpCatalogDir(t, { 'kids.json': [ev()] });  // a world event inside kids.json
   assert.throws(() => loadCatalog(dir), /kids\.json/);
 });
 
-test('loadCatalog rejects a file that is not a top-level array', () => {
-  const dir = tmpCatalogDir({ 'world.json': { events: [ev()] } });
+test('loadCatalog rejects a file that is not a top-level array', (t) => {
+  const dir = tmpCatalogDir(t, { 'world.json': { events: [ev()] } });
   assert.throws(() => loadCatalog(dir), /array/i);
 });
 
-test('loadCatalog rejects invalid JSON with the filename in the error', () => {
-  const dir = tmpCatalogDir({ 'world.json': '[{ this is not json' });
+test('loadCatalog rejects invalid JSON with the filename in the error', (t) => {
+  const dir = tmpCatalogDir(t, { 'world.json': '[{ this is not json' });
   assert.throws(() => loadCatalog(dir), /world\.json/);
 });
 
-test('loadCatalog rejects duplicate ids across files', () => {
+test('loadCatalog rejects duplicate ids across files', (t) => {
   const world = ev();
   const science = ev({ category: 'science' });  // keeps id world-001 → prefix mismatch + dup
-  const dir = tmpCatalogDir({ 'world.json': [world], 'science.json': [science] });
+  const dir = tmpCatalogDir(t, { 'world.json': [world], 'science.json': [science] });
   assert.throws(() => loadCatalog(dir), /world-001/);
 });
 

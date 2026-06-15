@@ -135,6 +135,9 @@ markup — are never deferred here; they are fixed or escalated.)
   any reappearing `year.*` dict key.
 
 ## B-003 — T-003 · catalog tests leave temp dirs behind
+- **RESOLVED (2026-06-15, T-040 / DEC-073):** `tmpCatalogDir(t, files)` now registers
+  `t.after(() => fs.rmSync(dir, {recursive:true,force:true}))`, so every loader-test fixture dir is
+  removed when its test finishes. Verified net-zero new `bhq-catalog-*` temp dirs across a run.
 - **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-040.
 
 - **Finding (review 20260611-220503, non-blocking):** `tests/catalog.test.mjs` creates
