@@ -355,6 +355,14 @@
     border:2px solid var(--parchment-edge); border-radius:10px;
     width:max-content; margin:0 auto 18px;
   }
+  /* Screen-reader-only: kept in the a11y tree (announced) but visually gone.
+     Standard clip+1px technique; never `display:none`/`visibility:hidden`,
+     which would mute the live region. */
+  .sr-only{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%);
+    white-space:nowrap; border:0;
+  }
   .tile{
     width:var(--tile); height:var(--tile-h); border-radius:6px;
     background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
@@ -580,7 +588,12 @@
          around the board (spec/05 §Standard). Decorative: aria-hidden. -->
     <div id="boardBunny" class="bunny bunny-idle" aria-hidden="true"></div>
   </div>
-  <div id="board" class="board"></div>
+  <div id="board" class="board" role="group"></div>
+  <!-- Move announcer (T-025, spec/05 §Accessibility): a polite live region the
+       board writes to after every slide ("Moon landing moved left"), so screen
+       readers track keyboard/tap play. Visually hidden, never display:none
+       (that would mute it). aria-atomic so each move reads as one phrase. -->
+  <div id="liveRegion" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <!-- Timeline strip (T-016, spec/01 §Assists): Kids + tutorial levels only —
        the level's events in chronological order with years, the "earlier →
        left/top" teaching aid. Rendered by renderStrip; hidden elsewhere. -->
@@ -2298,6 +2311,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('win').hidden = true;
       duelsStarted = 0;
       game = newGame;
+      if (liveRegionEl) liveRegionEl.textContent = ''; // drop the prior level's last move
       applySkin(game.config.kids);
       boardEl.style.setProperty('--n', game.config.grid);
       boardEl.style.gridTemplateColumns = 'repeat(' + game.config.grid + ', var(--tile))';
@@ -2794,6 +2808,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('winNext').setAttribute('aria-label', t('win.next'));
       el('winTimeline').setAttribute('aria-label', t('win.timeline'));
       el('strip').setAttribute('aria-label', t('game.timeline'));
+      el('board').setAttribute('aria-label', t('a11y.board'));
       if (game && game.solved && !el('win').hidden) renderWin();
       if (game) {
         el('levelLabel').textContent = gameLabel(game.config);
@@ -3354,11 +3369,46 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('moveCounter').textContent = t('game.moves') + ': ' + game.moves;
     }
 
+    // Polite live region (T-025, spec/05 §Accessibility): screen readers track
+    // keyboard/tap play through it. aria-atomic re-reads the whole phrase, so a
+    // repeat move of the same tile must change the text or it stays silent —
+    // hence the trailing toggle space (DEC: zero-width would be cleaner but is
+    // unreliably spoken across readers).
+    const liveRegionEl = el('liveRegion');
+    let liveToggle = false;
+    function announce(message) {
+      if (!liveRegionEl) return;
+      liveToggle = !liveToggle;
+      liveRegionEl.textContent = liveToggle ? message + ' ' : message;
+    }
+
+    // "Moon landing moved left" — the tile that slid into the old blank cell,
+    // plus the direction tiles travelled. The blank moves opposite the tiles:
+    // it ending in the same row ⇒ a horizontal slide, else vertical; the sign
+    // of the index delta picks the side. Multi-slides name the lead tile (the
+    // one now filling the old blank), matching the spec's single-tile phrasing.
+    function announceMove(before, after) {
+      const prevBlank = blankIndex(before);
+      const newBlank = blankIndex(after);
+      if (prevBlank === newBlank) return;
+      const n = gridSizeOf(before);
+      let dir;
+      if (Math.floor(prevBlank / n) === Math.floor(newBlank / n)) {
+        dir = newBlank > prevBlank ? 'left' : 'right';
+      } else {
+        dir = newBlank > prevBlank ? 'up' : 'down';
+      }
+      const lead = game.events[after[prevBlank]];
+      if (!lead) return;
+      announce(fmt('a11y.move', { title: lead.title[locale], dir: t('a11y.dir.' + dir) }));
+    }
+
     function applyMove(result) {
       if (!result) return; // illegal tap / blocked direction
       // Kids bunny reaction input: did this move settle a NEW card? (Compared
       // after the move; multi-slides can settle several at once — still one hop.)
       const settledBefore = game.config.kids ? settledCount(game.cells) : 0;
+      announceMove(game.cells, result.cells); // before game.cells is overwritten
       game.cells = result.cells;
       game.moves += result.moves;
       if (isSolved(game.cells)) {

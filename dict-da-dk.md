@@ -36,6 +36,12 @@ dict files (a unit test enforces identical key sets).
 | game.level | Bane {n} |
 | game.moves | Træk |
 | tile.settled | På plads |
+| a11y.board | Puslespilsbræt |
+| a11y.move | {title} flyttet {dir} |
+| a11y.dir.up | op |
+| a11y.dir.down | ned |
+| a11y.dir.left | til venstre |
+| a11y.dir.right | til højre |
 | game.pause | Pause |
 | hud.home | Til menuen |
 | hud.restart | Begynd forfra |

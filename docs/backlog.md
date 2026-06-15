@@ -130,3 +130,18 @@ markup — are never deferred here; they are fixed or escalated.)
 - **Why deferred:** zero user-visible or a11y effect (element is hidden); cosmetic DOM hygiene.
 - **Suggested fix:** clear `#winStars` textContent whenever the win screen renders a non-starred
   mode, next time the win renderer is touched.
+
+## B-006 — T-019…T-024 · Asset generation blocked: Codex workspace out of credits
+
+- **Finding (probe 2026-06-13):** `codex exec` fails with "Your workspace is out of credits."
+  T-019…T-024 require Codex's own built-in image generation (spec/06 hard rule: never the
+  user's API keys), so the whole asset track is blocked by an external dependency. Quota
+  resets 2026-07-06 02:17 per DEC-006/DEC-040.
+- **Why deferred:** DEC-006 prescribes exactly this: "if the loop reaches them before Codex
+  quota is back, the worker should treat them as blocked-by-external-dependency and defer
+  per the backlog rule rather than halt." Not deferrable-forever: verification criteria
+  #6–#9 stay red until the batches run; verification.md cannot reach DONE without them.
+- **Suggested fix:** when Codex quota returns (or the user adds credits / re-auths per
+  DEC-005), re-probe with `echo "Reply with exactly one line: OK" | codex exec --sandbox
+  read-only -`, then run T-019…T-024 in queue order. tasks.md keeps them pending under a
+  BLOCKED banner; remove the banner when unblocked.

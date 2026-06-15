@@ -906,3 +906,36 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   the win-card celebration bunny takes over. Animationend returns the slot to the idle bob.
 - **No new dict keys.** Every bunny is decorative (`aria-hidden`), per spec/05's existing
   accessibility model; titles/years stay the information carriers.
+
+## DEC-056 — Asset tasks T-019…T-024 deferred behind the unblocked queue (per DEC-006)
+
+- **Context:** the loop reached T-019 on 2026-06-13. Runtime probe (`codex exec`) confirmed
+  the Codex workspace is still out of credits (quota resets 2026-07-06 02:17). Image
+  generation must be done by Codex itself — the user's API keys are forbidden (spec/06).
+- **Action:** followed DEC-006's standing instruction verbatim — treated T-019…T-024 as
+  blocked-by-external-dependency, logged backlog B-006, and moved them below T-025/T-026/
+  T-027/T-031 in tasks.md (still pending, under a BLOCKED banner; T-028 stays last since
+  the DONE sweep needs the assets). No halt, no escalation: the user already made this
+  call in DEC-006.
+- **How to reverse:** when Codex quota is back, delete the BLOCKED banner in tasks.md and
+  work the asset batches in order; B-006 has the re-probe command.
+
+## DEC-057 — Board move announcement format & live-region re-read technique (T-025)
+
+- **Context:** spec/05 §Accessibility mandates a polite live region that announces moves
+  ("Moon landing moved left") but fixes neither the exact phrasing nor how to handle a
+  *repeated identical* move (two slides of the same tile in the same direction), which an
+  `aria-atomic` region would otherwise leave un-spoken because the text didn't change.
+- **Decision:** phrasing is `"{title} {dir}"` localised per dict (`a11y.move` +
+  `a11y.dir.*`) — en "moved left", da "flyttet til venstre", de "nach links verschoben" —
+  naming the *lead* tile (the one filling the old blank) on multi-slides, matching the
+  spec's single-tile example. Direction is derived from the blank's index delta, not the
+  pressed key, so taps and keys share one path. Repeats are re-announced by toggling a
+  trailing space on the node text.
+- **Rejected:** (a) appending "N tiles" on multi-slides — noisier, and the spec example is
+  singular; (b) a zero-width space toggle for re-reads — unreliably spoken across screen
+  readers, so a normal space is used; (c) `aria-relevant`/clear-then-set dance — the toggle
+  is simpler and is unit-asserted in `tests/e2e-a11y.mjs`.
+- **How to reverse:** the format lives entirely in `announceMove` + the six `a11y.*` dict
+  keys; change the template or drop the lead-tile rule there. Tagged `[PROVISIONAL]` —
+  revisit if multi-slide announcements prove confusing in real screen-reader use.

@@ -21,6 +21,7 @@ Acceptance criteria for what "done" means. `/verify` runs each `Check`, updates 
 | 11 | Tile anatomy per spec/05: art layer + fallback, full-title band ≥10px, cartouche, settled laurel — at 3×3 and 6×6 / 360px | `node tests/e2e-tiles.mjs` |   |   |
 | 12 | Kids theme: theme switch, pool isolation both ways, 4×4 cap, timeline strip rules, easier duel (3 correct, no reset), kids skin | `node tests/e2e-kids.mjs` |   |   |
 | 13 | Startup flow per spec/05 screens 1+1b: splash first paint ~2200ms every start, reduced-motion safe, early skip, startup rules with persistent localised opt-out (survives reset progress), BHQ_SKIP_SPLASH hook | `node tests/e2e-startup.mjs` |   |   |
+| 14 | Accessibility per spec/05: keyboard-only solve, polite move live region (localised, atomic), labelled board group, focus on board at boot, reduced motion both ways | `node tests/e2e-a11y.mjs` |   |   |
 
 _(Add criteria as features land. Prefer executable `Check` cells — wrap the command in backticks. Use `manual` only when there's no other choice.)_
 

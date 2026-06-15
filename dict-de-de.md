@@ -36,6 +36,12 @@ dict files (a unit test enforces identical key sets).
 | game.level | Level {n} |
 | game.moves | Züge |
 | tile.settled | Richtig platziert |
+| a11y.board | Puzzle-Brett |
+| a11y.move | {title} {dir} verschoben |
+| a11y.dir.up | nach oben |
+| a11y.dir.down | nach unten |
+| a11y.dir.left | nach links |
+| a11y.dir.right | nach rechts |
 | game.pause | Pause |
 | hud.home | Zum Menü |
 | hud.restart | Neu starten |
