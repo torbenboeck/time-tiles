@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # run-supervised.sh — super-autonomous build for Bunny's History Quest.
-# A worker Claude does one task per iteration (Codex-gated); a SUPERVISOR Claude triages any
+# A worker Claude does one task per iteration (review-gated by Claude Code, DEC-063); a SUPERVISOR Claude triages any
 # escalation and unblocks with minimal human involvement. Project invariants are read from
 # CLAUDE.md + spec/ (NOT hardcoded here) so this stays correct as the spec evolves — the
 # prompt below only RESTATES the headline invariants to keep the worker honest.
@@ -9,26 +9,26 @@
 # calls yourself (log to docs/decisions.md); defer non-critical dead-ends to docs/backlog.md
 # and keep going; escalate to the human ONLY when genuinely stuck AND consequential.
 #
-# Usage:   export CODEX_REVIEW_CMD='codex exec --sandbox read-only -'
-#          bash scripts/run-supervised.sh
+# Usage:   bash scripts/run-supervised.sh   (review gate is pinned to Claude Code below — DEC-063)
 # Watch:   bash scripts/watch-progress.sh   (second terminal)
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# HARD PIN (DEC-007 + DEC-040): the Codex monthly quota is exhausted until 2026-07-06 02:17.
-# A profile-level `export CODEX_REVIEW_CMD=codex ...` (left over from the word-quest setup)
-# kept routing reviews back to the dead Codex gate, so until the quota resets we deliberately
-# IGNORE any inherited value. After 2026-07-06: delete this block, restore the
-# `: "${CODEX_REVIEW_CMD:?set the review gate}"` guard, and log the revert in docs/decisions.md.
+# REVIEW GATE = Claude Code, permanently (DEC-063, user decision 2026-06-15).
+# The adversarial reviewer is `claude -p`, by standing decision — NOT a stopgap. We ignore any
+# inherited `CODEX_REVIEW_CMD` (e.g. a profile-level `export ...=codex ...` left over from the
+# word-quest setup) so reviews never silently route back to Codex. This pin does NOT auto-revert
+# on 2026-07-06; to return reviews to Codex, change the line below and log a superseding decision.
+# (codex-review.sh is backend-agnostic: it pipes prompt+diff on stdin and parses the VERDICT line.)
 export CODEX_REVIEW_CMD="claude -p"
-echo "Review gate (pinned until 2026-07-06): $CODEX_REVIEW_CMD"
+echo "Review gate (Claude Code, DEC-063): $CODEX_REVIEW_CMD"
 command -v claude >/dev/null 2>&1 || { echo "ERROR: 'claude' CLI not on PATH."; exit 1; }
 
 MAX_SUPERVISOR_ROUNDS="${MAX_SUPERVISOR_ROUNDS:-12}"
 export MAX_ITERATIONS="${MAX_ITERATIONS:-150}"
 
 # --- worker prompt: one task per iteration, Codex-gated, low-interruption policy ---
-export LOOP_PROMPT='Read CLAUDE.md and spec/ (the spec is normative — if it disagrees with code, the spec wins; if a point is unclear or silent, follow CLAUDE.md'\''s provisional-decision-first policy: log a [PROVISIONAL] decision in docs/decisions.md and continue — see SPEC SILENCE below; the spec has no [OPEN] markers, and plan.md'\''s single [OPEN] question is deliberately deferred backlog, not a blocker). Pick the first unchecked task in tasks.md. Implement it fully, honoring the non-negotiable invariants stated in CLAUDE.md and spec/ — in particular: determinism (campaign levels are a pure function of (levelNo, salt); daily of (date, locale); free play of its seed; no wall-clock in generation); SOLVABILITY (every generated board is a solvable n-puzzle permutation — seeded random-walk shuffle plus a parity check, unit-tested across >=1000 seeds per grid size; an unsolvable board is release-blocking); catalog integrity (events/years/titles come ONLY from data/events/*.json, never hardcoded; strictly distinct years within a level); NO baked-in text in card images (title/year are HTML overlays); kids-pool isolation (Standard never shows kids cards and vice versa); trilingual da-DK/en-US/de-DE dict-sync stays structurally identical; icon-first UI (inline-SVG buttons with aria-labels, no text captions); Bluestar logos in art/brand/ are never regenerated or restyled; image generation is done by Codex ITSELF from art/assets.json + art/style.md — NEVER via the user'\''s API keys (no scripts/gen-image.mjs, no OPENAI_API_KEY); mobile-first; local-only. Self-verify GREEN: tests + build (and lint/typecheck if present). Never proceed red. Then run the adversarial Codex review: bash scripts/codex-review.sh.
+export LOOP_PROMPT='Read CLAUDE.md and spec/ (the spec is normative — if it disagrees with code, the spec wins; if a point is unclear or silent, follow CLAUDE.md'\''s provisional-decision-first policy: log a [PROVISIONAL] decision in docs/decisions.md and continue — see SPEC SILENCE below; the spec has no [OPEN] markers, and plan.md'\''s single [OPEN] question is deliberately deferred backlog, not a blocker). Pick the first unchecked task in tasks.md. Implement it fully, honoring the non-negotiable invariants stated in CLAUDE.md and spec/ — in particular: determinism (campaign levels are a pure function of (levelNo, salt); daily of (date, locale); free play of its seed; no wall-clock in generation); SOLVABILITY (every generated board is a solvable n-puzzle permutation — seeded random-walk shuffle plus a parity check, unit-tested across >=1000 seeds per grid size; an unsolvable board is release-blocking); catalog integrity (events/years/titles come ONLY from data/events/*.json, never hardcoded; strictly distinct years within a level); NO baked-in text in card images (title/year are HTML overlays); kids-pool isolation (Standard never shows kids cards and vice versa); trilingual da-DK/en-US/de-DE dict-sync stays structurally identical; icon-first UI (inline-SVG buttons with aria-labels, no text captions); Bluestar logos in art/brand/ are never regenerated or restyled; image generation is done by Codex ITSELF from art/assets.json + art/style.md — NEVER via the user'\''s API keys (no scripts/gen-image.mjs, no OPENAI_API_KEY); mobile-first; local-only. Self-verify GREEN: tests + build (and lint/typecheck if present). Never proceed red. Then run the adversarial Claude Code review (DEC-063): bash scripts/codex-review.sh.
 
 REVIEW POLICY (minimize human interruptions):
 - You may run UP TO 5 fix+re-review cycles for this task. After each FAIL, fix what you can and re-review.
@@ -39,12 +39,12 @@ REVIEW POLICY (minimize human interruptions):
 - FACT-CHECK DISCREPANCIES (catalog events): follow spec/06-assets.md — log an OPEN row in docs/factcheck-report.md, skip that asset, and continue with the rest of the batch; fixing the catalog is a follow-up task, not a halt.
 - ESCALATE to a human (append a "## NEEDS-HUMAN: <crisp either/or>" entry to docs/escalations.md and stop) ONLY if BOTH: you genuinely cannot choose responsibly (the options diverge in user-facing product direction or values — the user'\''s call, not a code detail) AND the choice is hard to reverse / high blast-radius or blocks all remaining tasks. When unsure between provisional-decide and ESCALATE, prefer provisional-decide and keep going.
 
-On PASS: make one local commit, apply the tasks.md idempotency rule, move the task to ## Done. Never weaken tests, hooks, .claude/settings, or the Codex review gate to make something pass. Local git only — never add a remote or push. When all tasks are done and the last non-empty line of verification.md is DONE, stop. State lives in files; do not rely on memory from previous turns.'
+On PASS: make one local commit, apply the tasks.md idempotency rule, move the task to ## Done. Never weaken tests, hooks, .claude/settings, or the Claude Code review gate to make something pass. Local git only — never add a remote or push. When all tasks are done and the last non-empty line of verification.md is DONE, stop. State lives in files; do not rely on memory from previous turns.'
 
 # --- supervisor/arbiter prompt: resolve or defer; escalate only when stuck AND consequential ---
 RESOLVER_PROMPT='You are the SUPERVISOR/ARBITER for an autonomous build of Bunny'\''s History Quest. The worker recorded a blocker in docs/escalations.md (the newest open entry has a "## " heading). Read it, the cited docs/reviews/ file(s), CLAUDE.md, the relevant spec/, and the git diff. Unblock the build with MINIMAL human involvement.
 
-RESOLVE-YOURSELF whenever possible: tooling artifacts, review false positives, clear correctness fixes, and trivial/aesthetic/ambiguous-but-reversible choices the spec under-determines (pick the reasonable on-spec option; you may rely on the Codex review as the gate). Apply the minimal change, record the decision + rationale in docs/decisions.md, and DELETE the resolved entry from docs/escalations.md so the build continues.
+RESOLVE-YOURSELF whenever possible: tooling artifacts, review false positives, clear correctness fixes, and trivial/aesthetic/ambiguous-but-reversible choices the spec under-determines (pick the reasonable on-spec option; you may rely on the Claude Code review as the gate). Apply the minimal change, record the decision + rationale in docs/decisions.md, and DELETE the resolved entry from docs/escalations.md so the build continues.
 
 DEFER when a finding is non-critical, does not break the playable game, is reversible later without large blast-radius, and does not block other tasks: move it to docs/backlog.md (with context + suggested fix), record the call in docs/decisions.md, DELETE the escalations entry, and let the loop continue.
 

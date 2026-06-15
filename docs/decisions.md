@@ -1071,3 +1071,53 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   deferred (no backlog entry needed — `missingArt` already makes today's missing-art game
   churn-free, and `decoding=async` covers the art-present case). 
 - **How to reverse:** drop the `img.decoding`/`img.loading` lines at the three render sites.
+
+## DEC-063 — Claude Code is the OFFICIAL adversarial reviewer (permanent, user decision 2026-06-15)
+
+- **Context:** DEC-006/007/040 routed the VERDICT gate to `claude -p` as a *temporary*
+  measure "until the Codex quota resets 2026-07-06". The user has now decided to make Claude
+  Code the standing adversarial reviewer regardless of Codex quota — so the gate should no
+  longer be framed as a stopgap, and must not auto-revert to Codex on 2026-07-06.
+- **Decision:** the adversarial review gate is **Claude Code** (`claude -p`), permanently and
+  by default. `scripts/codex-review.sh` is unchanged (backend-agnostic: it pipes prompt+diff
+  on stdin to `CODEX_REVIEW_CMD` and parses the final `VERDICT:` line). `run-supervised.sh`
+  keeps pinning `CODEX_REVIEW_CMD="claude -p"` but the comment now cites this permanent
+  decision instead of the 2026-07-06 Codex-restore TODO. Supersedes the "temporary" framing of
+  DEC-006, DEC-007, and DEC-040; DEC-037's dangling hard-pin question is closed (the pin is
+  blessed).
+- **Reviewer independence (accepted trade-off):** Claude reviews Claude's own work. Mitigated
+  by a fresh context per review and the strict adversarial prompt; reviewer strength may be
+  raised with `claude -p --model opus` if desired (kept as plain `claude -p` to match the
+  passing baseline). Not a correctness risk for the gate's purpose.
+- **Naming kept intentionally:** the script file `scripts/codex-review.sh` and the env var
+  `CODEX_REVIEW_CMD` retain their names to avoid a multi-file rename with no functional gain;
+  docs now describe them as backend-agnostic. A cosmetic rename is logged as optional follow-up
+  in docs/backlog.md if wanted.
+- **Image generation is OUT OF SCOPE of this decision:** T-019…T-024 still require Codex's
+  built-in image generation (spec/06 hard invariant — never the user's API keys). Switching the
+  *review* gate does NOT unblock the *asset* track; those tasks remain blocked-by-external-
+  dependency per backlog B-006 until Codex quota returns or the user provides another path.
+- **How to reverse:** to return reviews to Codex, set `CODEX_REVIEW_CMD='codex exec --sandbox
+  read-only -'` (edit run-supervised.sh pin) and log a superseding decision.
+
+## DEC-064 — Non-image backlog promoted to the active queue while assets wait (user decision 2026-06-15)
+
+- **Context:** with reviews now on Claude Code (DEC-063), the only queued work was the Codex-blocked asset batch (T-019…T-024) + the T-028 sweep. The user chose: wait for the Codex image quota (2026-07-06) but **do everything else** now.
+- **Decision:** promote the nine unresolved, non-image backlog items into `tasks.md` as T-033…T-041, ordered BEFORE the blocked asset batch so the loop works through them first. Each task cites its backlog B-ID; each backlog entry is annotated PROMOTED→T-NNN to keep a single source of truth. The image batch + T-028 stay last and blocked-by-external-dependency.
+- **Scope note:** a few promoted items are minor/cosmetic (e.g. T-037 hidden-element hygiene, T-034 which may already be correct as daily-parity). The loop's classify/defer policy may re-defer any that don't warrant a change — promotion does not force a code change.
+- **How to reverse:** delete the T-033…T-041 lines from tasks.md and drop the PROMOTED notes; the backlog entries remain the record.
+
+## DEC-065 — Temporary procedural placeholder art while Codex image-gen is blocked (user decision 2026-06-15)
+
+- **Context:** the real card/static art is Codex's job (spec/06) and is blocked until the quota
+  resets 2026-07-06. The user asked for placeholder cards now, swappable for real images later.
+- **Decision:** `scripts/gen-placeholders.py` draws neutral, category-tinted placeholders at every
+  manifest path for non-`manual` assets (227 files). This is NOT real art generation and does NOT
+  violate spec/06: it is pure-procedural (Pillow), uses NO network and NO API keys, and bakes NO
+  text into the image (title/year remain HTML overlays). The 3 Bluestar `provider:"manual"` logos
+  are skipped. Every placeholder carries PNG tEXt `bhq-placeholder=1` + `bhq-asset-id`.
+- **Safeguards:** T-019…T-024 (real Codex art) stay OPEN and blocked; T-028 gains a guard that
+  refuses DONE while any asset still carries the `bhq-placeholder` marker. Codex overwrites the
+  same paths in place when quota returns, clearing the marker.
+- **How to reverse:** delete the generated PNGs (any file whose PNG metadata has `bhq-placeholder=1`)
+  and `scripts/gen-placeholders.py`; the manifest and game are unchanged.

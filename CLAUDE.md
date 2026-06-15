@@ -24,8 +24,8 @@ State lives in **files and git**, not in context. Each Ralph iteration starts fr
 - `verification.md` — acceptance criteria; when all green, the file's last non-empty
   line is the literal `DONE` (the Ralph exit signal).
 
-Commands: `/ship <task>` (implement → self-verify green → **Codex review on the
-codebase** → **local commit** on PASS), `/deploy <bump>` (build → runnable
+Commands: `/ship <task>` (implement → self-verify green → **Claude Code adversarial review on
+the codebase** (DEC-063) → **local commit** on PASS), `/deploy <bump>` (build → runnable
 `deploy/<version>/`), `/verify`, `/status`, `/ralph`, `/plan`.
 
 ## Non-negotiable invariants (forbidden patterns — STOP and ASK if blocked)

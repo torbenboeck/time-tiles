@@ -191,7 +191,7 @@ Hard-won on this template's first full autonomous build (a small game):
 - [ ] `CLAUDE.md` is tight and states the invariants + "stop and ask" triggers.
 - [ ] `tasks.md` has small, verifiable, imperative tasks.
 - [ ] `bash scripts/smoke-perms.sh` passes (hooks fail-closed).
-- [ ] Codex reviewer configured (`CODEX_REVIEW_CMD`) — `codex-review-setup.md`.
+- [ ] Review gate configured (`CODEX_REVIEW_CMD`, pinned to Claude Code `claude -p` per DEC-063) — `codex-review-setup.md`.
 - [ ] Local git initialised (rollback via `git revert`); no remote.
 - [ ] `docs/decisions.md` + `docs/backlog.md` exist (decide-and-log + defer channels) so the loop doesn't over-escalate.
 - [ ] Escalation bar set high in the loop prompt (consequential **and** irreversible, or blocks other tasks).

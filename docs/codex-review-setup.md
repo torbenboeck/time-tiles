@@ -1,4 +1,10 @@
-# Codex adversarial review — on the codebase, no PR
+# Adversarial review — on the codebase, no PR
+
+> **Active reviewer: Claude Code (`claude -p`), permanently — DEC-063 (2026-06-15).**
+> `scripts/run-supervised.sh` pins `CODEX_REVIEW_CMD="claude -p"` and ignores any inherited
+> value, so reviews run on Claude Code by default and do NOT auto-revert to Codex. The wrapper
+> `scripts/codex-review.sh` is backend-agnostic; the Codex wiring below is kept as an optional
+> alternative (e.g. for a fully independent reviewer when you have Codex quota).
 
 This template runs **Codex as an adversarial reviewer directly against the
 codebase** (working tree / local diff), not against a GitHub pull request. The
@@ -31,7 +37,7 @@ VERDICT: FAIL
 Missing or ambiguous verdict ⇒ treated as **FAIL**. The reviewer runs **read-only**
 — it reviews, it never edits.
 
-## Wiring your Codex tool
+## Wiring an alternative reviewer (e.g. Codex) — optional
 
 `scripts/codex-review.sh` is a thin wrapper. It builds the prompt + captures the
 diff, then pipes both on stdin to whatever you put in `CODEX_REVIEW_CMD`, and parses

@@ -21,6 +21,16 @@ This prevents the failure mode where an iteration marks a task done, fails befor
 
 ## Tasks
 
+- [ ] T-033 -- Tutorial popup: add a focus trap (shared with the win/Time-Duel modals) + `aria-describedby` linking the dialog to its body text (backlog B-006 — tutorial popup a11y) -- e2e asserts Tab cycles only within the open dialog; dialog exposes `aria-describedby`
+- [ ] T-034 -- Time Duel: thread `config.locale` into the duel pool resolution so the pool follows the pinned config locale, not the active UI locale (backlog B-004 — Time Duel locale) -- unit/e2e: duel pool is resolved from `config.locale`; decide+log if current daily-parity behavior is actually correct
+- [ ] T-035 -- Localisation: fix `daily.streak` pluralization at n=1 (add `daily.streak.one` or a `{n}`-aware plural helper) (backlog B-003 — daily.streak plural) -- n=1 renders grammatically in all three locales; dict-sync test green
+- [ ] T-036 -- Win/Time-Duel polish: ~300 ms correct-answer hold before the pair swap (skipped under reduced motion) + dedicated `win.stars.aria` "{n} of {m} stars" key in all three dicts (backlog B-007 — duel/win polish) -- reduced-motion path skips the hold; aria key present; dict-sync green
+- [ ] T-037 -- Win screen: clear `#winStars` textContent whenever a non-starred (free/daily) win renders, so no stale star markup lingers in the hidden element (backlog B-005 — stale #winStars) -- DOM/e2e assert: `#winStars` empty after a non-campaign win
+- [ ] T-038 -- Tile renderer: key `bandFontCache` on `title + '@' + tilePx` (or reset the font caches on in-place level switch) to prevent a stale fit if tile size changes (backlog B-005 — bandFontCache) -- cache key includes tilePx; no stale font size across tile-size changes
+- [ ] T-039 -- Build: make the obfuscated `index.html` reproducible (fixed obfuscator `seed`) so `npm test`/build no longer mutate the committed artifact nondeterministically (backlog B-001 — reproducible build) -- two consecutive builds produce byte-identical `index.html`; build test asserts no working-tree mutation
+- [ ] T-040 -- Test hygiene: wrap catalog test fixtures in `t.after(() => fs.rmSync(dir,{recursive:true,force:true}))` so no temp dirs leak (backlog B-003 — catalog temp dirs) -- catalog tests leave no temp dirs after the run
+- [ ] T-041 -- Add e2e coverage for the reset-progress settings path (drive reset, assert `bhq-progress*`/`bhq-daily*` keys cleared) (backlog B-008 — reset-progress e2e) -- e2e resets progress and asserts the keys are gone
+
 _(T-019…T-024 below are BLOCKED-BY-EXTERNAL-DEPENDENCY: Codex workspace out of credits, quota resets 2026-07-06 02:17 — probed 2026-06-13, see DEC-006 + backlog B-006. They require Codex's built-in image generation and must NOT be worked via the user's API keys. Resume them when Codex quota is back.)_
 
 - [ ] T-019 -- Generate card assets batch: world (50) — Codex generates images ITSELF from art/assets.json + art/style.md (NEVER via the user's API keys, see `spec/06-assets.md`) with fact-check duty -- validate-assets green for batch, factcheck-report has no OPEN rows
@@ -29,7 +39,7 @@ _(T-019…T-024 below are BLOCKED-BY-EXTERNAL-DEPENDENCY: Codex workspace out of
 - [ ] T-022 -- Generate card assets batch: national-da + national-de + national-en (75) -- same gates as T-019
 - [ ] T-023 -- Generate card assets batch: kids (35) -- same gates as T-019
 - [ ] T-024 -- Generate static assets (bunny sheet, parchment, laurel, menu cards, icon master; Bluestar logos are pre-existing in art/brand — never regenerate) + derive app icons + PWA manifest -- validate-assets green, installable
-- [ ] T-028 -- Full verification sweep; update `verification.md` statuses; write `DONE` when all green -- verification.md ends with DONE
+- [ ] T-028 -- Full verification sweep; update `verification.md` statuses; write `DONE` when all green -- verification.md ends with DONE (GUARD: no asset may still carry the `bhq-placeholder` PNG marker — real Codex art must have replaced every placeholder before DONE)
 
 _(add tasks below as `/plan` refines, or by hand for ad-hoc work)_
 
@@ -63,3 +73,4 @@ _(completed tasks accumulate below for traceability; Ralph moves `- [x]` lines d
 - [x] T-026 -- Performance/polish: 6×6 on 360px viewport, lazy image loading with placeholder fallback -- e2e mobile run green
 - [x] T-027 -- Deploy script + version bump (pattern from bunnys-math-quest) -- `node scripts/deploy.mjs` produces runnable `deploy/<version>/` (also fixed the Node-22-red test command → `cd tests && node --test`, resolving B-009 / DEC-002)
 - [x] T-031 -- ESLint (flat config, ESLint 8.57 / Node-16 floor) wired into the merge gate: bans nondeterminism tokens in the extracted engine region, promise hygiene + unused bindings on Node modules; self-test proves the ban fires -- `npm run lint` green and part of self-verify (DEC-061/062)
+- [x] T-042 -- Temporary swappable placeholder art for all 227 non-manual assets (procedural, no API keys, NO baked-in text, tagged PNG `bhq-placeholder=1`) so the board is playable and `validate-assets` is green while Codex art is pending (DEC-065) -- `node scripts/validate-assets.mjs` green; real art still tracked by T-019…T-024

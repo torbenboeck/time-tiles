@@ -38,6 +38,7 @@ markup — are never deferred here; they are fixed or escalated.)
   was rejected. DEC-002 updated. The DEC-001 playwright-core pin revisit remains open (not blocking).
 
 ## B-008 — T-030 · reset-progress path has no e2e coverage
+- **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-041.
 
 - **Finding (reviews 20260612-113755 / 20260612-114427, non-blocking):** the settings
   overlay's reset-progress flow (confirm dialog → `clearProgress`) is the one path that
@@ -51,6 +52,7 @@ markup — are never deferred here; they are fixed or escalated.)
   `bhq-locale`/`bhq-theme`/`bhq-settings` survive.
 
 ## B-007 — T-011 · Time Duel / win-screen polish: pair-swap beat, dedicated stars aria string
+- **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-036.
 
 - **Finding (review 20260612-003621, non-blocking):** (a) on a correct-but-not-won answer
   the next pair renders synchronously under the laurel flash — slightly abrupt pacing;
@@ -64,6 +66,7 @@ markup — are never deferred here; they are fixed or escalated.)
   to the three dicts.
 
 ## B-006 — T-010 · tutorial popup dialog: no focus trap, no `aria-describedby`
+- **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-033.
 
 - **Finding (review 20260612-001245, non-blocking):** the `aria-modal="true"` tutorial
   dialog doesn't trap Tab — keyboard focus can reach board buttons behind the overlay
@@ -76,6 +79,7 @@ markup — are never deferred here; they are fixed or escalated.)
   and `aria-describedby="tutorialBody"` on the dialog.
 
 ## B-005 — T-009 · `bandFontCache` keyed on title text only; stale if T-013 switches levels in place
+- **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-038.
 
 - **Finding (review 20260611-235703, non-blocking):** the title-band font cache and the
   `missingArt` set live for the page lifetime and the cache key is the title string alone.
@@ -102,6 +106,7 @@ markup — are never deferred here; they are fixed or escalated.)
   any reappearing `year.*` dict key.
 
 ## B-003 — T-003 · catalog tests leave temp dirs behind
+- **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-040.
 
 - **Finding (review 20260611-220503, non-blocking):** `tests/catalog.test.mjs` creates
   fixture dirs via `fs.mkdtempSync` in the OS temp dir and never removes them.
@@ -111,6 +116,7 @@ markup — are never deferred here; they are fixed or escalated.)
   next time the file is touched.
 
 ## B-001 — T-002 · `npm test` mutates the committed `index.html` (non-reproducible obfuscation)
+- **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-039.
 
 - **Finding (review 20260611-215348, non-blocking):** `tests/build.test.mjs` shells out to
   `build.mjs`, overwriting `index.html`; `javascript-obfuscator` has no `seed` set, so output
@@ -128,6 +134,7 @@ markup — are never deferred here; they are fixed or escalated.)
   as suggested.
 
 ## B-003 — T-014 · `daily.streak` pluralization is awkward at n=1
+- **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-035.
 
 - **Finding (review 20260612-172008, non-blocking):** the single `daily.streak` key renders
   "Streak: 1 days" / "Stime: 1 dage" / "Serie: 1 Tage" — grammatically off at n=1 in all
@@ -138,6 +145,7 @@ markup — are never deferred here; they are fixed or escalated.)
   and pick the form in `renderDailyCard`/`renderWin`.
 
 ## B-004 — T-015 · Time Duel pool follows the active UI locale, not the pinned config locale
+- **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-034.
 
 - **Finding (review 20260612-174645, minor #1):** inside a free-play (and daily) game the
   Time Duel draws its pairs from the *active* locale's national pool, not the locale pinned
@@ -150,6 +158,7 @@ markup — are never deferred here; they are fixed or escalated.)
   board's, in one place for daily + free.
 
 ## B-005 — T-015 · Stale star string lingers in the hidden `#winStars` element on a free win
+- **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-037.
 
 - **Finding (review 20260612-174645, minor #3):** a previous campaign win's star markup stays
   in `#winStars` while the free-play win screen hides it in favor of moves-vs-par; invisible
