@@ -877,6 +877,13 @@ try {
   assert.equal(await t.solved(), true, 'free board solved');
   await page.waitForSelector('#win', { state: 'visible' });
   assert.equal(await page.locator('#winStars').isVisible(), false, 'no stars on a free-play win (spec/04)');
+  // T-037 (B-005): no stale star markup may linger in the hidden element —
+  // earlier starred wins this session (the level-4 campaign win and the kids
+  // daily win) set ★★★ + aria-label on the shared #winStars element.
+  assert.equal(await page.locator('#winStars').textContent(), '',
+    '#winStars textContent cleared on a non-campaign win (T-037)');
+  assert.equal(await page.locator('#winStars').getAttribute('aria-label'), null,
+    '#winStars aria-label cleared on a non-campaign win (T-037)');
   assert.equal(await page.evaluate(() => window.bhqTest.stars()), null, 'stars are not recorded');
   const freeMoves = await t.moves();
   assert.equal(await page.locator('#winMoves').textContent(),

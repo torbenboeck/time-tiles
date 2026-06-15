@@ -2713,6 +2713,13 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         starsEl.textContent = '★★★'.slice(0, game.stars) + '☆☆☆'.slice(0, 3 - game.stars);
         starsEl.setAttribute('aria-label',
           fmt('win.stars.aria', { n: game.stars, m: 3 }));
+      } else {
+        // Free-play win (the only non-starred mode — daily keeps its stars):
+        // wipe any prior starred win's markup so no stale glyphs or aria-label
+        // linger in the hidden element (B-005 — DOM hygiene; the element is
+        // hidden but must not carry state).
+        starsEl.textContent = '';
+        starsEl.removeAttribute('aria-label');
       }
       el('winMoves').textContent = t('game.moves') + ': ' + game.moves +
         (free ? ' · ' + t('game.par') + ': ' + game.config.shuffle.steps : '');

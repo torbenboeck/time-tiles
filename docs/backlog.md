@@ -184,6 +184,8 @@ markup — are never deferred here; they are fixed or escalated.)
   board's, in one place for daily + free.
 
 ## B-005 — T-015 · Stale star string lingers in the hidden `#winStars` element on a free win
+- **RESOLVED (2026-06-15, T-037 / DEC-070):** `renderWin` now clears `#winStars` textContent +
+  aria-label on the non-starred (free-play) branch; e2e-play step 19 asserts it.
 - **PROMOTED (2026-06-15, DEC-064):** now tracked in the active queue as T-037.
 
 - **Finding (review 20260612-174645, minor #3):** a previous campaign win's star markup stays

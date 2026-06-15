@@ -1207,3 +1207,21 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   directly), remove the `bhqTest.duelSwapping` hook + `settleSwap` waits, and point the two stars
   aria sites back at `t('win.stars') + ': ' + fmt('duel.progress', …)`; `win.stars.aria` can stay
   or be deleted from the dicts. `prefersReducedMotion()` can be inlined back if desired.
+
+## DEC-070 — T-037 · clear stale `#winStars` markup on a non-starred win
+
+- **Context:** B-005. A free-play win hides `#winStars` (`hidden = free`) but the element
+  retained the prior starred win's `★★★` glyphs and `aria-label` — invisible and inert, but
+  state lingering in a hidden node.
+- **Decision:** add an `else` to the existing `if (!free)` branch in `renderWin` that clears
+  `textContent` and removes `aria-label`. Free play is the only non-starred mode — **daily keeps
+  its stars** (spec/04 share string includes ★★★), so the comment/scope is free-play-specific.
+  e2e-play step 19 now asserts `#winStars` textContent + aria-label are cleared after the free
+  win (which follows the earlier campaign + kids-daily starred wins in the same session, so the
+  assertion is load-bearing — it fails without the fix).
+- **Stray Codex side-effect reverted:** the adversarial review run (codex-review.sh) regenerated
+  `art/cards/world-001.png` (placeholder → 3.5 MB real image) and wrote `art/cards/_factcheck-codex.md`.
+  Both are out of scope for T-037 and bypass the asset gate (validate-assets / factcheck-report /
+  no-baked-text / 55 px recognisability) — reverted them so the commit stays scoped. Real card
+  art remains tracked by the (still Codex-blocked) T-019…T-024.
+- **How to reverse:** drop the `else` branch (the hidden element will again carry stale markup).
