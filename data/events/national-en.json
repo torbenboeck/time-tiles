@@ -73,5 +73,8 @@
     "scene": "Martin Luther King Jr. speaking from the steps of the Lincoln Memorial to a sea of marchers stretching down the reflecting pool to the Washington Monument", "tags": ["politics", "human-rights"], "sub": null },
   { "id": "national-en-025", "category": "national-en", "year": 1863, "precision": "exact",
     "title": { "da": "Verdens første undergrundsbane åbner", "en": "The world's first underground railway opens", "de": "Die erste U-Bahn der Welt wird eröffnet" },
-    "scene": "A gaslit steam train emerging from a brick tunnel into a London underground station, Victorian passengers in top hats boarding wooden carriages", "tags": ["transport"], "sub": null }
+    "scene": "A gaslit steam train emerging from a brick tunnel into a London underground station, Victorian passengers in top hats boarding wooden carriages", "tags": ["transport"], "sub": null },
+  { "id": "national-en-026", "category": "national-en", "year": 1955, "precision": "exact",
+    "title": { "da": "Rosa Parks og busbojkotten i Montgomery", "en": "Rosa Parks and the Montgomery bus boycott", "de": "Rosa Parks und der Busboykott von Montgomery" },
+    "scene": "Rosa Parks seated calmly by the window of a Montgomery city bus, refusing to give up her seat, other passengers behind her and a policeman approaching from the front", "tags": ["human-rights", "politics"], "sub": null }
 ]

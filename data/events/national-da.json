@@ -73,5 +73,20 @@
     "scene": "Liberation evening May 1945: candles burning in every Copenhagen window, crowds with Dannebrog flags filling the streets, blackout curtains being torn down", "tags": ["war"], "sub": null },
   { "id": "national-da-025", "category": "national-da", "year": 2000, "precision": "exact",
     "title": { "da": "Øresundsbroen åbner", "en": "The Øresund Bridge opens", "de": "Die Öresundbrücke wird eröffnet" },
-    "scene": "The Øresund Bridge sweeping across the strait between Denmark and Sweden on opening day, its high pylons against the sky, the first cars and a train crossing together", "tags": ["construction"], "sub": null }
+    "scene": "The Øresund Bridge sweeping across the strait between Denmark and Sweden on opening day, its high pylons against the sky, the first cars and a train crossing together", "tags": ["construction"], "sub": null },
+  { "id": "national-da-026", "category": "national-da", "year": 1674, "precision": "exact",
+    "title": { "da": "Leonora Christina skriver Jammersminde", "en": "Leonora Christina writes her prison memoir", "de": "Leonora Christina schreibt ihre Gefängnismemoiren" },
+    "scene": "The imprisoned noblewoman Leonora Christina writing her memoir by candlelight in the bare Blue Tower cell in Copenhagen, parchment and inkpot on a small table, a barred window above", "tags": ["literature"], "sub": null },
+  { "id": "national-da-027", "category": "national-da", "year": 1851, "precision": "exact",
+    "title": { "da": "Mathilde Fibiger kæmper for kvinders ret", "en": "Mathilde Fibiger calls for women's rights", "de": "Mathilde Fibiger fordert Frauenrechte" },
+    "scene": "The young Danish writer Mathilde Fibiger at a writing desk composing her open letters for women's emancipation, books and an inkwell before her, a sunlit window behind", "tags": ["literature", "human-rights"], "sub": null },
+  { "id": "national-da-028", "category": "national-da", "year": 1852, "precision": "exact",
+    "title": { "da": "Natalie Zahle grundlægger en pigeskole", "en": "Natalie Zahle founds a school for girls", "de": "Natalie Zahle gründet eine Mädchenschule" },
+    "scene": "The educator Natalie Zahle teaching a classroom of attentive girls at wooden desks with slates and books in a bright 19th-century Copenhagen schoolroom", "tags": ["education"], "sub": null },
+  { "id": "national-da-029", "category": "national-da", "year": 1924, "precision": "exact",
+    "title": { "da": "Nina Bang bliver Danmarks første kvindelige minister", "en": "Nina Bang becomes the first woman minister", "de": "Nina Bang wird erste Ministerin Dänemarks" },
+    "scene": "Nina Bang taking her seat at the Danish cabinet table as the first female government minister, men in dark suits turning toward her, ministry papers laid out before her", "tags": ["politics"], "sub": null },
+  { "id": "national-da-030", "category": "national-da", "year": 1937, "precision": "exact",
+    "title": { "da": "Karen Blixen udgiver Den afrikanske farm", "en": "Karen Blixen publishes Out of Africa", "de": "Karen Blixen schreibt Afrika, dunkel lockende Welt" },
+    "scene": "The author Karen Blixen writing at a desk on the veranda of her colonial farmhouse below the Ngong Hills in Kenya, coffee plants and acacia trees beyond, a lamp glowing at dusk", "tags": ["literature"], "sub": null }
 ]

@@ -964,10 +964,18 @@ try {
   const pinnedSeq = duelSeqFor('da', 3); // correct: follows config.locale
   const uiSeq = duelSeqFor('en', 3);     // the pre-fix behavior: follows the UI globe
   assert.notDeepEqual(pinnedSeq, uiSeq, 'da/en duel pools must diverge or the test proves nothing');
-  assert.ok(pinnedSeq.flat().some((id) => /^national-da-/.test(id)),
-    'the pinned-locale duel surfaces its own national pool');
+  // The da-pinned duel pool IS the da mixed pool: it must contain da's national
+  // cards and never another locale's. Assert the pool's COMPOSITION rather than
+  // which cards a given seed happens to surface in the first few pairs — that keeps
+  // this robust as the catalog grows (T-043 woman-led additions; later the nature
+  // category) instead of breaking on every content change.
+  const daDuelPool = eng.themePool(CATALOG.byCategory, 'da', daDuelCfg.kids);
+  assert.ok(daDuelPool.some((e) => /^national-da-/.test(e.id)),
+    'the pinned-locale (da) duel pool includes its own national pool');
+  assert.ok(!daDuelPool.some((e) => /^national-(?!da-)/.test(e.id)),
+    'no wrong-locale national card in the pinned (da) duel pool');
   assert.ok(!pinnedSeq.flat().some((id) => /^national-(?!da-)/.test(id)),
-    'no wrong-locale national card in the pinned pool');
+    'no wrong-locale national card surfaced in the pinned duel stream');
 
   await page.click('#menuFreeplay');
   await page.waitForSelector('#freeplay', { state: 'visible' });

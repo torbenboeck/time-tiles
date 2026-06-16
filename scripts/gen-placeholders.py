@@ -10,6 +10,12 @@
 #   * every file carries PNG tEXt `bhq-placeholder=1` so it is machine-detectable and can be
 #     verified-absent before the project is declared DONE, and overwritten in place by Codex.
 # provider:"manual" entries (Bluestar logos) are skipped — never regenerate brand assets.
+#
+# Non-destructive by default: an asset whose file ALREADY EXISTS is left untouched, so this
+# script only fills in placeholders for newly added catalog entries and never clobbers real
+# art that the out-of-loop Codex session has already produced (see CLAUDE.md art HOLD note).
+# Pass --force to regenerate every placeholder anyway (overwrites placeholders AND real art —
+# use only when you really mean to reset the whole placeholder set).
 import json, os, hashlib, sys
 from PIL import Image, ImageDraw, PngImagePlugin
 
@@ -73,7 +79,8 @@ def draw_placeholder(e):
     return img
 
 def main():
-    made, skipped = 0, 0
+    force = "--force" in sys.argv[1:]
+    made, skipped, kept = 0, 0, 0
     for e in man:
         if e.get("provider") == "manual":
             skipped += 1; continue
@@ -81,6 +88,9 @@ def main():
         if not f or e.get("kind") == "3d":
             skipped += 1; continue
         out = os.path.join(ROOT, f)
+        # Default: never overwrite an existing file (real art or an existing placeholder).
+        if os.path.exists(out) and not force:
+            kept += 1; continue
         os.makedirs(os.path.dirname(out), exist_ok=True)
         img = draw_placeholder(e)
         meta = PngImagePlugin.PngInfo()
@@ -88,7 +98,8 @@ def main():
         meta.add_text("bhq-asset-id", e.get("id",""))
         img.save(out, "PNG", pnginfo=meta)
         made += 1
-    print(f"placeholders written: {made}; skipped(manual/3d): {skipped}")
+    print(f"placeholders written: {made}; kept(existing): {kept}; skipped(manual/3d): {skipped}"
+          + ("  [--force: regenerated all]" if force else ""))
 
 if __name__ == "__main__":
     main()

@@ -1,7 +1,7 @@
 // T-003 catalog loader + validator tests. The catalog is the single source of
 // historical truth (CLAUDE.md invariant), so the validator must reject every
 // schema violation spec/03-content.md defines — each rule gets a bad fixture —
-// and the loader must accept the real shipped catalog (220 events).
+// and the loader must accept the real shipped catalog (274 events).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -140,12 +140,18 @@ test('rejects duplicate ids across the merged catalog', () => {
 
 // --- loader (IO): merge + file/category consistency -----------------------------
 
-// Build a throwaway catalog dir for a single test. Takes the test context so the
-// fixture is removed via `t.after` once the test finishes — no temp dirs leak into
-// the OS temp dir across a run (B-003 / T-040).
+// Build a throwaway catalog dir for a single test. The fixture is removed once the
+// test finishes — no temp dirs leak into the OS temp dir across a run (B-003 / T-040).
+// `t.after` is only available on Node ≥18.8; under the project's Node-16 floor it is
+// absent, so fall back to a single process-exit sweep of every dir we created.
+const tmpDirsToClean = [];
+process.on('exit', () => {
+  for (const dir of tmpDirsToClean) fs.rmSync(dir, { recursive: true, force: true });
+});
 function tmpCatalogDir(t, files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bhq-catalog-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  if (typeof t?.after === 'function') t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  else tmpDirsToClean.push(dir);
   for (const [name, content] of Object.entries(files)) {
     fs.writeFileSync(path.join(dir, name),
       typeof content === 'string' ? content : JSON.stringify(content));
@@ -188,12 +194,12 @@ test('loadCatalog rejects duplicate ids across files', (t) => {
 
 // --- the real shipped catalog ----------------------------------------------------
 
-test('real catalog loads clean: 220 events, v1 pool sizes per spec/03', () => {
+test('real catalog loads clean: 274 events, pool sizes per spec/03 + woman-led additions (T-043)', () => {
   const cat = loadCatalog(EVENTS_DIR);
-  assert.equal(cat.events.length, 220, 'total catalog size');
+  assert.equal(cat.events.length, 274, 'total catalog size');
   const expected = {
-    world: 50, science: 35, art: 25,
-    'national-da': 25, 'national-de': 25, 'national-en': 25, kids: 35
+    world: 61, science: 50, art: 36,
+    'national-da': 30, 'national-de': 31, 'national-en': 26, kids: 40
   };
   for (const [category, count] of Object.entries(expected)) {
     assert.equal(cat.byCategory[category]?.length, count, `pool size for ${category}`);
@@ -202,7 +208,7 @@ test('real catalog loads clean: 220 events, v1 pool sizes per spec/03', () => {
 
 test('real catalog: every event is reachable via byId', () => {
   const cat = loadCatalog(EVENTS_DIR);
-  assert.equal(Object.keys(cat.byId).length, 220);
+  assert.equal(Object.keys(cat.byId).length, 274);
   for (const e of cat.events) assert.equal(cat.byId[e.id], e);
 });
 

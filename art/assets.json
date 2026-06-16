@@ -227,6 +227,105 @@
       "background": "opaque"
     },
     {
+      "id": "card-art-026",
+      "file": "art/cards/art-026.png",
+      "prompt": "The poet Sappho reciting verse and playing a lyre to a circle of young women in a sunlit garden on the Greek island of Lesbos, olive trees and the blue sea behind. Event: \"Sappho composes poetry on Lesbos\" (c. 600 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-027",
+      "file": "art/cards/art-027.png",
+      "prompt": "The abbess Hildegard of Bingen at a writing desk in a convent recording a radiant vision on parchment, illuminated manuscript pages, herbs and a small portative organ around her. Event: \"Hildegard of Bingen records her visions\" (c. 1150). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-028",
+      "file": "art/cards/art-028.png",
+      "prompt": "The writer Christine de Pizan at her desk in a medieval chamber, and behind her an allegorical walled city of women rising stone by stone, manuscripts and inkpot before her. Event: \"Christine de Pizan writes The City of Ladies\" (1405). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-029",
+      "file": "art/cards/art-029.png",
+      "prompt": "The Renaissance painter Sofonisba Anguissola at her easel in a Spanish court studio painting a portrait, palette and brushes in hand, finished canvases leaning against the wall. Event: \"Sofonisba Anguissola becomes a court painter\" (c. 1560). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-030",
+      "file": "art/cards/art-030.png",
+      "prompt": "The Baroque painter Artemisia Gentileschi working on a large dramatic canvas in her studio by candlelight with bold light and shadow, brushes and palette in hand. Event: \"Artemisia Gentileschi paints Judith\" (c. 1620). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-031",
+      "file": "art/cards/art-031.png",
+      "prompt": "The novelist Jane Austen writing with a quill at a small round table by a window in a Regency parlour, finished manuscript pages stacked beside the inkwell. Event: \"Jane Austen publishes Pride and Prejudice\" (1813). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-032",
+      "file": "art/cards/art-032.png",
+      "prompt": "The young writer Mary Shelley at a candlelit desk on a stormy night writing her novel, a faint shadowy laboratory vision and lightning glimpsed through the window. Event: \"Mary Shelley writes Frankenstein\" (1818). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-033",
+      "file": "art/cards/art-033.png",
+      "prompt": "The painter Berthe Morisot at an easel outdoors painting a luminous garden scene with loose bright brushstrokes, a parasol and palette beside her in dappled sunlight. Event: \"Berthe Morisot exhibits with the Impressionists\" (1874). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-034",
+      "file": "art/cards/art-034.png",
+      "prompt": "The novelist Virginia Woolf writing at a cluttered desk in a London study, stacks of books and manuscript pages around her, a window onto a city square with figures passing. Event: \"Virginia Woolf publishes Mrs Dalloway\" (1925). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-035",
+      "file": "art/cards/art-035.png",
+      "prompt": "The painter Frida Kahlo at her easel in a colourful Mexican courtyard working on a vivid self-portrait, surrounded by tropical leaves, bright flowers and a small monkey. Event: \"Frida Kahlo paints her self-portraits\" (1939). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-art-036",
+      "file": "art/cards/art-036.png",
+      "prompt": "The choreographer Martha Graham caught mid-movement on a bare stage in a sculptural dress under a single dramatic spotlight, an expressive angular pose, deep shadow behind. Event: \"Martha Graham reinvents modern dance\" (1944). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
       "id": "card-kids-001",
       "file": "art/cards/kids-001.png",
       "prompt": "A friendly long-necked dinosaur family looking up at a bright streak in the sky over a prehistoric landscape of volcanoes and ferns, wondrous rather than scary. Event: \"The dinosaurs disappear\" (c. 66000000 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
@@ -542,6 +641,51 @@
       "background": "opaque"
     },
     {
+      "id": "card-kids-036",
+      "file": "art/cards/kids-036.png",
+      "prompt": "A young Native American woman with a baby on her back pointing the way for friendly explorers along a wide river valley with green mountains, canoes and deer nearby. Event: \"Sacagawea guides the great expedition\" (1805). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-037",
+      "file": "art/cards/kids-037.png",
+      "prompt": "A kind nurse carrying a glowing lantern through a tidy ward of cots at night, tucking in patients with a gentle smile, clean white sheets and a vase of flowers. Event: \"Florence Nightingale cares for the sick\" (1854). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-038",
+      "file": "art/cards/kids-038.png",
+      "prompt": "A happy girl by a garden water pump beaming as her teacher spells letters into her open palm, water splashing over her other hand, sunlight and blossoms around them. Event: \"Helen Keller learns to talk with her hands\" (1887). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-039",
+      "file": "art/cards/kids-039.png",
+      "prompt": "A cheerful woman pilot in flying cap and goggles waving from the cockpit of a small red propeller plane soaring above fluffy clouds and a sparkling blue ocean. Event: \"Amelia Earhart flies across the ocean\" (1932). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-040",
+      "file": "art/cards/kids-040.png",
+      "prompt": "A smiling woman climber in a puffy coat planting a small flag on a snowy Himalayan summit above the clouds, ice axe raised, colourful prayer flags fluttering. Event: \"Junko Tabei climbs Mount Everest\" (1975). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
       "id": "card-national-da-001",
       "file": "art/cards/national-da-001.png",
       "prompt": "Viking longships with striped sails beaching below the island monastery of Lindisfarne, raiders with axes and round shields wading ashore toward fleeing monks. Event: \"Vikings raid Lindisfarne\" (793). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
@@ -761,6 +905,51 @@
       "id": "card-national-da-025",
       "file": "art/cards/national-da-025.png",
       "prompt": "The Øresund Bridge sweeping across the strait between Denmark and Sweden on opening day, its high pylons against the sky, the first cars and a train crossing together. Event: \"The Øresund Bridge opens\" (2000). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-026",
+      "file": "art/cards/national-da-026.png",
+      "prompt": "The imprisoned noblewoman Leonora Christina writing her memoir by candlelight in the bare Blue Tower cell in Copenhagen, parchment and inkpot on a small table, a barred window above. Event: \"Leonora Christina writes her prison memoir\" (1674). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-027",
+      "file": "art/cards/national-da-027.png",
+      "prompt": "The young Danish writer Mathilde Fibiger at a writing desk composing her open letters for women's emancipation, books and an inkwell before her, a sunlit window behind. Event: \"Mathilde Fibiger calls for women's rights\" (1851). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-028",
+      "file": "art/cards/national-da-028.png",
+      "prompt": "The educator Natalie Zahle teaching a classroom of attentive girls at wooden desks with slates and books in a bright 19th-century Copenhagen schoolroom. Event: \"Natalie Zahle founds a school for girls\" (1852). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-029",
+      "file": "art/cards/national-da-029.png",
+      "prompt": "Nina Bang taking her seat at the Danish cabinet table as the first female government minister, men in dark suits turning toward her, ministry papers laid out before her. Event: \"Nina Bang becomes the first woman minister\" (1924). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-da-030",
+      "file": "art/cards/national-da-030.png",
+      "prompt": "The author Karen Blixen writing at a desk on the veranda of her colonial farmhouse below the Ngong Hills in Kenya, coffee plants and acacia trees beyond, a lamp glowing at dusk. Event: \"Karen Blixen publishes Out of Africa\" (1937). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -992,6 +1181,60 @@
       "background": "opaque"
     },
     {
+      "id": "card-national-de-026",
+      "file": "art/cards/national-de-026.png",
+      "prompt": "The former nun Katharina von Bora managing the bustling Luther household in Wittenberg, organising a long laden table and a kitchen garden, an account book in her hand. Event: \"Katharina von Bora marries Luther\" (1525). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-027",
+      "file": "art/cards/national-de-027.png",
+      "prompt": "The pianist Clara Schumann performing at a grand piano on a candlelit concert stage in a packed 19th-century European hall, the audience leaning in, rapt. Event: \"Clara Schumann becomes a famous pianist\" (1838). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-028",
+      "file": "art/cards/national-de-028.png",
+      "prompt": "The artist Käthe Kollwitz at her studio table working on a stark black-and-white print of working-class mothers and children, etching tools and finished prints around her. Event: \"Käthe Kollwitz creates art of compassion\" (c. 1900). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-029",
+      "file": "art/cards/national-de-029.png",
+      "prompt": "German women casting their ballots for the first time at a polling station in 1918, women of all ages waiting in line and dropping folded papers into the ballot box. Event: \"German women win the vote\" (1918). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-030",
+      "file": "art/cards/national-de-030.png",
+      "prompt": "The revolutionary Rosa Luxemburg speaking passionately from a podium to a crowd of workers in 1919 Berlin, red banners behind her, her hand raised as she addresses them. Event: \"Rosa Luxemburg fights for revolution\" (1919). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-de-031",
+      "file": "art/cards/national-de-031.png",
+      "prompt": "The student Sophie Scholl scattering anti-war leaflets from a balcony into a university atrium in Munich, leaflets fluttering down through the light, a white rose motif. Event: \"Sophie Scholl and the White Rose resist\" (1943). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
       "id": "card-national-en-001",
       "file": "art/cards/national-en-001.png",
       "prompt": "Neolithic builders hauling a colossal sarsen stone upright with ropes, timber levers and earth ramps on Salisbury Plain, the half-finished stone circle around them. Event: \"Stonehenge is raised\" (c. 2500 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
@@ -1211,6 +1454,15 @@
       "id": "card-national-en-025",
       "file": "art/cards/national-en-025.png",
       "prompt": "A gaslit steam train emerging from a brick tunnel into a London underground station, Victorian passengers in top hats boarding wooden carriages. Event: \"The world's first underground railway opens\" (1863). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-national-en-026",
+      "file": "art/cards/national-en-026.png",
+      "prompt": "Rosa Parks seated calmly by the window of a Montgomery city bus, refusing to give up her seat, other passengers behind her and a policeman approaching from the front. Event: \"Rosa Parks and the Montgomery bus boycott\" (1955). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -1526,6 +1778,141 @@
       "id": "card-science-035",
       "file": "art/cards/science-035.png",
       "prompt": "Physicists cheering in the CERN control room before screens showing a particle-collision event display of spraying tracks in the giant detector. Event: \"The Higgs boson is discovered\" (2012). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-036",
+      "file": "art/cards/science-036.png",
+      "prompt": "The scholar Hypatia lecturing on geometry before a large diagram of circles and spheres in a sunlit hall of Alexandria, scrolls and an astrolabe on her table, attentive students around her. Event: \"Hypatia teaches mathematics in Alexandria\" (c. 400). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-037",
+      "file": "art/cards/science-037.png",
+      "prompt": "The physician Trotula studying a medical manuscript and herbs while teaching women healers at the medical school of Salerno, jars of remedies and dried plants around her. Event: \"Trotula writes on women's medicine in Salerno\" (c. 1100). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-038",
+      "file": "art/cards/science-038.png",
+      "prompt": "The mathematician Émilie du Châtelet at her desk writing her French translation of Newton by candlelight, pages of equations spread out, a brass orrery and a prism beside her. Event: \"Émilie du Châtelet explains Newton's physics\" (1749). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-039",
+      "file": "art/cards/science-039.png",
+      "prompt": "The astronomer Caroline Herschel at a large telescope in a garden at night pointing to a faint comet streaking among the stars, a star chart and open notebook on a stand beside her. Event: \"Caroline Herschel discovers a comet\" (1786). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-040",
+      "file": "art/cards/science-040.png",
+      "prompt": "The fossil hunter Mary Anning kneeling on a windswept Dorset beach with her hammer, carefully brushing the long fossil skeleton of a marine reptile out of a cliff of layered rock. Event: \"Mary Anning finds the first ichthyosaur\" (1811). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-041",
+      "file": "art/cards/science-041.png",
+      "prompt": "Ada Lovelace at a writing desk drafting an algorithm in neat tables of figures beside a tall brass model of a mechanical calculating engine full of cogwheels. Event: \"Ada Lovelace writes the first program\" (1843). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-042",
+      "file": "art/cards/science-042.png",
+      "prompt": "Marie Curie in her dim laboratory holding up a small glass vial of faintly glowing radium salts, glassware and a notebook on the bench, quiet wonder on her face. Event: \"Marie Curie discovers radium\" (1898). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-043",
+      "file": "art/cards/science-043.png",
+      "prompt": "The astronomer Henrietta Leavitt at a desk comparing photographic glass plates of star fields with a magnifier, charting the steady brightness of variable stars in a ledger. Event: \"Henrietta Leavitt measures the stars' distance\" (1912). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-044",
+      "file": "art/cards/science-044.png",
+      "prompt": "The mathematician Emmy Noether at a blackboard covered in symmetry equations explaining her theorem to a small group of students in a university lecture room. Event: \"Emmy Noether proves her theorem\" (1918). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-045",
+      "file": "art/cards/science-045.png",
+      "prompt": "The astronomer Cecilia Payne studying a starlight spectrum of dark lines at her desk and realising the stars are mostly hydrogen, photographic plates stacked beside her. Event: \"Cecilia Payne: what the stars are made of\" (1925). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-046",
+      "file": "art/cards/science-046.png",
+      "prompt": "The physicist Lise Meitner in a snowy winter wood working out on a scrap of paper how a uranium nucleus splits in two, a small sketch of the dividing nucleus in her notebook. Event: \"Lise Meitner explains nuclear fission\" (1939). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-047",
+      "file": "art/cards/science-047.png",
+      "prompt": "The chemist Rosalind Franklin holding up the X-ray diffraction photograph of DNA with its clear cross pattern beside her X-ray camera in a darkened laboratory. Event: \"Rosalind Franklin photographs DNA\" (1952). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-048",
+      "file": "art/cards/science-048.png",
+      "prompt": "The researcher Jane Goodall crouching quietly in a forest clearing in Tanzania watching a chimpanzee use a stalk as a tool, her notebook and binoculars in hand. Event: \"Jane Goodall studies the chimpanzees\" (1960). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-049",
+      "file": "art/cards/science-049.png",
+      "prompt": "The mathematician Katherine Johnson at a desk covered in trajectory calculations and graph paper, a chalkboard of orbital equations behind her and a small model space capsule on the desk. Event: \"Katherine Johnson charts the first US spaceflight\" (1961). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-science-050",
+      "file": "art/cards/science-050.png",
+      "prompt": "The astronomer Jocelyn Bell Burnell examining a long paper chart strip marked with a steady pulsing signal beside a field of radio-telescope antenna wires under a night sky. Event: \"Jocelyn Bell Burnell discovers pulsars\" (1967). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -1976,6 +2363,105 @@
       "id": "card-world-050",
       "file": "art/cards/world-050.png",
       "prompt": "Mahatma Gandhi with his walking staff leading a long line of followers along a dusty Indian coastal road toward the sea to gather salt. Event: \"Gandhi leads the Salt March\" (1930). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-051",
+      "file": "art/cards/world-051.png",
+      "prompt": "The female pharaoh Hatshepsut enthroned in royal regalia and false beard receiving tribute before her grand colonnaded mortuary temple, Egyptian courtiers bowing, potted incense trees. Event: \"Hatshepsut rules as pharaoh\" (c. 1470 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-052",
+      "file": "art/cards/world-052.png",
+      "prompt": "Queen Cleopatra enthroned in a Ptolemaic palace hall in Alexandria, diadem and royal robes, advisors and guards around her, the great harbour lighthouse glimpsed through a tall window. Event: \"Cleopatra becomes queen of Egypt\" (51 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-053",
+      "file": "art/cards/world-053.png",
+      "prompt": "Empress Theodora in jewelled purple robes and crown standing with her court before the shimmering golden mosaics of the Byzantine palace in Constantinople. Event: \"Theodora becomes empress of Byzantium\" (527). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-054",
+      "file": "art/cards/world-054.png",
+      "prompt": "Empress Wu Zetian enthroned in the Tang imperial court in flowing silk robes and an ornate headdress, officials kneeling with scrolls, dragon banners and hanging lanterns. Event: \"Wu Zetian becomes empress of China\" (690). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-055",
+      "file": "art/cards/world-055.png",
+      "prompt": "Joan of Arc in armour holding her white banner aloft leading French soldiers to lift the siege of Orléans, scaling ladders against the city walls, banners flying in the smoke. Event: \"Joan of Arc relieves Orléans\" (1429). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-056",
+      "file": "art/cards/world-056.png",
+      "prompt": "Queen Isabella I of Castile crowned and enthroned in a Spanish royal hall holding a sceptre, nobles and clergy paying homage, banners of Castile and León overhead. Event: \"Isabella I becomes queen of Castile\" (1474). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-057",
+      "file": "art/cards/world-057.png",
+      "prompt": "Empress Catherine the Great in an ermine coronation robe and crown standing in a grand St Petersburg palace hall, guards and courtiers around the gilded throne. Event: \"Catherine the Great becomes empress\" (1762). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-058",
+      "file": "art/cards/world-058.png",
+      "prompt": "A determined crowd of market women marching from Paris to the palace of Versailles in the rain carrying tools and a drum, a woman at the front leading the procession toward the gates. Event: \"The Women's March on Versailles\" (1789). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-059",
+      "file": "art/cards/world-059.png",
+      "prompt": "Harriet Tubman guiding a small group of escaping people along a moonlit forest path of the Underground Railroad, the bright North Star above the dark trees pointing the way. Event: \"Harriet Tubman leads people to freedom\" (c. 1850). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-060",
+      "file": "art/cards/world-060.png",
+      "prompt": "Eleanor Roosevelt standing and holding up the large printed Universal Declaration of Human Rights before a seated assembly of national delegates and a row of flags. Event: \"Eleanor Roosevelt and human rights\" (1948). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-world-061",
+      "file": "art/cards/world-061.png",
+      "prompt": "Indira Gandhi in a sari being sworn in as prime minister of India before officials and microphones, the Indian tricolour and a crowd of supporters behind her. Event: \"Indira Gandhi becomes India's prime minister\" (1966). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",

@@ -103,5 +103,20 @@
     "scene": "A family marvelling at a small glowing touchscreen phone, colourful app squares on its screen, an old button phone lying retired beside it", "tags": ["modern", "computing"], "sub": "modern" },
   { "id": "kids-035", "category": "kids", "year": 2011, "precision": "exact",
     "title": { "da": "Minecraft udkommer", "en": "Minecraft is released", "de": "Minecraft erscheint" },
-    "scene": "Kids building a castle of big colourful cubes that rises out of a computer screen into the room, blocky trees and a square sun, pure creative joy", "tags": ["modern", "computing"], "sub": "modern" }
+    "scene": "Kids building a castle of big colourful cubes that rises out of a computer screen into the room, blocky trees and a square sun, pure creative joy", "tags": ["modern", "computing"], "sub": "modern" },
+  { "id": "kids-036", "category": "kids", "year": 1805, "precision": "exact",
+    "title": { "da": "Sacagawea viser vej på den store rejse", "en": "Sacagawea guides the great expedition", "de": "Sacagawea führt die große Expedition" },
+    "scene": "A young Native American woman with a baby on her back pointing the way for friendly explorers along a wide river valley with green mountains, canoes and deer nearby", "tags": ["exploration"], "sub": "exploration" },
+  { "id": "kids-037", "category": "kids", "year": 1854, "precision": "exact",
+    "title": { "da": "Florence Nightingale plejer de syge", "en": "Florence Nightingale cares for the sick", "de": "Florence Nightingale pflegt die Kranken" },
+    "scene": "A kind nurse carrying a glowing lantern through a tidy ward of cots at night, tucking in patients with a gentle smile, clean white sheets and a vase of flowers", "tags": ["modern"], "sub": "modern" },
+  { "id": "kids-038", "category": "kids", "year": 1887, "precision": "exact",
+    "title": { "da": "Helen Keller lærer at tale med hænderne", "en": "Helen Keller learns to talk with her hands", "de": "Helen Keller lernt mit den Händen sprechen" },
+    "scene": "A happy girl by a garden water pump beaming as her teacher spells letters into her open palm, water splashing over her other hand, sunlight and blossoms around them", "tags": ["modern"], "sub": "modern" },
+  { "id": "kids-039", "category": "kids", "year": 1932, "precision": "exact",
+    "title": { "da": "Amelia Earhart flyver over havet", "en": "Amelia Earhart flies across the ocean", "de": "Amelia Earhart fliegt über das Meer" },
+    "scene": "A cheerful woman pilot in flying cap and goggles waving from the cockpit of a small red propeller plane soaring above fluffy clouds and a sparkling blue ocean", "tags": ["exploration"], "sub": "exploration" },
+  { "id": "kids-040", "category": "kids", "year": 1975, "precision": "exact",
+    "title": { "da": "Junko Tabei bestiger Mount Everest", "en": "Junko Tabei climbs Mount Everest", "de": "Junko Tabei besteigt den Mount Everest" },
+    "scene": "A smiling woman climber in a puffy coat planting a small flag on a snowy Himalayan summit above the clouds, ice axe raised, colourful prayer flags fluttering", "tags": ["exploration"], "sub": "exploration" }
 ]

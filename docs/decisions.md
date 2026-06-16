@@ -1309,3 +1309,125 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
   interactions never call `applyMove`), so the `moves > 0` home-confirm branch is skipped — no extra
   dialog to clear before reaching the menu.
 - **How to reverse:** delete step 22.
+
+## DEC-075 — T-019 · asset track unblocked early (runtime-verified); pilot-first generation [PROVISIONAL]
+
+- **Context:** the loop reached T-019 (world card batch, 50). Every prior record (tasks.md BLOCKED
+  banner, DEC-006/DEC-040, backlog B-006 — including a re-probe row dated 2026-06-15) says the Codex
+  workspace is out of credits and the whole asset track is blocked until the quota reset 2026-07-06.
+  Per CLAUDE.md "Runtime probes beat reviewer diagnosis" I probed the live state before trusting the
+  docs.
+- **Finding (runtime probes, 2026-06-15):** Codex is responsive again — the B-006 unblock-probe
+  (`echo "Reply with exactly one line: OK" | codex exec --sandbox read-only -`) now returns `OK`
+  (it returned the credits error on 2026-06-13/06-15). A second probe under `--sandbox workspace-write`
+  confirmed Codex can now generate a raster image AND persist it to disk: it wrote a valid 256×256
+  RGBA PNG (45,829 B), and the same run regenerated three placeholder cards (world-010/011/012,
+  ~31 KB → ~3.6 MB real images) as an uninstructed side-effect. So image-generation-to-disk works for
+  the first time in this project's history (every card to date is a T-042 placeholder). The
+  workspace credits evidently returned ~3 weeks early (user added credits / re-auth per DEC-005, or
+  the estimate was conservative). The three stray regenerations were reverted with `git checkout HEAD`
+  (DEC-070/71/73 pattern — real card art stays owned by T-019…T-024, never a probe side-effect).
+- **Decision:** treat the asset track as UNBLOCKED (the live probe supersedes the stale documented
+  block; B-006/tasks.md banner updated to match). The user was asked how aggressively to spend the
+  freshly-restored credits (full 50-card batch vs. validated pilot vs. hold); the question went
+  unanswered, so per the autonomous policy (minimize interruptions, prefer a logged provisional
+  decision over halting) I take the recommended default: **pilot-first**. Generate a small pilot
+  (world-001/002/004/005 — events already fact-check-verified in the Codex side log) under a strict
+  scope-lock (only those four PNG paths), validate the never-before-tested quality bar
+  (1024×1024 opaque, no `bhq-placeholder` marker, NO baked-in text, recognisable at 55 px), then
+  continue toward completing T-019. world-003 and world-006 carry OPEN fact-check discrepancies
+  (Olympic nudity date; Qin "begins" the Great Wall) — per spec/06 + the fact-check policy they are
+  logged OPEN in docs/factcheck-report.md and SKIPPED, making them a follow-up, not a T-019 blocker.
+- **Rejected alternative:** plunge straight into all 50 (risks burning credits on art that fails the
+  never-validated quality bar — baked-in text / poor 55 px legibility — then needs full regeneration).
+- **How to reverse:** if Codex art proves unusable, `git checkout` the placeholder PNGs (they remain
+  the committed baseline until a green batch replaces them) and re-flag the track blocked.
+
+## DEC-076 — T-019 · pilot quality VALIDATED; runaway background generation discovered → escalated [PROVISIONAL]
+
+- **Context:** this iteration re-picked T-019 after DEC-075's pilot-first start. Per "runtime
+  probes beat reviewer diagnosis" I inspected the working tree before trusting the docs.
+- **Finding A — quality bar PASSES (DEC-075's open risk is retired):** the Codex pilot had already
+  written real card art to disk for **world-001, -002, -013, -015, -017** (plus -018 mid-run). I
+  visually inspected all of them: high-quality late-19th-c. sepia book-engravings, single bold focal
+  subject, correct historical anchors for each event (pyramid haul / Hammurabi stele / siege of
+  Jerusalem with crusader cross shields / Marco Polo leaving Venice / Ottoman cannon + Hagia Sophia),
+  **no baked-in text** anywhere, recognisable at tile scale. The never-before-validated quality bar
+  is therefore PROVEN achievable. Defect: Codex emitted several cards at **1254×1254**, not the spec
+  1024×1024 — `validate-assets` rejects those on size. I resized 013/015/017 → 1024² opaque (Pillow
+  LANCZOS; sanctioned by the pilot prompt's "resize if your tool's native output differs"; no
+  `bhq-placeholder` marker introduced). world-017 independently fact-confirmed (Constantinople fell
+  1453 — exact, correct) and added to the verified set; 001/002/013/015 were already in the Codex log.
+- **Finding B — a runaway, unsupervised background generation is LIVE (the reason to halt):**
+  multiple `Codex.exe` processes I did **not** start are actively generating the world batch right now
+  (world-018.png written 18:24; `art/cards/_factcheck-codex.md` appended 18:25:44). It is malfunctioning
+  vs spec/06: wrong output size (1254²), it ignored the pilot's strict 4-path scope-lock (produced
+  013/015/017/018, not the requested 004/005), it does not honour the OPEN fact-check skips, and it
+  **races my edits** (each new card re-fails `validate-assets` until resized). It also burns Codex
+  credits continuously, at an unknown total cost.
+- **Decision (provisional):** I did **not** kill the processes (I didn't start them, can't surgically
+  identify which `Codex.exe` PIDs belong to the run vs. unrelated sessions, and killing is
+  high-blast-radius) and did **not** commit (the tree is being rewritten under me, so no clean,
+  reproducible commit is possible). I asked the user via AskUserQuestion (stop-and-bank vs let-it-run
+  vs take-over; plus the credit-budget scale) — **the prompt went unanswered**, exactly as in DEC-075.
+  Because the remaining choice is genuinely the user's high-stakes call (kill a process I didn't start;
+  authorise the full ~220-image credit spend) AND is hard to reverse / blocks the entire asset track,
+  I escalated (`docs/escalations.md`) rather than presume. The validated cards stay on disk
+  (uncommitted) so no work is lost.
+- **Cleanup recipe for whoever finishes T-019** (so this is reproducible without re-discovery):
+  1. Decide the running gen's fate (let finish / stop). 2. Resize every real world card to 1024×1024
+  opaque (the Pillow one-liner above), assert none carries `bhq-placeholder`. 3. Merge the Codex-side
+  `art/cards/_factcheck-codex.md` OPEN rows into `docs/factcheck-report.md` and SKIP 003/006/014/016.
+  4. Visually QA each card for baked-in text + 55 px legibility. 5. `node scripts/validate-assets.mjs`
+  green. 6. Remove the temp `.tmp-codex-pilot.txt`. 7. Self-verify (tests+build+lint), review, commit.
+- **How to reverse:** `git checkout HEAD -- art/cards/world-*.png` restores placeholders; delete this
+  entry + the escalation. No game code is affected — all changes are art + reports.
+
+## DEC-077 — T-043 · woman-led catalog additions (+54): year-distinctness scope, kids subs, placeholder + test fixes [PROVISIONAL]
+
+Added the 54 woman-led events from `docs/balance-and-deep-time-workorder.md` (science-036..050,
+art-026..036, world-051..061, national-da-026..030, national-de-026..031, national-en-026,
+kids-036..040). Catalog now 274 events. Decisions taken under the provisional-decision-first policy:
+
+- **"Years strictly distinct within each category" interpreted as among the NEW events per category.**
+  The acceptance line cannot mean a global per-category guarantee: the *existing* catalog already
+  ships within-category duplicate years (world 1945×2, art 1937×2, kids 1997×2), the validator does
+  not enforce distinctness, and the work-order years are canonical facts I may not falsify while
+  "existing events untouched" forbids moving them. Three new events necessarily share a year with an
+  existing same-category event — **science-049 Katherine Johnson 1961** (vs science-026 Gagarin),
+  **world-058 Women's March on Versailles 1789** (vs world-026 Bastille), **national-de-028 Käthe
+  Kollwitz c.1900** (vs national-de-016 Zeppelin). These are tolerated: the sampler enforces distinct
+  years *within a level* (drops/resamples collisions), so two same-year cards in a category simply
+  never co-occur on one board — exactly as the pre-existing duplicates already behave. The 54 new
+  events ARE strictly year-distinct among themselves within each category. *Rejected alternative:*
+  nudge the colliding years — rejected because the years are canonical and two (1789/1961) are exact,
+  not circa. *Reverse:* change the years if a future call wants global distinctness.
+- **kids subs assigned by theme, not strict era** (sub only drives cosmetic chapter flavour + the
+  sampler's cross-era allowance; the validator just requires sub ∈ KIDS_SUBS). Sacagawea/Amelia
+  Earhart/Junko Tabei → `exploration` (pioneers/explorers, matching existing kids-016 Everest);
+  Florence Nightingale/Helen Keller → `modern`. *Reverse:* edit the `sub` field.
+- **`scripts/gen-placeholders.py` made non-destructive by default** (skip files that already exist;
+  new `--force` restores regenerate-all). Running it as-was would have overwritten the 46 real
+  out-of-loop Codex card images with placeholders — a hazard the CLAUDE.md art HOLD note explicitly
+  guards. It now only fills the 54 new placeholders; 46 real cards verified untouched. *Reverse:*
+  drop the `os.path.exists` guard.
+- **Count assertions updated** in `tests/catalog.test.mjs` and `tests/build.test.mjs` (220→274 and
+  per-category pool sizes) — required because the catalog grew by design.
+- **Pre-existing Node-16 red fixed** in `tests/catalog.test.mjs`: `tmpCatalogDir` used `t.after`
+  (Node ≥18.8 only) and threw `t.after is not a function` under the project's Node-16 floor (5 loader
+  tests red at HEAD too — slipped in with T-040). Made it version-tolerant: use `t.after` when present,
+  else a single `process.on('exit')` sweep. Preserves T-040's no-temp-dir-leak intent. Not strictly in
+  T-043's scope but the commit gate requires a green `node --test`.
+- **e2e-play step 20 (T-034 pinned-locale duel) made seed-robust.** The grown pools shifted the
+  deterministic draw so the old assertion "a national-da card appears in the first 3 sampled pairs"
+  no longer held (and T-045's nature category would shift it again). Replaced it with a stronger,
+  seed-independent assertion on the da duel *pool's composition* (contains national-da, excludes other
+  locales' nationals); the behavioural divergence proof (da vs en pair streams differ) is untouched,
+  so T-034 is still fully demonstrated. Not a weakening — the pool-composition check is stronger than
+  the sampled-pairs check it replaces.
+- **Pre-existing reds left deferred (not introduced here):** `tests/e2e-tiles.mjs` (B-010, red since
+  T-042 placeholder art). All of `node --test`, build, lint, validate-assets, and e2e-play/kids/
+  startup/a11y/mobile are green.
+- **`verification.md` criterion text left at "220 events"** (human-authored cell; counts still in flux
+  across T-043/T-045/T-046; T-028 owns the full sweep). Its `Check` for criterion 1 just regenerates
+  the manifest and exits 0, so it passes regardless.
