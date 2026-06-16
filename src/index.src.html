@@ -1869,10 +1869,19 @@ function dailyStreak(completedDates, todayStr) {
 // Presentation only — ordering always uses the raw integer year. The engine is
 // the single source of year localisation (spec/03 assigns it here; the dicts
 // carry no year.* strings — DEC-054 resolved backlog B-004 by deleting them).
+// `mya` renders whole millions (kids dinosaurs / mammoths). `dt` ("deep-time",
+// T-044) is the wider precision used by the Deep-Time chapter: it auto-selects
+// the billions or millions unit by magnitude and keeps one decimal so figures
+// like 13.8 bya read correctly. `pre`/`mil` mirror the `mya` prefix+suffix so a
+// whole-million deep-time card matches a `mya` card; `bil` adds the billions
+// unit; `dec` is the locale decimal separator (Danish/German use a comma).
 const YEAR_L10N = {
-  da: { bc: ' f.Kr.', circa: 'ca. ', mya: ['ca. ', ' mio. år siden'] },
-  en: { bc: ' BC', circa: 'c. ', mya: ['c. ', ' million years ago'] },
-  de: { bc: ' v. Chr.', circa: 'ca. ', mya: ['vor ca. ', ' Mio. Jahren'] }
+  da: { bc: ' f.Kr.', circa: 'ca. ', mya: ['ca. ', ' mio. år siden'],
+        dt: { pre: 'ca. ', mil: ' mio. år siden', bil: ' mia. år siden', dec: ',' } },
+  en: { bc: ' BC', circa: 'c. ', mya: ['c. ', ' million years ago'],
+        dt: { pre: 'c. ', mil: ' million years ago', bil: ' billion years ago', dec: '.' } },
+  de: { bc: ' v. Chr.', circa: 'ca. ', mya: ['vor ca. ', ' Mio. Jahren'],
+        dt: { pre: 'vor ca. ', mil: ' Mio. Jahren', bil: ' Mrd. Jahren', dec: ',' } }
 };
 
 // English ordinal suffix; 11–13 take "th" regardless of their last digit.
@@ -1908,9 +1917,26 @@ function formatDecade(year, locale, l) {
   return d + 's';
 }
 
+// Deep-time forms (precision 'deep-time', T-044): "13.8 billion years ago" /
+// "540 million years ago" and their da/de equivalents. Magnitude picks the
+// unit (>= 1 billion years -> billions, else millions); the figure keeps a
+// single decimal, dropping a trailing ".0" so whole values stay clean ("540",
+// not "540.0"). Pure arithmetic on the integer year — DOM-free, deterministic.
+function formatDeepTime(year, l) {
+  const abs = Math.abs(year);
+  const dt = l.dt;
+  const billions = abs >= 1e9;
+  const value = abs / (billions ? 1e9 : 1e6);
+  const rounded = Math.round(value * 10) / 10;
+  let num = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+  if (dt.dec !== '.') num = num.replace('.', dt.dec);
+  return dt.pre + num + (billions ? dt.bil : dt.mil);
+}
+
 function formatYear(year, precision, locale) {
   const l = YEAR_L10N[locale];
   if (!l) throw new Error('formatYear: unsupported locale "' + locale + '"');
+  if (precision === 'deep-time') return formatDeepTime(year, l);
   if (precision === 'mya') {
     return l.mya[0] + Math.round(Math.abs(year) / 1e6) + l.mya[1];
   }

@@ -56,6 +56,11 @@ test('validateEvents accepts a valid kids deep-time event (mya)', () => {
   assert.deepEqual(errorsFor([kids]), []);
 });
 
+test('validateEvents accepts "deep-time" precision at billion-year scale (T-044)', () => {
+  const bigBang = ev({ id: 'world-001', category: 'world', year: -13800000000, precision: 'deep-time' });
+  assert.deepEqual(errorsFor([bigBang]), []);
+});
+
 // --- pure validator: per-field rejects ------------------------------------------
 
 test('rejects non-object entries', () => {
@@ -98,6 +103,11 @@ test('rejects unknown precision', () => {
 test('rejects "mya" precision on a non-deep-time year', () => {
   // spec/03: mya is for astronomically large negative years (deep time).
   assertRejected([ev({ precision: 'mya', year: -500 })], /mya/i, 'shallow mya');
+});
+
+test('rejects "deep-time" precision on a non-deep-time year (T-044)', () => {
+  // Same deep-time floor as mya: a shallow year would render "0 ... years ago".
+  assertRejected([ev({ precision: 'deep-time', year: -500 })], /deep-time/i, 'shallow deep-time');
 });
 
 test('rejects bad titles: missing locale, extra locale, empty, too long, non-object', () => {
@@ -216,7 +226,7 @@ test('real catalog: every event is reachable via byId', () => {
 
 test('schema constants match spec/03', () => {
   assert.deepEqual([...CATEGORIES].sort(), ['art', 'kids', 'national-da', 'national-de', 'national-en', 'science', 'world']);
-  assert.deepEqual([...PRECISIONS].sort(), ['century', 'circa', 'decade', 'exact', 'mya']);
+  assert.deepEqual([...PRECISIONS].sort(), ['century', 'circa', 'deep-time', 'decade', 'exact', 'mya'].sort());
   assert.deepEqual([...KIDS_SUBS].sort(), ['ancient', 'deep-time', 'exploration', 'machines', 'modern']);
   assert.deepEqual(LOCALES, ['da', 'en', 'de']);
   assert.equal(TITLE_MAX, 55);

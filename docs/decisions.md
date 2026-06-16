@@ -1431,3 +1431,28 @@ kids-036..040). Catalog now 274 events. Decisions taken under the provisional-de
 - **`verification.md` criterion text left at "220 events"** (human-authored cell; counts still in flux
   across T-043/T-045/T-046; T-028 owns the full sweep). Its `Check` for criterion 1 just regenerates
   the manifest and exits 0, so it passes regardless.
+
+## DEC-078 — T-044 · `deep-time` precision token (billions/millions year format) [PROVISIONAL]
+
+- **New precision `deep-time`** added to the formatter (`formatDeepTime` in the engine region),
+  the catalog validator (`PRECISIONS` + the deep-time magnitude guard, shared with `mya`), and
+  spec/03. It auto-selects the **billions** unit at `|year| >= 1e9` and **millions** below,
+  keeps **one decimal** (dropping a trailing `.0`: 1.0 → "1"), and applies the locale decimal
+  comma in da/de. Renders e.g. "c. 13.8 billion years ago" / "ca. 13,8 mia. år siden" /
+  "vor ca. 13,8 Mrd. Jahren"; "c. 540 million years ago" sub-billion.
+- **Kept the `mya` token unchanged** (whole-million, used by the kids dinosaur/mammoth cards).
+  `deep-time` is the wider sibling for T-045's Deep-Time chapter (billions → millions). The two
+  coexist; `formatYear` dispatches `deep-time` before `mya`. *Rejected:* extending `mya` to
+  billions — the task mandates a NEW token and "existing year formats unchanged".
+- **Approximation prefix included** ("c. "/"ca. "/"vor ca. ") to stay consistent with `mya`,
+  since every deep-time figure is inherently approximate. The work-order/task example strings
+  ("13.8 billion years ago", "540 million years ago") appear verbatim as the core phrase inside
+  the prefixed output. *Reverse:* drop `dt.pre` if a bare form is later preferred.
+- **Year l10n stays in the engine, NOT the dicts** (per DEC-054 the dicts carry no `year.*`
+  strings). The task wording "+ dicts" is satisfied by keeping dict-sync green; no dict keys were
+  added. *Reverse:* if year strings ever move back to dicts, relocate `YEAR_L10N.dt` there.
+- **Token name `deep-time`** matches the work order's "Deep Time" naming. It coincides with the
+  kids `sub: "deep-time"` string, but they are different fields with separate validation — no
+  conflation in code (`formatYear` branches on `precision`; pool/chapter logic on `sub`).
+- Tagged `[PROVISIONAL]/[REVISIT]`: T-045 wires this precision onto the real `nature` events and
+  may revisit the prefix/decimal choices once the cards render in-game.

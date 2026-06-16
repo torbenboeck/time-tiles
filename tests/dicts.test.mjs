@@ -190,6 +190,20 @@ const YEAR_MATRIX = [
   // mya — spec/03 example phrasing, rounding to whole millions
   [-66000000, 'mya', 'ca. 66 mio. år siden', 'c. 66 million years ago', 'vor ca. 66 Mio. Jahren'],
   [-1700000, 'mya', 'ca. 2 mio. år siden', 'c. 2 million years ago', 'vor ca. 2 Mio. Jahren'],
+  // deep-time (T-044) — billions keep one decimal; locale decimal comma in da/de
+  [-13800000000, 'deep-time', 'ca. 13,8 mia. år siden', 'c. 13.8 billion years ago', 'vor ca. 13,8 Mrd. Jahren'],
+  [-13400000000, 'deep-time', 'ca. 13,4 mia. år siden', 'c. 13.4 billion years ago', 'vor ca. 13,4 Mrd. Jahren'],
+  [-4600000000, 'deep-time', 'ca. 4,6 mia. år siden', 'c. 4.6 billion years ago', 'vor ca. 4,6 Mrd. Jahren'],
+  [-3700000000, 'deep-time', 'ca. 3,7 mia. år siden', 'c. 3.7 billion years ago', 'vor ca. 3,7 Mrd. Jahren'],
+  [-2400000000, 'deep-time', 'ca. 2,4 mia. år siden', 'c. 2.4 billion years ago', 'vor ca. 2,4 Mrd. Jahren'],
+  // exactly one billion drops the trailing ".0"
+  [-1000000000, 'deep-time', 'ca. 1 mia. år siden', 'c. 1 billion years ago', 'vor ca. 1 Mrd. Jahren'],
+  // deep-time millions — whole values stay clean; sub-billion stays in the million unit
+  [-540000000, 'deep-time', 'ca. 540 mio. år siden', 'c. 540 million years ago', 'vor ca. 540 Mio. Jahren'],
+  [-130000000, 'deep-time', 'ca. 130 mio. år siden', 'c. 130 million years ago', 'vor ca. 130 Mio. Jahren'],
+  [-900000000, 'deep-time', 'ca. 900 mio. år siden', 'c. 900 million years ago', 'vor ca. 900 Mio. Jahren'],
+  // deep-time millions keep one decimal (unlike whole-million `mya`)
+  [-1700000, 'deep-time', 'ca. 1,7 mio. år siden', 'c. 1.7 million years ago', 'vor ca. 1,7 Mio. Jahren'],
 ];
 
 ['da', 'en', 'de'].forEach((locale, i) => {

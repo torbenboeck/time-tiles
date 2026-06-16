@@ -22,15 +22,16 @@ export const EVENTS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", ".
 export const CATEGORIES = [
   "world", "science", "art", "national-da", "national-de", "national-en", "kids",
 ];
-export const PRECISIONS = ["exact", "circa", "decade", "century", "mya"];
+export const PRECISIONS = ["exact", "circa", "decade", "century", "mya", "deep-time"];
 export const KIDS_SUBS = ["deep-time", "ancient", "exploration", "machines", "modern"];
 export const LOCALES = ["da", "en", "de"];
 // Titles must fit the tile overlay at 6×6 (spec/03).
 export const TITLE_MAX = 55;
 
 const REQUIRED_FIELDS = ["id", "category", "year", "precision", "title", "scene", "tags", "sub"];
-// "mya" is reserved for deep time; a shallow year with mya precision is a data bug.
-const MYA_MIN_MAGNITUDE = 1_000_000;
+// "mya" and "deep-time" are reserved for deep time; a shallow year with either
+// precision is a data bug (the formatter would print "0 million years ago").
+const DEEP_TIME_MIN_MAGNITUDE = 1_000_000;
 
 function isPlainObject(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -87,8 +88,9 @@ export function validateEvents(events) {
     if ("precision" in e && !PRECISIONS.includes(e.precision)) {
       err(`unknown precision "${e.precision}"`);
     }
-    if (e.precision === "mya" && Number.isInteger(e.year) && e.year > -MYA_MIN_MAGNITUDE) {
-      err(`precision "mya" is for deep time; year ${e.year} is not <= -${MYA_MIN_MAGNITUDE}`);
+    if ((e.precision === "mya" || e.precision === "deep-time") &&
+        Number.isInteger(e.year) && e.year > -DEEP_TIME_MIN_MAGNITUDE) {
+      err(`precision "${e.precision}" is for deep time; year ${e.year} is not <= -${DEEP_TIME_MIN_MAGNITUDE}`);
     }
 
     if ("title" in e) {

@@ -40,8 +40,11 @@ The Kids pool is **never** shown in Standard, and vice versa.
 - `year` — integer; **negative = BC** (no year 0). For deep time (kids pool) use the
   astronomically large negative year with `precision: "mya"` and the engine formats it
   ("ca. 66 mio. år siden" / "c. 66 million years ago" / "vor ca. 66 Mio. Jahren").
-- `precision` — `"exact" | "circa" | "decade" | "century" | "mya"`. Controls year display
-  formatting only; ordering always uses `year`.
+- `precision` — `"exact" | "circa" | "decade" | "century" | "mya" | "deep-time"`. Controls year
+  display formatting only; ordering always uses `year`. `deep-time` (T-044) is the Deep-Time
+  chapter's precision: it auto-selects a billions or millions unit by magnitude and keeps one
+  decimal ("13.8 billion years ago" / "540 million years ago"); `mya` stays the whole-million
+  form used by the kids dinosaur/mammoth cards. Both require `year <= -1_000_000`.
 - `title` — localised display title, ≤ 55 chars per locale (must fit the tile overlay at 6×6).
   Sentence case, present tense ("Berlinmuren falder").
 - `scene` — English-only image-generation content prompt (style comes from `art/style.md`).
@@ -56,6 +59,9 @@ The Kids pool is **never** shown in Standard, and vice versa.
 - `circa`: prefix `"ca. "` (da/de), `"c. "` (en).
 - `century`: render as century ("1100-tallet" / "12th century" / "12. Jahrhundert").
 - `mya`: millions-of-years phrasing as above.
+- `deep-time`: billions/millions phrasing — `"ca. 13,8 mia. år siden"` (da), `"c. 13.8 billion
+  years ago"` (en), `"vor ca. 13,8 Mrd. Jahren"` (de); sub-billion years use the million unit
+  (`"540 million years ago"`). One decimal, trailing `.0` dropped, locale decimal comma in da/de.
 
 ## Sampling rules (generator contract)
 1. Sample `n²−1` events from the level's pool, seeded, **strictly distinct years** — if two
