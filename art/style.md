@@ -15,15 +15,21 @@ collectible card plate. Museum-quality draughtsmanship — anatomy, perspective,
 and architecture must be CORRECT; this is the quality bar, reject sloppy results.
 
 ## Medium & rendering (Kids card pool: ids starting with `kids-`)
-Same pen-and-ink sketch technique and sepia paper, but a gentler children's-book register:
-softer, rounder linework, less dense hatching, friendly open faces, a touch of warm watercolour
-tint (muted ochre, dusty blue, faded brick red) washed over the sepia drawing. Cheerful and
+A separate, bright **full-colour children's-book illustration** — NOT the adult sepia engraving.
+Soft gouache / watercolour painting with gentle ink linework: warm, saturated but never neon
+colours, rounded friendly shapes, open smiling faces, simple readable backgrounds. Think modern
+picture-book / storybook plate: cheerful, inviting, full of colour. Still museum-quality in
+craft (correct anatomy, perspective, period costume) but in a joyful kid register. Cheerful and
 warm, never scary; no blood, no corpses, no menacing expressions.
 
 ## Palette
-Sepia/umber ink on aged cream-parchment ground; allowed accent washes: muted ochre, dusty blue,
-faded brick red (kids pool mainly). AVOID: pure white, neon or saturated colors, modern flat
-vector look, airbrush gradients, photorealism.
+- **Standard pool:** sepia/umber ink on aged cream-parchment ground; allowed accent washes:
+  muted ochre, dusty blue, faded brick red. AVOID here: pure white, neon or oversaturated
+  colours, modern flat vector look, airbrush gradients, photorealism.
+- **Kids pool:** bright, cheerful full colour — warm storybook palette (sunny yellows, leaf
+  greens, sky blues, friendly reds and oranges), soft gouache/watercolour washes over gentle ink.
+  Saturated and joyful but NOT neon, garish or fluorescent; no flat vector look, no airbrush
+  gradients, no photorealism.
 
 ## Composition (every card)
 - ONE clear focal subject filling most of the frame — these images must remain recognisable at
@@ -34,8 +40,9 @@ vector look, airbrush gradients, photorealism.
 - Square 1:1 plate, opaque background, full-bleed scene inside the drawn border.
 
 ## Consistency rules (apply to every asset)
-- Same line weight family, same paper tone, same single warm light source (upper left) across
-  the whole set.
+- Within the **Standard pool**: same line weight family, same paper tone, same single warm light
+  source (upper left) across the whole set. Within the **Kids pool**: a consistent bright
+  storybook palette and the same soft gouache/watercolour technique across the whole kids set.
 - People are dignified and realistic (standard pool) or warm and friendly (kids pool); no
   caricature of real historical persons.
 - **Collective / crowd scenes are gender-mixed.** When an event depicts a group rather than one

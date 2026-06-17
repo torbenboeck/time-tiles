@@ -1537,3 +1537,39 @@ the binding fact-check-first instruction).
   pool into themes. *Reverse:* none needed — the docs are inert until T-048..051 act on them.
 - **Pre-existing red left deferred (not introduced here):** `tests/e2e-tiles.mjs` (B-010). The rest
   of the gate is green: `node --test` 13/13, build, lint, validate-assets (299).
+
+---
+
+## DEC-081 — Kids art style is bright full-colour children's-book; adult sepia unchanged (T-048, work-order D9)
+
+- **Context:** D9 of `docs/balance-and-deep-time-workorder.md` (kids-standalone direction, agreed
+  2026-06-16) makes the Kids card pool a distinct **bright full-colour children's-book** style
+  (gouache/watercolour), no longer the adult sepia engraving. All kids cards are still placeholders
+  (ungenerated), so they generate colourful from the start — nothing already generated is redone.
+- **Decision:** rewrote the Kids "Medium & rendering" section of `art/style.md` to full-colour
+  gouache/watercolour; split the **Palette** into per-pool Standard (sepia) vs Kids (bright
+  storybook) blocks; and scoped the "same paper tone / line weight across the whole set" consistency
+  rule to the Standard pool, adding a parallel "consistent bright palette + soft gouache technique"
+  rule for the Kids pool. Standard sepia engraving is untouched.
+- **Why `art/style.md` only changes the look with no regeneration:** `art/style.md` is *prepended
+  at generation time* by the generating agent (DEC per T-047) — it is NOT embedded in
+  `art/assets.json`. So changing it leaves the manifest byte-identical; validate-assets stays green;
+  no card is regenerated. Acceptance ("rule present; no already-generated card regenerated") holds.
+- **[PROVISIONAL] Stale spec phrase reconciled.** `spec/05-ui-theming.md` still said the Kids look
+  used the "same sketch technique" as Standard — directly contradicted by D9. Since the spec is
+  normative ("spec wins"), updated that one phrase to "bright, full-colour children's-book
+  illustration (gouache/watercolour; see art/style.md)" so the spec matches the agreed work order
+  rather than leaving a normative contradiction. *Reverse:* restore the phrase if D9 is rolled back.
+- **[PROVISIONAL] Shared bunny mascot decoupled from the (now colourful) kids pool.** The
+  `bunny-spritesheet` static-asset prompt in `gen-asset-manifest.mjs` described the mascot as
+  "sepia-and-watercolour … matching the kids card pool" — false once the kids pool is full colour,
+  and the bunny is a SHARED host (discreet in the sepia Standard theme per spec/05, prominent in
+  Kids). Reworded to "warm, friendly children's-book mascot in soft watercolour … reads well in
+  both the sepia Standard theme and the bright full-colour Kids theme" so it suits both, rather than
+  forcing the shared mascot fully colourful (which would clash with the sepia Standard board) or
+  leaving it falsely sepia-locked to kids. Manifest regenerated (only that one prompt string
+  changed; still 289 cards + 10 static; validate-assets 299/0/0). The mascot is ungenerated, so
+  nothing is redone. *Reverse:* restore the prior prompt string and regenerate.
+- **Gate green:** `node --test` 13/13, `node build.mjs` (index.html unchanged — style.md is not
+  inlined into the page), `npm run lint` 0/0, validate-assets 299/0/0. Pre-existing `e2e-tiles`
+  red (B-010) untouched and not introduced here.

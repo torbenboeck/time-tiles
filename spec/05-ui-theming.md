@@ -15,8 +15,9 @@ progress is stored per theme.
   the board during play.
 
 ### Kids
-- **Look:** same layout, brighter warm palette, rounder corners, bigger buttons and text,
-  thicker tile borders. Card art is the kids pool (same sketch technique, friendlier subjects).
+- **Look:** same layout, brighter palette, rounder corners, bigger buttons and text,
+  thicker tile borders. Card art is the kids pool — bright, full-colour children's-book
+  illustration (gouache/watercolour; see `art/style.md`), friendlier subjects.
 - **Bunny role: prominent.** Bunny idles beside the board, reacts to correct placements
   (small hop) and celebrates wins (math-quest-style). Tutorial popups are chattier.
 - Timeline strip assist on by default; easier Help minigame (3 correct); grid capped at 4×4
