@@ -1456,3 +1456,50 @@ kids-036..040). Catalog now 274 events. Decisions taken under the provisional-de
   conflation in code (`formatYear` branches on `precision`; pool/chapter logic on `sub`).
 - Tagged `[PROVISIONAL]/[REVISIT]`: T-045 wires this precision onto the real `nature` events and
   may revisit the prefix/decimal choices once the cards render in-game.
+
+## DEC-079 — T-045 · "nature" Deep-Time category + "Dawn of Time" opening chapter (110-level campaign) [PROVISIONAL] [REVISIT]
+
+Implemented the work order's D4 ("New nature category … its own chapter; an opening Dawn-of-Time
+chapter + difficulty band", `docs/balance-and-deep-time-workorder.md`). Decisions taken under the
+provisional-decision-first policy:
+
+- **"Opening chapter" implemented by PREPENDING a chapter → 11 chapters / 110 levels.** Chapter 1
+  is now `nature` (Dawn of Time), the original 10 chapters shift to 2–11. `CAMPAIGN_CONFIG.levels`
+  110, `chapterCategories`/`chapterTiers` grew to 11 entries (prepend `'nature'` / `'T1'`). The UI
+  and progress code already derive chapter count from `levels / chapterSize`, so they followed for
+  free. *Rejected alternatives:* (a) **append** as Ch11 — contradicts "opening chapter"; (b) keep
+  100 levels and **replace** Ch1 (world) with nature — loses the World-History intro. *Reverse:*
+  restore the 100-level arrays + the dict chapter keys (below); no shipped progress depends on it
+  (pre-release, art still placeholder).
+- **Grid bands shift +10** (1–25 3×3, 26–50 4×4, 51–80 5×5, 81–110 6×6). The nature pool fields
+  only a 3×3 (10 events, a board needs 8), so the Dawn chapter sits wholly in the first band. This
+  moved the band-start levels the e2e suite pins (kids-cap contrast 41→51; 6×6 mobile/tiles 71→81)
+  and the campaign acceptance levels (16/41/71/100 → 26/51/81/110); those tests were updated, not
+  weakened — they re-pin the same knobs at the new boundaries.
+- **`nature` is its own chapter pool ONLY — never in `mixed`/`themePool` and not offered in free
+  play.** Deep-time years (billions/millions ago) would collapse the proximity sampling of a
+  normal-era board, and a 10-event pool cannot satisfy free play's 4×4/5×5/6×6 grids (it would
+  create unsatisfiable boards). `STANDARD_CATEGORIES` (mixed/themePool) and `freeCategories` are
+  left unchanged. The Time-Duel pool (themePool) therefore quizzes regular-history events even on a
+  nature board — acceptable (the duel is content-agnostic "which came first"). *Reverse:* a future
+  task can add a 3×3-capped nature free-play option (mirrors the kids 4×4 cap) once desired.
+- **Tutorial (L1–3) now teaches ordering with deep-time cards.** Astronomically far-apart events
+  make "oldest first" maximally obvious for a first level; the mandatory "years hidden from L4"
+  popup is unchanged. Years L1–3 render via the existing `deep-time` precision (DEC-078) — no dict
+  keys added, dict-sync stays green.
+- **10 nature events (`nature-001..010`, Big Bang → first flowers)** added to a new
+  `data/events/nature.json`: gender-less/no-people scenes, `precision: "deep-time"`, `sub: null`,
+  da/en/de titles ≤55 chars, strictly distinct years. `nature` added to `CATEGORIES`
+  (`scripts/lib/catalog.mjs`) and the spec/03 file table; spec/02 structure/chapters/bands/tiers
+  updated. Manifest regenerated (284 cards), 10 nature placeholders created (281 existing untouched
+  — `gen-placeholders.py` non-destructive), `nature` palette added. `gen-asset-manifest.mjs` now
+  renders deep-time/mya years as "c. X billion/million years ago" in the generation prompt instead
+  of "13800000000 BC" (prompt nicety only; engine `formatYear` remains the normative renderer).
+- **Counts updated** in `tests/catalog.test.mjs` (274→284, +nature:10, +'nature' in CATEGORIES),
+  `tests/build.test.mjs` (274→284 inlined), `tests/dicts.test.mjs` (chapter family 1→11,
+  +`category.nature`). `category.nature` localized: en "Deep Time" / da "Naturhistorie" /
+  de "Naturgeschichte"; chapter.1 "Dawn of Time" / "Tidernes morgen" / "Anbeginn der Zeit".
+- **Pre-existing red left deferred (not introduced here):** `tests/e2e-tiles.mjs` (B-010, red since
+  T-042 placeholder art; times out at line 156 on the stale "1 of 8 images loads" premise). All of
+  `node --test` (13/13), build, lint, validate-assets (294), and e2e-play/kids/startup/a11y/mobile
+  are green.

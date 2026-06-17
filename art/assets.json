@@ -328,7 +328,7 @@
     {
       "id": "card-kids-001",
       "file": "art/cards/kids-001.png",
-      "prompt": "A friendly long-necked dinosaur family looking up at a bright streak in the sky over a prehistoric landscape of volcanoes and ferns, wondrous rather than scary. Event: \"The dinosaurs disappear\" (c. 66000000 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "A friendly long-necked dinosaur family looking up at a bright streak in the sky over a prehistoric landscape of volcanoes and ferns, wondrous rather than scary. Event: \"The dinosaurs disappear\" (c. 66 million years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -1463,6 +1463,96 @@
       "id": "card-national-en-026",
       "file": "art/cards/national-en-026.png",
       "prompt": "Rosa Parks seated calmly by the window of a Montgomery city bus, refusing to give up her seat, other passengers behind her and a policeman approaching from the front. Event: \"Rosa Parks and the Montgomery bus boycott\" (1955). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-nature-001",
+      "file": "art/cards/nature-001.png",
+      "prompt": "A brilliant silent burst of light and energy expanding outward into darkness, the first instant of an infant universe, glowing filaments of nascent matter streaming outward. Event: \"The Big Bang creates the universe\" (c. 13.8 billion years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-nature-002",
+      "file": "art/cards/nature-002.png",
+      "prompt": "The first stars igniting in the early cosmos and gathering into glowing spiral and elliptical galaxies scattered across a deep starry void. Event: \"The first stars and galaxies light up\" (c. 13.4 billion years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-nature-003",
+      "file": "art/cards/nature-003.png",
+      "prompt": "A young glowing Sun encircled by a swirling disc of dust and rock that coalesces into the newborn molten Earth, no people. Event: \"The Sun and Earth take shape\" (c. 4.6 billion years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-nature-004",
+      "file": "art/cards/nature-004.png",
+      "prompt": "Simple single-celled microbes and layered stromatolite mounds in a shallow primordial ocean beneath a hazy early sky, no people. Event: \"The first life appears in the sea\" (c. 3.7 billion years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-nature-005",
+      "file": "art/cards/nature-005.png",
+      "prompt": "Mats of blue-green cyanobacteria in an ancient sea releasing streams of oxygen bubbles as the atmosphere slowly brightens, no people. Event: \"Oxygen fills the air\" (c. 2.4 billion years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-nature-006",
+      "file": "art/cards/nature-006.png",
+      "prompt": "A teeming Cambrian seafloor crowded with trilobites, early arthropods and soft-bodied creatures drifting among the silt, no people. Event: \"The Cambrian explosion of life\" (c. 540 million years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-nature-007",
+      "file": "art/cards/nature-007.png",
+      "prompt": "Early mossy plants and a lobe-finned creature emerging from shallow water onto a bare rocky shoreline under a pale sky, no people. Event: \"Life moves onto land\" (c. 430 million years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-nature-008",
+      "file": "art/cards/nature-008.png",
+      "prompt": "Early dinosaurs striding through a Triassic landscape of ferns and conifers under a warm sky, no people. Event: \"The age of dinosaurs begins\" (c. 230 million years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-nature-009",
+      "file": "art/cards/nature-009.png",
+      "prompt": "Tiny shrew-like early mammals foraging among ferns at night beneath towering prehistoric plants, no people. Event: \"The first mammals appear\" (c. 210 million years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-nature-010",
+      "file": "art/cards/nature-010.png",
+      "prompt": "The earliest flowering plants opening primitive magnolia-like blossoms among ferns in a green prehistoric clearing, no people. Event: \"The first flowers bloom\" (c. 130 million years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",

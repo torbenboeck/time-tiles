@@ -183,14 +183,15 @@ try {
     'restart returns the seeded start board');
   console.log('ok 3b - kids hop: silent on non-settling moves, one hop on a settling move');
 
-  // 4. Kids grid cap (spec/02): level 41 is the 5×5 band in Standard but
+  // 4. Kids grid cap (spec/02): level 51 is the 5×5 band in Standard but
   //    stays 4×4 in Kids, with the strip still on (no tutorial here) while
   //    the tile years are hidden — the strip is exactly the kids assist.
-  assert.equal(eng.genCampaignLevel(41, eng.CAMPAIGN_SALT, false).grid, 5,
-    'standard level 41 is the 5×5 band (contrast)');
-  const expK41 = expectedLevel(41, true);
-  assert.equal(expK41.config.grid, 4, 'kids level 41 caps at 4×4');
-  await page.goto(BUILT_URL + '?level=41'); // theme persisted: still kids
+  //    (Bands shifted +10 with the Dawn-of-Time chapter — T-045; 5×5 now from L51.)
+  assert.equal(eng.genCampaignLevel(51, eng.CAMPAIGN_SALT, false).grid, 5,
+    'standard level 51 is the 5×5 band (contrast)');
+  const expK41 = expectedLevel(51, true);
+  assert.equal(expK41.config.grid, 4, 'kids level 51 caps at 4×4');
+  await page.goto(BUILT_URL + '?level=51'); // theme persisted: still kids
   await ready();
   const k41 = await page.evaluate(() => window.bhqTest.config());
   assert.equal(k41.kids, true, 'persisted kids theme drives the direct boot');
@@ -201,7 +202,7 @@ try {
   assert.deepEqual(await stripYears(),
     expK41.events.map((e) => eng.formatYear(e.year, e.precision, 'en')),
     'strip years visible while the tiles hide theirs');
-  console.log('ok 4 - kids L41: 4×4 cap, strip with years beside hidden tile years');
+  console.log('ok 4 - kids L51: 4×4 cap, strip with years beside hidden tile years');
 
   // 5. Easier kids Time Duel (spec/01 §Assists): 3 dots, pairs from the kids
   //    pool with gap ≥ 300, a wrong answer does NOT reset progress (it just

@@ -1,6 +1,6 @@
 // T-009 tile-renderer e2e: drives the BUILT artifact (run `node build.mjs`
 // first) at a 360px phone viewport and verifies the spec/05 tile anatomy on a
-// 3×3 (campaign level 1, tutorial) and a 6×6 (level 71, via the ?level dev
+// 3×3 (campaign level 1, tutorial) and a 6×6 (level 81, via the ?level dev
 // affordance, DEC-023) board:
 //   - illustration layer: <img> from art/cards/<id>.png; missing file =>
 //     graceful parchment-face fallback (DEC-024) — exercised both ways with a
@@ -106,10 +106,10 @@ function assertAnatomy(facts, expected, { tutorial, requireNoClip }) {
 }
 
 const exp1 = expectedLevel(1);
-const exp71 = expectedLevel(71);
+const exp81 = expectedLevel(81);
 assert.equal(exp1.config.grid, 3, 'level 1 is the 3x3 band');
-assert.equal(exp71.config.grid, 6, 'level 71 is the 6x6 band');
-assert.equal(exp71.config.yearsVisible, false, 'level 71 is past the tutorial');
+assert.equal(exp81.config.grid, 6, 'level 81 is the 6x6 band');
+assert.equal(exp81.config.yearsVisible, false, 'level 81 is past the tutorial');
 
 // Fixture art for ONE level-1 event so both renderer paths run (real art does
 // not exist until T-019+). 1x1 transparent PNG; never overwrite a real file.
@@ -185,26 +185,26 @@ try {
 
   await page.screenshot({ path: path.join(SHOTS_DIR, 't009-3x3.png') });
 
-  // --- 6x6, post-tutorial (level 71 via ?level, DEC-023) ----------------------
-  await page.goto(BUILT_URL + '?level=71');
+  // --- 6x6, post-tutorial (level 81 via ?level, DEC-023) ----------------------
+  await page.goto(BUILT_URL + '?level=81');
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length === 36);
-  const config71 = await page.evaluate(() => window.bhqTest.config());
-  assert.equal(config71.level, 71);
-  assert.equal(config71.grid, 6);
-  const state71 = await page.evaluate(() => window.bhqTest.state());
-  assert.deepEqual(state71, exp71.cells, '?level=71 board equals seeded Node regeneration');
+  const config81 = await page.evaluate(() => window.bhqTest.config());
+  assert.equal(config81.level, 81);
+  assert.equal(config81.grid, 6);
+  const state81 = await page.evaluate(() => window.bhqTest.state());
+  assert.deepEqual(state81, exp81.cells, '?level=81 board equals seeded Node regeneration');
   // Board must fit the 360px viewport (mobile-first hard requirement).
   const boardBox = await page.locator('#board').boundingBox();
   assert.ok(boardBox.width <= 360, `6x6 board fits 360px (got ${boardBox.width})`);
   // Wait until every missing-art <img> has errored out and been removed; only
   // the fixture event may legitimately keep its art layer if sampled here too.
-  const fixtureOn71 = exp71.events.filter((e) => e.id === fixtureId).length;
+  const fixtureOn81 = exp81.events.filter((e) => e.id === fixtureId).length;
   await page.waitForFunction((want) =>
-    document.querySelectorAll('#board img.tile-art').length === want, fixtureOn71);
+    document.querySelectorAll('#board img.tile-art').length === want, fixtureOn81);
   // Portrait tiles (DEC-025) give the band enough height that NO catalog title
   // clips, even at 6×6 — the strongest form of "ellipsis forbidden".
   const facts6 = await tileFacts(page);
-  assertAnatomy(facts6, exp71, { tutorial: false, requireNoClip: true });
+  assertAnatomy(facts6, exp81, { tutorial: false, requireNoClip: true });
   console.log('ok 3 - 6x6 anatomy at 360px: 35 cards >= 44px, full unclipped titles, 10px floor, no cartouches');
 
   await page.screenshot({ path: path.join(SHOTS_DIR, 't009-6x6.png') });

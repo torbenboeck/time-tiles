@@ -26,12 +26,27 @@ const FACTCHECK =
   "are historically correct before generating. On any discrepancy, log to " +
   "docs/factcheck-report.md and SKIP this asset instead of generating.";
 
+// English when-phrase for the generation prompt. Deep-time precisions ("mya",
+// "deep-time") read as "X million/billion years ago" — "13800000000 BC" would be
+// noise to the image model. Engine-side display formatting (formatYear) is the
+// normative renderer; this is a prompt nicety only, so it stays a small local copy.
+function whenPhrase(e) {
+  const mag = Math.abs(e.year);
+  if (e.precision === "mya" || e.precision === "deep-time") {
+    if (mag >= 1e9) {
+      const b = mag / 1e9;
+      return `c. ${Number.isInteger(b) ? b : b.toFixed(1)} billion years ago`;
+    }
+    const m = mag / 1e6;
+    return `c. ${Number.isInteger(m) ? m : m.toFixed(1)} million years ago`;
+  }
+  return `${e.precision === "exact" ? "" : "c. "}${mag}${e.year < 0 ? " BC" : ""}`;
+}
+
 const cardAssets = events.map((e) => ({
   id: `card-${e.id}`,
   file: `art/cards/${e.id}.png`,
-  prompt:
-    `${e.scene}. Event: "${e.title.en}" (${e.precision === "exact" ? "" : "c. "}` +
-    `${Math.abs(e.year)}${e.year < 0 ? " BC" : ""}). ${FACTCHECK}`,
+  prompt: `${e.scene}. Event: "${e.title.en}" (${whenPhrase(e)}). ${FACTCHECK}`,
   kind: "2d",
   type: "illustration",
   size: "1024x1024",

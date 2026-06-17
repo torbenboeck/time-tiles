@@ -14,7 +14,7 @@ the sibling repos `bunnys-word-quest` and `bunnys-math-quest`.
 1. **It teaches real history.** Every card is a real, fact-checked event from the catalog in
    `data/events/`. Years are verified twice: at authoring time and again by the Codex reviewer
    during asset generation (`spec/06-assets.md`).
-2. **It scales like a puzzle game.** ~100-level campaign, grids growing 3×3 → 6×6, with
+2. **It scales like a puzzle game.** ~110-level campaign, grids growing 3×3 → 6×6, with
    difficulty driven by grid size, temporal proximity of events, and assist budgets
    (`spec/02-progression.md`).
 3. **Two themes, one engine.** **Standard** (all ages, sepia sketch art, full catalog) and
@@ -27,7 +27,7 @@ the sibling repos `bunnys-word-quest` and `bunnys-math-quest`.
    Australian) history for en-US (`spec/03-content.md`).
 
 ## Modes
-- **Campaign** — ~100 levels in 10 themed chapters (`spec/02-progression.md`).
+- **Campaign** — ~110 levels in 11 themed chapters (`spec/02-progression.md`).
 - **Daily puzzle** — date-seeded 4×4, same board for everyone in a locale (`spec/04-modes.md`).
 - **Free play** — player picks grid size, category, and difficulty; seeded random
   (`spec/04-modes.md`).

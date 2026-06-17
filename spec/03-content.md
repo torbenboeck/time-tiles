@@ -13,10 +13,15 @@ one file per category, merged at build time. **Game code never hardcodes events.
 | `data/events/national-de.json` | `national-de` | 25 | Standard, de-DE only |
 | `data/events/national-en.json` | `national-en` | 25 | Standard, en-US only |
 | `data/events/kids.json` | `kids` | 35 | Kids theme only |
+| `data/events/nature.json` | `nature` | 10 | Standard, all locales (Dawn-of-Time chapter only) |
 
 The locale's "national" pool is selected at runtime from the active locale. Standard-theme
-mixed chapters (9–10) use world + science + art + the active locale's national pool.
-The Kids pool is **never** shown in Standard, and vice versa.
+mixed chapters (10–11) use world + science + art + the active locale's national pool — **never
+`nature`**: deep-time years (billions/millions of years ago) would collapse the proximity
+sampling of a normal-era board. The `nature` pool is the deep-time "Dawn of Time" opening
+chapter's pool ONLY (spec/02), so it is intentionally small (a 3×3 needs 8 of its 10 events) and
+gender-less/no-people (`docs/balance-and-deep-time-workorder.md`). The Kids pool is **never**
+shown in Standard, and vice versa.
 
 ## Event schema (every entry, all fields required unless marked optional)
 ```json

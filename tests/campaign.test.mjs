@@ -1,8 +1,10 @@
-// T-007 campaign level config tests. The acceptance levels (L1, L4, L16, L41,
-// L71, L100) pin every knob spec/02 defines — grid bands, chapter categories,
-// proximity tiers, year visibility, shuffle depth, help parameters — and the
-// determinism invariant (CLAUDE.md): a campaign level is a pure function of
-// (levelNo, salt), so the pinned values are frozen contracts.
+// T-007 campaign level config tests. The acceptance levels (L1, L4, L11, L26,
+// L51, L81, L110) pin every knob spec/02 defines — grid bands, chapter
+// categories, proximity tiers, year visibility, shuffle depth, help parameters —
+// and the determinism invariant (CLAUDE.md): a campaign level is a pure function
+// of (levelNo, salt), so the pinned values are frozen contracts. T-045 prepended
+// the "Dawn of Time" deep-time chapter (Ch1, nature), growing the campaign to 11
+// chapters / 110 levels and shifting the grid bands +10.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { extractEngine, EVENTS_DIR } from './helpers.mjs';
@@ -20,7 +22,7 @@ test('CAMPAIGN_SALT is pinned (changing it reshuffles every shipped level)', () 
 });
 
 test('genCampaignLevel is deterministic per (levelNo, salt, theme)', () => {
-  for (const level of [1, 4, 16, 41, 71, 100]) {
+  for (const level of [1, 4, 11, 26, 51, 81, 110]) {
     assert.deepEqual(
       genCampaignLevel(level, CAMPAIGN_SALT),
       genCampaignLevel(level, CAMPAIGN_SALT),
@@ -40,7 +42,7 @@ test('genCampaignLevel is deterministic per (levelNo, salt, theme)', () => {
 });
 
 test('rejects out-of-range levels and bad salts', () => {
-  for (const bad of [0, 101, 1.5, -3, NaN, '5']) {
+  for (const bad of [0, 111, 1.5, -3, NaN, '5']) {
     assert.throws(() => genCampaignLevel(bad, CAMPAIGN_SALT), /levelNo/, `level ${bad}`);
   }
   for (const bad of ['', null, undefined, 42]) {
@@ -48,14 +50,15 @@ test('rejects out-of-range levels and bad salts', () => {
   }
 });
 
-// --- the six acceptance levels (task T-007) ------------------------------------
+// --- the seven acceptance levels (task T-007 / T-045) --------------------------
+// Shuffle k is linear over 110 levels: k = 3 + 7·(level−1)/109.
 
-test('L1: 3×3 tutorial, world, T1, years visible, far-apart sampling, k=3', () => {
+test('L1: 3×3 tutorial, Dawn of Time (nature), T1, years visible, far-apart, k=3', () => {
   const c = genCampaignLevel(1, CAMPAIGN_SALT);
   assert.equal(c.chapter, 1);
   assert.equal(c.grid, 3);
   assert.equal(c.cards, 8);
-  assert.equal(c.category, 'world');
+  assert.equal(c.category, 'nature');
   assert.equal(c.tier, 'T1');
   assert.equal(c.tutorial, true);
   assert.equal(c.yearsVisible, true);
@@ -67,56 +70,67 @@ test('L1: 3×3 tutorial, world, T1, years visible, far-apart sampling, k=3', () 
     { required: 5, quizMinGap: 300, resetOnWrong: true, revealMs: 5000 });
 });
 
-test('L4: first post-tutorial level — years hidden, plain T1 gap', () => {
+test('L4: first post-tutorial level — still Dawn of Time, years hidden, plain T1 gap', () => {
   const c = genCampaignLevel(4, CAMPAIGN_SALT);
   assert.equal(c.chapter, 1);
   assert.equal(c.grid, 3);
-  assert.equal(c.category, 'world');
+  assert.equal(c.category, 'nature');
   assert.equal(c.tutorial, false);
   assert.equal(c.yearsVisible, false);
   assert.equal(c.sample.minGap, 150); // no tutorial override from L4 on
-  assert.equal(c.shuffle.steps, 29);  // round((3 + 7·3/99)·9)
+  assert.equal(c.shuffle.steps, 29);  // round((3 + 7·3/109)·9)
 });
 
-test('L16: 4×4 band starts, chapter 2 science, still T1', () => {
-  const c = genCampaignLevel(16, CAMPAIGN_SALT);
+test('L11: chapter 2 world, still 3×3 band, T1', () => {
+  const c = genCampaignLevel(11, CAMPAIGN_SALT);
   assert.equal(c.chapter, 2);
+  assert.equal(c.grid, 3);
+  assert.equal(c.cards, 8);
+  assert.equal(c.category, 'world');
+  assert.equal(c.tier, 'T1');
+  assert.equal(c.yearsVisible, false);
+  assert.equal(c.sample.minGap, 150);
+  assert.equal(c.shuffle.steps, 33); // round((3 + 7·10/109)·9)
+});
+
+test('L26: 4×4 band starts, chapter 3 science, still T1', () => {
+  const c = genCampaignLevel(26, CAMPAIGN_SALT);
+  assert.equal(c.chapter, 3);
   assert.equal(c.grid, 4);
   assert.equal(c.cards, 15);
   assert.equal(c.category, 'science');
   assert.equal(c.tier, 'T1');
-  assert.equal(c.yearsVisible, false);
   assert.equal(c.sample.minGap, 150);
-  assert.equal(c.shuffle.steps, 65); // round((3 + 7·15/99)·16)
+  assert.equal(c.shuffle.steps, 74); // round((3 + 7·25/109)·16)
 });
 
-test('L41: 5×5 band starts, chapter 5 world again, T3', () => {
-  const c = genCampaignLevel(41, CAMPAIGN_SALT);
-  assert.equal(c.chapter, 5);
+test('L51: 5×5 band starts, chapter 6 world again, T3', () => {
+  const c = genCampaignLevel(51, CAMPAIGN_SALT);
+  assert.equal(c.chapter, 6);
   assert.equal(c.grid, 5);
   assert.equal(c.cards, 24);
   assert.equal(c.category, 'world');
   assert.equal(c.tier, 'T3');
   assert.equal(c.sample.minGap, 25);
-  assert.equal(c.shuffle.steps, 146); // round((3 + 7·40/99)·25)
+  assert.equal(c.shuffle.steps, 155); // round((3 + 7·50/109)·25)
   assert.equal(c.help.quizMinGap, 200); // ladder: 300 − 50·tierIndex (DEC-015)
 });
 
-test('L71: 6×6 band starts, chapter 8 national (locale-resolved), T4', () => {
-  const c = genCampaignLevel(71, CAMPAIGN_SALT);
-  assert.equal(c.chapter, 8);
+test('L81: 6×6 band starts, chapter 9 national (locale-resolved), T4', () => {
+  const c = genCampaignLevel(81, CAMPAIGN_SALT);
+  assert.equal(c.chapter, 9);
   assert.equal(c.grid, 6);
   assert.equal(c.cards, 35);
   assert.equal(c.category, 'national');
   assert.equal(c.tier, 'T4');
   assert.equal(c.sample.minGap, 10);
-  assert.equal(c.shuffle.steps, 286); // round((3 + 7·70/99)·36)
+  assert.equal(c.shuffle.steps, 293); // round((3 + 7·80/109)·36)
   assert.equal(c.help.quizMinGap, 150);
 });
 
-test('L100: finale — 6×6, mixed pool, T5 clustering, k=10, quiz gap at floor', () => {
-  const c = genCampaignLevel(100, CAMPAIGN_SALT);
-  assert.equal(c.chapter, 10);
+test('L110: finale — 6×6, mixed pool, T5 clustering, k=10, quiz gap at floor', () => {
+  const c = genCampaignLevel(110, CAMPAIGN_SALT);
+  assert.equal(c.chapter, 11);
   assert.equal(c.grid, 6);
   assert.equal(c.category, 'mixed');
   assert.equal(c.tier, 'T5');
@@ -129,14 +143,14 @@ test('L100: finale — 6×6, mixed pool, T5 clustering, k=10, quiz gap at floor'
 
 // --- full-campaign sweeps -------------------------------------------------------
 
-test('all 100 standard levels honor the spec/02 band, chapter, and knob tables', () => {
+test('all 110 standard levels honor the spec/02 band, chapter, and knob tables', () => {
   const seeds = new Set();
   let prevK = 0;
-  for (let level = 1; level <= 100; level++) {
+  for (let level = 1; level <= 110; level++) {
     const c = genCampaignLevel(level, CAMPAIGN_SALT);
     const chapter = Math.ceil(level / 10);
     assert.equal(c.chapter, chapter, `L${level} chapter`);
-    const expectedGrid = level <= 15 ? 3 : level <= 40 ? 4 : level <= 70 ? 5 : 6;
+    const expectedGrid = level <= 25 ? 3 : level <= 50 ? 4 : level <= 80 ? 5 : 6;
     assert.equal(c.grid, expectedGrid, `L${level} grid band`);
     assert.equal(c.cards, expectedGrid * expectedGrid - 1);
     assert.equal(c.category, CAMPAIGN_CONFIG.chapterCategories[chapter - 1]);
@@ -151,16 +165,16 @@ test('all 100 standard levels honor the spec/02 band, chapter, and knob tables',
     assert.ok(Number.isInteger(c.seed) && c.seed >= 0 && c.seed <= 0xFFFFFFFF);
     seeds.add(c.seed);
   }
-  assert.equal(seeds.size, 100, 'every level has its own board seed');
+  assert.equal(seeds.size, 110, 'every level has its own board seed');
 });
 
-test('all 100 kids levels: kids pool only, 4×4 cap, easier help', () => {
-  for (let level = 1; level <= 100; level++) {
+test('all 110 kids levels: kids pool only, 4×4 cap, easier help', () => {
+  for (let level = 1; level <= 110; level++) {
     const c = genCampaignLevel(level, CAMPAIGN_SALT, true);
     assert.equal(c.kids, true);
     assert.equal(c.category, 'kids', `L${level} kids-pool isolation`);
     assert.ok(c.grid <= 4, `L${level} grid capped at 4×4`);
-    assert.equal(c.grid, level <= 15 ? 3 : 4);
+    assert.equal(c.grid, level <= 25 ? 3 : 4);
     assert.deepEqual(c.help,
       { required: 3, quizMinGap: 300, resetOnWrong: false, revealMs: 5000 },
       `L${level} kids help`);
@@ -201,15 +215,15 @@ test('levelPool augments an undersized chapter pool, chapter cards preferred', (
 });
 
 test('levelPool: sufficient pools are passed through un-augmented', () => {
-  const c = genCampaignLevel(1, CAMPAIGN_SALT); // world (50 cards) for 8 seats
+  const c = genCampaignLevel(1, CAMPAIGN_SALT); // Dawn of Time: nature (10 cards) for 8 seats
   const catalog = loadCatalog(EVENTS_DIR);
   const { pool, avoidIds } = levelPool(c, catalog.byCategory, 'da');
-  assert.equal(pool, catalog.byCategory.world);
+  assert.equal(pool, catalog.byCategory.nature);
   assert.deepEqual(avoidIds, []);
 });
 
 test('levelPool throws on a missing pool instead of shipping a short board', () => {
-  const c = genCampaignLevel(16, CAMPAIGN_SALT); // science
+  const c = genCampaignLevel(11, CAMPAIGN_SALT); // chapter 2: world
   assert.throws(() => levelPool(c, { science: [] }, 'da'), /missing or empty/);
   assert.throws(() => levelPool(c, {}, 'da'), /missing or empty/);
 });
@@ -220,7 +234,7 @@ const catalog = loadCatalog(EVENTS_DIR);
 
 test('every standard level fills its board from the real catalog, per locale', () => {
   for (const locale of ['da', 'en', 'de']) {
-    for (let level = 1; level <= 100; level++) {
+    for (let level = 1; level <= 110; level++) {
       const c = genCampaignLevel(level, CAMPAIGN_SALT);
       const { pool, avoidIds } = levelPool(c, catalog.byCategory, locale);
       const r = sampleEvents(pool, c.cards, createRng(c.seed),
@@ -242,7 +256,7 @@ test('every standard level fills its board from the real catalog, per locale', (
 });
 
 test('every kids level fills its board from the kids pool only', () => {
-  for (let level = 1; level <= 100; level++) {
+  for (let level = 1; level <= 110; level++) {
     const c = genCampaignLevel(level, CAMPAIGN_SALT, true);
     const { pool, avoidIds } = levelPool(c, catalog.byCategory, 'da');
     const r = sampleEvents(pool, c.cards, createRng(c.seed),
@@ -255,7 +269,7 @@ test('every kids level fills its board from the kids pool only', () => {
 });
 
 test('acceptance levels shuffle into solvable boards from their own seed', () => {
-  for (const level of [1, 4, 16, 41, 71, 100]) {
+  for (const level of [1, 4, 11, 26, 51, 81, 110]) {
     const c = genCampaignLevel(level, CAMPAIGN_SALT);
     const rng = createRng(c.seed);
     const board = shuffleBoard(c.grid, c.shuffle.steps, rng);

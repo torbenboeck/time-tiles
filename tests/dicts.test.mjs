@@ -108,8 +108,8 @@ test('every t()/fmt() key referenced in the source exists in all locales', () =>
 // exhaustively since the prefix check above only proves non-emptiness.
 test('dynamic key families are complete in all locales', () => {
   const families = [];
-  for (let n = 1; n <= 10; n++) families.push(`chapter.${n}`);
-  for (const c of ['world', 'science', 'art', 'national', 'kids', 'mixed']) families.push(`category.${c}`);
+  for (let n = 1; n <= 11; n++) families.push(`chapter.${n}`);
+  for (const c of ['nature', 'world', 'science', 'art', 'national', 'kids', 'mixed']) families.push(`category.${c}`);
   for (const d of ['easy', 'medium', 'hard']) families.push(`difficulty.${d}`);
   for (let n = 1; n <= 3; n++) families.push(`tutorial.${n}.title`, `tutorial.${n}.body`);
   for (const th of ['standard', 'kids']) families.push(`theme.${th}`);

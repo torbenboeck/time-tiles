@@ -1,5 +1,5 @@
 // T-026 mobile performance/polish e2e: drives the BUILT artifact (run
-// `node build.mjs` first) on the hardest board — a 6×6 (level 71, via the
+// `node build.mjs` first) on the hardest board — a 6×6 (level 81, via the
 // ?level dev affordance, DEC-023) — at a 360px phone viewport, and verifies the
 // two T-026 deliverables that the static anatomy test (e2e-tiles.mjs) does not:
 //
@@ -49,9 +49,9 @@ function fixedPoints(cells) {
   return out;
 }
 
-const exp71 = expectedLevel(71);
-assert.equal(exp71.config.grid, 6, 'level 71 is the 6×6 band');
-assert.equal(exp71.config.cards, 35, 'a 6×6 board carries 35 cards');
+const exp81 = expectedLevel(81);
+assert.equal(exp81.config.grid, 6, 'level 81 is the 6×6 band');
+assert.equal(exp81.config.cards, 35, 'a 6×6 board carries 35 cards');
 
 // Fixture art for EVERY event on the board so the art-present render path runs
 // (real art does not exist until T-019+). 1×1 transparent PNG; we only ever
@@ -63,7 +63,7 @@ const PNG_1PX = Buffer.from(
   'base64');
 const madeDir = !fs.existsSync(CARDS_DIR);
 if (madeDir) fs.mkdirSync(CARDS_DIR, { recursive: true });
-const fixturePaths = exp71.events.map((e) => path.join(CARDS_DIR, e.id + '.png'));
+const fixturePaths = exp81.events.map((e) => path.join(CARDS_DIR, e.id + '.png'));
 const madeFixtures = fixturePaths.filter((p) => !fs.existsSync(p));
 for (const p of madeFixtures) fs.writeFileSync(p, PNG_1PX);
 
@@ -90,12 +90,12 @@ try {
   const KEY_OF = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
 
   // --- 1. Art-present 6×6 at 360px: lazy + async-decode attributes -----------
-  await page.goto(BUILT_URL + '?level=71');
+  await page.goto(BUILT_URL + '?level=81');
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length === 36);
-  const config71 = await page.evaluate(() => window.bhqTest.config());
-  assert.equal(config71.level, 71);
-  assert.equal(config71.grid, 6);
-  assert.deepEqual(await state(), exp71.cells, '?level=71 board equals seeded Node regeneration');
+  const config81 = await page.evaluate(() => window.bhqTest.config());
+  assert.equal(config81.level, 81);
+  assert.equal(config81.grid, 6);
+  assert.deepEqual(await state(), exp81.cells, '?level=81 board equals seeded Node regeneration');
 
   // Board fits the 360px viewport AND the document never scrolls horizontally
   // (the mobile-first hard requirement, spec/05).
@@ -169,11 +169,11 @@ try {
   // so today every board event loses its <img>. Deriving the expected survivor
   // count from disk (rather than hardcoding 0) keeps this fallback assertion
   // honest once real PNGs land: only the fixtures THIS run created are gone.
-  const realArtIds = new Set(exp71.events
+  const realArtIds = new Set(exp81.events
     .filter((e) => fs.existsSync(path.join(CARDS_DIR, e.id + '.png'))).map((e) => e.id));
-  const hasArtAt = (cell) => realArtIds.has(exp71.events[exp71.cells[cell]].id);
+  const hasArtAt = (cell) => realArtIds.has(exp81.events[exp81.cells[cell]].id);
   const expectImgs = realArtIds.size; // 0 today
-  await page.goto(BUILT_URL + '?level=71');
+  await page.goto(BUILT_URL + '?level=81');
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length === 36);
   // The missing-art layers error out and are removed (DEC-024); the cache then
   // keeps them gone across re-renders. Only the real-art layers (if any) survive.

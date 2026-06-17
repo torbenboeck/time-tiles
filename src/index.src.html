@@ -1404,28 +1404,33 @@ function shuffleBoard(n, steps, rng) {
 const CAMPAIGN_SALT = 'bhq-v1';
 
 // The one tunable campaign object (spec/02: "defaults, tunable in one config
-// object"). Kids runs the same 100-level structure with the spec/02 overrides:
+// object"). Kids runs the same 110-level structure with the spec/02 overrides:
 // kids pool only, grid capped at 4×4 (difficulty keeps rising via proximity
 // tiers instead of size), easier help minigame.
 const CAMPAIGN_CONFIG = {
-  levels: 100,
+  levels: 110,
   chapterSize: 10,
-  // Grid-size bands (spec/02 table): 1–15 3×3, 16–40 4×4, 41–70 5×5, 71–100 6×6.
+  // Grid-size bands (spec/02 table). The "Dawn of Time" deep-time opener (T-045)
+  // prepends a 10-level 3×3 chapter, so the original four bands shift +10:
+  // 1–25 3×3, 26–50 4×4, 51–80 5×5, 81–110 6×6. The nature pool only fields a
+  // 3×3 (10 events), so the Dawn chapter sits wholly inside the first band.
   gridBands: [
-    { upTo: 15, n: 3 },
-    { upTo: 40, n: 4 },
-    { upTo: 70, n: 5 },
-    { upTo: 100, n: 6 }
+    { upTo: 25, n: 3 },
+    { upTo: 50, n: 4 },
+    { upTo: 80, n: 5 },
+    { upTo: 110, n: 6 }
   ],
   kidsGridCap: 4,
-  // Chapter → category rotation (spec/02 table). 'national' is resolved to the
-  // active locale's national-* pool at runtime (spec/03); 'mixed' = world +
-  // science + art + the locale's national pool. Kids ignores this column —
-  // every kids chapter draws from the kids pool (sub tags flavour chapters).
-  chapterCategories: ['world', 'science', 'art', 'national',
+  // Chapter → category rotation (spec/02 table). 'nature' (Ch1, Dawn of Time) is
+  // the deep-time pool; 'national' is resolved to the active locale's national-*
+  // pool at runtime (spec/03); 'mixed' = world + science + art + the locale's
+  // national pool (NOT nature — deep-time years would wreck proximity sampling).
+  // Kids ignores this column — every kids chapter draws from the kids pool.
+  chapterCategories: ['nature', 'world', 'science', 'art', 'national',
     'world', 'science', 'art', 'national', 'mixed', 'mixed'],
-  // Proximity tier per chapter (spec/02 knob 3: T1 on Ch1–2 … T5 on Ch9–10).
-  chapterTiers: ['T1', 'T1', 'T2', 'T2', 'T3', 'T3', 'T4', 'T4', 'T5', 'T5'],
+  // Proximity tier per chapter (spec/02 knob 3). Dawn of Time joins the gentle
+  // T1 opening band; the rest shift one chapter later (T1 Ch1–3 … T5 Ch10–11).
+  chapterTiers: ['T1', 'T1', 'T1', 'T2', 'T2', 'T3', 'T3', 'T4', 'T4', 'T5', 'T5'],
   // Knob 2: years are visible on the tiles for the tutorial levels only.
   tutorialLevels: 3,
   // Tutorial "easy=true" sampling: spec/02 wants far-apart, highly recognisable

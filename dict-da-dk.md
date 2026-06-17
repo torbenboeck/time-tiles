@@ -16,7 +16,7 @@ dict files (a unit test enforces identical key sets).
 |---|---|
 | app.title | Bunny's History Quest |
 | menu.campaign | Kampagne |
-| menu.campaign.desc | 100 baner gennem historien |
+| menu.campaign.desc | 110 baner gennem historien |
 | menu.daily | Dagens puslespil |
 | menu.daily.desc | Dagens udfordring |
 | menu.freeplay | Fri leg |
@@ -80,16 +80,17 @@ dict files (a unit test enforces identical key sets).
 | chapter.progress | {n} af {m} baner |
 | ui.back | Tilbage |
 | ui.locked | Låst |
-| chapter.1 | Verdenshistorie I |
-| chapter.2 | Videnskab & opfindelser I |
-| chapter.3 | Kunst & kultur I |
-| chapter.4 | Vores historie I |
-| chapter.5 | Verdenshistorie II |
-| chapter.6 | Videnskab & opfindelser II |
-| chapter.7 | Kunst & kultur II |
-| chapter.8 | Vores historie II |
-| chapter.9 | På tværs af tiden |
-| chapter.10 | Den store finale |
+| chapter.1 | Tidernes morgen |
+| chapter.2 | Verdenshistorie I |
+| chapter.3 | Videnskab & opfindelser I |
+| chapter.4 | Kunst & kultur I |
+| chapter.5 | Vores historie I |
+| chapter.6 | Verdenshistorie II |
+| chapter.7 | Videnskab & opfindelser II |
+| chapter.8 | Kunst & kultur II |
+| chapter.9 | Vores historie II |
+| chapter.10 | På tværs af tiden |
+| chapter.11 | Den store finale |
 | daily.streak | Stime: {n} dage |
 | daily.streak.one | Stime: {n} dag |
 | daily.solved | Løst i dag |
@@ -107,6 +108,7 @@ dict files (a unit test enforces identical key sets).
 | freeplay.seed.play | Spil banekode |
 | freeplay.seed.invalid | Koden virker ikke — tjek den og prøv igen |
 | game.par | Par |
+| category.nature | Naturhistorie |
 | category.world | Verdenshistorie |
 | category.science | Videnskab & opfindelser |
 | category.art | Kunst & kultur |

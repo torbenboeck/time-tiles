@@ -227,9 +227,9 @@ try {
   assert.equal(await page.locator('#menu').isVisible(), false, 'campaign leaves the menu');
   assert.equal(await page.locator('#chaptersTitle').textContent(), EN['chapters.title']);
   assert.equal(await page.locator('#chaptersBack').getAttribute('aria-label'), EN['ui.back']);
-  assert.equal(await page.locator('.chapter-card').count(), 10, '10 chapter cards');
-  assert.equal(await page.locator('.chapter-card .ring-arc').count(), 10, 'every card carries a progress ring');
-  for (let ch = 1; ch <= 10; ch++) {
+  assert.equal(await page.locator('.chapter-card').count(), 11, '11 chapter cards (Dawn of Time + 10)');
+  assert.equal(await page.locator('.chapter-card .ring-arc').count(), 11, 'every card carries a progress ring');
+  for (let ch = 1; ch <= 11; ch++) {
     const card = page.locator(`.chapter-card[data-chapter="${ch}"]`);
     assert.equal(await card.locator('.card-title').textContent(), EN[`chapter.${ch}`],
       `chapter ${ch} card carries its dict name`);
@@ -248,7 +248,7 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#menu').isVisible(), true, 'Escape returns to the menu too');
   await page.click('#menuCampaign');
-  console.log('ok 0d - chapter select: 10 ringed cards, linear lock, back/Escape');
+  console.log('ok 0d - chapter select: 11 ringed cards, linear lock, back/Escape');
 
   // 0e. Level select (T-013, spec/05 screen 4): chapter 1 opens its 10 nodes —
   //     only level 1 unlocked on fresh progress; back/Escape return to the

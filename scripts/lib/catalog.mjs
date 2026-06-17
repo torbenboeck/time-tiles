@@ -19,8 +19,11 @@ import { fileURLToPath } from "node:url";
 export const EVENTS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data", "events");
 
 // spec/03 "Files & pool sizes": one file per category, filename = category id.
+// "nature" (T-045) is the Deep-Time pool feeding the "Dawn of Time" opening
+// chapter (gender-less, no-people deep-time wonders); Standard pool, never kids.
 export const CATEGORIES = [
   "world", "science", "art", "national-da", "national-de", "national-en", "kids",
+  "nature",
 ];
 export const PRECISIONS = ["exact", "circa", "decade", "century", "mya", "deep-time"];
 export const KIDS_SUBS = ["deep-time", "ancient", "exploration", "machines", "modern"];

@@ -16,7 +16,7 @@ dict files (a unit test enforces identical key sets).
 |---|---|
 | app.title | Bunny's History Quest |
 | menu.campaign | Campaign |
-| menu.campaign.desc | 100 levels through history |
+| menu.campaign.desc | 110 levels through history |
 | menu.daily | Daily puzzle |
 | menu.daily.desc | Today's challenge |
 | menu.freeplay | Free play |
@@ -80,16 +80,17 @@ dict files (a unit test enforces identical key sets).
 | chapter.progress | {n} of {m} levels |
 | ui.back | Back |
 | ui.locked | Locked |
-| chapter.1 | World History I |
-| chapter.2 | Science & Inventions I |
-| chapter.3 | Art & Culture I |
-| chapter.4 | Our History I |
-| chapter.5 | World History II |
-| chapter.6 | Science & Inventions II |
-| chapter.7 | Art & Culture II |
-| chapter.8 | Our History II |
-| chapter.9 | Across the Ages |
-| chapter.10 | The Grand Finale |
+| chapter.1 | Dawn of Time |
+| chapter.2 | World History I |
+| chapter.3 | Science & Inventions I |
+| chapter.4 | Art & Culture I |
+| chapter.5 | Our History I |
+| chapter.6 | World History II |
+| chapter.7 | Science & Inventions II |
+| chapter.8 | Art & Culture II |
+| chapter.9 | Our History II |
+| chapter.10 | Across the Ages |
+| chapter.11 | The Grand Finale |
 | daily.streak | Streak: {n} days |
 | daily.streak.one | Streak: {n} day |
 | daily.solved | Solved today |
@@ -107,6 +108,7 @@ dict files (a unit test enforces identical key sets).
 | freeplay.seed.play | Play board code |
 | freeplay.seed.invalid | That code doesn't work — check it and try again |
 | game.par | Par |
+| category.nature | Deep Time |
 | category.world | World History |
 | category.science | Science & Inventions |
 | category.art | Art & Culture |
