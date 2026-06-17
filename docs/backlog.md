@@ -245,3 +245,19 @@ markup — are never deferred here; they are fixed or escalated.)
 - **Suggested fix:** when the asset/fact-check track resumes (Codex quota back, 2026-07-06), merge
   these two rows into `docs/factcheck-report.md` as OPEN per spec/06, adjust the world-003 `scene`
   prompt and reconsider world-006's title/precision, then clear the rows once resolved.
+
+## B-012 — T-050 follow-up · wire the 4 kids themes into the game
+- **Finding:** T-050 landed the kids `theme` data (catalog field, 4 themes, 87 events) and its
+  data contract (`tests/kids-themes.test.mjs`), but nothing in the running game consumes it yet:
+  no theme-selection screen, no localized theme display names in the dicts, and the build's
+  `runtimeCatalog()` does not inline `theme`. The kids campaign still samples the whole kids pool.
+- **Why deferred:** T-050's acceptance is content + metadata ("dict-sync + validate green; years
+  strictly distinct within a theme; kids-pool isolation"); no task in the queue asks for the
+  selection UI, and wiring it touches the splash→menu flow + several e2e files (DEC-083). It is
+  non-critical, reversible, and does not block the held asset tasks.
+- **Suggested fix (one task):** add a kids theme picker (icon-first, per spec/05), inline `theme`
+  in `build.mjs` `runtimeCatalog()`, filter the kids board pool by the chosen theme, add localized
+  `theme.kids.{nature,inventions,ancient,space}` dict keys (da/en/de, keep dict-sync), and tune
+  per-theme sampler gaps — the **space** theme spans only ~96 years (1926–2022), so the kids
+  ≥500y/cross-era gap (spec/02) must relax fully for dense themes; add a per-theme seeded
+  solvability/board-fill test (4×4 from each theme).

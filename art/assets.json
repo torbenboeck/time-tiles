@@ -731,6 +731,384 @@
       "background": "opaque"
     },
     {
+      "id": "card-kids-046",
+      "file": "art/cards/kids-046.png",
+      "prompt": "Cute early armored fish and simple finned sea creatures gliding through a sunlit shallow ancient ocean among gentle seaweed, wondrous and friendly, no people. Event: \"The first fish swim the seas\" (c. 500 million years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-047",
+      "file": "art/cards/kids-047.png",
+      "prompt": "The first tiny green mosses and low plants creeping over bare rocky ground beside a calm ancient shoreline under a soft sky, fresh and hopeful, no people. Event: \"Plants spread across the land\" (c. 470 million years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-048",
+      "file": "art/cards/kids-048.png",
+      "prompt": "A huge friendly dragonfly with shimmering wings hovering over a steamy green prehistoric swamp forest of giant ferns and tall horsetails, sunbeams, no people. Event: \"Giant dragonflies in the coal forests\" (c. 310 million years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-049",
+      "file": "art/cards/kids-049.png",
+      "prompt": "A small feathered dinosaur-like bird with colourful wings flapping up from a fern branch into a warm Jurassic sky above the treetops, cheerful, no people. Event: \"The first birds take to the sky\" (c. 149 million years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-050",
+      "file": "art/cards/kids-050.png",
+      "prompt": "The very first simple flowers opening their petals in a green prehistoric meadow with a tiny early bee visiting them, soft sunshine, gentle and pretty, no people. Event: \"The first flowers bloom\" (c. 130 million years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-051",
+      "file": "art/cards/kids-051.png",
+      "prompt": "An Ice-Age family by a campfire gently befriending a friendly wolf-dog that wags its tail, snowy landscape, warm firelight, a tender first friendship. Event: \"The first dogs become our friends\" (c. 15000 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-052",
+      "file": "art/cards/kids-052.png",
+      "prompt": "A friendly striped cat curled up among grain baskets in an early farming village while farmers work nearby, sunny and cosy, a mouse peeking out. Event: \"Cats move in with the first farmers\" (c. 7500 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-053",
+      "file": "art/cards/kids-053.png",
+      "prompt": "People on the open grassy steppe gently taming a calm horse with a rope halter, foals grazing nearby, a wide golden sky. Event: \"Horses are tamed\" (c. 3500 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-054",
+      "file": "art/cards/kids-054.png",
+      "prompt": "Ancient Egyptian beekeepers calmly collecting honey from clay hive tubes while bees buzz around flowering reeds by the Nile, warm sunlight. Event: \"Beekeepers gather honey in Egypt\" (c. 2400 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-055",
+      "file": "art/cards/kids-055.png",
+      "prompt": "A plump friendly dodo bird standing curiously on a lush island beach as a sailing ship anchors in the bay, palm trees, bright and gentle. Event: \"The dodo is discovered\" (1598). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-056",
+      "file": "art/cards/kids-056.png",
+      "prompt": "A Victorian scientist in a museum proudly showing children a big fossil bone beside a friendly drawing of a dinosaur, lamplight, wonder on every face. Event: \"The word dinosaur is first used\" (1842). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-057",
+      "file": "art/cards/kids-057.png",
+      "prompt": "A cuddly black-and-white giant panda munching bamboo in a misty mountain forest while delighted naturalists sketch it from a respectful distance. Event: \"Giant pandas amaze the world\" (1869). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-058",
+      "file": "art/cards/kids-058.png",
+      "prompt": "A grand wild valley with geysers, bison and pine forests kept safe forever, a wooden welcome arch and families admiring the protected wilderness. Event: \"The first national park protects nature\" (1872). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-059",
+      "file": "art/cards/kids-059.png",
+      "prompt": "A kind young woman researcher sitting quietly in a green forest as a gentle chimpanzee family plays around her, notebook in hand, warm friendship. Event: \"Jane Goodall lives among the chimpanzees\" (1960). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-060",
+      "file": "art/cards/kids-060.png",
+      "prompt": "A medieval scholar in a sunny study delightedly trying on the first round eyeglasses to read a big book, magnified letters sparkling, cheerful. Event: \"Eyeglasses help people see clearly\" (c. 1290). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-061",
+      "file": "art/cards/kids-061.png",
+      "prompt": "A busy medieval print workshop with a big wooden press, fresh printed pages hung to dry and apprentices stacking new books, ink and candlelight. Event: \"The printing press makes many books\" (c. 1440). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-062",
+      "file": "art/cards/kids-062.png",
+      "prompt": "A tall handsome pendulum clock ticking on the wall of a cosy old workshop, its swinging brass pendulum catching the light, an inventor smiling proudly. Event: \"The pendulum clock keeps good time\" (1656). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-063",
+      "file": "art/cards/kids-063.png",
+      "prompt": "An early inventor revealing a faint silvery picture of a rooftop view on a metal plate inside a wooden box camera, amazed, soft daylight. Event: \"The first photograph is taken\" (1826). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-064",
+      "file": "art/cards/kids-064.png",
+      "prompt": "A 1920s family gathered around a small early television set glowing with a flickering picture of a dancer, wonder on their faces, a cosy living room. Event: \"Television brings pictures into homes\" (1926). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-065",
+      "file": "art/cards/kids-065.png",
+      "prompt": "A scientist watching popcorn pop inside a big early microwave oven in a 1940s lab, kernels bursting behind the door, surprised delight. Event: \"The microwave oven cooks in a flash\" (1946). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-066",
+      "file": "art/cards/kids-066.png",
+      "prompt": "An inventor in a workshop pulling apart and pressing together a strip of hook-and-loop fastener, spiky plant burrs on the table that inspired it. Event: \"Velcro sticks things together\" (1955). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-067",
+      "file": "art/cards/kids-067.png",
+      "prompt": "A modern 3D printer slowly building a small colourful toy out of melted plastic threads, children watching the object rise layer by layer, bright lab. Event: \"The 3D printer builds objects layer by layer\" (1984). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-068",
+      "file": "art/cards/kids-068.png",
+      "prompt": "An ancient Mesopotamian scribe pressing wedge-shaped marks into a wet clay tablet with a reed, baskets and a temple behind, warm sunlight. Event: \"The first writing on clay tablets\" (c. 3200 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-069",
+      "file": "art/cards/kids-069.png",
+      "prompt": "People using ropes and wooden levers to raise a giant standing stone into the great circle of Stonehenge on a green plain at dawn, teamwork and awe. Event: \"Stonehenge is raised\" (c. 2400 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-070",
+      "file": "art/cards/kids-070.png",
+      "prompt": "Ancient Greek athletes running a friendly foot race in a sunny stadium with cheering crowds and olive wreaths, columns and a blue sky behind. Event: \"The first Olympic Games are held\" (c. 776 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-071",
+      "file": "art/cards/kids-071.png",
+      "prompt": "Queen Cleopatra in royal Egyptian dress greeting her people from a palace balcony by the Nile, golden jewellery, palm trees, dignified and kind. Event: \"Cleopatra becomes queen of Egypt\" (c. 51 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-072",
+      "file": "art/cards/kids-072.png",
+      "prompt": "A Viking longship landing on a green wooded American coast, Leif Erikson and his crew of women and men stepping ashore in wonder, wild grapes, bright day. Event: \"Vikings reach America with Leif Erikson\" (c. 1000). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-073",
+      "file": "art/cards/kids-073.png",
+      "prompt": "Young Marco Polo riding a camel along the Silk Road toward the palaces of China, caravans, mountains and a colourful market ahead, a sense of adventure. Event: \"Marco Polo travels to China\" (1271). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-074",
+      "file": "art/cards/kids-074.png",
+      "prompt": "An inventor in a snowy field watching his small slender rocket roar up from a metal frame trailing flame and smoke, notebook in hand, thrilled. Event: \"The first liquid-fuel rocket flies\" (1926). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-075",
+      "file": "art/cards/kids-075.png",
+      "prompt": "A shiny round metal satellite with four long antennas sailing through starry space above the blue curve of Earth, tiny and brave, a glowing dawn. Event: \"Sputnik, the first satellite, circles Earth\" (1957). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-076",
+      "file": "art/cards/kids-076.png",
+      "prompt": "A sweet little dog with kind eyes peeking from the window of a small early spacecraft among the stars, the blue Earth below, gentle and hopeful. Event: \"Laika is the first dog in space\" (1957). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-077",
+      "file": "art/cards/kids-077.png",
+      "prompt": "A smiling woman cosmonaut in a space helmet floating in her capsule waving at the bright blue Earth through the porthole, stars all around, joyful. Event: \"Valentina Tereshkova, first woman in space\" (1963). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-078",
+      "file": "art/cards/kids-078.png",
+      "prompt": "An astronaut in a white suit floating outside the spacecraft on a tether high above the blue Earth, doing the first ever spacewalk, a vast starry black sky. Event: \"The first walk in open space\" (1965). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-079",
+      "file": "art/cards/kids-079.png",
+      "prompt": "A small spacecraft sailing past the huge ringed planet Saturn and stripy Jupiter with its great red spot, moons and stars around, a grand journey. Event: \"Voyager visits the giant planets\" (1977). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-080",
+      "file": "art/cards/kids-080.png",
+      "prompt": "The white winged Space Shuttle roaring up from the launch pad on a tower of orange flame and billowing smoke against a clear blue sky, thrilling. Event: \"The Space Shuttle lifts off\" (1981). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-081",
+      "file": "art/cards/kids-081.png",
+      "prompt": "A big silver space telescope floating above the blue Earth, pointing at glowing colourful clouds of stars and distant galaxies, a sparkling cosmos. Event: \"The Hubble telescope sees deep space\" (1990). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-082",
+      "file": "art/cards/kids-082.png",
+      "prompt": "A crew of women and men astronauts joining shiny modules and solar wings together into a big space station orbiting high above the blue Earth, teamwork in space. Event: \"The International Space Station is built\" (1998). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-083",
+      "file": "art/cards/kids-083.png",
+      "prompt": "A little piano-shaped space probe sailing past the faraway dwarf planet Pluto with its big heart-shaped icy plain, a distant tiny Sun, dark starry space. Event: \"A spacecraft flies past faraway Pluto\" (2015). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-084",
+      "file": "art/cards/kids-084.png",
+      "prompt": "A tall rocket booster gently lowering itself tail-first onto a landing pad on a flame of light, standing upright again, clever and triumphant, a dusk sky. Event: \"A rocket lands itself back on Earth\" (2015). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-085",
+      "file": "art/cards/kids-085.png",
+      "prompt": "A glowing fiery orange ring of light circling a round pool of darkness deep in space, the first ever picture of a black hole, awe and mystery. Event: \"The first photo of a black hole\" (2019). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-086",
+      "file": "art/cards/kids-086.png",
+      "prompt": "A tiny twin-rotor helicopter hovering just above the red rocky Martian ground, its little blades spinning, a rover watching nearby, a pink sky. Event: \"A little helicopter flies on Mars\" (2021). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-087",
+      "file": "art/cards/kids-087.png",
+      "prompt": "A big golden honeycomb-mirror space telescope unfolding its shiny petals far out in space and capturing dazzling colourful galaxies, wondrous. Event: \"The James Webb telescope opens its eye\" (2022). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
       "id": "card-national-da-001",
       "file": "art/cards/national-da-001.png",
       "prompt": "Viking longships with striped sails beaching below the island monastery of Lindisfarne, raiders with axes and round shields wading ashore toward fleeing monks. Event: \"Vikings raid Lindisfarne\" (793). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",

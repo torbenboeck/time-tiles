@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { EVENTS_DIR } from './helpers.mjs';
 import {
-  CATEGORIES, PRECISIONS, KIDS_SUBS, LOCALES, TITLE_MAX,
+  CATEGORIES, PRECISIONS, KIDS_SUBS, KIDS_THEMES, LOCALES, TITLE_MAX,
   validateEvents, loadCatalog
 } from '../scripts/lib/catalog.mjs';
 
@@ -51,7 +51,7 @@ test('validateEvents accepts a minimal valid event', () => {
 test('validateEvents accepts a valid kids deep-time event (mya)', () => {
   const kids = ev({
     id: 'kids-001', category: 'kids', year: -66000000, precision: 'mya',
-    tags: ['deep-time'], sub: 'deep-time'
+    tags: ['deep-time'], sub: 'deep-time', theme: 'nature'
   });
   assert.deepEqual(errorsFor([kids]), []);
 });
@@ -139,9 +139,19 @@ test('rejects bad tags: non-array, non-lowercase, empty string, duplicates', () 
 test('enforces kids-pool sub rules both ways', () => {
   // kids events need a valid sub; non-kids events must keep sub null
   // (sub drives kids chapter flavour only — spec/03).
-  assertRejected([ev({ id: 'kids-001', category: 'kids', sub: null })], /sub/i, 'kids null sub');
-  assertRejected([ev({ id: 'kids-001', category: 'kids', sub: 'space' })], /sub/i, 'kids bad sub');
+  assertRejected([ev({ id: 'kids-001', category: 'kids', sub: null, theme: 'nature' })], /sub/i, 'kids null sub');
+  assertRejected([ev({ id: 'kids-001', category: 'kids', sub: 'space', theme: 'nature' })], /sub/i, 'kids bad sub');
   assertRejected([ev({ sub: 'ancient' })], /sub/i, 'non-kids non-null sub');
+});
+
+test('enforces kids-pool theme rules both ways (T-050)', () => {
+  // kids events need one of the 4 themes; non-kids events must not carry a theme.
+  assertRejected([ev({ id: 'kids-001', category: 'kids', sub: 'deep-time' })], /theme/i, 'kids missing theme');
+  assertRejected([ev({ id: 'kids-001', category: 'kids', sub: 'deep-time', theme: 'rumfart' })], /theme/i, 'kids bad theme');
+  assertRejected([ev({ id: 'kids-001', category: 'kids', sub: 'deep-time', theme: null })], /theme/i, 'kids null theme');
+  assertRejected([ev({ theme: 'nature' })], /theme/i, 'non-kids non-null theme');
+  // an explicit null theme on a non-kids event is fine (mirrors sub).
+  assert.deepEqual(errorsFor([ev({ theme: null })]), []);
 });
 
 test('rejects duplicate ids across the merged catalog', () => {
@@ -172,7 +182,7 @@ function tmpCatalogDir(t, files) {
 test('loadCatalog merges files and indexes by id and category', (t) => {
   const dir = tmpCatalogDir(t, {
     'world.json': [ev()],
-    'kids.json': [ev({ id: 'kids-001', category: 'kids', year: -66000000, precision: 'mya', tags: ['deep-time'], sub: 'deep-time' })]
+    'kids.json': [ev({ id: 'kids-001', category: 'kids', year: -66000000, precision: 'mya', tags: ['deep-time'], sub: 'deep-time', theme: 'nature' })]
   });
   const cat = loadCatalog(dir);
   assert.equal(cat.events.length, 2);
@@ -204,12 +214,12 @@ test('loadCatalog rejects duplicate ids across files', (t) => {
 
 // --- the real shipped catalog ----------------------------------------------------
 
-test('real catalog loads clean: 289 events, pool sizes per spec/03 + woman-led (T-043) + nature (T-045) + kids deep-time (T-046)', () => {
+test('real catalog loads clean: 331 events, pool sizes per spec/03 + woman-led (T-043) + nature (T-045) + kids deep-time (T-046) + kids themes (T-050)', () => {
   const cat = loadCatalog(EVENTS_DIR);
-  assert.equal(cat.events.length, 289, 'total catalog size');
+  assert.equal(cat.events.length, 331, 'total catalog size');
   const expected = {
     world: 61, science: 50, art: 36,
-    'national-da': 30, 'national-de': 31, 'national-en': 26, kids: 45, nature: 10
+    'national-da': 30, 'national-de': 31, 'national-en': 26, kids: 87, nature: 10
   };
   for (const [category, count] of Object.entries(expected)) {
     assert.equal(cat.byCategory[category]?.length, count, `pool size for ${category}`);
@@ -218,7 +228,7 @@ test('real catalog loads clean: 289 events, pool sizes per spec/03 + woman-led (
 
 test('real catalog: every event is reachable via byId', () => {
   const cat = loadCatalog(EVENTS_DIR);
-  assert.equal(Object.keys(cat.byId).length, 289);
+  assert.equal(Object.keys(cat.byId).length, 331);
   for (const e of cat.events) assert.equal(cat.byId[e.id], e);
 });
 
@@ -228,6 +238,7 @@ test('schema constants match spec/03', () => {
   assert.deepEqual([...CATEGORIES].sort(), ['art', 'kids', 'national-da', 'national-de', 'national-en', 'nature', 'science', 'world']);
   assert.deepEqual([...PRECISIONS].sort(), ['century', 'circa', 'deep-time', 'decade', 'exact', 'mya'].sort());
   assert.deepEqual([...KIDS_SUBS].sort(), ['ancient', 'deep-time', 'exploration', 'machines', 'modern']);
+  assert.deepEqual([...KIDS_THEMES].sort(), ['ancient', 'inventions', 'nature', 'space']);
   assert.deepEqual(LOCALES, ['da', 'en', 'de']);
   assert.equal(TITLE_MAX, 55);
 });

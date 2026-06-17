@@ -87,7 +87,7 @@ test('build inlines the runtime catalog and dicts (T-008)', () => {
   const catM = built.match(/window\.BHQ_CATALOG = (\[.*?\]);window\.BHQ_DICTS/s);
   assert.ok(catM, 'BHQ_CATALOG assignment present');
   const catalog = JSON.parse(catM[1]);
-  assert.equal(catalog.length, 289, 'all 289 events inlined');
+  assert.equal(catalog.length, 331, 'all 331 events inlined');
   // Runtime fields only — scene (image prompt) and tags (future filters) are
   // authoring data and must not ship (DEC-019).
   for (const e of catalog) {

@@ -12,7 +12,7 @@ one file per category, merged at build time. **Game code never hardcodes events.
 | `data/events/national-da.json` | `national-da` | 25 | Standard, da-DK only |
 | `data/events/national-de.json` | `national-de` | 25 | Standard, de-DE only |
 | `data/events/national-en.json` | `national-en` | 25 | Standard, en-US only |
-| `data/events/kids.json` | `kids` | 35 | Kids theme only |
+| `data/events/kids.json` | `kids` | 87 | Kids theme only |
 | `data/events/nature.json` | `nature` | 10 | Standard, all locales (Dawn-of-Time chapter only) |
 
 The locale's "national" pool is selected at runtime from the active locale. Standard-theme
@@ -58,6 +58,15 @@ shown in Standard, and vice versa.
   applicable (reserved for future content filters; no filter ships in v1).
 - `sub` — kids pool only: `"deep-time" | "ancient" | "exploration" | "machines" | "modern"`,
   used for kids chapter flavour. `null` elsewhere.
+- `theme` — kids pool only (optional key, T-050): `"nature" | "inventions" | "ancient" | "space"`.
+  The kids standalone game (work-order D8) groups its pool into 4 playable themes
+  (Natur & dyr / Opfindelser / Oldtid & eventyr / Rumfart). Orthogonal to `sub`. Required on
+  every kids event; absent or `null` outside the kids pool. A theme must hold at least 15
+  distinct years (the 4×4 kids board, spec/02) so a single-theme board is always fillable; two
+  space milestones legitimately coincide (Sputnik & Laika 1957; the Pluto flyby & the first
+  self-landing rocket 2015) and are kept — the sampler (rule 1 below) still yields strictly
+  distinct-year boards. Theme display names live in the dicts when the selection UI lands; the
+  runtime catalog does not inline `theme` yet.
 
 ## Year display rules (engine)
 - BC years: `"44 f.Kr."` (da), `"44 BC"` (en), `"44 v. Chr."` (de).

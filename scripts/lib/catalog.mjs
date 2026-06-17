@@ -27,11 +27,20 @@ export const CATEGORIES = [
 ];
 export const PRECISIONS = ["exact", "circa", "decade", "century", "mya", "deep-time"];
 export const KIDS_SUBS = ["deep-time", "ancient", "exploration", "machines", "modern"];
+// Kids standalone game (T-050, work-order D8): the kids pool is grouped into 4
+// playable themes. `theme` is a kids-only grouping key (null/absent elsewhere) —
+// orthogonal to `sub` (which stays the cosmetic chapter-flavour tag). The theme
+// selection UI + per-theme sampler tuning are a follow-up (B-012); for now the
+// field is authoring/test metadata the runtime catalog does not inline.
+export const KIDS_THEMES = ["nature", "inventions", "ancient", "space"];
 export const LOCALES = ["da", "en", "de"];
 // Titles must fit the tile overlay at 6×6 (spec/03).
 export const TITLE_MAX = 55;
 
 const REQUIRED_FIELDS = ["id", "category", "year", "precision", "title", "scene", "tags", "sub"];
+// `theme` (T-050) is an optional kids-only key; allowed but not required on every
+// event so the 244 standard events don't all need a redundant `"theme": null`.
+const OPTIONAL_FIELDS = ["theme"];
 // "mya" and "deep-time" are reserved for deep time; a shallow year with either
 // precision is a data bug (the formatter would print "0 million years ago").
 const DEEP_TIME_MIN_MAGNITUDE = 1_000_000;
@@ -64,7 +73,7 @@ export function validateEvents(events) {
       if (!(f in e)) err(`missing field "${f}"`);
     }
     for (const k of Object.keys(e)) {
-      if (!REQUIRED_FIELDS.includes(k)) err(`unknown field "${k}"`);
+      if (!REQUIRED_FIELDS.includes(k) && !OPTIONAL_FIELDS.includes(k)) err(`unknown field "${k}"`);
     }
 
     if ("category" in e && !CATEGORIES.includes(e.category)) {
@@ -138,6 +147,14 @@ export function validateEvents(events) {
       } else if (e.sub !== null) {
         err(`sub must be null outside the kids pool, got ${JSON.stringify(e.sub)}`);
       }
+    }
+
+    // `theme` (T-050): kids events MUST carry one of the 4 themes; non-kids must not.
+    if (e.category === "kids") {
+      if (!("theme" in e)) err(`kids event missing field "theme"`);
+      else if (!KIDS_THEMES.includes(e.theme)) err(`kids theme must be in {${KIDS_THEMES.join(", ")}}, got ${JSON.stringify(e.theme)}`);
+    } else if ("theme" in e && e.theme !== null) {
+      err(`theme must be null/absent outside the kids pool, got ${JSON.stringify(e.theme)}`);
     }
   });
 

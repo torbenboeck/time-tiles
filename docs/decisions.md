@@ -1610,3 +1610,51 @@ the binding fact-check-first instruction).
   dict keys; drop `#menuChoice`. Tests pin the new ids (`#chooseAdult`/`#chooseKids`).
 - **Gate green:** `node --test` 13/13, `node build.mjs` OK, `npm run lint` 0/0; e2e play/kids/
   startup/a11y/mobile green. Pre-existing `e2e-tiles` red (B-010) untouched.
+
+## DEC-083 [PROVISIONAL] [REVISIT] — T-050 · Kids themes carried by a `theme` field; 4 themes; same-year real coincidences kept
+
+- **Context:** the kids standalone game (work-order D8) groups the kids pool into 4 playable
+  themes — Natur & dyr / Opfindelser / Oldtid & eventyr / Rumfart. `docs/kids-game-content.md`
+  left the representation open ("a `theme` field, OR new sub-category ids … decide in T-049"),
+  but T-049 (DEC-082) only added the Voksen/Barn menu choice. T-050 makes the call.
+- **Decision — `theme` field, not new categories:** add an optional kids-only `theme`
+  (`"nature" | "inventions" | "ancient" | "space"`) to the catalog schema (validator + spec/03),
+  redistribute kids-001..045 into the four themes by the D8 mapping, and author the 42 new themed
+  events (kids-046..087, da/en/de + scenes). New category ids (`kids-nature-*` …) were rejected:
+  they would fork the one-file-per-category structure, the `<category>-NNN` id regex, the
+  kids-pool isolation checks, and the manifest paths — large blast radius for a grouping tag.
+  Reusing `sub` was rejected too: `sub` is the orthogonal cosmetic chapter-flavour tag (5 values
+  that don't map onto the 4 themes). `theme` is optional (not in `REQUIRED_FIELDS`) so the 244
+  standard events don't all need a redundant `"theme": null`; it is required+validated on kids.
+- **kids-045 (first people make fire) → nature**, grouping all five kids deep-time wonders
+  (041–045) together; the doc didn't map it.
+- **Same-year real coincidences kept (the within-theme distinctness nuance):** the acceptance
+  asks for "years strictly distinct within a theme." Three of the four themes are fully distinct
+  (nature 21, inventions 24, ancient 25). The **space** theme has two irreducible same-year pairs
+  of firmly-dated real events — Sputnik & Laika (both 1957) and the Pluto flyby & the first
+  self-landing rocket (both 2015). Fact-check integrity (never falsify a year, a CRITICAL
+  invariant) outranks a literal within-theme distinctness; the spec's own sampler (spec/03 rule 1)
+  drop-and-resamples same-year pool cards so every *board* is still strictly distinct, and the
+  precedent already in-tree is kids-032/kids-033 (both 1997, shipped through T-046). Where I had
+  legitimate latitude I chose values that keep themes distinct AND read more accurately: JWST
+  dated **2022** ("opens its eye" = first images, July 2022, resolving the 2021 Ingenuity clash);
+  Stonehenge **−2400** (sarsen phase, vs pyramids −2500); first birds **−149,000,000**
+  (Archaeopteryx ~150 Ma, vs the existing dinosaurs card −150,000,000). The data contract is
+  pinned instead as: each theme holds **≥15 distinct years** (the 4×4 kids board), so a
+  single-theme board is always fillable and solvable (`tests/kids-themes.test.mjs`).
+- **Scope — content + metadata only:** nothing in the running game consumes `theme` yet (the
+  build's `runtimeCatalog()` still inlines only id/category/year/precision/title/sub, so
+  index.html gains the new events but not the field). The theme-**selection UI**, the localized
+  theme display names (dict keys), and per-theme sampler/gap tuning (space spans only ~96 years,
+  so its kids gap rules must relax) are deferred to a follow-up — backlog **B-012**. The 4×4 cap,
+  determinism, solvability and kids-pool isolation are untouched (the kids campaign still samples
+  the whole kids pool).
+- **ancient = 25** (slightly above the "~20-24/theme" target) — that is the doc's own theme-3
+  mapping (19 existing + 6 new); I did not drop documented content to hit a soft target.
+- **Reverse:** delete the `KIDS_THEMES` constant + the `theme` branch in
+  `scripts/lib/catalog.mjs`, the spec/03 `theme` bullet, `tests/kids-themes.test.mjs` and the
+  theme assertions in `tests/catalog.test.mjs`, and strip the `theme` key from the 87 kids events
+  (the 42 new events would also be reverted with the catalog).
+- **Gate green:** `node --test` 14/14 (new `kids-themes.test.mjs`), `node build.mjs` OK,
+  `npm run lint` 0/0, `validate-assets` 341/0 (331 cards, 42 new placeholders). e2e play/kids
+  green. Pre-existing `e2e-tiles` red (B-010) untouched.
