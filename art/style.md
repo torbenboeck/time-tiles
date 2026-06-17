@@ -38,6 +38,12 @@ vector look, airbrush gradients, photorealism.
   the whole set.
 - People are dignified and realistic (standard pool) or warm and friendly (kids pool); no
   caricature of real historical persons.
+- **Collective / crowd scenes are gender-mixed.** When an event depicts a group rather than one
+  named historical person — elections, parliaments, senates and councils, treaty signings, the
+  UN, assemblies, congregations, marches, courts, crowds — show a realistic mix of women and men;
+  never an all-male cast. (A card centred on ONE specific documented person still depicts that
+  person as they were.) This rule governs newly generated and not-yet-generated cards only;
+  already-generated cards are left exactly as drawn and are NOT regenerated for it.
 - No anachronisms (no modern items in pre-modern scenes).
 
 ## Negative constraints (hard)
