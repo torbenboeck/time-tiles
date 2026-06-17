@@ -52,8 +52,13 @@ the codebase** (DEC-063) → **local commit** on PASS), `/deploy <bump>` (build 
 - **No user API keys for image generation.** Codex generates card/static images ITSELF
   (built-in image generation) from `art/assets.json` + `art/style.md`. Never call key-based
   image APIs (`scripts/gen-image.mjs`, `OPENAI_API_KEY`, etc.) — see `spec/06-assets.md`.
-- **Bluestar branding.** Logos in `art/brand/` are pre-existing brand assets: splash + menu
-  footer placement per `spec/05-ui-theming.md`; never regenerate or restyle them.
+- **Bluestar branding.** Logos in `art/brand/` are user-supplied brand assets: splash + menu
+  footer placement per `spec/05-ui-theming.md`; the loop never regenerates or restyles them.
+  The user may deliberately refresh this set (e.g. the 2026-06-17 logo refresh, T-053) — when
+  they do, treat the files in `art/brand/` as the approved set and do NOT flag or revert them in
+  review. Light-background variants (`bluestar-logo-on-light{,-menu,-splash}.png`) are reserved
+  for any light-background placement; register them `provider:"manual"` and wire them only once
+  the user supplies the PNGs (else validate-assets fails on the missing files).
 - **Icon-first UI.** Buttons are inline-SVG icons with aria-labels (math quest pattern), not
   text captions — see `spec/05-ui-theming.md`.
 

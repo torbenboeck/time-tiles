@@ -261,3 +261,17 @@ markup — are never deferred here; they are fixed or escalated.)
   per-theme sampler gaps — the **space** theme spans only ~96 years (1926–2022), so the kids
   ≥500y/cross-era gap (spec/02) must relax fully for dense themes; add a per-theme seeded
   solvability/board-fill test (4×4 from each theme).
+
+## B-013 — T-053 follow-up · register + wire the light Bluestar logos when supplied
+- **Finding:** T-053 expected 3 light-background Bluestar logos
+  (`art/brand/bluestar-logo-on-light{,-menu,-splash}.png`), but they do not exist in the repo
+  (only the 3 dark logos, unchanged from commit `d2cc3c3`). They could not be registered (missing
+  files fail `validate-assets`) nor generated (never-regenerate-logos invariant). See DEC-085.
+- **Why deferred:** non-critical and reversible — no screen currently specifies a light-background
+  logo placement (spec/05 §Branding), so nothing in the running game needs them today; the dark set
+  is registered + wired and the gate is green. Does not block any other task.
+- **Suggested fix (one short task, once the user supplies the PNGs):** add 3 `provider:"manual"`
+  entries at the `RESERVED` comment in `scripts/gen-asset-manifest.mjs` (ids
+  `bluestar-logo-on-light{,-menu,-splash}`), wire them at whatever light-background placement
+  spec/05 defines (else leave registered/available), regenerate `art/assets.json`, and confirm
+  `validate-assets` green.

@@ -1694,3 +1694,34 @@ the binding fact-check-first instruction).
 - **Gate green:** `node --test` 14/14, `node build.mjs` OK (built `<title>Time Tiles</title>`),
   `npm run lint` 0/0, `validate-assets` 341/0; e2e play/startup/kids/a11y/mobile green. Pre-existing
   `e2e-tiles` red (B-010) untouched.
+
+## DEC-085 — T-053 adopted in reduced scope: dark refresh affirmed, light logos deferred (missing files) [PROVISIONAL][REVISIT]
+
+- **Context:** T-053 (and the tasks.md note) state the user refreshed the Bluestar logos on
+  2026-06-17 with new dark logos **+ new light variants** (`bluestar-logo-on-light{,-menu,-splash}.png`),
+  and ask to register those 3 light logos `provider:"manual"`, wire them per spec/05, and update
+  the branding docs. **Repo reality:** only the 3 dark logos exist in `art/brand/`, and they are
+  byte-identical to their original commit `d2cc3c3` (`git log -- art/brand/` shows no 2026-06-17
+  commit). The 3 light PNGs do not exist anywhere in the tree.
+- **Constraints that forbid the literal task:** (a) the loop must never regenerate/restyle Bluestar
+  logos — only the user can supply the light PNGs; (b) `validate-assets` checks existence even for
+  `provider:"manual"`, so registering the absent light files would turn the gate red, and the loop
+  must never proceed red.
+- **Decision:** complete T-053 in the doable, green, reversible scope: reconcile the branding rule
+  in `CLAUDE.md` + `spec/05` + `spec/06` to record that (i) the Bluestar set is user-supplied and a
+  deliberate refresh is the user's call (don't flag/revert the current `art/brand/` files in review),
+  and (ii) light-background variants are *reserved* and get registered + wired only once the user
+  supplies the PNGs. Added a precise "RESERVED" comment block in `gen-asset-manifest.mjs` so the next
+  iteration knows exactly what to add. The dark logos remain registered + wired (splash + menu),
+  which already satisfies the executable acceptance (build + validate green; e2e shows the logo on
+  splash + menu). The light-logo registration + wiring is deferred to backlog **B-013**.
+- **Asked the user first:** surfaced the discrepancy via an interactive question (add the PNGs / docs-only /
+  skip); the question was dismissed, so per the Clarification policy I took the defensible provisional
+  default rather than halting.
+- **Rejected alternatives:** (1) register the light logos anyway → validate-assets red (forbidden);
+  (2) generate the light logos myself → violates the never-regenerate-logos invariant; (3) escalate
+  via `## NEEDS-HUMAN` and halt → not warranted: the choice is fully reversible and does not block
+  the other tasks (T-054 etc. are independent), so provisional-decide-and-continue is preferred.
+- **Reverse:** when the user drops `bluestar-logo-on-light{,-menu,-splash}.png` into `art/brand/`,
+  add the 3 `provider:"manual"` entries at the RESERVED comment, wire them at any light-background
+  placement spec/05 defines, regenerate `art/assets.json`, and close B-013.

@@ -43,10 +43,16 @@ symbols, 44×44 px touch targets, `aria-label` for accessibility, no visible tex
 buttons). Text appears in headings, popups and card overlays; never as long button captions.
 
 ## Branding (binding)
-The **Bluestar Games logo** ships in `art/brand/` (copied from bunnys-math-quest):
+The **Bluestar Games logo** ships in `art/brand/`:
 `bluestar-logo-on-dark-splash.png` on the loading/splash screen, and
 `bluestar-logo-on-dark-menu.png` in the main-menu footer — same placement as math quest.
-Logos are existing brand assets: never regenerate, never restyle.
+Both placements use a **dark** background, hence the `-on-dark-*` variants.
+Logos are user-supplied brand assets: the autonomous loop never regenerates or restyles them.
+The user may deliberately refresh the set (the 2026-06-17 refresh is approved; T-053) — the
+files currently in `art/brand/` are the approved set. **Light-background variants**
+(`bluestar-logo-on-light{,-menu,-splash}.png`) are reserved for any future light-background
+placement; they are registered (`provider:"manual"`) and wired only once the user supplies the
+PNGs. No screen currently specifies a light-background logo placement, so none is wired today.
 
 ## Screens
 1. **Splash** — Bluestar splash logo, app title. Shown on **every** start for

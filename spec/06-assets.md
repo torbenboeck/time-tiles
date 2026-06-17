@@ -54,8 +54,13 @@ The asset batch is only complete when `docs/factcheck-report.md` has **zero OPEN
   background texture (tileable), settled-marker laurel (small, transparent).
 - All listed in the static section of `scripts/gen-asset-manifest.mjs` with their own prompts.
 - **Bluestar Games logos** (`art/brand/bluestar-logo-on-dark{,-menu,-splash}.png`) are
-  pre-existing brand assets copied from bunnys-math-quest — listed in the manifest as
-  `provider: "manual"`, validated for existence, **never generated or restyled**.
+  user-supplied brand assets — listed in the manifest as `provider: "manual"`, validated for
+  existence, **never generated or restyled by the loop**. The user may deliberately refresh
+  this set (the 2026-06-17 refresh is approved, T-053); the files in `art/brand/` are then the
+  approved set and must not be flagged or reverted in review. **Light-background variants**
+  (`bluestar-logo-on-light{,-menu,-splash}.png`) are reserved for a future light-background
+  placement: register them `provider:"manual"` and wire them only once the user supplies the
+  PNGs — registering missing files would fail `validate-assets`.
 - HUD button icons (home, restart, rules book, light bulb) are **inline SVG in the source
   HTML** (math quest pattern) — not image assets.
 
