@@ -1573,3 +1573,40 @@ the binding fact-check-first instruction).
 - **Gate green:** `node --test` 13/13, `node build.mjs` (index.html unchanged — style.md is not
   inlined into the page), `npm run lint` 0/0, validate-assets 299/0/0. Pre-existing `e2e-tiles`
   red (B-010) untouched and not introduced here.
+
+## DEC-082 — T-049 · Menu Voksen/Barn game choice replaces the icon-row theme toggle [PROVISIONAL] [REVISIT]
+
+- **Context:** workorder D7 (kids-standalone, 2026-06-16): "Kids is its own game. Menu start choice
+  'Voksen' / 'Barn'; the child game is fully playable on its own." The engine already supported Kids
+  as a complete standalone game (own progress namespace, pool isolation, 4×4 cap, easier duel); what
+  was missing was the explicit adult-vs-child framing at menu start. The pre-existing theme control
+  was a small globe-ish icon in the menu's settings/theme/locale icon row (`#menuTheme`).
+- **Decision:** added a prominent **Voksen / Barn** game choice at the top of the menu (above the
+  mode cards) — two card-style buttons (`#chooseAdult` / `#chooseKids`, icon + short label), the
+  active game marked with `aria-pressed=true` and the dark highlighted treatment. This is the single
+  canonical theme control: the old `#menuTheme` icon was **removed** from the icon row (now just
+  settings + locale). Both buttons call a shared `setTheme(kids)` that persists `theme`, re-skins the
+  menu live (DEC-051 preview semantics) and re-reads labels/pressed-state via `applyStrings` →
+  `renderChoice`. Theme still applies from the NEXT board start; an in-progress board keeps its own
+  skin/content (DEC-035) — unchanged.
+- **Why a prominent in-menu choice (not a separate gating screen):** a dedicated screen between
+  splash and menu would reorder the carefully-tested splash→menu→startup-rules flow (spec/05 screen
+  1b: "rules immediately after the splash"; e2e-startup asserts `#menu` visible right after the
+  splash) and churn 4 e2e files. An in-menu choice satisfies D7 ("menu start choice", first
+  interactive group on the menu) AND spec/05's binding "switchable from the main menu at any time",
+  with far smaller blast radius. *Rejected alternative:* a full Voksen/Barn front-door screen — more
+  faithful to "its own game" but high churn; revisit if the user wants a hard gate.
+- **Dicts:** removed `menu.theme` / `theme.standard` / `theme.kids` (now unused); added
+  `menu.choose` (group label), `menu.adult`, `menu.child` in all three locales — da uses the
+  literal "Voksen"/"Barn" from D7; en "Adult"/"Kids"; de "Erwachsene"/"Kinder". Removed the matching
+  `theme.{standard,kids}` line from dicts.test's dynamic-family list. dict-sync stays green.
+- **Icon-first compliance (spec/05 binding):** the choice buttons carry short visible text labels —
+  allowed, like the mode cards (the icon-only rule governs *captionless* buttons; the visible label
+  is the accessible name, the icon span is `aria-hidden`). Reconciled spec/05 ("Two themes" +
+  Screen 2) to document the Voksen/Barn choice and drop "theme" from the icon-row wording.
+- **Determinism / solvability / isolation:** untouched — the choice only flips the existing
+  `kidsTheme` flag that already drives pool isolation and per-theme generation; no generator change.
+- **Reverse:** re-add the `#menuTheme` icon button + its toggle handler and the three `theme.*`
+  dict keys; drop `#menuChoice`. Tests pin the new ids (`#chooseAdult`/`#chooseKids`).
+- **Gate green:** `node --test` 13/13, `node build.mjs` OK, `npm run lint` 0/0; e2e play/kids/
+  startup/a11y/mobile green. Pre-existing `e2e-tiles` red (B-010) untouched.

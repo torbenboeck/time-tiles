@@ -1,8 +1,10 @@
 # Spec 05 — UI, themes & bunny (normative)
 
 ## Two themes, one engine
-Theme = content pool + presentation skin. Switchable from the main menu at any time; campaign
-progress is stored per theme.
+Theme = content pool + presentation skin. The Kids theme is its own standalone game (workorder
+D7): the menu opens with a prominent **Voksen / Barn** ("Adult" / "Kids") start choice that picks
+which game to play. Still switchable from the main menu at any time; campaign progress is stored
+per theme.
 
 ### Standard
 - **Look:** aged parchment / museum desk. Deep sepia-brown background, parchment board frame,
@@ -60,9 +62,10 @@ Logos are existing brand assets: never regenerate, never restyle.
    the opt-out as a *setting* (settings namespace; it survives "reset progress" — it is a
    UI preference, not game progress). The rules remain reachable any time via the book
    icon; opened that way, the checkbox is absent.
-2. **Menu** — modelled on the math quest menu screen: title header, bunny idle, a vertical
-   stack of icon-led mode cards (Campaign map icon, Daily calendar icon, Free play dice icon,
-   Continue arrow when a game is in progress), icon row for settings/theme/locale, and
+2. **Menu** — modelled on the math quest menu screen: title header, bunny idle, the prominent
+   **Voksen / Barn** game choice (the active game marked, re-skins the menu live; workorder D7),
+   a vertical stack of icon-led mode cards (Campaign map icon, Daily calendar icon, Free play
+   dice icon, Continue arrow when a game is in progress), icon row for settings/locale, and
    the Bluestar logo as footer. Version string in small print.
 3. **Chapter select** — 10 chapter cards with progress ring + stars.
 4. **Level select** — within chapter, 10 nodes, linear unlock.

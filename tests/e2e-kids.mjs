@@ -72,14 +72,18 @@ try {
   assert.equal(await bodyKids(), false, 'standard menu carries no kids skin class');
   console.log('ok 1 - standard boot: no kids skin');
 
-  // 2. The theme icon switches to Kids: the skin previews immediately on the
-  //    menu (DEC-051) and the toggle persists + announces itself.
-  await page.click('#menuTheme');
+  // 2. Choosing "Barn" (the kids game) from the menu's Voksen/Barn choice
+  //    (T-049): the kids skin previews immediately on the menu (DEC-051), the
+  //    choice persists, and the active game button carries aria-pressed.
+  assert.equal(await page.locator('#chooseKidsLabel').textContent(), EN['menu.child'],
+    'the kids choice is the localised "Barn" label');
+  await page.click('#chooseKids');
   assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'kids');
   assert.equal(await bodyKids(), true, 'kids skin previews on the menu');
-  assert.equal(await page.locator('#menuTheme').getAttribute('aria-label'),
-    EN['menu.theme'] + ': ' + EN['theme.kids']);
-  console.log('ok 2 - theme switch: kids skin previews on the menu');
+  assert.equal(await page.locator('#chooseKids').getAttribute('aria-pressed'), 'true',
+    'Barn is the active game');
+  assert.equal(await page.locator('#chooseAdult').getAttribute('aria-pressed'), 'false');
+  console.log('ok 2 - choosing Barn: kids skin previews on the menu');
 
   // 3. Kids campaign level 1 (menu → chapter → level): kids config, kids-pool
   //    cards ONLY (isolation), the timeline strip visible under the board in
@@ -249,8 +253,9 @@ try {
   //    level but is hidden on a plain standard level.
   await page.click('#homeBtn'); // 0 moves: straight to the menu
   await page.waitForSelector('#menu', { state: 'visible' });
-  await page.click('#menuTheme');
+  await page.click('#chooseAdult'); // back to the Voksen (Standard) game
   assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'standard');
+  assert.equal(await page.locator('#chooseAdult').getAttribute('aria-pressed'), 'true');
   assert.equal(await bodyKids(), false, 'standard skin restored on the menu');
   await page.goto(BUILT_URL + '?level=1');
   await ready();

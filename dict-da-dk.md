@@ -25,9 +25,9 @@ dict files (a unit test enforces identical key sets).
 | menu.continue | Fortsæt |
 | menu.continue.desc | Fortsæt hvor du slap |
 | menu.soon | Kommer snart |
-| menu.theme | Tema |
-| theme.standard | Standard |
-| theme.kids | Børn |
+| menu.choose | Vælg dit spil |
+| menu.adult | Voksen |
+| menu.child | Barn |
 | settings.language | Sprog |
 | settings.sound | Lyd |
 | settings.reducedMotion | Begrænset bevægelse |

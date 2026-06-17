@@ -167,8 +167,13 @@ try {
     assert.equal(await page.locator(`#${card} .card-icon svg`).count(), 1, `${card} is icon-led (inline SVG)`);
   }
   assert.equal(await page.locator('#menuSettings').getAttribute('aria-label'), EN['menu.settings']);
-  assert.equal(await page.locator('#menuTheme').getAttribute('aria-label'),
-    EN['menu.theme'] + ': ' + EN['theme.standard']);
+  // Voksen/Barn game choice (T-049): Adult is the default selection; the labels
+  // are localised and the active game carries aria-pressed=true.
+  assert.equal(await page.locator('#chooseAdultLabel').textContent(), EN['menu.adult']);
+  assert.equal(await page.locator('#chooseKidsLabel').textContent(), EN['menu.child']);
+  assert.equal(await page.locator('#chooseAdult').getAttribute('aria-pressed'), 'true',
+    'Adult is the default game choice');
+  assert.equal(await page.locator('#chooseKids').getAttribute('aria-pressed'), 'false');
   assert.equal(await page.locator('#menuLocale').getAttribute('aria-label'), EN['settings.language']);
   assert.ok((await page.locator('.menu-footer img').getAttribute('src')).includes('art/brand/bluestar-logo-on-dark-menu.png'),
     'menu footer carries the Bluestar menu asset');
@@ -182,7 +187,8 @@ try {
   console.log('ok 0a - splash → menu boot flow, menu anatomy per spec/05');
 
   // 0b. The locale globe cycles en → de → da → en, re-rendering strings live
-  //     and tracking document.lang; the theme icon toggles Standard ↔ Kids.
+  //     and tracking document.lang; the Voksen/Barn choice flips the active
+  //     game Standard ↔ Kids (T-049).
   await page.click('#menuLocale');
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'de-DE');
   assert.equal(await page.locator('#menuSettings').getAttribute('aria-label'), DE['menu.settings']);
@@ -192,13 +198,15 @@ try {
   await page.click('#menuLocale');
   assert.equal(await page.locator('#menuSettings').getAttribute('aria-label'), EN['menu.settings']);
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en-US');
-  await page.click('#menuTheme');
+  await page.click('#chooseKids');
   assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'kids');
-  assert.equal(await page.locator('#menuTheme').getAttribute('aria-label'),
-    EN['menu.theme'] + ': ' + EN['theme.kids']);
-  await page.click('#menuTheme');
+  assert.equal(await page.locator('#chooseKids').getAttribute('aria-pressed'), 'true',
+    'Barn becomes the active game');
+  assert.equal(await page.locator('#chooseAdult').getAttribute('aria-pressed'), 'false');
+  await page.click('#chooseAdult');
   assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'standard');
-  console.log('ok 0b - locale cycle (en→de→da→en) and theme toggle');
+  assert.equal(await page.locator('#chooseAdult').getAttribute('aria-pressed'), 'true');
+  console.log('ok 0b - locale cycle (en→de→da→en) and Voksen/Barn choice');
 
   // 0c. Settings overlay (spec/05 screen 8): the gear opens it; the
   //     reduced-motion toggle flips aria-pressed + the body class live;
@@ -477,7 +485,7 @@ try {
   //     Standard progress is untouched by it.
   await page.click('#tutorialNext'); // level 2's popup blocks the HUD
   await page.click('#homeBtn');      // 0 moves: straight to the menu
-  await page.click('#menuTheme');    // Standard → Kids
+  await page.click('#chooseKids');    // Standard → Kids
   await page.click('#menuCampaign');
   await page.waitForSelector('#chapters', { state: 'visible' });
   assert.equal(await page.locator('.chapter-card[data-chapter="1"] .ring-text').textContent(),
@@ -502,7 +510,7 @@ try {
     { unlocked: 2, stars: { 1: wantStars } }, 'standard progress untouched by kids play');
   await page.click('#tutorialNext'); // kids L1 popup
   await page.click('#homeBtn');
-  await page.click('#menuTheme');    // back to Standard for the rest of the run
+  await page.click('#chooseAdult');    // back to Standard for the rest of the run
   assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'standard');
   console.log('ok 8b - kids campaign progress independent, standard progress intact');
 
@@ -758,7 +766,7 @@ try {
   assert.deepEqual(await t.state(), expDaily.cells,
     'standard daily board == Node regeneration (date+locale seed)');
   await page.click('#homeBtn'); // 0 moves: no confirm
-  await page.click('#menuTheme'); // → kids
+  await page.click('#chooseKids'); // → kids
   await page.click('#menuDaily');
   const kidsDailyCfg = await page.evaluate(() => window.bhqTest.config());
   assert.equal(kidsDailyCfg.grid, 3, 'kids daily is 3×3');
@@ -806,7 +814,7 @@ try {
   await page.click('#menuDaily'); // replay is allowed; the record just rewrites
   assert.deepEqual(await t.state(), expKidsDaily.cells, 're-entry replays the identical dated board');
   await page.click('#homeBtn');
-  await page.click('#menuTheme'); // back to standard for any later sections
+  await page.click('#chooseAdult'); // back to standard for any later sections
   console.log('ok 18 - daily: dated seeds page==Node, kids 3×3 solve, streak, share, replay');
 
   // 19. Free play (T-015, spec/04 §Free play): the menu card opens the setup
@@ -834,14 +842,14 @@ try {
   // Kids theme: exactly the kids pool, grids capped at 4×4 (spec/05).
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#menu').isVisible(), true, 'Escape returns to the menu');
-  await page.click('#menuTheme'); // → kids
+  await page.click('#chooseKids'); // → kids
   await page.click('#menuFreeplay');
   assert.deepEqual(await page.$$eval('#freeCategory .free-chip', (els) => els.map((e) => e.dataset.value)),
     ['kids'], 'kids theme has exactly its own pool (isolation invariant)');
   assert.deepEqual(await page.$$eval('#freeGrid .free-chip', (els) => els.map((e) => e.textContent)),
     ['3×3', '4×4'], 'kids grids cap at 4×4 (spec/05)');
   await page.click('#freeplayBack');
-  await page.click('#menuTheme'); // back to standard
+  await page.click('#chooseAdult'); // back to standard
   await page.click('#menuFreeplay');
   // Pick a 3×3 easy world board (IDA*-friendly) and start it.
   await page.click('#freeGrid .free-chip[data-value="3"]');

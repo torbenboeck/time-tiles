@@ -25,9 +25,9 @@ dict files (a unit test enforces identical key sets).
 | menu.continue | Continue |
 | menu.continue.desc | Pick up where you left off |
 | menu.soon | Coming soon |
-| menu.theme | Theme |
-| theme.standard | Standard |
-| theme.kids | Kids |
+| menu.choose | Choose your game |
+| menu.adult | Adult |
+| menu.child | Kids |
 | settings.language | Language |
 | settings.sound | Sound |
 | settings.reducedMotion | Reduced motion |

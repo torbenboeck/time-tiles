@@ -112,7 +112,6 @@ test('dynamic key families are complete in all locales', () => {
   for (const c of ['nature', 'world', 'science', 'art', 'national', 'kids', 'mixed']) families.push(`category.${c}`);
   for (const d of ['easy', 'medium', 'hard']) families.push(`difficulty.${d}`);
   for (let n = 1; n <= 3; n++) families.push(`tutorial.${n}.title`, `tutorial.${n}.body`);
-  for (const th of ['standard', 'kids']) families.push(`theme.${th}`);
   // daily.streak is chosen at runtime by fmtN (T-035): base = "other"/plural,
   // .one = singular for n===1. Both are dynamic, so the static t()/fmt() key
   // scan above can't see them — assert the pair exists in every locale.
