@@ -31,6 +31,10 @@ desktop.ini
 *.log
 logs/
 
+# Scratch / temp (Bunny series convention §6: tmp/, *-tmp/ never committed)
+tmp/
+*-tmp/
+
 # Coverage / test output
 coverage/
 .coverage
