@@ -76,3 +76,37 @@ science-012
 science-013
 science-014
 science-016
+science-017
+science-018
+science-019
+science-020
+science-021
+science-022
+science-023
+science-024
+science-025
+science-026
+science-027
+science-028
+science-029
+science-030
+science-031
+science-032
+| science-037 | title/scene | Trotula writes on women's medicine in Salerno; scene depicts Trotula as a named physician teaching | Historical evidence distinguishes Trota of Salerno, a 12th-century woman practitioner, from the later/collective Trotula textual tradition; retitle as Trota writes/practises women's medicine or frame as the Trotula texts. | OPEN |
+science-033
+science-034
+science-035
+science-036
+| science-041 | title/scene | Ada Lovelace writes the first program; scene shows tables of figures | Lovelace's 1843 Note G is commonly called the first published computer program, but Babbage had earlier unpublished programs; retitle to first published program/algorithm. Scene must also avoid numeral tables under no-text art rules. | OPEN |
+science-038
+science-039
+science-040
+science-042
+science-043
+science-044
+science-045
+science-046
+science-047
+science-048
+science-049
+science-050
