@@ -45,7 +45,13 @@ test('build runs green and emits an obfuscated single-file index.html', () => {
   const built = fs.readFileSync(BUILT_PATH, 'utf8');
   const pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8'));
   assert.ok(built.includes(`window.BHQ_VERSION = "${pkg.version}"`), 'version tag injected');
-  assert.ok(built.includes("<title>Bunny's History Quest</title>"), 'title present');
+  assert.ok(built.includes("<title>Time Tiles</title>"), 'title present');
+  assert.ok(built.includes('rel="manifest"'), 'PWA manifest is linked in the built page');
+
+  // T-052: the PWA manifest carries the brand name "Time Tiles" (untranslated).
+  const manifest = JSON.parse(fs.readFileSync(path.join(REPO, 'manifest.webmanifest'), 'utf8'));
+  assert.equal(manifest.name, 'Time Tiles', 'manifest name is the brand name');
+  assert.equal(manifest.short_name, 'Time Tiles', 'manifest short_name is the brand name');
 
   // Obfuscation smoke: comments (incl. the anchor markers) are stripped and
   // top-level identifiers renamed, so the readable engine never ships.

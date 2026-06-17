@@ -1658,3 +1658,39 @@ the binding fact-check-first instruction).
 - **Gate green:** `node --test` 14/14 (new `kids-themes.test.mjs`), `node build.mjs` OK,
   `npm run lint` 0/0, `validate-assets` 341/0 (331 cards, 42 new placeholders). e2e play/kids
   green. Pre-existing `e2e-tiles` red (B-010) untouched.
+
+## DEC-084 [PROVISIONAL] [REVISIT] — T-052 · Game renamed to "Time Tiles"; manifest created; rename scope extended to every name-bearing surface
+
+- **Context:** T-052 renames the game to the brand name **"Time Tiles"** (untranslated in all three
+  locales) across "all user-facing surfaces", keeping Bunny as the mascot and NOT touching the repo
+  folder or internal package/script ids. Two points were under-determined; I decided both provisionally.
+- **Decision 1 — created `manifest.webmanifest` from scratch.** No PWA manifest existed yet (it is
+  part of still-pending/on-HOLD T-024, "derive app icons + PWA manifest"), but the acceptance line
+  explicitly requires "manifest name updated". I added a minimal **valid** root `manifest.webmanifest`
+  with `name` = `short_name` = "Time Tiles" (10 chars, under the ~12-char PWA short-name budget),
+  description, locale/display/colour fields (theme/background `#2a2016`, the standard sepia bg), and
+  wired `<link rel="manifest">` + a `theme-color` meta in `src/index.src.html`. **Icons are
+  deliberately omitted** — deriving the icon set is T-024's job (art is generated out-of-loop, on
+  HOLD); T-024 only needs to add the `icons` array to make it installable. `deploy.mjs` already lists
+  `manifest.webmanifest` in its copy set. *Rejected:* deferring the manifest entirely (would leave the
+  acceptance unverifiable); copying math-quest's icon array (would reference non-existent PNGs).
+- **Decision 2 — rename applied to every name-bearing surface, not only the task's explicit list.**
+  Beyond splash/menu/`<title>`/manifest/`app.title`, the old name also appeared in: the `daily.share.text`
+  string (×3 dicts) + its spec/04 example; the build-injected SEO meta (`description`, `og:title` in
+  `build.mjs`, which also *overrides* the `<title>` at line 124 — the real source of the built title);
+  `spec/00-overview.md` (the normative game name) and the `README.md` H1. I updated all of them.
+  **Rationale:** (a) consistency — a daily share string or social card still reading "Bunny's History
+  Quest" would contradict the rename; (b) the **spec-wins** rule — had I left spec/00 naming the game
+  "Bunny's History Quest" while the code shows "Time Tiles", the normative spec would imply reverting,
+  so I reconciled the spec. Bunny **mascot** strings/classes (`.bunny*`, sprites, board bunny) were
+  left untouched, as were the repo folder, `package.json` name, and `BHQ_*`/`bhq.*` identifiers
+  (task directive). The `build.mjs` header comment and the `dicts.test.mjs` parser *fixture* keep the
+  old string — both internal, neither user-facing.
+- **Verification added:** e2e-play now asserts `page.title()` (browser tab) and the presence of the
+  manifest `<link>`; `build.test.mjs` asserts the built `<title>`, the manifest `<link>`, and that
+  `manifest.webmanifest` `name`/`short_name` are "Time Tiles".
+- **Reverse:** revert the string edits (src/build.mjs/dicts/spec/README), delete `manifest.webmanifest`
+  + its `<link>`/`theme-color`, and drop the title/manifest assertions in build.test/e2e-play.
+- **Gate green:** `node --test` 14/14, `node build.mjs` OK (built `<title>Time Tiles</title>`),
+  `npm run lint` 0/0, `validate-assets` 341/0; e2e play/startup/kids/a11y/mobile green. Pre-existing
+  `e2e-tiles` red (B-010) untouched.

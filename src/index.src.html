@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <!-- Static lang/title = the en-US fallback locale (spec/05 Localisation); the boot
      script re-asserts both from the inlined dicts once T-017 lands. The app title is
-     locale-independent ("Bunny's History Quest" in all three dicts). -->
-<title>Bunny's History Quest</title>
+     the locale-independent brand name "Time Tiles" (same value in all three dicts);
+     Bunny is the mascot, not the title (T-052). -->
+<title>Time Tiles</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2a2016">
 <style>
   /* Standard-theme placeholder skin (T-002). Palette per spec/05: aged parchment /
      museum desk — deep sepia-brown background, parchment tiles, desaturated warm
@@ -579,12 +582,12 @@
      word-quest bug); boot hides it for ?level= direct boots (e2e/dev, DEC-033)
      and BHQ_SKIP_SPLASH test boots (DEC-052). Brand asset: never regenerate
      (CLAUDE.md). -->
-<div id="splash" role="img" aria-label="Bluestar Games — Bunny's History Quest">
+<div id="splash" role="img" aria-label="Bluestar Games — Time Tiles">
   <img src="art/brand/bluestar-logo-on-dark-splash.png" alt="Bluestar Games" draggable="false">
-  <p id="splashTitle">Bunny&rsquo;s History Quest</p>
+  <p id="splashTitle">Time Tiles</p>
 </div>
 <main hidden>
-  <h1 id="appTitle">Bunny&rsquo;s History Quest</h1>
+  <h1 id="appTitle">Time Tiles</h1>
   <div class="hud">
     <span id="levelLabel"></span>
     <span id="moveCounter"></span>

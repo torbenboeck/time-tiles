@@ -8,7 +8,7 @@
 - Kids theme players get a kids-pool daily with the same date seed, 3×3.
 - Completion is logged per date in `localStorage` (`bhq.daily.<date>`); show a simple streak
   counter. No server, no sharing backend; a copy-to-clipboard share string
-  ("Bunny's History Quest daily 2026-06-11 — solved in 38 moves ★★★") is enough for v1.
+  ("Time Tiles daily 2026-06-11 — solved in 38 moves ★★★") is enough for v1.
 - The date used is the device's local date (no timezone cleverness in v1).
 
 ## Free play

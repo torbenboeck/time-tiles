@@ -1,6 +1,7 @@
 # Spec 00 — Overview (normative)
 
-**Bunny's History Quest** is a single-file, offline-capable browser game. Each level is a
+**Time Tiles** is a single-file, offline-capable browser game (Bunny is the in-game mascot, not
+the title). Each level is a
 classic **sliding-tile puzzle** (n-puzzle family: 8-puzzle on 3×3 … 35-puzzle on 6×6) where the
 tiles are **illustrated historical-event cards**. The player slides tiles into the single empty
 cell until all events sit in **chronological order** (reading order: left→right, top→bottom,

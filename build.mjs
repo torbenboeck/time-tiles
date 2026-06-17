@@ -39,9 +39,9 @@ function inlineJson(value) {
 }
 
 const SEO_META = [
-  '  <meta name="description" content="Bunny\'s History Quest — a sliding-tile puzzle where illustrated historical-event cards must be arranged in chronological order. Three languages, mobile-first, no sign-up.">',
+  '  <meta name="description" content="Time Tiles — a sliding-tile puzzle where illustrated historical-event cards must be arranged in chronological order. Three languages, mobile-first, no sign-up.">',
   '  <meta name="color-scheme" content="dark">',
-  '  <meta property="og:title" content="Bunny\'s History Quest">',
+  '  <meta property="og:title" content="Time Tiles">',
   '  <meta property="og:description" content="Slide history into order — a chronology puzzle for curious minds.">',
   '  <meta property="og:type" content="website">'
 ].join('\n');
@@ -121,7 +121,7 @@ async function build() {
   const out = src
     .replace(/<style>[\s\S]*?<\/style>/i, () => '<style>' + minCss + '</style>')
     .replace(/<script>[\s\S]*?<\/script>/i, () => '<script>' + obf + '</script>')
-    .replace(/<title>[\s\S]*?<\/title>/i, () => '<title>Bunny\'s History Quest</title>\n' + SEO_META + versionTag);
+    .replace(/<title>[\s\S]*?<\/title>/i, () => '<title>Time Tiles</title>\n' + SEO_META + versionTag);
 
   fs.writeFileSync(OUT, out, 'utf8');
   const kb = (Buffer.byteLength(out, 'utf8') / 1024).toFixed(1);

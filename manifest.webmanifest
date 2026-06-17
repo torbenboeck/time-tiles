@@ -1,0 +1,18 @@
+{
+  "name": "Time Tiles",
+  "short_name": "Time Tiles",
+  "description": "A sliding-tile puzzle: arrange illustrated historical-event cards in chronological order.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2a2016",
+  "theme_color": "#2a2016",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "version": "0.1.0"
+}

@@ -14,7 +14,7 @@ dict files (a unit test enforces identical key sets).
 
 | Key | Value |
 |---|---|
-| app.title | Bunny's History Quest |
+| app.title | Time Tiles |
 | menu.campaign | Campaign |
 | menu.campaign.desc | 110 levels through history |
 | menu.daily | Daily puzzle |
@@ -95,7 +95,7 @@ dict files (a unit test enforces identical key sets).
 | daily.streak.one | Streak: {n} day |
 | daily.solved | Solved today |
 | daily.share | Copy result |
-| daily.share.text | Bunny's History Quest daily {date} — solved in {moves} moves {stars} |
+| daily.share.text | Time Tiles daily {date} — solved in {moves} moves {stars} |
 | daily.copied | Copied! |
 | freeplay.grid | Size |
 | freeplay.category | Theme |

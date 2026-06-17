@@ -1,7 +1,8 @@
-# Bunny's History Quest
+# Time Tiles
 
 A sliding-tile puzzle game (n-puzzle) where the tiles are illustrated historical-event cards
-that must be arranged in chronological order. Spec in `spec/`, event catalog in `data/events/`,
+that must be arranged in chronological order. Bunny is the in-game mascot; the repo folder and
+package id stay `bunnys-history-quest`. Spec in `spec/`, event catalog in `data/events/`,
 operating contract in `CLAUDE.md`. Built autonomously on the harness described below.
 
 **Quick start (autonomous build):**

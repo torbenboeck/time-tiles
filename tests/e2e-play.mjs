@@ -142,6 +142,8 @@ try {
   assert.ok((await page.locator('#splash img').getAttribute('src')).includes('art/brand/bluestar-logo-on-dark-splash.png'),
     'splash shows the Bluestar splash asset');
   assert.equal(await page.locator('#splashTitle').textContent(), EN['app.title'], 'splash carries the app title');
+  assert.equal(await page.title(), EN['app.title'], 'browser tab carries the app title (T-052)');
+  assert.equal(await page.locator('link[rel="manifest"]').count(), 1, 'PWA manifest is linked (T-052)');
   // Skip via a synthetic click: race-free against the auto-dismiss timer.
   await page.evaluate(() => document.getElementById('splash').click());
   await page.waitForSelector('#menu', { state: 'visible' });

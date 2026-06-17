@@ -14,7 +14,7 @@ dict files (a unit test enforces identical key sets).
 
 | Key | Value |
 |---|---|
-| app.title | Bunny's History Quest |
+| app.title | Time Tiles |
 | menu.campaign | Kampagne |
 | menu.campaign.desc | 110 baner gennem historien |
 | menu.daily | Dagens puslespil |
@@ -95,7 +95,7 @@ dict files (a unit test enforces identical key sets).
 | daily.streak.one | Stime: {n} dag |
 | daily.solved | Løst i dag |
 | daily.share | Kopiér resultat |
-| daily.share.text | Bunny's History Quest — dagens puslespil {date} — løst på {moves} træk {stars} |
+| daily.share.text | Time Tiles — dagens puslespil {date} — løst på {moves} træk {stars} |
 | daily.copied | Kopieret! |
 | freeplay.grid | Størrelse |
 | freeplay.category | Tema |
