@@ -47,3 +47,4 @@ vector look, airbrush gradients, photorealism.
   carnage); kids pool additionally per its rules above.
 - No photorealism, no 3D render look, no pixel art, no anime, no modern cartoon vector style.
 - No borders with ornament text banners; the frame is plain double-line only.
+

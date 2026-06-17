@@ -1,7 +1,7 @@
 // T-003 catalog loader + validator tests. The catalog is the single source of
 // historical truth (CLAUDE.md invariant), so the validator must reject every
 // schema violation spec/03-content.md defines — each rule gets a bad fixture —
-// and the loader must accept the real shipped catalog (284 events).
+// and the loader must accept the real shipped catalog (289 events).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -204,12 +204,12 @@ test('loadCatalog rejects duplicate ids across files', (t) => {
 
 // --- the real shipped catalog ----------------------------------------------------
 
-test('real catalog loads clean: 284 events, pool sizes per spec/03 + woman-led (T-043) + nature (T-045)', () => {
+test('real catalog loads clean: 289 events, pool sizes per spec/03 + woman-led (T-043) + nature (T-045) + kids deep-time (T-046)', () => {
   const cat = loadCatalog(EVENTS_DIR);
-  assert.equal(cat.events.length, 284, 'total catalog size');
+  assert.equal(cat.events.length, 289, 'total catalog size');
   const expected = {
     world: 61, science: 50, art: 36,
-    'national-da': 30, 'national-de': 31, 'national-en': 26, kids: 40, nature: 10
+    'national-da': 30, 'national-de': 31, 'national-en': 26, kids: 45, nature: 10
   };
   for (const [category, count] of Object.entries(expected)) {
     assert.equal(cat.byCategory[category]?.length, count, `pool size for ${category}`);
@@ -218,7 +218,7 @@ test('real catalog loads clean: 284 events, pool sizes per spec/03 + woman-led (
 
 test('real catalog: every event is reachable via byId', () => {
   const cat = loadCatalog(EVENTS_DIR);
-  assert.equal(Object.keys(cat.byId).length, 284);
+  assert.equal(Object.keys(cat.byId).length, 289);
   for (const e of cat.events) assert.equal(cat.byId[e.id], e);
 });
 

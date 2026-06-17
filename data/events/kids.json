@@ -118,5 +118,20 @@
     "scene": "A cheerful woman pilot in flying cap and goggles waving from the cockpit of a small red propeller plane soaring above fluffy clouds and a sparkling blue ocean", "tags": ["exploration"], "sub": "exploration" },
   { "id": "kids-040", "category": "kids", "year": 1975, "precision": "exact",
     "title": { "da": "Junko Tabei bestiger Mount Everest", "en": "Junko Tabei climbs Mount Everest", "de": "Junko Tabei besteigt den Mount Everest" },
-    "scene": "A smiling woman climber in a puffy coat planting a small flag on a snowy Himalayan summit above the clouds, ice axe raised, colourful prayer flags fluttering", "tags": ["exploration"], "sub": "exploration" }
+    "scene": "A smiling woman climber in a puffy coat planting a small flag on a snowy Himalayan summit above the clouds, ice axe raised, colourful prayer flags fluttering", "tags": ["exploration"], "sub": "exploration" },
+  { "id": "kids-041", "category": "kids", "year": -13800000000, "precision": "deep-time",
+    "title": { "da": "Det store brag og verdens fødsel", "en": "The Big Bang and the birth of everything", "de": "Der Urknall und die Geburt von allem" },
+    "scene": "A friendly burst of colourful light and sparkling stardust blooming outward into a dark sky, the very first moment of the whole universe, wondrous and bright, no people", "tags": ["deep-time"], "sub": "deep-time" },
+  { "id": "kids-042", "category": "kids", "year": -3700000000, "precision": "deep-time",
+    "title": { "da": "Det første bittesmå liv i havet", "en": "The first tiny life in the sea", "de": "Das erste winzige Leben im Meer" },
+    "scene": "Cute round single-celled blobs and little bubble-like microbes drifting in a calm shallow ancient sea under a soft hazy sky, the very first living things, no people", "tags": ["deep-time"], "sub": "deep-time" },
+  { "id": "kids-043", "category": "kids", "year": -150000000, "precision": "mya",
+    "title": { "da": "Kæmpestore dinosaurer går på jorden", "en": "Giant dinosaurs roam the Earth", "de": "Riesige Dinosaurier wandern über die Erde" },
+    "scene": "A gentle long-necked giant dinosaur family munching treetops in a green prehistoric valley with ferns, ginkgo trees and a small flying reptile gliding overhead, sunny and friendly, no people", "tags": ["deep-time"], "sub": "deep-time" },
+  { "id": "kids-044", "category": "kids", "year": -210000000, "precision": "mya",
+    "title": { "da": "De første lodne pattedyr", "en": "The first furry little mammals", "de": "Die ersten kleinen Fellsäugetiere" },
+    "scene": "Tiny round-eyed furry shrew-like creatures peeking from a mossy burrow among giant ferns at twilight, the very first mammals, cosy and curious, no people", "tags": ["deep-time"], "sub": "deep-time" },
+  { "id": "kids-045", "category": "kids", "year": -1000000, "precision": "mya",
+    "title": { "da": "De første mennesker laver ild", "en": "The first people make fire", "de": "Die ersten Menschen machen Feuer" },
+    "scene": "A small group of early humans in fur wraps gathered in wonder around their first crackling campfire at the mouth of a cave at dusk, warm orange glow on amazed faces, gentle and safe", "tags": ["deep-time"], "sub": "deep-time" }
 ]

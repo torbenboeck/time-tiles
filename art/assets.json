@@ -686,6 +686,51 @@
       "background": "opaque"
     },
     {
+      "id": "card-kids-041",
+      "file": "art/cards/kids-041.png",
+      "prompt": "A friendly burst of colourful light and sparkling stardust blooming outward into a dark sky, the very first moment of the whole universe, wondrous and bright, no people. Event: \"The Big Bang and the birth of everything\" (c. 13.8 billion years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-042",
+      "file": "art/cards/kids-042.png",
+      "prompt": "Cute round single-celled blobs and little bubble-like microbes drifting in a calm shallow ancient sea under a soft hazy sky, the very first living things, no people. Event: \"The first tiny life in the sea\" (c. 3.7 billion years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-043",
+      "file": "art/cards/kids-043.png",
+      "prompt": "A gentle long-necked giant dinosaur family munching treetops in a green prehistoric valley with ferns, ginkgo trees and a small flying reptile gliding overhead, sunny and friendly, no people. Event: \"Giant dinosaurs roam the Earth\" (c. 150 million years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-044",
+      "file": "art/cards/kids-044.png",
+      "prompt": "Tiny round-eyed furry shrew-like creatures peeking from a mossy burrow among giant ferns at twilight, the very first mammals, cosy and curious, no people. Event: \"The first furry little mammals\" (c. 210 million years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
+      "id": "card-kids-045",
+      "file": "art/cards/kids-045.png",
+      "prompt": "A small group of early humans in fur wraps gathered in wonder around their first crackling campfire at the mouth of a cave at dusk, warm orange glow on amazed faces, gentle and safe. Event: \"The first people make fire\" (c. 1 million years ago). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "kind": "2d",
+      "type": "illustration",
+      "size": "1024x1024",
+      "background": "opaque"
+    },
+    {
       "id": "card-national-da-001",
       "file": "art/cards/national-da-001.png",
       "prompt": "Viking longships with striped sails beaching below the island monastery of Lindisfarne, raiders with axes and round shields wading ashore toward fleeing monks. Event: \"Vikings raid Lindisfarne\" (793). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",

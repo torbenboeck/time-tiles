@@ -213,8 +213,13 @@ markup — are never deferred here; they are fixed or escalated.)
   T-019…T-024 require Codex's own built-in image generation (spec/06 hard rule: never the
   user's API keys), so the whole asset track is blocked by an external dependency. Quota
   resets 2026-07-06 02:17 per DEC-006/DEC-040.
-- **Re-probe 2026-06-15:** still blocked — `codex exec` returns "Your workspace is out of
+- **Re-probe 2026-06-15 (morning):** still blocked — `codex exec` returns "Your workspace is out of
   credits. Add credits to continue." No change; remains deferred per DEC-006 (defer, don't halt).
+- **UNBLOCKED 2026-06-15 (later, runtime-verified — DEC-075):** the prescribed unblock-probe now
+  returns `OK`, and a workspace-write probe confirmed Codex can generate a raster PNG and persist it
+  to disk (valid 256×256 RGBA written; a stray run even regenerated world-010/011/012 placeholders
+  into real ~3.6 MB images, since reverted). Credits returned ~3 weeks early. The asset track
+  (T-019…T-024) is no longer externally blocked; T-019 is being executed pilot-first per DEC-075.
 - **Why deferred:** DEC-006 prescribes exactly this: "if the loop reaches them before Codex
   quota is back, the worker should treat them as blocked-by-external-dependency and defer
   per the backlog rule rather than halt." Not deferrable-forever: verification criteria

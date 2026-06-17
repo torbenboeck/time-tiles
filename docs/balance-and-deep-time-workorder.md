@@ -85,3 +85,28 @@ first humans make fire   (kids already has: dinosaurs disappear 66 mya, Ice-Age 
 Determinism + solvability; catalog years fact-checked & strictly distinct in a level; no baked-in
 text; kids-pool isolation; trilingual dict-sync; image generation by Codex itself (no user API keys).
 Never commit red; Claude-review (DEC-063) before commit.
+
+## Kids standalone game (decided 2026-06-16)
+- D7 — Kids is its own game. Menu start choice "Voksen" / "Barn"; the child game is fully playable
+  on its own.
+- D8 — 4 kid themes (categories): Natur & dyr, Opfindelser, Oldtid & eventyr, Rumfart. Redistribute
+  the existing 35 kids cards into these; the +5 women (kids-036..040) and +5 deep-time
+  (kids-041..045) fold in too. Add new kid events to ~20-25 per theme (~80-100 total) — sized for
+  fresh replay (the seeded board generator already randomizes selection; more cards = more variety).
+- D9 — Kids art style is colorful: update art/style.md kids sub-style to bright, full-color
+  children's-book illustration (gouache/watercolour, friendly), NOT the adult sepia engraving. All
+  kids cards are still placeholders (ungenerated), so they generate colorful from the start — no redo.
+- D10 — Folder organization: art moves to per-pool folders (e.g. art/cards/standard/<id>.png and
+  art/cards/kids/<theme>/<id>.png). Changes manifest paths -> manifest generator + game refs +
+  validate-assets update to match (Ralph); Codex then writes/moves files to the new paths. Nothing
+  is deleted.
+
+## Tasks — kids game + folders (after T-043..T-047)
+- T-048  Kids art style -> colorful (art/style.md kids section); adult sepia unchanged.
+- T-049  Menu Voksen/Barn choice + kids standalone wiring: spec/05 (menu), spec/02 (kids theme
+  progression), pool/level logic, dict labels da/en/de. Kids-pool isolation preserved; determinism
+  + solvability green.
+- T-050  Define the 4 kid themes; map existing 35 kids cards into them; author new kid events to
+  ~20-25/theme (content supplied in batches); regenerate manifest; placeholders. dict-sync + validate green.
+- T-051  Folder reorg: per-pool art folders; update manifest paths + game refs + validate; Codex
+  places files. Nothing deleted.

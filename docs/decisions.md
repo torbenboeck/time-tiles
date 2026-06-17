@@ -1503,3 +1503,37 @@ provisional-decision-first policy:
   T-042 placeholder art; times out at line 156 on the stale "1 of 8 images loads" premise). All of
   `node --test` (13/13), build, lint, validate-assets (294), and e2e-play/kids/startup/a11y/mobile
   are green.
+
+## DEC-080 — T-046 · 5 kids deep-time wonder events (kids-041..045)
+
+Implemented work-order D5/T-D: five gender-less, no-people deep-time wonders added to the kids
+pool — `kids-041` Big Bang (-13.8e9, `deep-time`), `kids-042` first sea life (-3.7e9, `deep-time`),
+`kids-043` giant dinosaurs (-1.5e8, `mya`), `kids-044` first mammals (-2.1e8, `mya`),
+`kids-045` first people make fire (-1e6, `mya`). All `category: kids`, `sub: "deep-time"`, da/en/de
+titles ≤55 chars, strictly distinct years, datable for the chronological ordering puzzle. Years are
+canonical schoolbook magnitudes (Codex re-fact-checks at generation; each manifest prompt carries
+the binding fact-check-first instruction).
+
+- **`kids-044` (-2.1e8) is correctly ordered *before* `kids-043` (-1.5e8)** — first mammals precede
+  the Jurassic sauropods. Both use `mya` (whole-million form, like the existing dinosaur/mammoth
+  kids cards); `kids-041/042` use the billions-magnitude `deep-time` precision (DEC-078/DEC-044).
+  `kids-045` at exactly -1,000,000 sits on the inclusive deep-time guard boundary (accepted).
+- **No new dict keys.** Year l10n lives in the engine `formatYear` (DEC-054); kids chapter flavour
+  reuses the existing `category.kids` + `deep-time` sub. dict-sync stays green.
+- **Manifest regenerated to 289 cards** via `gen-asset-manifest.mjs` (reproducible — re-running
+  yields the same diff); 5 tagged `bhq-placeholder` PNGs created (existing art untouched, per the
+  OUT-OF-LOOP art HOLD). validate-assets 299 entries, 0 failures.
+- **Test counts bumped, not weakened:** `catalog.test.mjs` 284→289 / kids 40→45 (re-runs the full
+  validator over the new entries), `build.test.mjs` 289 inlined (runtime-fields-only, DEC-019).
+- **Kids-pool isolation preserved** — entries live only in `kids.json`; standard pools and `nature`
+  untouched. Data-only change: no engine/determinism/solvability surface touched.
+- **[REVISIT] Bundled forward-planning docs.** The working tree carried (from the 2026-06-16 kids
+  session) the kids-standalone scaffolding — `tasks.md` T-048..051, `docs/kids-game-content.md`,
+  work-order D7–D10, a backlog DEC-075 probe note. Committed alongside T-046 (rather than orphaned
+  as floating working changes) since it is additive documentation the next tasks consume and the
+  adversarial review cleared it. Minor prose inconsistency noted by review — D8 / kids-game-content
+  say "existing 35 kids cards" while the base is now 45 after the +5 women/+5 deep-time fold-ins;
+  the prose self-acknowledges the fold-ins. Left for T-050 to reconcile when it redistributes the
+  pool into themes. *Reverse:* none needed — the docs are inert until T-048..051 act on them.
+- **Pre-existing red left deferred (not introduced here):** `tests/e2e-tiles.mjs` (B-010). The rest
+  of the gate is green: `node --test` 13/13, build, lint, validate-assets (299).
