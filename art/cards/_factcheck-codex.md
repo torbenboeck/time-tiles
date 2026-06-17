@@ -15,6 +15,7 @@ Rows here are append-only during parallel image generation. The user will merge 
 | world-028 | year/title/scene | 1833 / Slavery is abolished in the British Empire / freed people celebrating emancipation | 1833 is the Slavery Abolition Act's royal assent; the act commenced 1 Aug 1834 and full emancipation followed in 1838 after apprenticeship. Retitle as the Act passes in 1833, or move emancipation celebration to 1834/1838. | OPEN |
 | world-043 | scene | Tricolour hoisted over Red Fort at midnight with Gandhi's spinning wheel motif on banners | India gained independence on 15 Aug 1947, but the Red Fort flag-hoisting is not the midnight transfer scene, and the adopted national flag used the Ashoka Chakra rather than Gandhi's charkha/spinning wheel. | OPEN |
 | science-001 | title/year | c. 105 / Paper is invented in China | Paper existed in China before 105 CE; Cai Lun is traditionally credited with improving/presenting a papermaking process in 105. Retitle to Cai Lun improves papermaking or adjust event framing. | OPEN |
+| science-015 | title/scene | Marconi sends radio across the Atlantic / receiving a transatlantic signal in 1901 | Marconi's 12 Dec 1901 Signal Hill claim is historically famous but remains disputed; title/scene should either frame it as Marconi claims/announces the first transatlantic wireless signal or use a less disputed later regular service. | OPEN |
 
 ## Verified events
 
@@ -64,3 +65,14 @@ world-050
 science-002
 science-003
 science-004
+science-005
+science-006
+science-007
+science-008
+science-009
+science-010
+science-011
+science-012
+science-013
+science-014
+science-016
