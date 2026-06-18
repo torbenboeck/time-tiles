@@ -23,6 +23,19 @@ State lives in **files and git**, not in context. Each Ralph iteration starts fr
   (apply the idempotency rule). IDs `T-NNN`, never reused.
 - `verification.md` — acceptance criteria; when all green, the file's last non-empty
   line is the literal `DONE` (the Ralph exit signal).
+- **Continuous deploy — new deploys are CHECKED IN (user call, 2026-06-18):** after EVERY task
+  that lands (review PASS + local commit), immediately run the `/deploy` mechanics
+  (`docs/ship-deploy-workflow.md`) in the same iteration: bump **patch** (bugfix) / **minor**
+  (feature) in `package.json`, rebuild (`npm run build`; prebuild = the unit suite, never bypass),
+  then `node scripts/deploy.mjs` — it copies the runnable set (`index.html` + `dict-*.md` +
+  `manifest.webmanifest` + `sw.js` + the `art/` tree **minus the authoring inputs** `assets.json`/
+  `style.md`/`reference`) into `deploy/<version>/`, writes `version.txt`, and re-points
+  `deploy/latest/` as a **plain copy** (never a symlink/junction). **Commit the deploy with
+  explicit paths only** (`deploy/<version>/`, `deploy/latest/`, `package.json`, `index.html`) —
+  never `git add -A`. The human play-tests `deploy/latest/index.html`. This standing instruction
+  supersedes any "ship never auto-triggers deploy" note. (Cloudflare Pages serves the committed
+  **repo root** per series-conventions §7; `deploy/<version>/` is the versioned local play-test
+  snapshot that is also kept in git.)
 
 Commands: `/ship <task>` (implement → self-verify green → **Claude Code adversarial review on
 the codebase** (DEC-063) → **local commit** on PASS), `/deploy <bump>` (build → runnable

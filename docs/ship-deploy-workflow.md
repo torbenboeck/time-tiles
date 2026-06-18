@@ -8,7 +8,7 @@ both **local-only**, no PRs, no remote.
 | Command | Purpose | Commits? | Codex gate? | When |
 |---|---|---|---|---|
 | `/ship <task>` | implement → self-verify green → **Codex review on the codebase** → **local commit** | yes (local, on PASS) | yes | normal feature/bugfix work |
-| `/deploy <bump>` | bump version → rebuild → versioned **runnable folder** under `deploy/<version>/` | optional local | no | cutting a release after features land |
+| `/deploy <bump>` | bump version → rebuild → versioned **runnable folder** under `deploy/<version>/` | **yes — checked in, explicit paths** | no | after EVERY task that lands (continuous deploy) |
 
 `/ship` is the autonomous reviewer-gated committer. `/deploy` is the mechanical
 release-folder builder. Full mechanics live in `.claude/commands/ship.md` and
@@ -19,24 +19,28 @@ release-folder builder. Full mechanics live in `.claude/commands/ship.md` and
 - **No PRs.** The adversarial review runs against the **working tree / local diff**
   (`scripts/codex-review.sh`), not a pull request. See `codex-review-setup.md` /
   `codex-review-setup.md`.
-- **No remote.** PASS → a **local commit** on `main`. The safety hook blocks
-  `git push` and adding a remote. Rollback is `git revert <sha>` or `git restore`.
-- **Deploy = a folder, not a release PR.** `/deploy` produces `deploy/<version>/`
-  and re-points `deploy/latest/` (prefer a plain copy over a junction/symlink). Open
-  `deploy/latest/index.html` or serve it.
+- **Loop commits locally; push is human-only.** PASS → a **local commit** on `main`. A
+  **private** GitHub remote MAY exist (backup + CI); the `scripts/githooks/pre-push` guard blocks
+  `git push` unless a human sets `ALLOW_PUSH=1`. The loop never pushes. Rollback is
+  `git revert <sha>` or `git restore`. (Series-conventions §7; hosting = Cloudflare Pages.)
+- **Deploy = a folder that is CHECKED IN.** `/deploy` produces `deploy/<version>/` and re-points
+  `deploy/latest/` (plain copy, never a junction/symlink), and the loop **commits it** with
+  explicit paths after every task that lands. Open `deploy/latest/index.html` to play-test.
 
 ## Hard rules (apply to both)
 
 1. **Suite must be green** before Codex review (`/ship`) or before building the
    deploy artifact (`/deploy`). Never bypass.
-2. **Local only** — never push, never add a remote, never rewrite history.
+2. **Loop never pushes** — push is human-only (`ALLOW_PUSH=1`); never rewrite history. A private
+   remote may exist for backup + CI (§7).
 3. **Codex is read-only** — it reviews, it never edits.
 4. **Up to 5 fix+re-review cycles** per task; decide trivial/aesthetic calls (log `docs/decisions.md`), defer non-critical dead-ends (`docs/backlog.md`) and continue, escalate only when stuck AND consequential.
 5. **Spec/design questions** raised during review → pause and ask; never decide unilaterally.
 6. **User-input contradictions** across turns → surface and ask which supersedes.
 7. **Invariant formulation** → prefer positive ("a route exists with property P") over
    negative ("remove X → still solvable").
-8. **Explicit paths only** if you commit `deploy/` — never `git add -A`.
+8. **Explicit paths only** when committing the deploy (always, per the continuous-deploy rule):
+   `deploy/<version>/`, `deploy/latest/`, `package.json`, `index.html` — never `git add -A`.
 
 ## Lessons baked in (from the gated template this evolved from)
 
