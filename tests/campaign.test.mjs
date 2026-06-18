@@ -178,10 +178,12 @@ test('all 110 kids levels: kids pool only, 4×4 cap, easier help', () => {
     assert.deepEqual(c.help,
       { required: 3, quizMinGap: 300, resetOnWrong: false, revealMs: 5000 },
       `L${level} kids help`);
-    // Kids T1 chapters use the 500y/cross-era variant (spec/02, DEC-009).
+    // Kids T1 chapters use the 500y/cross-era variant (spec/02, DEC-009), EXCEPT
+    // tutorial levels 1–3, which disable cross-era for unambiguous far-apart
+    // onboarding (spec/02-progression; review FAIL fix).
     if (c.tier === 'T1') {
       assert.equal(c.sample.minGap, 500);
-      assert.equal(c.sample.crossEraOk, true);
+      assert.equal(c.sample.crossEraOk, !c.tutorial);
     }
   }
 });
@@ -264,6 +266,29 @@ test('every kids level fills its board from the kids pool only', () => {
     assert.equal(r.events.length, c.cards, `kids L${level} fills the board`);
     for (const e of r.events) {
       assert.match(e.id, /^kids-/, `kids L${level} pool isolation`);
+    }
+  }
+});
+
+// Tutorial onboarding (spec/02-progression): levels 1-3 must present clearly
+// far-apart events. Regression guard for the Kids T1 cross-era escape hatch,
+// which previously admitted near-year pairs (gaps of 83/32/7 yrs) on kids L1-3.
+test('tutorial levels 1-3 keep every adjacent year gap >= tutorialMinGap', () => {
+  const minGap = CAMPAIGN_CONFIG.tutorialMinGap;
+  for (const kids of [false, true]) {
+    for (let level = 1; level <= 3; level++) {
+      const c = genCampaignLevel(level, CAMPAIGN_SALT, kids);
+      assert.equal(c.sample.crossEraOk, false,
+        `${kids ? 'kids' : 'std'} L${level} disables cross-era`);
+      const { pool, avoidIds } = levelPool(c, catalog.byCategory, 'da');
+      const r = sampleEvents(pool, c.cards, createRng(c.seed),
+        { ...c.sample, avoidIds });
+      const years = r.events.map((e) => e.year).sort((a, b) => a - b);
+      for (let i = 1; i < years.length; i++) {
+        assert.ok(years[i] - years[i - 1] >= minGap,
+          `${kids ? 'kids' : 'std'} L${level} gap ${years[i] - years[i - 1]} ` +
+          `(${years[i - 1]}->${years[i]}) below ${minGap}`);
+      }
     }
   }
 });

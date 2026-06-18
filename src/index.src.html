@@ -1546,8 +1546,12 @@ function genCampaignLevel(levelNo, salt, kids) {
   const tier = cfg.chapterTiers[chapter - 1];
   const sample = tierConstraints(tier, kids);
   const tutorial = levelNo <= cfg.tutorialLevels;
-  if (tutorial && sample.minGap < cfg.tutorialMinGap) {
-    sample.minGap = cfg.tutorialMinGap;
+  // Tutorial levels (1–3) must be unambiguously far-apart (spec/02-progression):
+  // raise the gap AND disable the Kids T1 cross-era escape hatch, which would
+  // otherwise admit near-year pairs from different sub-eras (review FAIL fix).
+  if (tutorial) {
+    sample.minGap = Math.max(sample.minGap, cfg.tutorialMinGap);
+    sample.crossEraOk = false;
   }
 
   const k = cfg.shuffleK.start +
