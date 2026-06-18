@@ -1,14 +1,11 @@
 name: CI
 
-# Runs the same gates the local Ralph loop relies on (lint + unit tests + obfuscated
-# build), plus the Playwright e2e suite — which the sandbox can't run because it cannot
-# download a browser, but CI can. Verify-only: this never deploys. Pushing stays a human
-# action (CLAUDE.md: push is human-only via the ALLOW_PUSH pre-push hook); hosting is a
-# separate manual step (Cloudflare, like the sibling games).
+# Series CI/CD standard — bunny-series-conventions.md §7. Verify-only: never deploys.
+# Hosting is Cloudflare Pages (production branch main); pushing/merging stays human-gated.
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -20,27 +17,23 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
-      # npm install (not ci): package-lock.json can lag the hand-bumped package.json
-      # version; install tolerates that, ci would hard-fail on the mismatch.
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci || npm install
 
       - name: Lint (determinism + hygiene gate)
         run: npm run lint
 
-      - name: Unit tests (generator, solvability, catalog, dict-sync)
-        run: npm test
-
-      - name: Obfuscated single-file build
+      # `npm run build` runs prebuild = the unit suite first, then emits the obfuscated index.html.
+      - name: Build (prebuild runs the unit suite)
         run: npm run build
 
       - name: Verify index.html was emitted
         run: test -f index.html && echo "index.html present" || (echo "Missing index.html" && exit 1)
 
       # Install Chromium via the SAME playwright-core the e2e tests import at runtime, so the
-      # browser build revision always matches the driver (npx playwright can fetch a mismatch).
+      # browser build revision always matches the driver (never `npx playwright install`).
       - name: Install Chromium for e2e
         run: node node_modules/playwright-core/cli.js install --with-deps chromium
 
@@ -63,6 +56,14 @@ jobs:
         working-directory: tests
         run: node e2e-a11y.mjs
 
-      # NB: a "verification.md ends with DONE" gate (as in math-quest CI) is deliberately
-      # omitted while the game is pre-release — it would make every CI run red. Add it once
-      # the project reaches DONE.
+      # §7 DONE gate: the build is only shippable when verification.md's last non-empty line is
+      # exactly DONE. This stays RED until the game reaches DONE — that red is the intended
+      # "not yet shippable" signal, not a CI misconfiguration.
+      - name: verification.md DONE gate
+        run: |
+          last_line=$(awk 'NF{line=$0} END{print line}' verification.md)
+          if [ "$last_line" != "DONE" ]; then
+            echo "::error::verification.md does not end with DONE. Last line: '$last_line'"
+            exit 1
+          fi
+          echo "verification.md ends with DONE — OK"

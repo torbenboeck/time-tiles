@@ -7,6 +7,7 @@
   "scripts": {
     "test": "cd tests && node --test",
     "lint": "node scripts/lint.mjs",
+    "prebuild": "npm test",
     "build": "node build.mjs",
     "bump": "node scripts/bump-version.mjs",
     "deploy": "node scripts/deploy.mjs"

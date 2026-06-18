@@ -101,6 +101,12 @@ and keep going; reserve halting for genuine user product/values calls that are c
 - Event catalog (normative content) → `data/events/*.json`; schema in `spec/03-content.md`.
 - Autonomy rules & safety → `docs/ralph-loop.md`, `docs/autonomous-best-practices.md`.
 - Ship/deploy mechanics → `docs/ship-deploy-workflow.md`, `docs/codex-review-setup.md`.
+- **CI/CD + hosting standard (normative across the series) → `../bunny-series-conventions.md` §7**:
+  Node 22 everywhere (`.nvmrc` + CI `node-version: 22`); verify-only `ci.yml` (lint → build[prebuild=
+  unit suite] → index.html check → Playwright-core-pinned Chromium → e2e → verification.md DONE gate);
+  hosting = **Cloudflare Pages** (production branch `main`, output = repo root) — no `netlify.toml`,
+  no `.nojekyll`, no GitHub Pages; custom headers only via Cloudflare `_headers`. GitHub setup steps →
+  `docs/github-setup.md`.
 - Build/test/run → `README.md` (+ `## Runtime` below).
 - Art/asset generation + validation gate → `docs/asset-pipeline.md` (style in `art/style.md`,
   manifest in `art/assets.json` — REGENERATED from the catalog by

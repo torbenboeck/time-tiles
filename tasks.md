@@ -46,10 +46,15 @@ apple-touch-icon}.png` derived from `icon-master.png`, a hand-written cache-firs
 registration in `index.src.html`. This satisfies the "derive app icons + PWA manifest" half of
 T-024. Repo creation + first push are HUMAN steps — see `docs/github-setup.md`. Finalize tasks:)_
 
+_(CI/CD standardized to bunny-series-conventions.md §7 on 2026-06-18 (folds into T-054): Node 22
+pinned (`.nvmrc` + CI), ci.yml in §7 step order with `prebuild`=unit-suite and the verification.md
+**DONE gate** (CI stays RED until the game reaches DONE — intended "not shippable" signal), and
+`deploy.mjs` no longer ships `netlify.toml`/`.nojekyll` (Cloudflare Pages only, production branch
+main, output dir = repo root; subdomain `time-tiles` or `bunnys-history-quest` is Torben's call).)_
+
 - [ ] T-055 -- PWA parity with math-quest: move sw.js + manifest generation into build.mjs so the CACHE name + PRECACHE list derive from package.json version and the shipped asset tree (cannot drift); register icons in the asset pipeline; keep SW registration in index.src.html -- `node build.mjs` emits a versioned sw.js + manifest; lint/unit/build green
 - [ ] T-056 -- (DO AS PART OF T-051 reorg) Repoint sw.js PRECACHE + manifest icon paths from `art/` to `assets/` to match the reorganised tree; keep deploy.mjs + validate-assets in sync -- every precache path resolves to a shipped file; PWA installs and works offline
-- [ ] T-057 -- Add Cloudflare hosting config (`_headers`: correct MIME for `.webmanifest`, immutable caching for content-hashed assets, `sw.js` served no-cache so updates activate) once the Cloudflare Pages project exists -- served manifest + SW have correct headers; SW update activates cleanly
-- [ ] T-058 -- (AT RELEASE) Re-enable the CI "verification.md ends with DONE" gate (deliberately omitted in ci.yml while pre-release) -- CI fails when verification.md's last non-empty line != DONE
+- [ ] T-057 -- Add Cloudflare hosting config (`_headers`: correct MIME for `.webmanifest`, immutable caching for content-hashed assets, `sw.js` served no-cache so updates activate) IF/WHEN needed — never a netlify.toml (§7); add the file to deploy.mjs FILES when it exists -- served manifest + SW have correct headers; SW update activates cleanly
 
 _(add tasks below as `/plan` refines, or by hand for ad-hoc work)_
 

@@ -35,12 +35,17 @@ browser), so CI is the first place the full e2e gates execute — expect to fix 
 never run before.
 
 ## 4. Hosting (later, separate)
-Cloudflare Pages serves the static output. Point it at the build artifact (`index.html` +
-`manifest.webmanifest` + `sw.js` + `art/`), or at `deploy/latest/` produced by
-`node scripts/deploy.mjs`. PWA install on Android needs HTTPS (Cloudflare provides it) plus the
-registered service worker (already wired). See task **T-057** for the `_headers` config.
+Per series-conventions §7: **Cloudflare Pages only** (no Netlify, no GitHub Pages). Git-connected,
+**production branch `main`**, build command empty, **output dir = repo root** (the committed
+`index.html` + `manifest.webmanifest` + `sw.js` + `art/`). Custom subdomain via a **simply.com CNAME**
+→ `<project>.pages.dev`; subdomain is Torben's call — `time-tiles.tbjensen.dk` or
+`bunnys-history-quest.tbjensen.dk`. **simply.com stays DNS + email only.** PWA install on Android needs
+HTTPS (Cloudflare provides it) + the registered service worker (already wired). Custom headers, if ever
+needed, go in a Cloudflare `_headers` file — never `netlify.toml` (task **T-057**).
+
+These are web-UI steps (Cloudflare project + simply.com CNAME) that Torben does by hand.
 
 ## Notes
-- **Private repo + GitHub Pages don't mix** on the free plan — that's fine, hosting is Cloudflare.
+- **No GitHub Pages** — hosting is Cloudflare (this is also why a private repo is fine).
 - Never commit secrets. There are none in this repo; keep it that way.
 - To roll back a bad commit: `git revert <sha>` (never force-push history).

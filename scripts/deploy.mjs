@@ -19,9 +19,11 @@ const LATEST = path.join(DEPLOY, 'latest');
 
 // Top-level files copied verbatim into every version folder. dict-*.md are inlined into
 // index.html at build time (window.BHQ_DICTS), but ship as source-of-truth references.
-// The PWA/static-host files don't exist until T-024 lands — skip-missing handles that.
+// Cloudflare Pages hosting (series-conventions §7): no netlify.toml / .nojekyll / GitHub Pages.
+// Any custom headers go in a Cloudflare `_headers` file (add to this list if/when it exists).
+// skip-missing tolerates sidecars (sw.js/manifest) that may not be present in every build.
 const FILES = ['index.html', 'dict-da-dk.md', 'dict-en-us.md', 'dict-de-de.md',
-  'manifest.webmanifest', 'sw.js', 'netlify.toml', '.nojekyll'];
+  'manifest.webmanifest', 'sw.js'];
 
 // art/ entries that are authoring-only (image-generation inputs / reference shots) — never
 // referenced by the running game, so they stay out of the deploy folder. Everything else
