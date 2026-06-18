@@ -29,8 +29,12 @@ the codebase** (DEC-063) → **local commit** on PASS), `/deploy <bump>` (build 
 `deploy/<version>/`), `/verify`, `/status`, `/ralph`, `/plan`.
 
 ## Non-negotiable invariants (forbidden patterns — STOP and ASK if blocked)
-- **Local only.** Never add a git remote, never `git push` (the hook blocks it). Commit
-  locally; rollback via `git revert`.
+- **Loop commits locally; pushing is HUMAN-ONLY.** The autonomous loop commits locally and
+  **never pushes**. A git remote MAY exist (GitHub **private** backup + CI), but `git push` is a
+  human action, gated by the `scripts/githooks/pre-push` guard (requires `ALLOW_PUSH=1`; activate
+  on a clone with `git config core.hooksPath scripts/githooks`). Commit locally; rollback via
+  `git revert`. CI (`.github/workflows/ci.yml`) is verify-only — it never deploys; hosting
+  (Cloudflare, like the sibling games) is a separate manual step.
 - **Stay in the repo.** No writes outside the project root; no reads/writes of secrets
   (`.env`, keys); no pipe-to-shell, no `sudo`, no destructive `rm`/reset. (Hooks enforce
   this and fail-closed.)

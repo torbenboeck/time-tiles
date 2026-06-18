@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# pre-push guard (CLAUDE.md): pushing is a HUMAN-ONLY action — the autonomous loop
+# never pushes. A push is allowed only when the human explicitly opts in for this one
+# invocation by setting ALLOW_PUSH=1 in the environment.
+#
+# Activate this hook on a clone with:   git config core.hooksPath scripts/githooks
+if [ "${ALLOW_PUSH:-}" = "1" ]; then
+  exit 0
+fi
+{
+  echo ""
+  echo "  pre-push BLOCKED — pushing is human-only (CLAUDE.md invariant)."
+  echo "  The autonomous loop must never push. To push deliberately:"
+  echo "    PowerShell:  \$env:ALLOW_PUSH=\"1\"; git push; Remove-Item Env:ALLOW_PUSH"
+  echo "    bash:        ALLOW_PUSH=1 git push"
+  echo ""
+} >&2
+exit 1

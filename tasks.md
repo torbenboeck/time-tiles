@@ -39,6 +39,18 @@ _(T-019…T-024 + T-028 are ON HOLD — user decision 2026-06-15, supersedes the
 - [ ] T-024 -- Generate static assets (bunny sheet, parchment, laurel, menu cards, icon master; Bluestar logos are pre-existing in art/brand — never regenerate) + derive app icons + PWA manifest -- validate-assets green, installable
 - [ ] T-028 -- Full verification sweep; update `verification.md` statuses; write `DONE` when all green -- verification.md ends with DONE (GUARD: no asset may still carry the `bhq-placeholder` PNG marker — real Codex art must have replaced every placeholder before DONE)
 
+_(GitHub + PWA scaffold landed 2026-06-18 on user request: private GitHub backup + verify-only
+CI (`.github/workflows/ci.yml`), human-only push (`scripts/githooks/pre-push`; CLAUDE.md "Local
+only" invariant rewritten), PWA manifest icons + `art/icons/{icon-192,icon-512,icon-maskable-512,
+apple-touch-icon}.png` derived from `icon-master.png`, a hand-written cache-first `sw.js`, and SW
+registration in `index.src.html`. This satisfies the "derive app icons + PWA manifest" half of
+T-024. Repo creation + first push are HUMAN steps — see `docs/github-setup.md`. Finalize tasks:)_
+
+- [ ] T-055 -- PWA parity with math-quest: move sw.js + manifest generation into build.mjs so the CACHE name + PRECACHE list derive from package.json version and the shipped asset tree (cannot drift); register icons in the asset pipeline; keep SW registration in index.src.html -- `node build.mjs` emits a versioned sw.js + manifest; lint/unit/build green
+- [ ] T-056 -- (DO AS PART OF T-051 reorg) Repoint sw.js PRECACHE + manifest icon paths from `art/` to `assets/` to match the reorganised tree; keep deploy.mjs + validate-assets in sync -- every precache path resolves to a shipped file; PWA installs and works offline
+- [ ] T-057 -- Add Cloudflare hosting config (`_headers`: correct MIME for `.webmanifest`, immutable caching for content-hashed assets, `sw.js` served no-cache so updates activate) once the Cloudflare Pages project exists -- served manifest + SW have correct headers; SW update activates cleanly
+- [ ] T-058 -- (AT RELEASE) Re-enable the CI "verification.md ends with DONE" gate (deliberately omitted in ci.yml while pre-release) -- CI fails when verification.md's last non-empty line != DONE
+
 _(add tasks below as `/plan` refines, or by hand for ad-hoc work)_
 
 ## Done

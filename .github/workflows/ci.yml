@@ -1,0 +1,68 @@
+name: CI
+
+# Runs the same gates the local Ralph loop relies on (lint + unit tests + obfuscated
+# build), plus the Playwright e2e suite — which the sandbox can't run because it cannot
+# download a browser, but CI can. Verify-only: this never deploys. Pushing stays a human
+# action (CLAUDE.md: push is human-only via the ALLOW_PUSH pre-push hook); hosting is a
+# separate manual step (Cloudflare, like the sibling games).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # npm install (not ci): package-lock.json can lag the hand-bumped package.json
+      # version; install tolerates that, ci would hard-fail on the mismatch.
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Lint (determinism + hygiene gate)
+        run: npm run lint
+
+      - name: Unit tests (generator, solvability, catalog, dict-sync)
+        run: npm test
+
+      - name: Obfuscated single-file build
+        run: npm run build
+
+      - name: Verify index.html was emitted
+        run: test -f index.html && echo "index.html present" || (echo "Missing index.html" && exit 1)
+
+      # Install Chromium via the SAME playwright-core the e2e tests import at runtime, so the
+      # browser build revision always matches the driver (npx playwright can fetch a mismatch).
+      - name: Install Chromium for e2e
+        run: node node_modules/playwright-core/cli.js install --with-deps chromium
+
+      - name: E2E — startup
+        working-directory: tests
+        run: node e2e-startup.mjs
+      - name: E2E — play
+        working-directory: tests
+        run: node e2e-play.mjs
+      - name: E2E — tiles
+        working-directory: tests
+        run: node e2e-tiles.mjs
+      - name: E2E — mobile
+        working-directory: tests
+        run: node e2e-mobile.mjs
+      - name: E2E — kids
+        working-directory: tests
+        run: node e2e-kids.mjs
+      - name: E2E — a11y
+        working-directory: tests
+        run: node e2e-a11y.mjs
+
+      # NB: a "verification.md ends with DONE" gate (as in math-quest CI) is deliberately
+      # omitted while the game is pre-release — it would make every CI run red. Add it once
+      # the project reaches DONE.

@@ -10,6 +10,11 @@
 <title>Time Tiles</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2a2016">
+<!-- iOS PWA fallbacks (Android/Chrome reads the manifest; iOS still needs these). -->
+<link rel="apple-touch-icon" href="art/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Time Tiles">
 <style>
   /* Standard-theme placeholder skin (T-002). Palette per spec/05: aged parchment /
      museum desk — deep sepia-brown background, parchment tiles, desaturated warm
@@ -3791,6 +3796,16 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
   });
 })();
+</script>
+<!-- PWA service worker registration (T-024 scaffold). Kept OUTSIDE the DOM-free engine
+     region: it touches navigator and must never live between the ENGINE anchors. No-op on
+     file:// and older browsers; only registers from a secure/served origin. -->
+<script>
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* offline support is best-effort */ });
+    });
+  }
 </script>
 </body>
 </html>
