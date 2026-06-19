@@ -179,6 +179,7 @@ national-da-029
 national-da-030
 | national-de-005 | title/scene | 1522 Luther translates the Bible at Wartburg | Luther translated the New Testament at Wartburg and it was published in 1522; the complete Luther Bible was published in 1534. Retitle/scene to New Testament for 1522 or move full Bible to 1534. | OPEN |
 | national-de-029 | scene | German women casting ballots for the first time at a polling station in 1918 | German women received suffrage in 1918, but the first national election in which women voted was 19 January 1919; change scene to suffrage decree/celebration in 1918 or year to 1919 voting. | OPEN |
+| national-de-021 | scene | officials signing founding documents under two different flags in Bonn and East Berlin | The FRG and GDR were both founded in 1949, but East and West Germany used identical black-red-gold national flags until the GDR added its emblem on 1 October 1959; remove the distinct-flag contrast or move that visual anchor later. | OPEN |
 national-de-001
 national-de-002
 national-de-003
@@ -196,3 +197,23 @@ national-de-015
 national-de-016
 national-de-017
 national-de-018
+national-de-019
+national-de-020
+national-de-022
+national-de-023
+national-de-024
+national-de-025
+national-de-026
+national-de-027
+national-de-028
+national-de-030
+national-de-031
+national-en-001
+national-en-002
+national-en-003
+national-en-004
+national-en-005
+national-en-006
+national-en-007
+national-en-008
+national-en-009
