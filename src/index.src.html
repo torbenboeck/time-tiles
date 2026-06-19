@@ -393,6 +393,9 @@
     --tile-h: clamp(44px, min(calc(var(--tile) * 1.55), calc((100dvh - 270px) / var(--n, 3))), 154px);
     display:grid; grid-template-columns:repeat(3, var(--tile)); gap:6px;
     justify-content:center; padding:6px;
+    /* Swipe-to-move (T-059): claim touch gestures that start on the board so a swipe
+       slides a tile instead of scrolling the page. The page still scrolls elsewhere. */
+    touch-action:none;
     background:linear-gradient(160deg, #4a3a24, #382b18);
     border:2px solid var(--parchment-edge); border-radius:10px;
     width:max-content; margin:0 auto 18px;
@@ -3628,12 +3631,38 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       if (game.solved) startWinSequence();
     }
 
+    // Tap-to-move. A swipe sets swipeHandled so the synthetic click it generates is
+    // ignored here (the swipe is applied by the touch listeners below).
+    let swipeHandled = false;
     boardEl.addEventListener('click', function (e) {
+      if (swipeHandled) { swipeHandled = false; return; }
       if (!game || tutorialOpen || game.solved) return;
       const btn = e.target.closest('button.tile');
       if (!btn) return;
       applyMove(slideTap(game.cells, Number(btn.dataset.cell)));
     });
+
+    // Swipe-to-move (T-059): a swipe slides the adjacent tile into the blank — same
+    // direction convention as the arrow keys (slideDir). touch-action:none on .board
+    // (CSS) stops the page scrolling during the gesture. A move below SWIPE_MIN is a tap.
+    let swStartX = 0, swStartY = 0, swActive = false;
+    const SWIPE_MIN = 24; // px before a gesture counts as a swipe rather than a tap
+    boardEl.addEventListener('touchstart', function (e) {
+      if (!game || tutorialOpen || game.solved || e.touches.length !== 1) { swActive = false; return; }
+      swStartX = e.touches[0].clientX; swStartY = e.touches[0].clientY; swActive = true;
+    }, { passive: true });
+    boardEl.addEventListener('touchend', function (e) {
+      if (!swActive) return;
+      swActive = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - swStartX, dy = t.clientY - swStartY;
+      const adx = Math.abs(dx), ady = Math.abs(dy);
+      if (Math.max(adx, ady) < SWIPE_MIN) return; // a tap — let the click handler act
+      e.preventDefault(); // suppress the synthetic click so the swipe isn't double-counted
+      swipeHandled = true;
+      const dir = adx > ady ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      applyMove(slideDir(game.cells, dir));
+    }, { passive: false });
 
     // Keyboard (spec/01 Controls): the pressed direction is the direction a
     // tile moves INTO the blank; slideDir implements the convention.
