@@ -16,7 +16,7 @@ Rows here are append-only during parallel image generation. The user will merge 
 | world-043 | scene | Tricolour hoisted over Red Fort at midnight with Gandhi's spinning wheel motif on banners | India gained independence on 15 Aug 1947, but the Red Fort flag-hoisting is not the midnight transfer scene, and the adopted national flag used the Ashoka Chakra rather than Gandhi's charkha/spinning wheel. | RESOLVED (catalog fixed 2026-06-18) |
 | science-001 | title/year | c. 105 / Paper is invented in China | Paper existed in China before 105 CE; Cai Lun is traditionally credited with improving/presenting a papermaking process in 105. Retitle to Cai Lun improves papermaking or adjust event framing. | RESOLVED (catalog fixed 2026-06-18) |
 | science-015 | title/scene | Marconi sends radio across the Atlantic / receiving a transatlantic signal in 1901 | Marconi's 12 Dec 1901 Signal Hill claim is historically famous but remains disputed; title/scene should either frame it as Marconi claims/announces the first transatlantic wireless signal or use a less disputed later regular service. | RESOLVED (catalog fixed 2026-06-18) |
-| national-en-020 | scene | the new flag rising over a vast summer crowd at the 1 January 1901 Australian Commonwealth inauguration | Australia federated on 1 January 1901, but the winning national flag design was announced and first flown on 3 September 1901; remove the new-flag anchor from the federation ceremony or move the flag scene later. | OPEN |
+| national-en-020 | scene | new flag at the 1 Jan 1901 federation | The winning Australian flag design was announced/first flown 3 Sept 1901, after the 1 Jan federation; the flag anchor was removed from the catalog scene. | RESOLVED (catalog fixed 2026-06-22) |
 
 ## Verified events
 
