@@ -61,7 +61,7 @@
     "scene": "A C-54 transport plane roaring low over children waving from a rubble mound beside Tempelhof airport, parachute sweets drifting down, planes queued in the sky", "tags": ["cold-war"], "sub": null },
   { "id": "national-de-021", "category": "national-de", "year": 1949, "precision": "exact",
     "title": { "da": "Forbundsrepublikken og DDR oprettes", "en": "West and East Germany are founded", "de": "BRD und DDR werden gegründet" },
-    "scene": "A map table with two new German states being inked in different shades, officials signing founding documents under two different flags in Bonn and East Berlin, split composition", "tags": ["cold-war", "politics"], "sub": null },
+    "scene": "A map table with two new German states being inked in different shades, officials signing founding documents in Bonn and East Berlin, a split composition showing the divided nation", "tags": ["cold-war", "politics"], "sub": null },
   { "id": "national-de-022", "category": "national-de", "year": 1954, "precision": "exact",
     "title": { "da": "Miraklet i Bern: VM-guld", "en": "The Miracle of Bern: World Cup victory", "de": "Das Wunder von Bern: Weltmeister" },
     "scene": "Rain-soaked footballers in 1950s kit lifting the small golden World Cup trophy in the Bern stadium, ecstatic fans on the terraces under umbrellas", "tags": ["sport"], "sub": null },
