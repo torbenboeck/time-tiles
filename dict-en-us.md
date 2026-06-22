@@ -16,7 +16,7 @@ dict files (a unit test enforces identical key sets).
 |---|---|
 | app.title | Time Tiles |
 | menu.campaign | Campaign |
-| menu.campaign.desc | 110 levels through history |
+| menu.campaign.desc | Levels through history |
 | menu.daily | Daily puzzle |
 | menu.daily.desc | Today's challenge |
 | menu.freeplay | Free play |

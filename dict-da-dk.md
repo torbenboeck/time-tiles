@@ -16,7 +16,7 @@ dict files (a unit test enforces identical key sets).
 |---|---|
 | app.title | Time Tiles |
 | menu.campaign | Kampagne |
-| menu.campaign.desc | 110 baner gennem historien |
+| menu.campaign.desc | Baner gennem historien |
 | menu.daily | Dagens puslespil |
 | menu.daily.desc | Dagens udfordring |
 | menu.freeplay | Fri leg |
