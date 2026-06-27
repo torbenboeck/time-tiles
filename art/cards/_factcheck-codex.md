@@ -17,7 +17,7 @@ Rows here are append-only during parallel image generation. The user will merge 
 | science-001 | title/year | c. 105 / Paper is invented in China | Paper existed in China before 105 CE; Cai Lun is traditionally credited with improving/presenting a papermaking process in 105. Retitle to Cai Lun improves papermaking or adjust event framing. | RESOLVED (catalog fixed 2026-06-18) |
 | science-015 | title/scene | "sends radio across the Atlantic" 1901 | The 1901 Signal-Hill reception is a famous but disputed claim; reframed as Marconi PIONEERING transatlantic radio and the scene as the experiment apparatus (not the contested reception). | RESOLVED (catalog reframed 2026-06-22) |
 | national-en-020 | scene | new flag at the 1 Jan 1901 federation | The winning Australian flag design was announced/first flown 3 Sept 1901, after the 1 Jan federation; the flag anchor was removed from the catalog scene. | RESOLVED (catalog fixed 2026-06-22) |
-| kids-015 | scene | Penguins watching explorers at the South Pole in 1911 | Penguins do not live at the inland South Pole; keep the 1911 Amundsen/South Pole scene but remove penguins or move wildlife to a coastal Antarctic scene. | OPEN |
+| kids-015 | scene | Penguins watching explorers at the South Pole in 1911 | Penguins do not live at the inland South Pole; keep the 1911 Amundsen/South Pole scene but remove penguins or move wildlife to a coastal Antarctic scene. | RESOLVED (catalog fixed 2026-06-22) |
 
 ## Verified events
 

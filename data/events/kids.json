@@ -43,7 +43,7 @@
     "scene": "The beautifully decorated blue-and-gold Montgolfier balloon lifting over Paris rooftops with a sheep, a duck and a rooster peeking from the basket, amazed crowds below", "tags": ["exploration","invention"], "sub": "exploration", "theme": "inventions" },
   { "id": "kids-015", "category": "kids", "year": 1911, "precision": "exact",
     "title": { "da": "Opdagelsesrejsende når Sydpolen", "en": "Explorers reach the South Pole", "de": "Forscher erreichen den Südpol" },
-    "scene": "Fur-clad explorers and happy sled dogs planting a flag on a vast white snowfield under a pale sun, a tent and skis nearby, penguins watching from afar", "tags": ["exploration"], "sub": "exploration", "theme": "ancient" },
+    "scene": "Fur-clad explorers and happy sled dogs planting a flag on a vast white snowfield under a pale sun, a tent and skis nearby, snow drifts and a pale clear sky", "tags": ["exploration"], "sub": "exploration", "theme": "ancient" },
   { "id": "kids-016", "category": "kids", "year": 1953, "precision": "exact",
     "title": { "da": "Mennesker bestiger Mount Everest", "en": "Climbers reach the top of Everest", "de": "Bergsteiger erklimmen den Mount Everest" },
     "scene": "Two roped climbers in puffy gear cheering on a snowy summit above the clouds, ice axes raised, prayer flags fluttering, the Himalayas spread below", "tags": ["exploration"], "sub": "exploration", "theme": "ancient" },
