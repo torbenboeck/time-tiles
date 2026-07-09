@@ -409,7 +409,7 @@
     {
       "id": "card-kids-010",
       "file": "art/cards/kids-010.png",
-      "prompt": "A stone castle with towers and drawbridge under construction, a knight in armour greeting children at the gate, banners and a wooden crane on the keep. Event: \"Knights build mighty castles\" (c. 1100). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "A stone castle with towers and drawbridge under construction, a knight in armour greeting children at the gate, banners and a wooden crane on the keep. Event: \"The first stone castles are built\" (c. 1100). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",

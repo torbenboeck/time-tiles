@@ -27,7 +27,7 @@
     "title": { "da": "Vikingerne sejler til Grønland", "en": "Vikings sail to Greenland", "de": "Wikinger segeln nach Grönland" },
     "scene": "A Viking longship with a red striped sail and dragon head gliding past small icebergs toward green coastal cliffs, a child viking pointing ahead from the bow", "tags": ["ancient","exploration"], "sub": "ancient", "theme": "ancient" },
   { "id": "kids-010", "category": "kids", "year": 1100, "precision": "circa",
-    "title": { "da": "Riddere bygger store borge", "en": "Knights build mighty castles", "de": "Ritter bauen mächtige Burgen" },
+    "title": { "da": "De første stenborge bygges", "en": "The first stone castles are built", "de": "Die ersten Steinburgen werden gebaut" },
     "scene": "A stone castle with towers and drawbridge under construction, a knight in armour greeting children at the gate, banners and a wooden crane on the keep", "tags": ["ancient","construction"], "sub": "ancient", "theme": "ancient" },
   { "id": "kids-011", "category": "kids", "year": 1492, "precision": "exact",
     "title": { "da": "Columbus sejler til Amerika", "en": "Columbus sails to America", "de": "Kolumbus segelt nach Amerika" },

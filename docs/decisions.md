@@ -1827,3 +1827,21 @@ the binding fact-check-first instruction).
   balance; raise/lower `TITLE_MAX` in `scripts/lib/catalog.mjs` (+ its two test assertions) and
   re-run the title rewrite. The change is isolated to `fitBoardBand()`, the `#board .tile-band/-title`
   CSS, the 25 titles, and `TITLE_MAX`.
+
+## DEC-089 — T-063 kids-010 retitle (concrete stone-castle title)
+
+- **Decision:** Renamed kids event `kids-010` (year 1100, circa) from the vague, non-pinpointable
+  "Riddere bygger store borge / Knights build mighty castles / Ritter bauen mächtige Burgen" to the
+  concrete "De første stenborge bygges / The first stone castles are built / Die ersten Steinburgen
+  werden gebaut" in all three locales. Year and `precision:"circa"` unchanged.
+- **Fact-check:** Masonry (stone) castles proliferated across Europe in the 11th–12th century,
+  replacing earlier wooden motte-and-bailey works; c. 1100 sits squarely in that window — defensible
+  for a circa date. The existing card art (a stone castle under construction) already matches the new
+  title, so no regen was needed (kept the never-regenerate discipline; PNG untouched).
+- **Scope:** catalog source only (`data/events/kids.json`); regenerated `art/assets.json` (prompt
+  `Event:` text follows the title) and rebuilt `index.html`. Titles are HTML overlays, not baked into
+  images and not in dicts, so no dict-sync impact. All new titles ≤ `TITLE_MAX` 44 (da 26/en 33/de 36).
+  Also refreshed a stale internal shorthand ("kids-010 knights" → "stone castles") in the
+  non-normative `docs/kids-game-content.md` mapping (review nit).
+- **Reverse:** edit the `kids-010` title back in `data/events/kids.json`, re-run
+  `gen-asset-manifest.mjs` + `build.mjs`.

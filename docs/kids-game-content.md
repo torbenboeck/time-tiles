@@ -42,7 +42,7 @@ New:
 
 ## Theme 3 — Oldtid & eventyr (ancient times & adventure)
 Existing mapped: kids-003 Lascaux, kids-004 first farmers, kids-006 pyramids, kids-007 Great Wall,
-kids-008 gladiators, kids-009 Vikings, kids-010 knights, kids-011 Columbus, kids-012 circumnavigation,
+kids-008 gladiators, kids-009 Vikings, kids-010 stone castles, kids-011 Columbus, kids-012 circumnavigation,
 kids-013 pirates, kids-015 South Pole, kids-016 Everest, kids-025 first cartoon film, kids-033 Harry
 Potter, kids-036 Sacagawea, kids-037 Florence Nightingale, kids-038 Helen Keller, kids-039 Amelia
 Earhart, kids-040 Junko Tabei.
