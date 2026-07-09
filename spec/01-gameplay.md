@@ -46,9 +46,9 @@
 - **Help reward:** all years on the board are revealed for **5 seconds** (year cartouches fade
   in/out). Unlimited uses per level — the minigame itself is the cost — but any use forfeits
   the 3-star rating (below).
-- **Timeline strip (Kids + tutorial only):** an optional strip under the board showing the
-  level's events as a left-to-right mini-timeline with years, helping younger players map
-  "earlier → left/top".
+- **Timeline strip — REMOVED (T-060).** An earlier under-board mini-timeline (Kids + tutorial
+  levels) was dropped because it confused players. The chronological recap now appears **only** on
+  the win overlay (see §Win sequence). Do not re-introduce an in-play strip under the board.
 
 ## Scoring & stars
 - **Par** = the shuffle walk length `S` (known by construction). Stars per level:

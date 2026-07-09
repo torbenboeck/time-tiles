@@ -35,8 +35,9 @@ Chapter names/strings live in the dicts; category mapping is fixed:
 **Kids theme** runs the same 110-level structure but: all chapters draw from the `kids` pool
 (using its `sub` tags for chapter flavour — including its own deep-time `sub` cards, so Kids has
 no separate `nature` chapter; the column above is ignored), the grid is **capped at 4×4** (levels
-51+ stay 4×4 with rising temporal-proximity difficulty instead of size), the Help minigame needs
-only 3 correct answers, and the timeline strip is on by default.
+51+ stay 4×4 with rising temporal-proximity difficulty instead of size), and the Help minigame
+needs only 3 correct answers. (The former under-board timeline strip was removed — see
+`spec/01-gameplay.md` §Assists, T-060.)
 
 ## Tutorial (levels 1–3, both themes)
 - Years are **visible on the tiles** for these three levels only.

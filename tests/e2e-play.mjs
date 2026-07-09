@@ -335,8 +335,7 @@ try {
 
   // 2. Placeholder faces: 8 title tiles, year cartouches visible (tutorial).
   assert.equal(await page.locator('button.tile').count(), 8);
-  // Scoped to #board: the timeline strip (T-016) shows on tutorial levels and
-  // carries its own .tile-year spans — this assert is about the TILES.
+  // Scoped to #board so the assert is unambiguously about the TILES' year cartouches.
   assert.equal(await page.locator('#board .tile-year').count(), 8, 'tutorial level shows a year on every card');
   const wantYear = eng.formatYear(expected.events[0].year, expected.events[0].precision, 'en');
   const cellOfTile0 = state0.indexOf(0);

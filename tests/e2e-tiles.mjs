@@ -154,8 +154,7 @@ try {
 
   // The fixture image loads; the 7 missing ones error out and are removed.
   await page.waitForFunction(() => {
-    // #board-scoped: the timeline strip (T-016, visible on tutorial levels)
-    // renders its own art layers — this test is about the TILES.
+    // #board-scoped so this is unambiguously about the TILES' own art layers.
     const imgs = document.querySelectorAll('#board img.tile-art');
     return imgs.length === 1 && imgs[0].complete && imgs[0].naturalWidth > 0;
   });

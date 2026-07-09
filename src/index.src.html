@@ -329,8 +329,8 @@
      RUNNING board's own config during play (DEC-051), so the rule below cannot
      leak a bunny into a standard game. Docked at the free right end of the
      icon-bar row, beside the board's top corner: a 4×4 kids board fills a
-     360px phone wall-to-wall, and the kids timeline strip owns the bottom —
-     the HUD row is the one spot the bunny occludes nothing (DEC-055). */
+     360px phone wall-to-wall, so the HUD row is the one spot the bunny
+     occludes nothing (DEC-055). */
   #boardBunny{ display:none; }
   body.kids #boardBunny{
     display:block; margin-left:auto; align-self:flex-end;
@@ -348,32 +348,9 @@
   @media (prefers-reduced-motion: no-preference){
     body.bunny-sheet:not(.reduce-motion) .bunny-hop .bunny-pose{ background-position:100% 0; }
   }
-  /* Timeline strip assist (T-016, spec/01 §Assists): Kids levels (on by
-     default, spec/02) and the tutorial levels in both themes — the level's
-     events under the board as a left-to-right mini-timeline WITH years,
-     teaching "earlier → left/top". Recap-card anatomy at a smaller size;
-     horizontal scroll keeps 15 cards usable on a 360px phone. */
-  .time-strip{
-    display:flex; gap:6px; overflow-x:auto;
-    max-width:min(92vw, 480px); margin:0 auto 18px; padding:6px 4px;
-    background:linear-gradient(160deg, #4a3a24, #382b18);
-    border:1px solid var(--parchment-edge); border-radius:8px;
-  }
-  .time-strip[hidden]{ display:none; }
-  .strip-card{
-    position:relative; flex:0 0 auto; overflow:hidden;
-    width:64px; height:88px; border-radius:5px;
-    background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
-    border:1px solid var(--parchment-edge);
-    box-shadow:0 1px 3px rgba(0,0,0,.35);
-  }
-  .strip-card .tile-title{ font-size:10px; }
-  /* The year IS the assist: long forms ("about 66 million years ago") must
-     wrap on the narrow card, not clip behind the nowrap cartouche default. */
-  .strip-card .tile-year{
-    font-size:10px; white-space:normal;
-    text-align:right; max-width:calc(100% - 10px);
-  }
+  /* The in-play timeline strip (former T-016 assist) was REMOVED in T-060 —
+     it confused players. The chronological recap now lives ONLY on the win
+     overlay (.win-timeline below, T-012). Do not re-add an under-board strip. */
   main[hidden]{ display:none; }
   /* Board: n×n tile grid + the single empty cell. --n is set inline by the
      renderer; --tile lives HERE (not :root) because custom properties resolve
@@ -639,10 +616,6 @@
        readers track keyboard/tap play. Visually hidden, never display:none
        (that would mute it). aria-atomic so each move reads as one phrase. -->
   <div id="liveRegion" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
-  <!-- Timeline strip (T-016, spec/01 §Assists): Kids + tutorial levels only —
-       the level's events in chronological order with years, the "earlier →
-       left/top" teaching aid. Rendered by renderStrip; hidden elsewhere. -->
-  <div id="strip" class="time-strip" role="list" hidden></div>
 </main>
 <!-- Win sequence (T-012, spec/01 §Win sequence): the board's year reveal plays
      first, then this overlay carries the timeline recap (cards in
@@ -2443,7 +2416,6 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       boardEl.style.gridTemplateColumns = 'repeat(' + game.config.grid + ', var(--tile))';
       el('levelLabel').textContent = gameLabel(game.config);
       render();
-      renderStrip();
       // The tutorial popup overlays the freshly rendered board (spec/02:
       // "before" the level = before the player can act on it).
       if (game.config.tutorial) showTutorial(game.config.level);
@@ -2752,8 +2724,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     const WIN_REVEAL_MS = 1600; // how long the years-on-board beat holds
     let winTimer = 0;
 
-    // Shared timeline-card renderer (T-012 recap + T-016 strip): the level's
-    // cards left → right in chronological order, each with its year visible.
+    // Timeline-card renderer (T-012 win recap): the level's cards left → right
+    // in chronological order, each with its year visible.
     function renderTimelineCards(holder, cls) {
       holder.textContent = '';
       // game.events is ascending by year (sampleEvents sorts): index order IS
@@ -2795,18 +2767,6 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
     function renderWinTimeline() {
       renderTimelineCards(el('winTimeline'), 'win-tcard');
-    }
-
-    // Timeline strip (T-016, spec/01 §Assists): shown on Kids levels (on by
-    // default per spec/02 — no toggle in v1, DEC-050) and on the tutorial
-    // levels in both themes; hidden everywhere else. Content is static within
-    // a level — rendered on entry and on locale changes, not per move.
-    function renderStrip() {
-      const strip = el('strip');
-      const on = !!game && (!!game.config.kids || !!game.config.tutorial);
-      strip.hidden = !on;
-      if (on) renderTimelineCards(strip, 'strip-card');
-      else strip.textContent = '';
     }
 
     // Content only — applyStrings re-runs this on a locale change so a win
@@ -2990,13 +2950,11 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('winMenu').setAttribute('aria-label', t('hud.home'));
       el('winNext').setAttribute('aria-label', t('win.next'));
       el('winTimeline').setAttribute('aria-label', t('win.timeline'));
-      el('strip').setAttribute('aria-label', t('game.timeline'));
       el('board').setAttribute('aria-label', t('a11y.board'));
       if (game && game.solved && !el('win').hidden) renderWin();
       if (game) {
         el('levelLabel').textContent = gameLabel(game.config);
         render(); // re-draws titles, years and the move counter in the new locale
-        renderStrip(); // strip titles/years follow the locale too
       }
     }
 

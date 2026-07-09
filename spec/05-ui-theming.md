@@ -22,8 +22,8 @@ per theme.
   illustration (gouache/watercolour; see `art/style.md`), friendlier subjects.
 - **Bunny role: prominent.** Bunny idles beside the board, reacts to correct placements
   (small hop) and celebrates wins (math-quest-style). Tutorial popups are chattier.
-- Timeline strip assist on by default; easier Help minigame (3 correct); grid capped at 4×4
-  (`spec/02-progression.md`).
+- Easier Help minigame (3 correct); grid capped at 4×4 (`spec/02-progression.md`). (The former
+  under-board timeline strip assist was removed — see `spec/01-gameplay.md` §Assists, T-060.)
 
 ## Tile anatomy (both themes)
 - Illustration fills the tile; a translucent parchment band at the bottom carries the localised

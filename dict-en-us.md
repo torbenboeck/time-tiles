@@ -67,7 +67,6 @@ dict files (a unit test enforces identical key sets).
 | win.stars.aria | {n} of {m} stars |
 | win.next | Next level |
 | win.timeline | The timeline |
-| game.timeline | Timeline |
 | tutorial.1.title | Welcome! |
 | tutorial.1.body | Slide the cards into place so history runs in order: oldest first, left to right, top to bottom. |
 | tutorial.2.title | How to play |
