@@ -3663,6 +3663,13 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       const dir = adx > ady ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
       applyMove(slideDir(game.cells, dir));
     }, { passive: false });
+    // Belt-and-suspenders over touch-action:none (CSS): while a single-finger
+    // board gesture is live, cancel touchmove so the page can never scroll under
+    // the swipe even where touch-action is unreliable (older iOS Safari). Gated
+    // on swActive so multi-finger gestures (pinch-zoom, a11y) are left alone.
+    boardEl.addEventListener('touchmove', function (e) {
+      if (swActive && e.cancelable) e.preventDefault();
+    }, { passive: false });
 
     // Keyboard (spec/01 Controls): the pressed direction is the direction a
     // tile moves INTO the blank; slideDir implements the convention.

@@ -74,7 +74,8 @@ const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({
     locale: 'en-US',
-    viewport: { width: 360, height: 740 } // mobile-first acceptance viewport
+    viewport: { width: 360, height: 740 }, // mobile-first acceptance viewport
+    hasTouch: true // T-059: exercise real touch/swipe gestures on the board
   });
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(String(e)));
@@ -202,6 +203,51 @@ try {
   assert.equal(await page.evaluate(() => document.querySelectorAll('#board img.tile-art').length),
     expectImgs, 'no <img> re-created on re-render of a known-missing-art board');
   console.log('ok 3 - placeholder fallback: parchment faces with title bands, plays across a move');
+
+  // --- 4. Swipe-to-move (T-059): a board swipe slides the adjacent tile into
+  // the blank, same direction convention as the arrow keys (slideDir); the
+  // board claims the gesture (touch-action:none + touchmove preventDefault) so
+  // the page cannot scroll under the swipe; a sub-threshold drag is a tap, not a
+  // swipe, and does not move the board. Drives the still-loaded 6×6 board via
+  // real TouchEvents (hasTouch page), the actual mobile input path.
+  const swipe = (dir, dist) => page.evaluate(({ dir, dist }) => {
+    const board = document.getElementById('board');
+    const r = board.getBoundingClientRect();
+    const cx = Math.round(r.left + r.width / 2), cy = Math.round(r.top + r.height / 2);
+    const end = { up: [cx, cy - dist], down: [cx, cy + dist],
+      left: [cx - dist, cy], right: [cx + dist, cy] }[dir];
+    const mk = (type, x, y) => {
+      const t = new Touch({ identifier: 1, target: board, clientX: x, clientY: y });
+      const isEnd = type === 'touchend';
+      return new TouchEvent(type, {
+        cancelable: true, bubbles: true,
+        touches: isEnd ? [] : [t], targetTouches: isEnd ? [] : [t], changedTouches: [t]
+      });
+    };
+    board.dispatchEvent(mk('touchstart', cx, cy));
+    // dispatchEvent returns false iff a listener called preventDefault: proof the
+    // page scroll is suppressed for the duration of the board gesture.
+    const scrollBlocked = board.dispatchEvent(mk('touchmove', end[0], end[1])) === false;
+    board.dispatchEvent(mk('touchend', end[0], end[1]));
+    return { scrollBlocked };
+  }, { dir, dist });
+
+  const preSwipe = (await state()).slice();
+  const preMoves = await moves();
+  const swDir = ['up', 'down', 'left', 'right'].find((d) => eng.slideDir(preSwipe, d));
+  const wantSwipe = eng.slideDir(preSwipe, swDir);
+  const { scrollBlocked } = await swipe(swDir, 60);
+  assert.ok(scrollBlocked, 'a board swipe cancels touchmove so the page cannot scroll');
+  assert.deepEqual(await state(), wantSwipe.cells, `swipe ${swDir} slides the tile like slideDir`);
+  assert.equal(await moves(), preMoves + wantSwipe.moves, 'the swipe counts exactly its move(s)');
+
+  // A tiny drag (< SWIPE_MIN) is a tap, not a swipe: the board must not move.
+  const preTap = (await state()).slice();
+  const preTapMoves = await moves();
+  await swipe(swDir, 6);
+  assert.deepEqual(await state(), preTap, 'a sub-threshold drag does not move the board (it is a tap)');
+  assert.equal(await moves(), preTapMoves, 'a sub-threshold drag counts no move');
+  console.log(`ok 4 - swipe-to-move (${swDir}) slides like the arrow keys; no page scroll; sub-threshold drag is a tap`);
 
   assert.deepEqual(pageErrors, [], 'no unexpected page/console errors');
   console.log('e2e-mobile: all green (screenshot: logs/t026-6x6-mobile.png)');

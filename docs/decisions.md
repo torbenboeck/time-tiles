@@ -1725,3 +1725,37 @@ the binding fact-check-first instruction).
 - **Reverse:** when the user drops `bluestar-logo-on-light{,-menu,-splash}.png` into `art/brand/`,
   add the 3 `provider:"manual"` entries at the RESERVED comment, wire them at any light-background
   placement spec/05 defines, regenerate `art/assets.json`, and close B-013.
+
+## DEC-086 — T-059 scoped to the mobile swipe + no-scroll deliverables; tap-redesign deferred to T-066/T-067 [PROVISIONAL][REVISIT]
+
+- **Context:** T-059's acceptance line has four parts: (1) swipe a tile into the blank on a phone,
+  (2) the page does NOT scroll during board gestures, (3) "a tap opens the detail (not a move)" —
+  i.e. *replace* the click-to-move handler, and (4) e2e-mobile covers swipe. Parts 1 and 2 are the
+  play-blocking mobile fix the task says to "do first"; swipe-to-move and `touch-action:none` were
+  already landed in a prior iteration.
+- **Conflict:** part 3 ("tap opens the detail") is literally **T-066's** deliverable — the card
+  detail view does not exist yet — and the desktop drag replacement is **T-067**, also not built.
+  Removing the click/tap-to-move handler NOW, before either replacement exists, would (a) leave
+  desktop with keyboard-only play (no pointer input at all) for the whole span until T-067,
+  (b) leave a mobile tap doing nothing until T-066, and (c) break the entire click-driven e2e suite
+  (`e2e-play` alone drives ~all board moves via `page.click('button.tile')`; e2e-kids/startup/tiles
+  too). Large blast radius, and it steals T-066's scope.
+- **Decision:** implement T-059 as the self-contained mobile input layer only —
+  (1) keep swipe-to-move, (2) harden no-scroll by adding a non-passive `touchmove` `preventDefault`
+  on the board (gated on a live single-finger board gesture, so pinch-zoom is untouched) as
+  belt-and-suspenders over `touch-action:none` (the task explicitly names `preventDefault` on
+  touchmove), and (3) add swipe coverage to `e2e-mobile`. **Keep** the existing tap/click-to-move
+  handler for now; the "tap opens detail / tiles no longer move on tap / replace the click handler"
+  redesign lands with **T-066** (which builds the detail view) and **T-067** (desktop drag), where
+  the replacement is atomic and the e2e suite is migrated off click-to-move in the same change.
+  This keeps the game fully playable on every input at all times and follows the queue order
+  (T-059 → T-066 → T-067). spec/01 §Controls still says "tap/click moves" — which stays TRUE under
+  this scope, so no spec change is needed yet; the spec reconciliation moves with T-066.
+- **Rejected alternatives:** (1) remove click-to-move in T-059 → breaks the e2e suite + regresses
+  desktop to keyboard-only + needs premature T-066 (forbidden: never proceed red, keep it playable);
+  (2) build the T-066 detail view inside T-059 → scope-steals a later, under-specified task
+  (detail layout / bigger-text / close affordance) and inflates blast radius; (3) escalate/halt →
+  not warranted: the call is fully reversible, low-stakes, and does not block other tasks.
+- **Reverse:** when T-066 lands, replace the board `click` handler so a tap opens the detail view
+  (and drop tap-to-move), migrate the e2e board-move helpers to keyboard/swipe/drag, and reconcile
+  spec/01 §Controls to the swipe/drag/keyboard + tap=detail model. T-067 adds mouse-drag alongside.

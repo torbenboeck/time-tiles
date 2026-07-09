@@ -35,6 +35,10 @@ logs/
 tmp/
 *-tmp/
 
+# Python bytecode (scripts/*.py helpers, e.g. gen-placeholders.py)
+__pycache__/
+*.pyc
+
 # Coverage / test output
 coverage/
 .coverage
