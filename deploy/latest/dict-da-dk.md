@@ -70,7 +70,7 @@ dict files (a unit test enforces identical key sets).
 | tutorial.1.title | Velkommen! |
 | tutorial.1.body | Skub kortene på plads, så historien står i rækkefølge: ældst først, fra venstre mod højre, oppefra og ned. |
 | tutorial.2.title | Sådan spiller du |
-| tutorial.2.body | Tryk på et kort ved siden af det tomme felt for at skubbe det. Kort, der står rigtigt, får et lille laurbærmærke. |
+| tutorial.2.body | Stryg et kort ved siden af det tomme felt (eller brug piletasterne) for at skubbe det. Tryk på et kort for at se det større. Kort, der står rigtigt, får et lille laurbærmærke. |
 | tutorial.3.title | Snart uden årstal! |
 | tutorial.3.body | De første 3 baner viser årstallene. Fra næste bane er de skjult — men tryk på pæren, så kan du vinde et kig ved at klare Tidsduellen! |
 | tutorial.continue | Videre |
