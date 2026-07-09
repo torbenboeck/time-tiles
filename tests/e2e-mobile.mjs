@@ -6,9 +6,9 @@
 //   1. Lazy image loading + async decode: every board tile-art <img> carries
 //      `loading="lazy"` and `decoding="async"` so a level's 35 cards stay off
 //      the move-render critical path (the board fully rebuilds on every move).
-//      Exercised with the art PRESENT (temporary fixture PNGs), the worst case
-//      for render churn, since no real card art exists until T-019+.
-//   2. Placeholder fallback under play: with the art REMOVED, every missing
+//      Exercised with the art PRESENT (real PNGs, or a 1×1 fixture for any not
+//      yet on disk), the worst case for render churn.
+//   2. Placeholder fallback under play: with the art HIDDEN, every missing
 //      file degrades to the parchment tile face (DEC-024) with the title band
 //      intact and no broken-image — and stays that way across a burst of moves,
 //      with no page/console errors beyond the tolerated art 404s.
@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
-import { BUILT_URL, EVENTS_DIR, REPO, extractEngine } from './helpers.mjs';
+import { BUILT_URL, CARDS_DIR, EVENTS_DIR, REPO, extractEngine, hideCardArt, restoreHeldArt } from './helpers.mjs';
 import { loadCatalog } from '../scripts/lib/catalog.mjs';
 
 const eng = extractEngine();
@@ -53,11 +53,13 @@ const exp81 = expectedLevel(81);
 assert.equal(exp81.config.grid, 6, 'level 81 is the 6×6 band');
 assert.equal(exp81.config.cards, 35, 'a 6×6 board carries 35 cards');
 
-// Fixture art for EVERY event on the board so the art-present render path runs
-// (real art does not exist until T-019+). 1×1 transparent PNG; we only ever
-// create files that are absent and delete exactly those again at the end —
-// never a real generated asset.
-const CARDS_DIR = path.join(REPO, 'art', 'cards');
+// Self-heal from any prior crashed run before we touch the tree (T-064).
+restoreHeldArt();
+
+// Section 1 needs art PRESENT for EVERY event on the board. Real card art now
+// exists for all events, but on a bare checkout it may not, so stand in a 1×1
+// transparent PNG for any absent file — we only ever create files that are
+// absent and delete exactly those again at the end, never a real asset.
 const PNG_1PX = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
   'base64');
@@ -66,6 +68,9 @@ if (madeDir) fs.mkdirSync(CARDS_DIR, { recursive: true });
 const fixturePaths = exp81.events.map((e) => path.join(CARDS_DIR, e.id + '.png'));
 const madeFixtures = fixturePaths.filter((p) => !fs.existsSync(p));
 for (const p of madeFixtures) fs.writeFileSync(p, PNG_1PX);
+// Restore fn for the section-3 art hide (assigned there so an early throw leaves
+// it a harmless no-op).
+let restoreArt = () => {};
 
 const SHOTS_DIR = path.join(REPO, 'logs');
 fs.mkdirSync(SHOTS_DIR, { recursive: true });
@@ -82,7 +87,7 @@ try {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const url = (m.location() && m.location().url) || '';
-    if (/art\/(cards|bunny)\/[^/]+\.png$/.test(url)) return; // tolerated until T-019+/T-024
+    if (/art\/(cards|bunny)\/[^/]+\.png$/.test(url)) return; // hidden-card 404s (section 3 fallback) + bunny sheet fallback are expected
     pageErrors.push('console.error: ' + m.text());
   });
 
@@ -161,47 +166,39 @@ try {
   }
   console.log(`ok 2 - 40-move burst on 6×6 tracks the engine, settled markers correct (${elapsed}ms)`);
 
-  // --- 3. Placeholder fallback under play: art removed --> parchment faces ----
-  // Delete the fixtures and reload: every card-art file now 404s, so the
-  // renderer must drop each <img> and leave the parchment tile face with the
-  // full title band — and keep doing so across a move, with no error escaping.
-  for (const p of madeFixtures) if (fs.existsSync(p)) fs.unlinkSync(p);
-  // Any card art still on disk now is REAL, pre-existing art — none until T-019+,
-  // so today every board event loses its <img>. Deriving the expected survivor
-  // count from disk (rather than hardcoding 0) keeps this fallback assertion
-  // honest once real PNGs land: only the fixtures THIS run created are gone.
-  const realArtIds = new Set(exp81.events
-    .filter((e) => fs.existsSync(path.join(CARDS_DIR, e.id + '.png'))).map((e) => e.id));
-  const hasArtAt = (cell) => realArtIds.has(exp81.events[exp81.cells[cell]].id);
-  const expectImgs = realArtIds.size; // 0 today
+  // --- 3. Placeholder fallback under play: art hidden --> parchment faces -----
+  // The art-filled era means we must ACTIVELY hide the art to exercise this path
+  // (T-064): relocate every level-81 card PNG (real files + any fixtures this run
+  // created) out of art/cards so each tile 404s and must drop its <img>, leaving
+  // the parchment tile face with the full title band — and keep doing so across a
+  // move, with no error escaping. Restored in the finally.
+  restoreArt = hideCardArt(exp81.events.map((e) => e.id));
   await page.goto(BUILT_URL + '?level=81');
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length === 36);
-  // The missing-art layers error out and are removed (DEC-024); the cache then
-  // keeps them gone across re-renders. Only the real-art layers (if any) survive.
-  await page.waitForFunction((want) =>
-    document.querySelectorAll('#board img.tile-art').length === want, expectImgs);
+  // Every missing-art layer errors out and is removed (DEC-024); the cache then
+  // keeps them gone across re-renders, so none survive.
+  await page.waitForFunction(() =>
+    document.querySelectorAll('#board img.tile-art').length === 0);
   const faceFacts = await page.$$eval('button.tile', (els) => els.map((b) => ({
     cell: Number(b.dataset.cell),
     imgs: b.querySelectorAll('img.tile-art').length,
     title: (b.querySelector('.tile-title') || {}).textContent || '',
     band: b.querySelectorAll('.tile-band').length
   })));
-  assert.equal(faceFacts.length, 35, 'all 35 cards still rendered (faces and/or art)');
+  assert.equal(faceFacts.length, 35, 'all 35 cards still rendered as parchment faces');
   for (const f of faceFacts) {
-    if (!hasArtAt(f.cell)) {
-      assert.equal(f.imgs, 0, 'no <img> on a missing-art tile (fallback to the parchment face)');
-    }
+    assert.equal(f.imgs, 0, 'no <img> on a missing-art tile (fallback to the parchment face)');
     assert.equal(f.band, 1, 'every tile still carries the title band');
     assert.ok(f.title.length > 0, 'every tile still shows the full title');
   }
   // A move re-renders the board without ever re-requesting the known-absent
-  // files (missingArt cache): the surviving-img count is unchanged, no new errors.
+  // files (missingArt cache): the img count stays 0, no new errors.
   const fbState = await state();
   const fbDir = ['up', 'down', 'left', 'right'].find((d) => eng.slideDir(fbState, d));
   await page.keyboard.press(KEY_OF[fbDir]);
   assert.deepEqual(await state(), eng.slideDir(fbState, fbDir).cells, 'missing-art board still plays');
   assert.equal(await page.evaluate(() => document.querySelectorAll('#board img.tile-art').length),
-    expectImgs, 'no <img> re-created on re-render of a known-missing-art board');
+    0, 'no <img> re-created on re-render of a known-missing-art board');
   console.log('ok 3 - placeholder fallback: parchment faces with title bands, plays across a move');
 
   // --- 4. Swipe-to-move (T-059): a board swipe slides the adjacent tile into
@@ -253,9 +250,9 @@ try {
   console.log('e2e-mobile: all green (screenshot: logs/t026-6x6-mobile.png)');
 } finally {
   await browser.close();
-  // Remove only what this run created — never a real generated asset. (Most
-  // fixtures are already gone after section 3; this is the safety net for an
-  // early throw before that point.)
+  // Put any hidden real art back first (section 3), then remove only what this
+  // run created — never a real generated asset.
+  restoreArt();
   for (const p of madeFixtures) if (fs.existsSync(p)) fs.unlinkSync(p);
   if (madeDir && fs.existsSync(CARDS_DIR) && fs.readdirSync(CARDS_DIR).length === 0) {
     fs.rmdirSync(CARDS_DIR);

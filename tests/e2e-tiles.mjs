@@ -3,8 +3,9 @@
 // 3×3 (campaign level 1, tutorial) and a 6×6 (level 81, via the ?level dev
 // affordance, DEC-023) board:
 //   - illustration layer: <img> from art/cards/<id>.png; missing file =>
-//     graceful parchment-face fallback (DEC-024) — exercised both ways with a
-//     temporary fixture PNG, since no real card art exists until T-019+;
+//     graceful parchment-face fallback (DEC-024) — exercised BOTH ways on the
+//     3×3 by hermetically hiding every level-1 card PNG except one (T-064), so
+//     one art layer loads and the other seven fall back, whatever art is on disk;
 //   - translucent title band (T-061/DEC-087): the span always holds the FULL
 //     title (no ellipsis); ONE uniform font across the board (≥ 11px floor, ≤
 //     15px cap); a fixed whole-line band box that never spills outside the tile.
@@ -20,7 +21,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
-import { BUILT_URL, EVENTS_DIR, REPO, extractEngine } from './helpers.mjs';
+import { BUILT_URL, CARDS_DIR, EVENTS_DIR, REPO, extractEngine, hideCardArt, restoreHeldArt } from './helpers.mjs';
 import { loadCatalog } from '../scripts/lib/catalog.mjs';
 
 const eng = extractEngine();
@@ -119,9 +120,14 @@ assert.equal(exp1.config.grid, 3, 'level 1 is the 3x3 band');
 assert.equal(exp81.config.grid, 6, 'level 81 is the 6x6 band');
 assert.equal(exp81.config.yearsVisible, false, 'level 81 is past the tutorial');
 
-// Fixture art for ONE level-1 event so both renderer paths run (real art does
-// not exist until T-019+). 1x1 transparent PNG; never overwrite a real file.
-const CARDS_DIR = path.join(REPO, 'art', 'cards');
+// Self-heal from any prior crashed run before we touch the tree (T-064).
+restoreHeldArt();
+
+// One level-1 event keeps its art (the fixture) while the rest are hidden below,
+// so exactly one art layer loads and the other seven fall back — exercising both
+// renderer paths on one board regardless of what art is on disk. If the fixture
+// event has no real PNG yet (bare checkout), stand in a 1×1; never overwrite a
+// real file.
 const fixtureId = exp1.events[0].id;
 const fixturePath = path.join(CARDS_DIR, fixtureId + '.png');
 const PNG_1PX = Buffer.from(
@@ -131,6 +137,9 @@ const madeDir = !fs.existsSync(CARDS_DIR);
 if (madeDir) fs.mkdirSync(CARDS_DIR, { recursive: true });
 const madeFixture = !fs.existsSync(fixturePath);
 if (madeFixture) fs.writeFileSync(fixturePath, PNG_1PX);
+// Restore fn for the level-1 art hidden inside the try (assigned there so a
+// throw before the hide leaves it a harmless no-op).
+let restoreArt = () => {};
 
 const SHOTS_DIR = path.join(REPO, 'logs');
 fs.mkdirSync(SHOTS_DIR, { recursive: true });
@@ -146,12 +155,16 @@ try {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const url = (m.location() && m.location().url) || '';
-    if (/art\/(cards|bunny)\/[^/]+\.png$/.test(url)) return; // expected until T-019+/T-024 (DEC-024, T-018)
+    if (/art\/(cards|bunny)\/[^/]+\.png$/.test(url)) return; // hidden-card 404s (fallback path) + bunny sheet fallback are expected (DEC-024, T-018)
     pageErrors.push('console.error: ' + m.text());
   });
 
   // --- 3x3, tutorial (level 1, via ?level: a plain load lands on the T-030
   //     menu — the direct boot keeps this an anatomy-only test) ---------------
+  // Hide every level-1 card PNG except the fixture event's, so exactly one art
+  // layer loads and the other seven exercise the parchment fallback (DEC-024),
+  // whatever real art is on disk (T-064). Restored before the 6×6 section.
+  restoreArt = hideCardArt(exp1.events.map((e) => e.id).filter((id) => id !== fixtureId));
   await page.goto(BUILT_URL + '?level=1');
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length > 0);
   // Level 1 opens under its tutorial popup (T-010) — dismiss it so the anatomy
@@ -192,6 +205,11 @@ try {
 
   await page.screenshot({ path: path.join(SHOTS_DIR, 't009-3x3.png') });
 
+  // Put the level-1 art back: the 6×6 section runs against the real, fully-arted
+  // board (the shipped state), so no hiding there.
+  restoreArt();
+  restoreArt = () => {};
+
   // --- 6x6, post-tutorial (level 81 via ?level, DEC-023) ----------------------
   await page.goto(BUILT_URL + '?level=81');
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length === 36);
@@ -203,11 +221,15 @@ try {
   // Board must fit the 360px viewport (mobile-first hard requirement).
   const boardBox = await page.locator('#board').boundingBox();
   assert.ok(boardBox.width <= 360, `6x6 board fits 360px (got ${boardBox.width})`);
-  // Wait until every missing-art <img> has errored out and been removed; only
-  // the fixture event may legitimately keep its art layer if sampled here too.
-  const fixtureOn81 = exp81.events.filter((e) => e.id === fixtureId).length;
-  await page.waitForFunction((want) =>
-    document.querySelectorAll('#board img.tile-art').length === want, fixtureOn81);
+  // Every level-81 card has art now; wait until each art layer has loaded (none
+  // pending or errored) before measuring the anatomy. Derive the expected count
+  // from disk so a partial checkout still passes (only the present PNGs load).
+  const artOn81 = exp81.events.filter(
+    (e) => fs.existsSync(path.join(CARDS_DIR, e.id + '.png'))).length;
+  await page.waitForFunction((want) => {
+    const imgs = document.querySelectorAll('#board img.tile-art');
+    return imgs.length === want && Array.from(imgs).every((i) => i.complete && i.naturalWidth > 0);
+  }, artOn81);
   // At 6×6 on a 360px phone the tile is only ~44–50px wide, so a long title
   // cannot render at the 11px floor (DEC-087): the band shows a clean whole-line
   // PREVIEW (no ellipsis, no outward spill), full text via T-066. So we assert
@@ -224,7 +246,9 @@ try {
   console.log('e2e-tiles: all green (screenshots: logs/t009-3x3.png, logs/t009-6x6.png)');
 } finally {
   await browser.close();
-  // Remove only what this run created — never a real generated asset.
+  // Put any hidden real art back first, then remove only what this run created —
+  // never a real generated asset.
+  restoreArt();
   if (madeFixture && fs.existsSync(fixturePath)) fs.unlinkSync(fixturePath);
   if (madeDir && fs.existsSync(CARDS_DIR) && fs.readdirSync(CARDS_DIR).length === 0) {
     fs.rmdirSync(CARDS_DIR);
