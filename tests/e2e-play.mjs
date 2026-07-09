@@ -372,6 +372,59 @@ try {
   //    tests/engine.test.mjs. The board now moves by swipe/drag/keys only.)
   let movesSoFar = 0;
 
+  // 4b. Pointer-drag to move (T-067): the desktop-pointer input. Grab a tile
+  //     sharing the blank's row/column and drag it TOWARD the empty cell to
+  //     slide it in — a real mouse gesture (pointerType 'mouse'), the actual
+  //     desktop path. Verifies the drag moves like slideTap, that dragging the
+  //     other way is a no-op, and that a plain click still opens the detail view
+  //     (drag works ALONGSIDE the tap-to-read behaviour, DEC-090).
+  const dirTowardBlank = (cells, cell) => {
+    const gs = eng.gridSizeOf(cells), b = eng.blankIndex(cells);
+    if (Math.floor(cell / gs) === Math.floor(b / gs)) return b < cell ? 'left' : 'right';
+    return b < cell ? 'up' : 'down';
+  };
+  const dragTile = async (cell, dir, dist) => {
+    const box = await page.locator(`button[data-cell="${cell}"]`).boundingBox();
+    const sx = box.x + box.width / 2, sy = box.y + box.height / 2;
+    const off = { up: [0, -dist], down: [0, dist], left: [-dist, 0], right: [dist, 0] }[dir];
+    await page.mouse.move(sx, sy);
+    await page.mouse.down();
+    await page.mouse.move(sx + off[0], sy + off[1], { steps: 5 });
+    await page.mouse.up();
+  };
+  const dragState = await t.state();
+  const db = eng.blankIndex(dragState);
+  // A distance-1 neighbour of the blank (single-step slide, moves == 1): the
+  // horizontal neighbour when the blank has one (every grid width > 1, so this
+  // is the live path); the vertical fallback covers a hypothetical 1-wide grid.
+  const dragCell = (db % config.grid) > 0 ? db - 1
+    : (db % config.grid) < config.grid - 1 ? db + 1
+      : (Math.floor(db / config.grid) > 0 ? db - config.grid : db + config.grid);
+  const toBlank = dirTowardBlank(dragState, dragCell);
+  const away = { up: 'down', down: 'up', left: 'right', right: 'left' }[toBlank];
+  const preDragMoves = await t.moves();
+  // Dragging AWAY from the blank must not move the board.
+  await dragTile(dragCell, away, 44);
+  assert.deepEqual(await t.state(), dragState, 'a drag away from the blank does not move the board');
+  assert.equal(await t.moves(), preDragMoves, 'a no-op drag counts no move');
+  assert.equal(await page.locator('#detail').isVisible(), false, 'a deliberate drag never opens the detail view');
+  // Dragging TOWARD the blank slides the tile in, exactly like slideTap.
+  const wantDrag = eng.slideTap(dragState, dragCell);
+  await dragTile(dragCell, toBlank, 44);
+  assert.deepEqual(await t.state(), wantDrag.cells, `drag ${toBlank} slides the tile like slideTap`);
+  assert.equal(await t.moves(), preDragMoves + wantDrag.moves, 'the drag counts exactly its move(s)');
+  movesSoFar += wantDrag.moves;
+  // Tap-to-read still works after the drag handlers are live: a plain click
+  // opens the detail view (no move), proving the two inputs coexist.
+  const afterDrag = await t.state();
+  const tapCell = afterDrag.findIndex((_, i) => i !== eng.blankIndex(afterDrag));
+  await page.click(`button[data-cell="${tapCell}"]`);
+  assert.equal(await page.locator('#detail').isVisible(), true, 'a plain click still opens the detail view');
+  assert.deepEqual(await t.state(), afterDrag, 'the tap did not move the board');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#detail').isVisible(), false, 'Escape closes the detail view');
+  console.log(`ok 4b - pointer drag (${toBlank}) slides like slideTap; away-drag is a no-op; tap still reads`);
+
   // 5. Keyboard: arrow key slides the tile that moves into the blank.
   const beforeKey = await t.state();
   const dir = ['up', 'down', 'left', 'right'].find((d) => eng.slideDir(beforeKey, d));

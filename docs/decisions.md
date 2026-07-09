@@ -1892,3 +1892,35 @@ the binding fact-check-first instruction).
 - **Reverse:** restore the board click handler to `applyMove(slideTap(...))`, drop the `#detail`
   markup/CSS/JS + its `modalOpen`/keydown branches, revert `spec/01` §Controls + the three
   `tutorial.2.body` cells, and switch the e2e move drivers back to `page.click('button[data-cell]')`.
+
+## DEC-091 — T-067 pointer-drag to move tiles on desktop
+
+- **Decision:** Added the desktop **pointer-drag** move input promised by DEC-090. Grab a board tile
+  that shares the empty cell's row/column and drag it **toward** the empty cell to slide it in; a drag
+  spanning several cells slides the whole line via the existing `slideTap` (the exact convention the
+  removed tap-to-move used). Implemented with `pointerdown`/`pointerup` on `#board`, **gated to
+  non-touch pointers** (`e.pointerType !== 'touch'`) so touch keeps using the T-059 swipe path and a
+  gesture is never applied twice. A move below `DRAG_MIN` (24px, matching `SWIPE_MIN`) stays a
+  **click → the card detail view** (T-066); a deliberate drag sets the existing `swipeHandled` latch so
+  its synthetic click never opens the reader. The move only fires when the drag direction equals
+  `dragDirToBlank(cells, grabbedCell)` — dragging a tile away from the blank, or a tile outside the
+  blank's row/column, is a no-op (spec/01 "toward the empty cell").
+- **[PROVISIONAL] under-determined choices** (spec silent — reasonable on-spec defaults taken):
+  - **No pointer-capture.** Releasing the button off-board abandons the drag (rare for an n-puzzle
+    slide toward the blank). Avoided `setPointerCapture` because it can retarget the compatibility
+    `click`, which the tap-to-read path (`page.click`) depends on — correctness beat covering the
+    off-board-release edge. Reverse: capture on the first past-threshold `pointermove` if needed.
+  - **Cursor left as `pointer`** (not `grab`): a tile is BOTH tap-to-read and drag-to-move, so `grab`
+    would under-claim the tap affordance. Added `user-select:none` on `button.tile` so a drag never
+    selects the title text. Reverse: swap to `cursor:grab`/`grabbing` if drag discoverability is weak.
+  - **Threshold-only click-latch self-clear:** `pointerdown` resets `swipeHandled=false` at the start
+    of every mouse gesture, so a suppressed-but-never-fired click can't poison the next real click.
+- **Spec:** `spec/01` §Controls reconciled — **Drag** is no longer "NOT YET IMPLEMENTED"; it is now the
+  documented primary desktop-pointer input (spec-wins truthfulness restored; the DEC-090 desktop
+  mouse-only interim is now closed).
+- **Tests:** e2e-play §4b drives a real mouse gesture (`page.mouse` = pointerType 'mouse'): a
+  toward-blank drag slides like `slideTap` and counts its move(s), an away drag is a no-op that opens
+  no detail view, and a plain click still opens the reader (drag + tap coexist). Determinism/
+  solvability untouched — drag emits the same `slideTap` transitions as tap/keyboard ever did.
+- **Reverse:** delete the `pointerdown`/`pointerup` listeners + `dragDirToBlank`/`DRAG_MIN`, drop the
+  `user-select:none` line, revert `spec/01` §Controls Drag bullet, and remove e2e-play §4b.

@@ -419,6 +419,9 @@
   button.tile{
     position:relative; padding:0; margin:0; cursor:pointer; overflow:hidden;
     font:inherit; color:var(--ink); text-align:center;
+    /* Pointer-drag to move (T-067): a desktop drag must slide the tile, not
+       select its title text under the pointer. */
+    -webkit-user-select:none; user-select:none;
   }
   button.tile:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
   .tile-art{
@@ -3789,6 +3792,49 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     boardEl.addEventListener('touchmove', function (e) {
       if (swActive && e.cancelable) e.preventDefault();
     }, { passive: false });
+
+    // Pointer-drag to move (T-067): the primary desktop-pointer move input. Grab
+    // a tile sharing the blank's row/column and drag it TOWARD the empty cell to
+    // slide it in — a drag spanning several cells slides the whole line, exactly
+    // the slideTap convention the old tap-to-move used before DEC-090 moved
+    // reading onto tap. Gated to NON-touch pointers (mouse/pen): touch is owned
+    // by the swipe listeners above, and letting both fire would apply a gesture
+    // twice. A move below DRAG_MIN is a click → the tap-to-read detail view
+    // (T-066); a deliberate drag sets swipeHandled so its synthetic click never
+    // opens the reader, so moving and reading never collide.
+    let dragStartX = 0, dragStartY = 0, dragCell = -1, dragActive = false;
+    const DRAG_MIN = 24; // px before a pointer move counts as a drag, not a click
+    // Direction from a tile toward the blank when they share a row/column, else
+    // null — the only drag that yields a move (spec/01: "toward the empty cell").
+    function dragDirToBlank(cells, cell) {
+      if (!canSlide(cells, cell)) return null;
+      const gs = gridSizeOf(cells);
+      const b = blankIndex(cells);
+      if (Math.floor(cell / gs) === Math.floor(b / gs)) return b < cell ? 'left' : 'right';
+      return b < cell ? 'up' : 'down';
+    }
+    boardEl.addEventListener('pointerdown', function (e) {
+      swipeHandled = false; // fresh gesture: clear any stale click-suppression latch
+      if (e.pointerType === 'touch') return; // touch is the swipe listeners' job
+      if (!game || tutorialOpen || game.solved || detailOpen()) { dragActive = false; return; }
+      const btn = e.target.closest('button.tile');
+      if (!btn) { dragActive = false; return; }
+      dragCell = Number(btn.dataset.cell);
+      dragStartX = e.clientX; dragStartY = e.clientY; dragActive = true;
+    });
+    boardEl.addEventListener('pointerup', function (e) {
+      if (!dragActive || e.pointerType === 'touch') return;
+      dragActive = false;
+      const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
+      const adx = Math.abs(dx), ady = Math.abs(dy);
+      if (Math.max(adx, ady) < DRAG_MIN) return; // a click — let the detail handler act
+      swipeHandled = true; // a deliberate drag never opens the detail view
+      if (!game || game.solved) return;
+      const dir = adx > ady ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      // Move only when the drag pulls the grabbed tile toward the blank; dragging
+      // it away, or dragging a tile outside the blank's row/column, is a no-op.
+      if (dir === dragDirToBlank(game.cells, dragCell)) applyMove(slideTap(game.cells, dragCell));
+    });
 
     // Keyboard (spec/01 Controls): the pressed direction is the direction a
     // tile moves INTO the blank; slideDir implements the convention.
