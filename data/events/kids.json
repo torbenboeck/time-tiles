@@ -73,7 +73,7 @@
     "scene": "A fragile white double-winged flyer skimming low over sand dunes, the pilot lying on the wing, a man running behind cheering with his cap in the air", "tags": ["machines","transport"], "sub": "machines", "theme": "inventions" },
   { "id": "kids-025", "category": "kids", "year": 1937, "precision": "exact",
     "title": { "da": "Den første lange tegnefilm", "en": "The first long cartoon film", "de": "Der erste lange Zeichentrickfilm" },
-    "scene": "A glowing cinema screen showing a fairy-tale princess dancing with woodland animals, silhouetted children in the front row pointing in wonder", "tags": ["modern","film"], "sub": "modern", "theme": "ancient" },
+    "scene": "A grand old cinema with a big glowing screen showing a colourful hand-drawn cartoon of a fairy-tale castle and cheerful forest animals, a delighted audience of children and parents watching in wonder", "tags": ["modern","film"], "sub": "modern", "theme": "ancient" },
   { "id": "kids-026", "category": "kids", "year": 1958, "precision": "exact",
     "title": { "da": "LEGO-klodsen opfindes", "en": "The LEGO brick is invented", "de": "Der LEGO-Stein wird erfunden" },
     "scene": "A Danish toymaker's workbench with colourful plastic interlocking toy bricks being clicked together into a little house, children building a tower beside it", "tags": ["modern","invention"], "sub": "modern", "theme": "inventions" },
