@@ -11,12 +11,21 @@
   `spec/03-content.md` §Sampling) so the solved order is unambiguous.
 
 ## Controls
-- **Tap/click** a tile orthogonally adjacent to the empty cell → it slides into the empty cell.
-- **Row/column slide (QoL):** tapping a tile in the same row/column as the empty cell with no
-  gap between slides all tiles between it and the empty cell one step (counts as that many moves).
-- **Keyboard:** arrow keys / WASD move the tile that would slide *into* the empty cell from that
-  direction. Standard n-puzzle convention; document in help.
-- No drag requirement; everything works with single taps (mobile-first, like math quest).
+- **Tap/click** a tile → opens its **card detail view** (a larger read of the illustration + full
+  title; see `spec/05-ui-theming.md` §Tile anatomy, T-066). A tap **never moves a tile** — so a
+  quick tap to read a card can't disturb the board (decided 2026-06-19; DEC-090).
+- **Move inputs.** The former tap-to-move / row-column multi-slide affordance was replaced by the
+  tap-to-read detail view (DEC-090); the slide puzzle now moves by **swipe / keyboard**, with
+  **pointer-drag** landing in T-067:
+  - **Swipe** (touch): a swipe on the board slides the tile adjacent to the empty cell in the swipe
+    direction (same convention as the arrow keys). Primary mobile move input (T-059).
+  - **Keyboard:** arrow keys / WASD move the tile that would slide *into* the empty cell from that
+    direction. Standard n-puzzle convention; document in help. This is also the desktop move input
+    until pointer-drag lands.
+  - **Drag** (pointer) — *planned, T-067; NOT YET IMPLEMENTED.* Dragging a tile toward the empty
+    cell will move it (the intended primary desktop-pointer input). Until T-067 lands there is **no
+    pointer move on desktop** — mouse-only users move with the keyboard; mobile is unaffected (swipe
+    covers touch). This is a deliberate, reversible interim of the T-066-before-T-067 task order.
 
 ## Shuffling & solvability (hard invariants)
 - Boards are produced by a **seeded random walk** of `S` single-tile moves backwards from the

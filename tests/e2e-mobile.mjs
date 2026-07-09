@@ -246,6 +246,38 @@ try {
   assert.equal(await moves(), preTapMoves, 'a sub-threshold drag counts no move');
   console.log(`ok 4 - swipe-to-move (${swDir}) slides like the arrow keys; no page scroll; sub-threshold drag is a tap`);
 
+  // --- 5. Tap opens the card detail view (T-066, DEC-090): on mobile a
+  // stationary tap opens the enlarged card and NEVER moves the board. A tap
+  // surfaces as the tile's synthetic click (the swipe handler above proved a
+  // sub-threshold touch is a tap, not a swipe — swipeHandled stays clear, so the
+  // click reaches the detail-open handler). Driven here by the tile's own click
+  // — exactly the event a tap yields — on the still-loaded 6×6 (art hidden, so
+  // the enlarged card shows the parchment face). Verifies the detail path holds
+  // moves nothing. Reload for a clean board first: the section-4 swipes were
+  // *dispatched* TouchEvents, which (unlike a real gesture) never fire the
+  // synthetic click that clears the swipe latch — a reload resets it so this
+  // tap is a plain tap, exactly the real-mobile case. Section 3's hideCardArt is
+  // still in force (restored only in the finally), so every level-81 PNG stays
+  // physically held out across this reload — the parchment-face assertion below
+  // is deterministic, not "green-by-accident".
+  await page.goto(BUILT_URL + '?level=81');
+  await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length === 36);
+  // Wait for every board art layer to 404 and drop out first (the files are held
+  // out): this populates the `missingArt` cache so openDetail takes the no-art
+  // branch deterministically — no async 404 race on the detail img count below.
+  await page.waitForFunction(() => document.querySelectorAll('#board img.tile-art').length === 0);
+  const preTapState = (await state()).slice();
+  const preTapMv = await moves();
+  const tapCell = preTapState.findIndex((_, i) => i !== preTapState.indexOf(35));
+  await page.evaluate((cell) => document.querySelector(`button[data-cell="${cell}"]`).click(), tapCell);
+  await page.waitForSelector('#detail', { state: 'visible' });
+  assert.deepEqual(await state(), preTapState, 'a tap opens the detail view without moving the board');
+  assert.equal(await moves(), preTapMv, 'a tap counts no move');
+  assert.equal(await page.locator('#detailArt img').count(), 0, 'art hidden → detail shows the parchment face');
+  await page.click('#detailClose');
+  assert.equal(await page.locator('#detail').isVisible(), false, 'the ✕ closes the detail view');
+  console.log('ok 5 - tap opens the card detail view (no move, parchment face); ✕ closes it');
+
   assert.deepEqual(pageErrors, [], 'no unexpected page/console errors');
   console.log('e2e-mobile: all green (screenshot: logs/t026-6x6-mobile.png)');
 } finally {

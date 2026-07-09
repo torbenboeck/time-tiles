@@ -72,6 +72,52 @@ export function hideCardArt(ids) {
   };
 }
 
+// --- Keyboard move driver (T-066) -------------------------------------------
+// After DEC-090 a tap/click opens the card detail view and NO LONGER moves a
+// tile — the slide puzzle moves by swipe/drag/keys only. So e2e that used to
+// drive the board by clicking a cell now press the equivalent arrow key. A
+// single-step slide (neighbour cell c entering the blank b) maps to the arrow
+// the player would press: the blank moves to c, tiles the opposite way
+// (spec/01 controls). This is the same mapping proven in e2e-a11y.
+export const ARROW = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+export function stepToDir(eng, cells, c) {
+  const n = eng.gridSizeOf(cells);
+  const b = eng.blankIndex(cells);
+  if (c === b - 1) return 'right';
+  if (c === b + 1) return 'left';
+  if (c === b - n) return 'down';
+  if (c === b + n) return 'up';
+  throw new Error(`stepToDir: cell ${c} is not a neighbour of blank ${b}`);
+}
+
+// Reproduce slideTap(cells, c) — the tap-move transition — through the real
+// KEYBOARD path. `c` may be any cell sharing the blank's row/column (what
+// eng.canSlide accepts), including a distance-k MULTI-slide: since a multi-slide
+// is k single-step slides in the same direction (see slideTap), it decomposes
+// into k arrow presses. Reads the live page state once, then tracks locally.
+export async function tapMove(page, eng, c) {
+  let cells = await page.evaluate(() => window.bhqTest.state());
+  const n = eng.gridSizeOf(cells);
+  const b0 = eng.blankIndex(cells);
+  const sameRow = Math.floor(c / n) === Math.floor(b0 / n);
+  const sameCol = c % n === b0 % n;
+  if (c === b0 || (!sameRow && !sameCol)) {
+    throw new Error(`tapMove: cell ${c} is not in the blank's row/column`);
+  }
+  const dist = sameRow
+    ? Math.abs((c % n) - (b0 % n))
+    : Math.abs(Math.floor(c / n) - Math.floor(b0 / n));
+  for (let i = 0; i < dist; i++) {
+    const b = eng.blankIndex(cells);
+    // the neighbour one step from the current blank toward c
+    const step = sameRow
+      ? (c % n > b % n ? b + 1 : b - 1)
+      : (Math.floor(c / n) > Math.floor(b / n) ? b + n : b - n);
+    await page.keyboard.press(ARROW[stepToDir(eng, cells, step)]);
+    cells = eng.slideTap(cells, step).cells;
+  }
+}
+
 // Evaluate the engine region (node-side, DOM-free by construction) and hand back
 // its API. Extend the return list as T-004..T-007 grow the engine.
 export function extractEngine() {

@@ -5,8 +5,8 @@
 // lock) and level select (10 nodes, linear unlock, per-node stars), the
 // menu → chapter → level → game path and per-theme select-screen isolation;
 // deterministic board (page state == Node-side regeneration), tutorial
-// year cartouches, illegal-tap rejection, row/column multi-slide, keyboard
-// moves, tap-to-solve via an IDA* path, (T-012) the win sequence — year
+// year cartouches, (T-066) tap-opens-the-card-detail-view (no accidental move),
+// keyboard moves, an arrow-key IDA* solve, (T-012) the win sequence — year
 // reveal, timeline recap, stars, next-level/menu CTAs — per-theme campaign
 // progress persistence and progress-aware campaign entry, input lock after
 // win, reload determinism, and (T-010) the tutorial popup sequence on levels
@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { join } from 'node:path'; // not `path`: section 6 names its solve route `path`
 import { chromium } from 'playwright-core';
-import { REPO, BUILT_URL, EVENTS_DIR, extractEngine } from './helpers.mjs';
+import { REPO, BUILT_URL, EVENTS_DIR, extractEngine, ARROW, stepToDir } from './helpers.mjs';
 import { loadCatalog } from '../scripts/lib/catalog.mjs';
 import { loadDicts } from '../scripts/lib/dicts.mjs';
 
@@ -343,39 +343,34 @@ try {
     wantYear, 'year cartouche uses the engine formatting');
   console.log('ok 2 - title-only card faces with tutorial year cartouches');
 
-  // 3. Illegal tap (not in the blank's row/column) is a no-op.
+  // 3. Tap/click opens the card DETAIL view (T-066, DEC-090) — it NEVER moves a
+  //    tile ("no accidental moves from a tap"). The view shows the tapped card's
+  //    full title; the year appears only when it is already visible on the board
+  //    — level 1 is a tutorial level, so the year shows here too.
   const n = config.grid;
   const blank0 = state0.indexOf(state0.length - 1);
-  const illegal = state0.findIndex((_, i) =>
-    i !== blank0 && Math.floor(i / n) !== Math.floor(blank0 / n) && i % n !== blank0 % n);
-  assert.ok(illegal >= 0, 'a 3×3 board always has an off-line cell');
-  await page.click(`button[data-cell="${illegal}"]`);
-  assert.deepEqual(await t.state(), state0, 'illegal tap must not change the board');
-  assert.equal(await t.moves(), 0, 'illegal tap must not count moves');
-  console.log('ok 3 - illegal tap rejected');
+  const cardCell = state0.findIndex((_, i) => i !== blank0);
+  const cardTile = state0[cardCell];
+  await page.click(`button[data-cell="${cardCell}"]`);
+  assert.equal(await page.locator('#detail').isVisible(), true, 'a tap opens the card detail view');
+  assert.equal(await page.locator('#detailTitle').textContent(), expected.events[cardTile].title.en,
+    'detail view shows the tapped card\'s full title');
+  assert.equal(await page.locator('#detailYear').isVisible(), true,
+    'tutorial level: the detail view shows the already-visible year');
+  assert.equal(await page.locator('#detailYear').textContent(),
+    eng.formatYear(expected.events[cardTile].year, expected.events[cardTile].precision, 'en'),
+    'detail year uses the engine formatting');
+  assert.deepEqual(await t.state(), state0, 'opening the detail view must not move the board');
+  assert.equal(await t.moves(), 0, 'a tap counts no move');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#detail').isVisible(), false, 'Escape closes the detail view');
+  assert.deepEqual(await t.state(), state0, 'closing the detail view leaves the board untouched');
+  console.log('ok 3 - tap opens the card detail view (no move); Escape closes it');
 
-  // 4. Row/column multi-slide: tapping a tile 2 cells from the blank slides
-  //    both tiles and costs 2 moves (spec/01 QoL rule). On 3×3 such a cell
-  //    exists unless the blank is dead-center — fall back to a single slide.
-  let far = -1;
-  for (let i = 0; i < state0.length; i++) {
-    if (!eng.canSlide(state0, i)) continue;
-    const dist = Math.floor(i / n) === Math.floor(blank0 / n)
-      ? Math.abs((i % n) - (blank0 % n)) : Math.abs(Math.floor(i / n) - Math.floor(blank0 / n));
-    if (dist > 1) { far = i; break; }
-  }
+  // 4. (Tap-to-move — including the row/column multi-slide — was removed with
+  //    click-to-move, DEC-090; slideTap's multi-slide stays covered in
+  //    tests/engine.test.mjs. The board now moves by swipe/drag/keys only.)
   let movesSoFar = 0;
-  if (far >= 0) {
-    const want = eng.slideTap(state0, far);
-    await page.click(`button[data-cell="${far}"]`);
-    assert.deepEqual(await t.state(), want.cells, 'multi-slide must match the engine');
-    assert.equal(await t.moves(), want.moves, 'multi-slide counts one move per shifted tile');
-    assert.ok(want.moves >= 2, 'picked cell was ≥ 2 from the blank');
-    movesSoFar = want.moves;
-    console.log(`ok 4 - row/column multi-slide (${want.moves} tiles)`);
-  } else {
-    console.log('ok 4 - skipped (blank dead-center: no multi-slide cell on this seed)');
-  }
 
   // 5. Keyboard: arrow key slides the tile that moves into the blank.
   const beforeKey = await t.state();
@@ -386,14 +381,17 @@ try {
   movesSoFar += wantKey.moves;
   console.log(`ok 5 - keyboard move (${dir})`);
 
-  // 6. Scripted solve: IDA* path from the current state, tapped tile by tile.
-  //    Win sequence (T-012, spec/01): the recap overlay waits out the
-  //    year-reveal beat, then shows the timeline recap (cards in chronological
-  //    order WITH years), stars, move count, and the next-level + menu CTAs.
+  // 6. Scripted solve: IDA* path from the current state, driven by ARROW KEYS
+  //    (click no longer moves — DEC-090). Win sequence (T-012, spec/01): the
+  //    recap overlay waits out the year-reveal beat, then shows the timeline
+  //    recap (cards in chronological order WITH years), stars, move count, and
+  //    the next-level + menu CTAs.
   assert.equal(await page.evaluate(() => window.bhqTest.stars()), null, 'no stars before the win');
   const path = solve(await t.state());
+  let solveState = await t.state();
   for (const cell of path) {
-    await page.click(`button[data-cell="${cell}"]`);
+    await page.keyboard.press(ARROW[stepToDir(eng, solveState, cell)]);
+    solveState = eng.slideTap(solveState, cell).cells;
   }
   assert.equal(await t.solved(), true, 'board must report solved');
   assert.deepEqual(await t.state(), eng.solvedBoard(n), 'final state is the identity permutation');
@@ -425,7 +423,7 @@ try {
   assert.equal(await page.locator('#winBunny').isVisible(), true, 'win card shows the celebration bunny');
   assert.equal(await page.locator('#winBunny').getAttribute('aria-hidden'), 'true', 'win bunny is decorative');
   await page.screenshot({ path: join(SHOTS_DIR, 't018-win.png') });
-  console.log(`ok 6 - scripted solve in ${path.length} taps, win recap (${wantStars} stars, timeline, CTAs)`);
+  console.log(`ok 6 - scripted solve in ${path.length} arrow moves, win recap (${wantStars} stars, timeline, CTAs)`);
 
   // 6b. Campaign progress persisted on the win (T-012, spec/01 §Persistence):
   //     per-theme key, level 2 unlocked (linear unlock), best stars recorded.
@@ -714,8 +712,10 @@ try {
   // spans in the DOM from any earlier win.
   assert.equal(await page.locator('#board .tile-year').count(), 0, 'years hidden before the win (level 4)');
   const path4 = solve(await t.state());
+  let solve4State = await t.state();
   for (const cell of path4) {
-    await page.click(`button[data-cell="${cell}"]`);
+    await page.keyboard.press(ARROW[stepToDir(eng, solve4State, cell)]);
+    solve4State = eng.slideTap(solve4State, cell).cells;
   }
   assert.equal(await t.solved(), true, 'level 4 solved');
   assert.equal(await page.locator('#board .tile-year').count(), 8, 'win reveal: a year on every card');
@@ -780,8 +780,10 @@ try {
   assert.deepEqual(await t.state(), expKidsDaily.cells, 'kids daily board is the seeded one');
   const kidsProgressBefore = await page.evaluate(() => localStorage.getItem('bhq-progress-kids'));
   const dailyPath = solve(await t.state());
+  let dailyState = await t.state();
   for (const cell of dailyPath) {
-    await page.click(`button[data-cell="${cell}"]`);
+    await page.keyboard.press(ARROW[stepToDir(eng, dailyState, cell)]);
+    dailyState = eng.slideTap(dailyState, cell).cells;
   }
   assert.equal(await t.solved(), true, 'kids daily solved');
   await page.waitForSelector('#win', { state: 'visible' });
@@ -880,8 +882,10 @@ try {
   // no next-level CTA, and nothing lands in campaign progress (spec/04).
   const freeState = await t.state();
   const freePath = solve(freeState);
+  let freeSolveState = freeState.slice();
   for (const cell of freePath) {
-    await page.click(`button[data-cell="${cell}"]`);
+    await page.keyboard.press(ARROW[stepToDir(eng, freeSolveState, cell)]);
+    freeSolveState = eng.slideTap(freeSolveState, cell).cells;
   }
   assert.equal(await t.solved(), true, 'free board solved');
   await page.waitForSelector('#win', { state: 'visible' });

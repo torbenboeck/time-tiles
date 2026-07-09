@@ -76,6 +76,27 @@
   }
   .rules-optout[hidden]{ display:none; }
   .rules-optout input{ width:20px; height:20px; accent-color:var(--accent); cursor:pointer; }
+  /* Card detail view (T-066): tap-to-enlarge a board card for full-length
+     reading. Big illustration + the full title (wraps, never clipped) + the
+     year only when already revealed. Above the game HUD, below nothing else. */
+  #detail{ z-index:36; }
+  .detail-card{ position:relative; width:min(88vw, 360px); padding:44px 22px 20px; }
+  .detail-close{ position:absolute; top:8px; right:8px; }
+  .detail-art{
+    width:min(70vw, 260px); aspect-ratio:5 / 7; margin:0 auto 14px;
+    border-radius:10px; overflow:hidden; border:1px solid var(--parchment-edge);
+    background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
+    box-shadow:0 3px 12px rgba(0,0,0,.45);
+  }
+  .detail-art img{ display:block; width:100%; height:100%; object-fit:cover; }
+  /* No-art fallback: a plain parchment card (the title below carries the text). */
+  .detail-art.no-art{ background:linear-gradient(160deg, var(--parchment), var(--parchment-dark)); }
+  .detail-card h2{ margin:0; font-size:20px; line-height:1.25; overflow-wrap:anywhere; }
+  .detail-year{
+    margin:10px 0 0; font-size:18px; font-weight:600; color:#7a5b22; letter-spacing:.5px;
+  }
+  .detail-year[hidden]{ display:none; }
+  body.kids .detail-card{ border-radius:18px; }
   /* Splash (T-030/T-032, spec/05 screen 1): Bluestar splash logo + app title on
      EVERY start, skippable early by tap/click/any key. SPLASH_MS (the one
      tunable constant, in the boot flow) drives both the timeout and the fade's
@@ -751,6 +772,26 @@
       <input id="rulesOptOutBox" type="checkbox">
       <span id="rulesOptOutLabel"></span>
     </label>
+  </div>
+</div>
+<!-- Card detail view (T-066, spec/05 §Tile anatomy): a single tap/click on a
+     board card opens it enlarged for full-length reading — the big illustration
+     (or the parchment fallback) + the FULL, untruncated title (the on-board band
+     clips long 6×6 titles). The YEAR shows here ONLY when it is already visible
+     on the board (tutorial level / help reveal / after the win); revealing it
+     earlier would hand the player the puzzle's answer (spec/01 §Win sequence).
+     A tap READS a card, it never moves a tile — the slide puzzle moves by
+     swipe/drag/keys only now (DEC-090). ✕ / Escape / backdrop close it. -->
+<div id="detail" class="popup detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+  <div class="popup-card detail-card">
+    <button id="detailClose" type="button" class="icon-btn detail-close">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div id="detailArt" class="detail-art" aria-hidden="true"></div>
+    <h2 id="detailTitle"></h2>
+    <p id="detailYear" class="detail-year" hidden></p>
   </div>
 </div>
 <!-- Menu screen (T-030, spec/05 screen 2, math-quest pattern): title header, a
@@ -2946,6 +2987,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('confirmYes').setAttribute('aria-label', t('confirm.yes'));
       el('confirmNo').setAttribute('aria-label', t('confirm.no'));
       el('rulesClose').setAttribute('aria-label', t('ui.close'));
+      el('detailClose').setAttribute('aria-label', t('ui.close'));
       el('rulesTitle').textContent = t('rules.title');
       el('rulesBody').textContent = t('rules.body');
       el('rulesOptOutLabel').textContent = t('rules.dontShowAgain');
@@ -3007,7 +3049,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // recap would later pop behind the menu/confirm and steal focus. The win
     // overlay's own CTAs (home / next) take over navigation after a solve.
     function modalOpen() {
-      return tutorialOpen || duelOpen() || (!!game && game.solved) ||
+      return tutorialOpen || duelOpen() || detailOpen() || (!!game && game.solved) ||
         !confirmEl.hidden || !rulesEl.hidden || !menuEl.hidden ||
         !chaptersEl.hidden || !levelsEl.hidden || !freeplayEl.hidden ||
         !settingsEl.hidden;
@@ -3492,6 +3534,68 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       saveSettings();
     });
 
+    // --- Card detail view (T-066, DEC-090) ------------------------------------
+    // A single tap/click on a board card opens it enlarged for full-length
+    // reading — the on-board band clips long titles (spec/05 tile anatomy), so
+    // this is where the whole title (and the illustration, big) is always
+    // readable. It NEVER moves a tile: after DEC-090 the slide puzzle moves by
+    // swipe/drag/keys only, so a tap can't accidentally shift the board.
+    const detailEl = el('detail');
+    let detailReturnFocus = null; // the tapped tile button, refocused on close
+    function detailOpen() { return !detailEl.hidden; }
+    function openDetail(cell) {
+      if (!game || game.solved) return;
+      const blank = game.cells.length - 1;
+      const tile = game.cells[cell];
+      if (tile === blank) return; // the blank cell carries no card
+      const ev = game.events[tile];
+      el('detailTitle').textContent = ev.title[locale];
+      const artEl = el('detailArt');
+      artEl.textContent = '';
+      if (!missingArt[ev.id]) {
+        artEl.classList.remove('no-art');
+        const img = document.createElement('img');
+        img.alt = ''; // decorative: the title heading carries the text
+        img.setAttribute('aria-hidden', 'true');
+        img.draggable = false;
+        img.decoding = 'async';
+        img.src = 'art/cards/' + ev.id + '.png';
+        img.onerror = function () {
+          missingArt[ev.id] = true;
+          if (img.parentNode) img.parentNode.removeChild(img);
+          artEl.classList.add('no-art'); // degrade to the parchment face (DEC-024)
+        };
+        artEl.appendChild(img);
+      } else {
+        artEl.classList.add('no-art');
+      }
+      // The year IS the puzzle's answer — reveal it in the detail view only when
+      // it is already visible on the board (tutorial / help reveal / after the
+      // win), never earlier (spec/01 §Win sequence; mirrors the tile render).
+      const yearEl = el('detailYear');
+      if (game.config.yearsVisible || game.reveal || game.solved) {
+        yearEl.textContent = formatYear(ev.year, ev.precision, locale);
+        yearEl.hidden = false;
+      } else {
+        yearEl.textContent = '';
+        yearEl.hidden = true;
+      }
+      detailReturnFocus = boardEl.querySelector('button[data-cell="' + cell + '"]');
+      detailEl.hidden = false;
+      el('detailClose').focus();
+    }
+    function closeDetail() {
+      if (detailEl.hidden) return;
+      detailEl.hidden = true;
+      const back = detailReturnFocus;
+      detailReturnFocus = null;
+      if (back && back.isConnected) back.focus(); // return to the card just read
+      else focusBoard();
+    }
+    el('detailClose').addEventListener('click', closeDetail);
+    // Backdrop tap closes (a click on the dimmed area outside the card).
+    detailEl.addEventListener('click', function (e) { if (e.target === detailEl) closeDetail(); });
+
     function render() {
       const blank = game.cells.length - 1;
       boardEl.textContent = '';
@@ -3643,15 +3747,18 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       if (game.solved) startWinSequence();
     }
 
-    // Tap-to-move. A swipe sets swipeHandled so the synthetic click it generates is
+    // Tap/click opens the card's detail view for full-length reading (T-066,
+    // DEC-090) — it never MOVES a tile. Tiles slide only by swipe/drag/keys, so
+    // a tap can't accidentally shift the board ("no accidental moves from a
+    // tap"). A swipe sets swipeHandled so the synthetic click it generates is
     // ignored here (the swipe is applied by the touch listeners below).
     let swipeHandled = false;
     boardEl.addEventListener('click', function (e) {
       if (swipeHandled) { swipeHandled = false; return; }
-      if (!game || tutorialOpen || game.solved) return;
+      if (!game || tutorialOpen || game.solved || detailOpen()) return;
       const btn = e.target.closest('button.tile');
       if (!btn) return;
-      applyMove(slideTap(game.cells, Number(btn.dataset.cell)));
+      openDetail(Number(btn.dataset.cell));
     });
 
     // Swipe-to-move (T-059): a swipe slides the adjacent tile into the blank — same
@@ -3728,6 +3835,12 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         // Modal blocks play; Enter/Space dismiss (math-quest convention).
         if (e.key === 'Tab') { trapTab(tutorialEl, e); return; }
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissTutorial(); }
+        return;
+      }
+      if (detailOpen()) {
+        // Card detail view (T-066): trap Tab within it; Escape closes it.
+        if (e.key === 'Tab') { trapTab(detailEl, e); return; }
+        if (e.key === 'Escape') closeDetail();
         return;
       }
       if (!el('win').hidden) {

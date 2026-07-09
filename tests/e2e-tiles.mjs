@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
-import { BUILT_URL, CARDS_DIR, EVENTS_DIR, REPO, extractEngine, hideCardArt, restoreHeldArt } from './helpers.mjs';
+import { BUILT_URL, CARDS_DIR, EVENTS_DIR, REPO, extractEngine, hideCardArt, restoreHeldArt, tapMove } from './helpers.mjs';
 import { loadCatalog } from '../scripts/lib/catalog.mjs';
 
 const eng = extractEngine();
@@ -192,10 +192,33 @@ try {
   assert.ok(yearFs >= 10, `year cartouche font >= 10px (got ${yearFs})`);
   console.log('ok 1 - 3x3 anatomy: art + fallback faces, full titles, no clipping, cartouches');
 
-  // Settled marker re-derives after a real move through the UI.
-  const legal = state0.findIndex((_, i) => eng.canSlide(state0, i));
+  // Card detail view (T-066): a tap opens the fixture card enlarged for
+  // full-length reading. Level 1 is a tutorial level, so the year IS shown here
+  // (it is already visible on the board); the fixture card keeps its art layer.
+  const fixtureCell = state0.indexOf(exp1.events.findIndex((e) => e.id === fixtureId));
+  await page.click(`button[data-cell="${fixtureCell}"]`);
+  assert.equal(await page.locator('#detail').isVisible(), true, 'tap opens the detail view');
+  assert.equal(await page.locator('#detailArt img').count(), 1, 'detail view enlarges the card art (fixture has a PNG)');
+  assert.equal(await page.locator('#detailYear').isVisible(), true, 'tutorial level shows the year in the detail view');
+  const beforeDetailMoves = await page.evaluate(() => window.bhqTest.moves());
+  await page.click('#detailClose');
+  assert.equal(await page.locator('#detail').isVisible(), false, 'the ✕ closes the detail view');
+  assert.equal(await page.evaluate(() => window.bhqTest.moves()), beforeDetailMoves,
+    'opening/closing the detail view moves nothing');
+  console.log('ok 1b - card detail view: enlarged art, year shown on a tutorial level, no move');
+
+  // Settled marker re-derives after a real move through the UI (keyboard now —
+  // tap opens the detail view, DEC-090). Prefer a distance-≥2 (row/column
+  // MULTI-slide) cell so tapMove's multi-slide decomposition is genuinely
+  // exercised; fall back to any slideable cell when the blank sits dead-centre.
+  const nT = eng.gridSizeOf(state0);
+  const bT = eng.blankIndex(state0);
+  const distOf = (i) => Math.floor(i / nT) === Math.floor(bT / nT)
+    ? Math.abs((i % nT) - (bT % nT)) : Math.abs(Math.floor(i / nT) - Math.floor(bT / nT));
+  const farLegal = state0.findIndex((_, i) => eng.canSlide(state0, i) && distOf(i) >= 2);
+  const legal = farLegal >= 0 ? farLegal : state0.findIndex((_, i) => eng.canSlide(state0, i));
   const after = eng.slideTap(state0, legal);
-  await page.click(`button[data-cell="${legal}"]`);
+  await tapMove(page, eng, legal);
   const factsMoved = await tileFacts(page);
   const wantSettled = new Set(fixedPoints(after.cells));
   for (const f of factsMoved) {
@@ -239,6 +262,21 @@ try {
   const fs6 = new Set(facts6.map((f) => f.fontSize));
   assert.deepEqual([...fs6], [11], `6×6 uniform font sits at the 11px floor (got ${[...fs6].join(',')})`);
   console.log('ok 3 - 6x6 anatomy at 360px: 35 cards >= 44px, uniform 11px band, whole-line preview, no cartouches');
+
+  // Card detail view on a NON-tutorial board (T-066): the enlarged view must
+  // NOT reveal the year — the year is exactly the puzzle's answer and is hidden
+  // on the board here, so leaking it in the detail view would be a cheat. The
+  // full title still shows (that is the point of the enlarge).
+  const card81 = state81.findIndex((_, i) => i !== state81.indexOf(35));
+  await page.click(`button[data-cell="${card81}"]`);
+  assert.equal(await page.locator('#detail').isVisible(), true, 'tap opens the detail view on the 6×6');
+  assert.equal(await page.locator('#detailTitle').textContent(), exp81.events[state81[card81]].title.en,
+    'detail view shows the tapped card\'s full title');
+  assert.equal(await page.locator('#detailYear').isVisible(), false,
+    'NON-tutorial board: the detail view must NOT reveal the hidden year (anti-cheat)');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#detail').isVisible(), false, 'Escape closes the detail view');
+  console.log('ok 3b - detail view hides the year on a non-tutorial board (no answer leak)');
 
   await page.screenshot({ path: path.join(SHOTS_DIR, 't009-6x6.png') });
 

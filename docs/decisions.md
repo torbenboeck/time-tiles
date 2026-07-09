@@ -1845,3 +1845,50 @@ the binding fact-check-first instruction).
   non-normative `docs/kids-game-content.md` mapping (review nit).
 - **Reverse:** edit the `kids-010` title back in `data/events/kids.json`, re-run
   `gen-asset-manifest.mjs` + `build.mjs`.
+
+## DEC-090 — T-066 card detail view; tap = read, moves = swipe/drag/keys
+
+- **Decision:** A single tap/click on a board card now opens a **card detail view** — the
+  illustration enlarged + the **full, untruncated title** (the on-board band clips long 6×6 titles;
+  spec/05 tile anatomy names this the "tap-to-enlarge" full-read path). Consequently the slide
+  puzzle's old **tap/click-to-move is removed**: tiles move only by **swipe** (T-059) / **drag**
+  (T-067) / **keyboard**. This realises the 2026-06-19 user call baked into T-066 and satisfies the
+  acceptance "no accidental moves from a tap" — a quick tap to read a card can no longer disturb the
+  board.
+- **Anti-cheat gate (CRITICAL):** the year IS the puzzle's answer, so the detail view reveals it
+  **only when it is already visible on the board** — tutorial levels, an active help reveal, or after
+  the win — exactly mirroring the tile render's `yearsVisible || reveal || solved` gate. On a normal
+  (non-tutorial, unsolved) board the enlarged card shows title-only, never the year. e2e-tiles asserts
+  both branches (year shown on L1 tutorial, year hidden on L81).
+- **Rejected alternative:** keep tap-to-move and add a separate long-press / dedicated button for the
+  detail view. Rejected — it contradicts the explicit user decision (tap = read) and re-introduces the
+  "accidental move on a read tap" the task set out to remove.
+- **Scope:** new `#detail` popup (role=dialog, aria-modal, Tab-trapped, Escape / ✕ / backdrop close,
+  focus returns to the tapped tile); board click handler now calls `openDetail()` instead of
+  `applyMove(slideTap(...))`; `modalOpen()`/keydown chain extended. `slideTap` (incl. multi-slide)
+  stays in the engine (used by shuffle + still unit-tested in engine.test) — only its *UI tap trigger*
+  is gone; the row/column multi-slide tap affordance goes with it (drag, T-067, can re-offer a
+  row-drag later). No new dict keys (close button reuses `ui.close`; year l10n stays in the engine),
+  so dict-sync is structurally unchanged.
+- **Copy fix (CRITICAL, trilingual):** `tutorial.2.body` said "Tap a card … to slide it" in all three
+  locales — now false. Rewritten da/en/de to teach the new move inputs (swipe / arrow keys) and the
+  tap-to-read affordance. `spec/01` §Controls reconciled (spec-wins; the reconciliation T-059
+  deferred here).
+- **Desktop-pointer interim (surfaced, review cycle-2):** removing click-to-move with pointer-drag
+  still unbuilt (T-067, the *next* task) leaves desktop **mouse-only** users on keyboard until T-067
+  lands; mobile is unaffected (swipe covers touch, T-059). This is a deliberate, reversible
+  consequence of the user's own T-066-before-T-067 ordering and the 2026-06-19 tap=read decision — so
+  it is documented, not escalated (the interim reverses the moment T-067 adds drag). `spec/01`
+  §Controls now marks **Drag** explicitly *NOT YET IMPLEMENTED / planned T-067* so the normative spec
+  stays truthful (it must not assert a control the code lacks). Deploy of T-066 ships this interim
+  knowingly.
+- **e2e migration:** click no longer moves, so the six suites that drove the board by clicking cells
+  now press arrow keys — new shared `helpers.mjs` drivers (`ARROW`, `stepToDir`, `tapMove`), the same
+  document-level keyboard path e2e-a11y already proved. `tapMove` reproduces the full `slideTap`
+  transition (including a row/column **multi-slide**, distance k) by decomposing it into k single-step
+  presses — so callers may pass any `eng.canSlide` cell, not just `blankNeighbors` (review cycle-1
+  fix; e2e-tiles now deliberately picks a distance-≥2 cell to exercise it). e2e-play/tiles/kids/mobile
+  gain positive tap→detail assertions (opens, shows the full title, moves nothing, closes).
+- **Reverse:** restore the board click handler to `applyMove(slideTap(...))`, drop the `#detail`
+  markup/CSS/JS + its `modalOpen`/keydown branches, revert `spec/01` §Controls + the three
+  `tutorial.2.body` cells, and switch the e2e move drivers back to `page.click('button[data-cell]')`.

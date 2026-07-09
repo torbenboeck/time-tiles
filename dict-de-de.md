@@ -70,7 +70,7 @@ dict files (a unit test enforces identical key sets).
 | tutorial.1.title | Willkommen! |
 | tutorial.1.body | Schiebe die Karten so, dass die Geschichte in der richtigen Reihenfolge steht: das Älteste zuerst, von links nach rechts, von oben nach unten. |
 | tutorial.2.title | So wird gespielt |
-| tutorial.2.body | Tippe auf eine Karte neben dem leeren Feld, um sie zu verschieben. Richtig platzierte Karten erhalten ein kleines Lorbeerzeichen. |
+| tutorial.2.body | Wische eine Karte neben dem leeren Feld (oder nutze die Pfeiltasten), um sie zu verschieben. Tippe auf eine Karte, um sie größer zu sehen. Richtig platzierte Karten erhalten ein kleines Lorbeerzeichen. |
 | tutorial.3.title | Bald ohne Jahreszahlen! |
 | tutorial.3.body | Die ersten 3 Level zeigen die Jahreszahlen. Ab dem nächsten Level sind sie verborgen — tippe auf die Glühbirne und gewinne einen Blick im Zeitduell! |
 | tutorial.continue | Weiter |

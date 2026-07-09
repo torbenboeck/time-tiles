@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
-import { REPO, BUILT_URL, EVENTS_DIR, extractEngine } from './helpers.mjs';
+import { REPO, BUILT_URL, EVENTS_DIR, extractEngine, tapMove } from './helpers.mjs';
 import { loadCatalog } from '../scripts/lib/catalog.mjs';
 import { loadDicts } from '../scripts/lib/dicts.mjs';
 
@@ -118,8 +118,9 @@ try {
 
   // 3b. Hop reaction (T-018, spec/05 §Kids: "reacts to correct placements") —
   //     the ONE behavioral path of the bunny integration, so it must actually
-  //     run under test: a tap that settles no new card must not hop, a tap
-  //     that settles one must. Both taps are found deterministically in Node
+  //     run under test: a MOVE that settles no new card must not hop, a move
+  //     that settles one must. Moves are keyboard-driven now (tap opens the
+  //     detail view, DEC-090). Both moves are found deterministically in Node
   //     over the engine's own move model (settled card = tile id == cell,
   //     blank excluded — the same definition the page uses). An animationstart
   //     latch beats classList polling: the hop class lives only ~550ms.
@@ -153,23 +154,23 @@ try {
       if (e.animationName === 'bunny-hop') window.__hops++;
     });
   });
-  // No-hop branch first when the BFS path supplies non-settling taps; with a
-  // depth-0 plan the settling tap goes first and a non-settling tap from the
+  // No-hop branch first when the BFS path supplies non-settling moves; with a
+  // depth-0 plan the settling move goes first and a non-settling move from the
   // RESULTING state covers the silent branch afterwards.
   for (const c of plan.taps) {
-    await page.click(`button[data-cell="${c}"]`);
+    await tapMove(page, eng, c);
   }
   assert.equal(await page.evaluate(() => window.__hops), 0,
     'no hop while no new card has settled');
-  await page.click(`button[data-cell="${plan.settlingTap}"]`);
+  await tapMove(page, eng, plan.settlingTap);
   await page.waitForFunction(() => window.__hops === 1);
   assert.equal(await page.locator('#boardBunny').isVisible(), true, 'bunny still up after the hop');
   if (plan.taps.length === 0) {
     const afterSettle = await page.evaluate(() => window.bhqTest.state());
     const neutral = slideableCells(afterSettle).find((c) =>
       settledCards(eng.slideTap(afterSettle, c).cells) <= settledCards(afterSettle));
-    assert.ok(neutral !== undefined, 'a non-settling tap exists after the settle');
-    await page.click(`button[data-cell="${neutral}"]`);
+    assert.ok(neutral !== undefined, 'a non-settling move exists after the settle');
+    await tapMove(page, eng, neutral);
     assert.equal(await page.evaluate(() => window.__hops), 1, 'no second hop on a non-settling move');
   }
   // Leave the board exactly as found for the sections below: restart rebuilds
