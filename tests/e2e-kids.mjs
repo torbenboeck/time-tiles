@@ -243,6 +243,18 @@ try {
   //    a tutorial level OR a plain level (T-060 removed it in both themes).
   await page.click('#homeBtn'); // 0 moves: straight to the menu
   await page.waitForSelector('#menu', { state: 'visible' });
+  // Theme-aware Continue (T-062, spec/05 menu): the in-progress board is a KIDS
+  // level, so Continue is offered while Barn is selected, hides the instant the
+  // choice flips to Voksen (resuming would load the wrong pool's board), and
+  // returns when Barn — the saved game's own mode — is reselected.
+  assert.equal(await page.locator('#menuContinue').isVisible(), true,
+    'Continue shows for the in-progress kids game while Barn is selected');
+  await page.click('#chooseAdult'); // preview the Voksen (Standard) game
+  assert.equal(await page.locator('#menuContinue').isVisible(), false,
+    'Continue hides when the selected mode (adult) has no saved game — the kids board must not leak in');
+  await page.click('#chooseKids');
+  assert.equal(await page.locator('#menuContinue').isVisible(), true,
+    'Continue returns when Barn (the saved game\'s mode) is reselected');
   await page.click('#chooseAdult'); // back to the Voksen (Standard) game
   assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'standard');
   assert.equal(await page.locator('#chooseAdult').getAttribute('aria-pressed'), 'true');

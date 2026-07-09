@@ -6,6 +6,30 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-088 — Theme-aware Continue gates on the in-memory game's own mode (T-062)
+
+- **Context (play-test feedback 2026-06-18):** the menu Continue card gated only on
+  `!!game && !game.solved` — an in-memory single-game slot. Flipping the prominent Voksen/Barn
+  choice on the menu left Continue visible and pointed at the *other* pool's board, so resuming
+  from the wrong mode would load a Standard board while Barn was selected (or vice versa) — a
+  soft breach of the Kids-pool isolation invariant at the UI layer.
+- **Decision:** gate Continue on the game's own theme matching the selected mode:
+  `continuable() = !!game && !game.solved && !!game.config.kids === kidsTheme`. A shared
+  `refreshContinue()` is the sole writer of `menuContinue.hidden`, called from `showMenu()` and
+  from `setTheme()` so a live menu flip re-evaluates the button. Focus falls through to Campaign
+  when Continue is hidden. `hideMenu` (the resume path) is unchanged: `continuable()` guarantees
+  `game.config.kids === kidsTheme` whenever Continue is clickable, so the skin stays consistent.
+- **Scope note:** the architecture keeps ONE in-memory game slot, so switching mode and starting a
+  new board overwrites the prior one — this task is purely the display/gating fix, not two
+  persisted per-mode saves. T-074 (per-mode Start-over / progress) is the follow-up that, with
+  T-068's game-types, may introduce separate saved games per (theme × game-type).
+- **Spec:** `spec/05-ui-theming.md` menu bullet now records the per-mode Continue rule (spec was
+  silent on the theme dimension; this is a consistent clarification, not a contradiction).
+- **Reverse:** drop the `=== kidsTheme` clause and the `setTheme` call to restore the old
+  theme-blind gating.
+
+---
+
 ## DEC-067 — Time Duel pool follows the board's PINNED config locale, not the active UI globe (T-034)
 
 - **Context (B-004):** inside a free-play or daily game the board is built from `config.locale`

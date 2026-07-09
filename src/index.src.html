@@ -2408,6 +2408,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       storeSet('theme', kidsTheme ? 'kids' : 'standard');
       applySkin(kidsTheme); // instant skin preview on the menu (DEC-051)
       applyStrings();       // labels + the choice's pressed state re-read live
+      refreshContinue();    // Continue tracks the selected mode's saved game (T-062)
     }
 
     // (Re)enter a board. Restart re-runs the same config inputs: the same
@@ -3056,14 +3057,23 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       }
     }
 
+    // Continue is offered only for an in-progress board that BELONGS to the
+    // currently selected mode (Voksen vs Barn) — the in-memory game carries its
+    // own theme in config.kids, so flipping the menu choice to the other pool
+    // hides a Continue that would otherwise resume the wrong theme's board
+    // (T-062, spec/05 menu). Single in-memory game slot ⇒ one candidate at a time.
+    function continuable() {
+      return !!game && !game.solved && !!game.config.kids === kidsTheme;
+    }
+    function refreshContinue() {
+      el('menuContinue').hidden = !continuable();
+    }
     function showMenu() {
       applySkin(kidsTheme); // the menu previews the toggled theme (DEC-051)
-      // Continue appears only while a game is in progress (spec/05 menu).
-      const inProgress = !!game && !game.solved;
-      el('menuContinue').hidden = !inProgress;
+      refreshContinue();
       renderDailyCard();
       menuEl.hidden = false;
-      (inProgress ? el('menuContinue') : el('menuCampaign')).focus();
+      (continuable() ? el('menuContinue') : el('menuCampaign')).focus();
     }
     function hideMenu() { // the Continue path: resume the level untouched
       applySkin(game.config.kids); // the resumed board's own skin (DEC-051)

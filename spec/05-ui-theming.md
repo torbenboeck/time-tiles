@@ -76,7 +76,9 @@ PNGs. No screen currently specifies a light-background logo placement, so none i
 2. **Menu** — modelled on the math quest menu screen: title header, bunny idle, the prominent
    **Voksen / Barn** game choice (the active game marked, re-skins the menu live; workorder D7),
    a vertical stack of icon-led mode cards (Campaign map icon, Daily calendar icon, Free play
-   dice icon, Continue arrow when a game is in progress), icon row for settings/locale, and
+   dice icon, Continue arrow when a game is in progress **for the currently selected Voksen/Barn
+   mode** — flipping the choice hides a Continue that would resume the other pool's board, T-062),
+   icon row for settings/locale, and
    the Bluestar logo as footer. Version string in small print.
 3. **Chapter select** — 10 chapter cards with progress ring + stars.
 4. **Level select** — within chapter, 10 nodes, linear unlock.
