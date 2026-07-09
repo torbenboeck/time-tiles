@@ -5,9 +5,11 @@
 //   - illustration layer: <img> from art/cards/<id>.png; missing file =>
 //     graceful parchment-face fallback (DEC-024) — exercised both ways with a
 //     temporary fixture PNG, since no real card art exists until T-019+;
-//   - translucent title band: full title text always present (no ellipsis),
-//     auto-shrunk font ≥ the 10px floor, >2 lines only at the floor (DEC-022),
-//     band never taller than the tile;
+//   - translucent title band (T-061/DEC-087): the span always holds the FULL
+//     title (no ellipsis); ONE uniform font across the board (≥ 11px floor, ≤
+//     15px cap); a fixed whole-line band box that never spills outside the tile.
+//     At 3×3 the title renders in full; at 6×6 a long title is a clean
+//     whole-line preview (full text via the T-066 detail view);
 //   - year cartouche on tutorial levels only, font ≥ 10px;
 //   - settled marker: laurel + .settled exactly on tiles sitting at their
 //     solved cell, aria-label suffix, re-derived after a move;
@@ -80,19 +82,25 @@ function assertAnatomy(facts, expected, { tutorial, requireNoClip }) {
   for (const f of facts) byTile.set(f.cell, f);
   assert.equal(facts.length, expected.cells.length - 1, 'one card per non-blank cell');
   const settledCells = new Set(fixedPoints(expected.cells));
+  // T-061/DEC-087: ONE uniform font size for every tile of a board (no per-tile
+  // jitter), scaling with the grid but at the 11px readability floor at 6×6.
+  const fontSizes = new Set(facts.map((f) => f.fontSize));
+  assert.equal(fontSizes.size, 1, `uniform font across the board (got ${[...fontSizes].join(',')})`);
   for (const f of facts) {
     const ev = expected.events[expected.cells[f.cell]];
     assert.ok(f.w >= 44 && f.h >= 44, `tap target >= 44px (got ${f.w}x${f.h})`);
-    assert.equal(f.title, ev.title.en, 'band carries the FULL localised title');
-    assert.ok(f.fontSize >= 10, `band font >= 10px floor (got ${f.fontSize})`);
-    assert.ok(f.fontSize <= 15, `band font <= start size (got ${f.fontSize})`);
-    if (f.lines > 2) {
-      assert.equal(f.fontSize, 10,
-        `>2 lines only after shrinking to the floor (DEC-022): "${f.title}"`);
-    }
-    assert.ok(f.bandH <= f.h + 0.5, 'band never taller than the tile');
+    // The DOM always carries the FULL title (aria-label + the span text); the
+    // band may PREVIEW it (clean whole-line clip) on a small 6×6 tile — full
+    // text is one tap away (T-066). The text content is never abbreviated.
+    assert.equal(f.title, ev.title.en, 'band span carries the FULL localised title');
+    assert.ok(f.fontSize >= 11, `band font >= 11px floor (got ${f.fontSize})`);
+    assert.ok(f.fontSize <= 15, `band font <= 15px cap (got ${f.fontSize})`);
+    // The band is a fixed box that never spills OUTSIDE the tile (overflow is
+    // clipped within), so a title can never overlap neighbours or the grid.
+    assert.ok(f.bandH <= f.h + 0.5, 'band never taller than the tile (no outward overflow)');
     if (requireNoClip) {
-      assert.equal(f.bandClipped, false, `band must not clip: "${f.title}"`);
+      // Where the tile is large enough (3×3), the whole title renders unclipped.
+      assert.equal(f.bandClipped, false, `band must not clip on a large tile: "${f.title}"`);
     }
     assert.equal(f.years, tutorial ? 1 : 0,
       tutorial ? 'tutorial level shows a year cartouche' : 'years hidden outside tutorial');
@@ -200,11 +208,15 @@ try {
   const fixtureOn81 = exp81.events.filter((e) => e.id === fixtureId).length;
   await page.waitForFunction((want) =>
     document.querySelectorAll('#board img.tile-art').length === want, fixtureOn81);
-  // Portrait tiles (DEC-025) give the band enough height that NO catalog title
-  // clips, even at 6×6 — the strongest form of "ellipsis forbidden".
+  // At 6×6 on a 360px phone the tile is only ~44–50px wide, so a long title
+  // cannot render at the 11px floor (DEC-087): the band shows a clean whole-line
+  // PREVIEW (no ellipsis, no outward spill), full text via T-066. So we assert
+  // the uniform-font + no-outward-overflow contract, not full-title-visible.
   const facts6 = await tileFacts(page);
-  assertAnatomy(facts6, exp81, { tutorial: false, requireNoClip: true });
-  console.log('ok 3 - 6x6 anatomy at 360px: 35 cards >= 44px, full unclipped titles, 10px floor, no cartouches');
+  assertAnatomy(facts6, exp81, { tutorial: false, requireNoClip: false });
+  const fs6 = new Set(facts6.map((f) => f.fontSize));
+  assert.deepEqual([...fs6], [11], `6×6 uniform font sits at the 11px floor (got ${[...fs6].join(',')})`);
+  console.log('ok 3 - 6x6 anatomy at 360px: 35 cards >= 44px, uniform 11px band, whole-line preview, no cartouches');
 
   await page.screenshot({ path: path.join(SHOTS_DIR, 't009-6x6.png') });
 

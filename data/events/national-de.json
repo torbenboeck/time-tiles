@@ -12,7 +12,7 @@
     "title": { "da": "Lübeck grundlægges", "en": "Lübeck is founded", "de": "Lübeck wird gegründet" },
     "scene": "The founding of Lübeck: merchants staking out plots between two rivers, cog ships unloading at a new wooden quay, brick warehouses rising — the future queen of the Hanseatic League", "tags": ["medieval", "trade"], "sub": null },
   { "id": "national-de-005", "category": "national-de", "year": 1522, "precision": "exact",
-    "title": { "da": "Luther oversætter Det Nye Testamente", "en": "Luther translates the New Testament at Wartburg", "de": "Luther übersetzt das Neue Testament auf der Wartburg" },
+    "title": { "da": "Luther oversætter Det Nye Testamente", "en": "Luther translates the New Testament", "de": "Luther übersetzt das Neue Testament" },
     "scene": "Martin Luther in disguise as Junker Jörg writing at a plain desk in a small Wartburg castle room, Greek text open beside German manuscript pages, the inkpot famous from legend", "tags": ["religion"], "sub": null },
   { "id": "national-de-006", "category": "national-de", "year": 1555, "precision": "exact",
     "title": { "da": "Den augsburgske religionsfred", "en": "The Peace of Augsburg", "de": "Der Augsburger Religionsfrieden" },
@@ -27,7 +27,7 @@
     "title": { "da": "Goethe udgiver Faust", "en": "Goethe publishes Faust", "de": "Goethe veröffentlicht den Faust" },
     "scene": "Goethe in his Weimar study presenting the printed Faust, behind him a shadowy vision of Faust and the devil Mephistopheles sealing their pact", "tags": ["literature"], "sub": null },
   { "id": "national-de-010", "category": "national-de", "year": 1812, "precision": "exact",
-    "title": { "da": "Brødrene Grimm udgiver deres eventyr", "en": "The Brothers Grimm publish their fairy tales", "de": "Die Brüder Grimm veröffentlichen ihre Märchen" },
+    "title": { "da": "Brødrene Grimm udgiver deres eventyr", "en": "The Brothers Grimm publish their fairy tales", "de": "Die Brüder Grimm veröffentlichen Märchen" },
     "scene": "Jacob and Wilhelm Grimm collecting tales from a storyteller by a cottage hearth, notebook in hand, faint silhouettes of a tower with long hair, a gingerbread house and a wolf in the shadows", "tags": ["literature"], "sub": null },
   { "id": "national-de-011", "category": "national-de", "year": 1834, "precision": "exact",
     "title": { "da": "Den tyske toldunion dannes", "en": "The German customs union is formed", "de": "Der Deutsche Zollverein entsteht" },
@@ -90,6 +90,6 @@
     "title": { "da": "Rosa Luxemburg kæmper for revolutionen", "en": "Rosa Luxemburg fights for revolution", "de": "Rosa Luxemburg kämpft für die Revolution" },
     "scene": "The revolutionary Rosa Luxemburg speaking passionately from a podium to a crowd of workers in 1919 Berlin, red banners behind her, her hand raised as she addresses them", "tags": ["revolution", "politics"], "sub": null },
   { "id": "national-de-031", "category": "national-de", "year": 1943, "precision": "exact",
-    "title": { "da": "Sophie Scholl og Den Hvide Rose gør modstand", "en": "Sophie Scholl and the White Rose resist", "de": "Sophie Scholl und die Weiße Rose leisten Widerstand" },
+    "title": { "da": "Sophie Scholl og Den Hvide Rose gør modstand", "en": "Sophie Scholl and the White Rose resist", "de": "Sophie Scholl und die Weiße Rose" },
     "scene": "The student Sophie Scholl scattering anti-war leaflets from a balcony into a university atrium in Munich, leaflets fluttering down through the light, a white rose motif", "tags": ["war", "human-rights"], "sub": null }
 ]

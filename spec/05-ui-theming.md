@@ -27,14 +27,19 @@ per theme.
 
 ## Tile anatomy (both themes)
 - Illustration fills the tile; a translucent parchment band at the bottom carries the localised
-  **title** (HTML overlay, auto-shrinking font, max 2 lines, ellipsis forbidden — titles are
-  authored ≤ 55 chars to fit).
+  **title** (HTML overlay, ellipsis forbidden). The band uses **one uniform font size and one
+  fixed band height across every tile of a board** (no per-tile size jitter) — the size scales
+  with the grid (large at 3×3, at the readability floor at 6×6) but is identical for all tiles of
+  that board. Titles are authored **≤ 44 chars** so that at the raised floor the longest title
+  still fits the portrait band at 6×6 / 360×740 without clipping. Full-length reading of any card
+  is always available via tap-to-enlarge (the card detail view, T-066).
 - Year overlay (when visible: tutorial, help reveal, win reveal) renders in a small corner
   cartouche.
 - Settled marker per `spec/01-gameplay.md` — subtle, sepia, no green checkmarks.
-- Tiles must stay readable at 6×6 on a 360 px-wide phone: minimum font 10 px, and the
-  illustration must be recognisable at ~55 px — this is a hard requirement that feeds back into
-  art prompts (bold compositions, single focal subject; see `art/style.md`).
+- Tiles must stay readable at 6×6 on a 360 px-wide phone: **minimum band font 11 px** with strong
+  ink-on-parchment contrast, and the illustration must be recognisable at ~55 px — this is a hard
+  requirement that feeds back into art prompts (bold compositions, single focal subject; see
+  `art/style.md`).
 - Tap targets ≥ 44 px even at 6×6 (the tile itself is the target, so this holds).
 
 ## Icon-first UI (binding)

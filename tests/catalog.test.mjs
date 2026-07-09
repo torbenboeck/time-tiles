@@ -115,11 +115,11 @@ test('rejects bad titles: missing locale, extra locale, empty, too long, non-obj
   assertRejected([ev({ title: { da: t.da, en: t.en } })], /title/i, 'missing de');
   assertRejected([ev({ title: { ...t, fr: 'oui' } })], /title/i, 'extra locale');
   assertRejected([ev({ title: { ...t, en: '' } })], /title/i, 'empty title');
-  assertRejected([ev({ title: { ...t, en: 'x'.repeat(TITLE_MAX + 1) } })], /55/, 'over 55 chars');
+  assertRejected([ev({ title: { ...t, en: 'x'.repeat(TITLE_MAX + 1) } })], /44/, 'over 44 chars');
   assertRejected([ev({ title: 'just a string' })], /title/i, 'non-object title');
 });
 
-test('accepts a title of exactly 55 chars', () => {
+test('accepts a title of exactly TITLE_MAX chars', () => {
   const t = ev().title;
   assert.deepEqual(errorsFor([ev({ title: { ...t, en: 'x'.repeat(TITLE_MAX) } })]), []);
 });
@@ -240,5 +240,5 @@ test('schema constants match spec/03', () => {
   assert.deepEqual([...KIDS_SUBS].sort(), ['ancient', 'deep-time', 'exploration', 'machines', 'modern']);
   assert.deepEqual([...KIDS_THEMES].sort(), ['ancient', 'inventions', 'nature', 'space']);
   assert.deepEqual(LOCALES, ['da', 'en', 'de']);
-  assert.equal(TITLE_MAX, 55);
+  assert.equal(TITLE_MAX, 44);
 });

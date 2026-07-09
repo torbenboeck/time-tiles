@@ -404,23 +404,34 @@
     position:absolute; inset:0; width:100%; height:100%;
     object-fit:cover; border-radius:inherit;
   }
-  /* Band height is content-driven; the cap + overflow are the last resort of
-     the DEC-022 degradation ladder (shrink font → grow lines → clip at the
-     tile edge). No text-overflow ellipsis — forbidden by spec/05. */
+  /* Title band. On the in-play board (T-061/DEC-087) BOTH the font size and the
+     band height are set once per render by fitBoardBand() as CSS custom props on
+     #board, so every tile shares ONE uniform font and ONE fixed band box (no
+     per-tile jitter). The win-recap / duel cards keep their own content-driven
+     band + fixed font (rules below). The bg is kept strongly opaque for
+     ink-on-parchment contrast at the 11px 6×6 floor. No ellipsis (spec/05). */
   .tile-band{
     position:absolute; left:0; right:0; bottom:0; z-index:1;
     max-height:100%; overflow:hidden;
-    background:rgba(239,227,198,.86);
-    border-top:1px solid rgba(184,158,110,.55);
+    background:rgba(243,231,203,.95);
+    border-top:1px solid rgba(184,158,110,.65);
     padding:1px 2px;
   }
-  /* Font size is set inline by the renderer (fitBandFont): auto-shrink to fit
-     2 lines, never below the 10px readability floor (spec/05). Hyphenation
-     (the document lang is locale-correct) packs narrow 6×6 lines tightly —
-     a hyphen is typography, not truncation. */
   .tile-title{
     display:block; line-height:1.15; overflow-wrap:anywhere;
     -webkit-hyphens:auto; hyphens:auto;
+  }
+  /* Board-only uniform overlay (T-061): one font size + one fixed band height for
+     the whole board, both authored by fitBoardBand() (falls back to sane statics
+     before the first measure). font-weight lifts small-size legibility; the fixed
+     height + column-centre give a tidy, identical box on every tile. */
+  #board .tile-title{ font-size:var(--tile-font, 12px); font-weight:600; }
+  #board .tile-band{
+    height:var(--band-h, auto);
+    /* Top-anchored: when a long 6×6 title overflows the whole-line box it clips
+       cleanly from the BOTTOM, so the title's start always reads (T-066 gives the
+       rest). Whole-line band height keeps the cut on a line boundary. */
+    display:flex; flex-direction:column; justify-content:flex-start;
   }
   /* Year cartouche (tutorial levels, later also help/win reveals — spec/01). */
   .tile-year{
@@ -2512,26 +2523,57 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // the placeholder (DEC-024).
     const missingArt = {};
 
-    // DEC-022 degradation ladder for the title band: shrink the font until the
-    // title fits 2 lines, never below the 10px readability floor (spec/05); at
-    // the floor the band grows extra lines instead of truncating (ellipsis is
-    // forbidden), and the CSS max-height caps it at the tile edge as the very
-    // last resort. Cached per (title, tilePx) — the fitted size depends on both
-    // the text and the tile width, and an in-place level switch (T-013) can
-    // change tilePx for a title we've already seen (B-005/DEC-064), so the key
-    // must include tilePx or a stale fit leaks across grid sizes.
-    const bandFontCache = {};
-    function fitBandFont(span, tilePx) {
-      const key = span.textContent + '@' + tilePx;
-      const cached = bandFontCache[key];
-      if (cached) { span.style.fontSize = cached + 'px'; return; }
-      let fs = Math.max(10, Math.min(15, Math.round(tilePx / 7)));
-      span.style.fontSize = fs + 'px';
-      while (fs > 10 && span.getBoundingClientRect().height > 2 * 1.15 * fs + 1) {
-        fs--;
-        span.style.fontSize = fs + 'px';
+    // T-061 / DEC-087: ONE uniform font size + ONE fixed band height for the
+    // whole board — no per-tile size jitter (the old DEC-022 per-title ladder
+    // made long titles shrink independently, which read as messy). The size
+    // scales with the grid (big at 3×3, at the FONT_MIN floor at 6×6) but is
+    // identical for every tile of a render. It shrinks only as far as the raised
+    // readability floor; the 44-char TITLE_MAX is what lets that larger floor
+    // still fit the longest title inside the portrait band at 6×6 / 360×740, so
+    // the board does not clip. Full text for any card is available via
+    // tap-to-enlarge (the card detail view, T-066). Memoised per (grid, tilePx,
+    // tileH) — the only inputs that change the fit — so the per-move full rebuild
+    // (T-069) does not re-measure the whole board on every move (B-005/DEC-064:
+    // key must include the tile geometry or a stale fit leaks across grid sizes).
+    // Font scales with the grid but is UNIFORM across a board (floor 11 for
+    // phone legibility, cap 15). The band is a fixed, whole-line box: its height
+    // holds the board's longest title, capped at the number of whole lines that
+    // fit the tile. At 6×6 a phone tile is only ~44–50px wide, so a full 40+char
+    // title can't render at ≥11px — those titles show as a top-anchored preview
+    // clipped cleanly on a line boundary (no ellipsis — spec/05), with the full
+    // text one tap away (card detail view, T-066). LH mirrors the .tile-title
+    // line-height; BAND_PAD is the border-box border+padding budget (1px border
+    // + 2px vertical padding). See DEC-087.
+    const FONT_MIN = 11, FONT_MAX = 15, LH = 1.15, BAND_PAD = 3, BAND_MAX_FRAC = 0.72;
+    const boardBandCache = {};
+    function fitBoardBand() {
+      const spans = boardEl.querySelectorAll('.tile-title');
+      if (!spans.length) return;
+      const tileBox = spans[0].closest('.tile').getBoundingClientRect();
+      const tilePx = Math.round(tileBox.width), tileH = Math.round(tileBox.height);
+      if (!tilePx || !tileH) return; // board not laid out yet (hidden screen)
+      const key = game.config.grid + '@' + tilePx + '@' + tileH;
+      let fit = boardBandCache[key];
+      if (!fit) {
+        const fs = Math.max(FONT_MIN, Math.min(FONT_MAX, Math.round(tilePx / 6)));
+        const lineH = fs * LH;
+        // The band may take at most BAND_MAX_FRAC of the tile, so even at 6×6 a
+        // strip of the illustration always shows — it's a picture puzzle, not a
+        // text list (DEC-087). A title longer than that fraction previews (clean
+        // whole-line clip; full text via T-066).
+        const maxLines = Math.max(1, Math.floor((tileH * BAND_MAX_FRAC - BAND_PAD) / lineH));
+        boardEl.style.setProperty('--tile-font', fs + 'px');
+        boardEl.style.setProperty('--band-h', 'auto'); // measure intrinsic wrap
+        let needLines = 1;
+        for (const s of spans) {
+          needLines = Math.max(needLines, Math.round(s.getBoundingClientRect().height / lineH));
+        }
+        const lines = Math.min(maxLines, needLines);
+        fit = { fs, bandH: Math.round(lines * lineH + BAND_PAD) };
+        boardBandCache[key] = fit;
       }
-      bandFontCache[key] = fs;
+      boardEl.style.setProperty('--tile-font', fit.fs + 'px');
+      boardEl.style.setProperty('--band-h', fit.bandH + 'px');
     }
 
     // --- Time Duel (T-011, spec/01 §Assists; spec/05 §Time Duel modal) --------
@@ -3511,8 +3553,10 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         band.appendChild(tl);
         b.appendChild(band);
         boardEl.appendChild(b);
-        fitBandFont(tl, b.getBoundingClientRect().width);
       }
+      // One uniform font + fixed band box for the whole board (T-061), after all
+      // tiles are in the DOM so the fit measures the real per-grid tile geometry.
+      fitBoardBand();
       el('moveCounter').textContent = t('game.moves') + ': ' + game.moves;
     }
 

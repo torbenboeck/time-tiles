@@ -1759,3 +1759,47 @@ the binding fact-check-first instruction).
 - **Reverse:** when T-066 lands, replace the board `click` handler so a tap opens the detail view
   (and drop tap-to-move), migrate the e2e board-move helpers to keyboard/swipe/drag, and reconcile
   spec/01 §Controls to the swipe/drag/keyboard + tap=detail model. T-067 adds mouse-drag alongside.
+
+## DEC-087 — T-061 uniform tile-title band: one font + fixed box, floor raised to 11px, TITLE_MAX 55→44 [PROVISIONAL/REVISIT]
+- **Context:** T-061 (play-test feedback) asks for a "fixed text-band height + one uniform
+  font-size for every tile", a raised min font for phone legibility with strong ink-on-parchment
+  contrast, a tightened `TITLE_MAX` + rewrite of "the few over-long titles", and cites the
+  tap-to-enlarge detail view (T-066) as "the complementary path for full readability".
+- **The tension (measured, not assumed):** at 6×6 on a 360px phone a tile is only ~44–50px wide
+  (portrait height ~62–77px). A runtime probe (headless Chromium, the acceptance viewport) showed
+  that at an 11px font even a 25–29-char title wraps to ~5–6 lines — a full 40+char title cannot
+  render at ≥11px inside one tile. So the task's clauses ("raise the min font" + "no overflow" +
+  "rewrite only a FEW titles") are jointly unsatisfiable if "no overflow" means "every title fully
+  visible on the tile": that would force `TITLE_MAX ≈ 24` and rewriting ~600 strings. The task's own
+  pointer to T-066 signals the intended reading.
+- **Decision (provisional, spec-consistent default):**
+  1. **One uniform font per board** (kills the old DEC-022 per-title jitter): `fitBoardBand()`
+     computes a single size = `clamp(11, round(tileWidth/6), 15)` and applies it to every tile via
+     the `--tile-font` custom prop on `#board`. Scales with the grid (15px at 3×3 → 11px floor at
+     6×6) but is identical for all tiles of a render.
+  2. **Fixed, whole-line band box per board** (`--band-h`): height holds the board's longest title,
+     capped at the whole lines that fit `BAND_MAX_FRAC (0.72)` of the tile, so a strip of the
+     illustration always shows (it's a picture puzzle). Top-anchored, so a long 6×6 title clips
+     cleanly on a **line boundary from the bottom** — the title's START always reads, **no ellipsis**
+     (spec/05). Full text is one tap away (T-066).
+  3. **Raised readability floor 10→11px** + `font-weight:600` + band bg opacity .86→.95 for strong
+     ink-on-parchment contrast (the task's explicit ask).
+  4. **`TITLE_MAX` 55 → 44**, rewriting the 25 titles >44 chars (mostly verbose German) in a
+     fact/meaning-preserving way. 44 is what lets the raised floor still fit the LONGEST title within
+     the portrait band at the 360×740 acceptance viewport; it does not (and cannot) make every title
+     fit at 6×6 — that's T-066's job.
+  5. **"No overflow" is read as "no OUTWARD spill"**: the band never exceeds the tile
+     (`bandH ≤ tileH`, overflow clipped within), so a title can never overlap neighbours/the grid.
+     Verified across 3×3/5×5/6×6 at 360×740, 360×640, 412×915.
+- **Rejected alternatives:** (a) hard floor 11 + true no-clip everywhere → needs `TITLE_MAX ≈ 24`
+  and ~600 rewrites (absurd, and still fails on long German compounds); (b) keep the 10px per-title
+  ladder → the exact jitter + hard-to-read state the play-tester reported; (c) shrink the band to a
+  fixed 2–3 lines → clips far more and buries even medium titles; (d) escalate → not warranted: the
+  call is reversible, low blast-radius, and doesn't block other tasks (Clarification policy).
+- **Spec reconciliation:** `spec/03` title cap 55→44; `spec/05` tile-anatomy rewritten to the
+  uniform-font + fixed-band model, floor 11, contrast, T-066 as the full-read path (the stale
+  "auto-shrinking font, max 2 lines" line — already overridden by DEC-022 — is retired).
+- **Reverse:** tweak `FONT_MIN`/`FONT_MAX`/`BAND_MAX_FRAC` in `fitBoardBand()` for a different
+  balance; raise/lower `TITLE_MAX` in `scripts/lib/catalog.mjs` (+ its two test assertions) and
+  re-run the title rewrite. The change is isolated to `fitBoardBand()`, the `#board .tile-band/-title`
+  CSS, the 25 titles, and `TITLE_MAX`.

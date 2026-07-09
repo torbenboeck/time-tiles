@@ -34,8 +34,11 @@ export const KIDS_SUBS = ["deep-time", "ancient", "exploration", "machines", "mo
 // field is authoring/test metadata the runtime catalog does not inline.
 export const KIDS_THEMES = ["nature", "inventions", "ancient", "space"];
 export const LOCALES = ["da", "en", "de"];
-// Titles must fit the tile overlay at 6×6 (spec/03).
-export const TITLE_MAX = 55;
+// Titles must fit the tile overlay at 6×6 (spec/03). Tightened 55→44 for T-061:
+// the in-play tile uses ONE uniform font with a raised readability floor, and a
+// 44-char cap is what lets that larger min font still fit the longest title in
+// the portrait band at 6×6 / 360×740 without clipping (DEC-087).
+export const TITLE_MAX = 44;
 
 const REQUIRED_FIELDS = ["id", "category", "year", "precision", "title", "scene", "tags", "sub"];
 // `theme` (T-050) is an optional kids-only key; allowed but not required on every

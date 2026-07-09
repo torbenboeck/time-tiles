@@ -50,7 +50,8 @@ shown in Standard, and vice versa.
   chapter's precision: it auto-selects a billions or millions unit by magnitude and keeps one
   decimal ("13.8 billion years ago" / "540 million years ago"); `mya` stays the whole-million
   form used by the kids dinosaur/mammoth cards. Both require `year <= -1_000_000`.
-- `title` — localised display title, ≤ 55 chars per locale (must fit the tile overlay at 6×6).
+- `title` — localised display title, ≤ 44 chars per locale (tightened from 55 by T-061 so the
+  uniform tile-overlay font fits the longest title at 6×6 — see `spec/05-ui-theming.md`).
   Sentence case, present tense ("Berlinmuren falder").
 - `scene` — English-only image-generation content prompt (style comes from `art/style.md`).
   Describes a concrete, visually recognisable moment. No style words, no text instructions.

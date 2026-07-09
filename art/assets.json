@@ -94,7 +94,7 @@
     {
       "id": "card-art-011",
       "file": "art/cards/art-011.png",
-      "prompt": "Michelangelo on high wooden scaffolding under the Sistine ceiling adding final touches near the Creation of Adam, paint pots and candles, the vast frescoed vault above. Event: \"The Sistine Chapel ceiling is finished\" (1512). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "Michelangelo on high wooden scaffolding under the Sistine Chapel ceiling, brush in hand reaching up to the freshly painted vault, paint pots and candles, the vast decorated ceiling above. Event: \"The Sistine Chapel ceiling is finished\" (1512). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -283,7 +283,7 @@
     {
       "id": "card-art-032",
       "file": "art/cards/art-032.png",
-      "prompt": "The young writer Mary Shelley at a candlelit desk on a stormy night writing her novel, a faint shadowy laboratory vision and lightning glimpsed through the window. Event: \"Mary Shelley writes Frankenstein\" (1818). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "The writer Mary Shelley holding the newly printed volume of Frankenstein, a faint shadowy laboratory vision and lightning glimpsed through the window behind her. Event: \"Mary Shelley publishes Frankenstein\" (1818). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -292,7 +292,7 @@
     {
       "id": "card-art-033",
       "file": "art/cards/art-033.png",
-      "prompt": "The painter Berthe Morisot at an easel outdoors painting a luminous garden scene with loose bright brushstrokes, a parasol and palette beside her in dappled sunlight. Event: \"Berthe Morisot exhibits with the Impressionists\" (1874). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "The painter Berthe Morisot at an easel outdoors painting a luminous garden scene with loose bright brushstrokes, a parasol and palette beside her in dappled sunlight. Event: \"Berthe Morisot exhibits with Impressionists\" (1874). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -454,7 +454,7 @@
     {
       "id": "card-kids-015",
       "file": "art/cards/kids-015.png",
-      "prompt": "Fur-clad explorers and happy sled dogs planting a flag on a vast white snowfield under a pale sun, a tent and skis nearby, penguins watching from afar. Event: \"Explorers reach the South Pole\" (1911). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "Fur-clad explorers and happy sled dogs planting a flag on a vast white snowfield under a pale sun, a tent and skis nearby, snow drifts and a pale clear sky. Event: \"Explorers reach the South Pole\" (1911). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -544,7 +544,7 @@
     {
       "id": "card-kids-025",
       "file": "art/cards/kids-025.png",
-      "prompt": "A glowing cinema screen showing a fairy-tale princess dancing with woodland animals, silhouetted children in the front row pointing in wonder. Event: \"The first long cartoon film\" (1937). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "A grand old cinema with a big glowing screen showing a colourful hand-drawn cartoon of a fairy-tale castle and cheerful forest animals, a delighted audience of children and parents watching in wonder. Event: \"The first long cartoon film\" (1937). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -1264,7 +1264,7 @@
     {
       "id": "card-national-da-018",
       "file": "art/cards/national-da-018.png",
-      "prompt": "Hans Christian Andersen reading from a small booklet to enchanted children by candlelight, paper-cut silhouettes of a mermaid, a tin soldier and a swan around him. Event: \"H.C. Andersen publishes his first fairy tales\" (1835). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "Hans Christian Andersen reading from a small booklet to enchanted children by candlelight, paper-cut silhouettes of the tinderbox with its big-eyed dog, a princess atop a tall stack of mattresses, and Little Ida's flowers around him. Event: \"H.C. Andersen's first fairy tales\" (1835). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -1417,7 +1417,7 @@
     {
       "id": "card-national-de-005",
       "file": "art/cards/national-de-005.png",
-      "prompt": "Martin Luther in disguise as Junker Jörg writing at a plain desk in a small Wartburg castle room, Greek text open beside German manuscript pages, the inkpot famous from legend. Event: \"Luther translates the Bible at Wartburg\" (1522). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "Martin Luther in disguise as Junker Jörg writing at a plain desk in a small Wartburg castle room, Greek text open beside German manuscript pages, the inkpot famous from legend. Event: \"Luther translates the New Testament\" (1522). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -1561,7 +1561,7 @@
     {
       "id": "card-national-de-021",
       "file": "art/cards/national-de-021.png",
-      "prompt": "A map table with two new German states being inked in different shades, officials signing founding documents under two different flags in Bonn and East Berlin, split composition. Event: \"West and East Germany are founded\" (1949). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "A map table with two new German states being inked in different shades, officials signing founding documents in Bonn and East Berlin, a split composition showing the divided nation. Event: \"West and East Germany are founded\" (1949). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -1633,7 +1633,7 @@
     {
       "id": "card-national-de-029",
       "file": "art/cards/national-de-029.png",
-      "prompt": "German women casting their ballots for the first time at a polling station in 1918, women of all ages waiting in line and dropping folded papers into the ballot box. Event: \"German women win the vote\" (1918). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "German women celebrating in a city street as they win the right to vote in 1918, holding a printed suffrage proclamation aloft, a jubilant mixed crowd. Event: \"German women win the vote\" (1918). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -1831,7 +1831,7 @@
     {
       "id": "card-national-en-020",
       "file": "art/cards/national-en-020.png",
-      "prompt": "The inauguration of the Australian Commonwealth in a Sydney park pavilion, officials in morning dress, the new flag rising over a vast summer crowd. Event: \"Australia becomes a federation\" (1901). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "The inauguration of the Australian Commonwealth in a Sydney park pavilion, officials in morning dress taking their oaths, garlanded arches and bunting over a vast summer crowd. Event: \"Australia becomes a federation\" (1901). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -1984,7 +1984,7 @@
     {
       "id": "card-science-001",
       "file": "art/cards/science-001.png",
-      "prompt": "Han dynasty court official Cai Lun lifting a fresh sheet of paper from a bamboo screen mould over a vat of pulp, drying sheets hanging in a Chinese workshop. Event: \"Paper is invented in China\" (c. 105). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "Han dynasty court official Cai Lun lifting a fresh sheet of paper from a bamboo screen mould over a vat of pulp, drying sheets hanging in a Chinese workshop. Event: \"Cai Lun improves papermaking\" (c. 105). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -2110,7 +2110,7 @@
     {
       "id": "card-science-015",
       "file": "art/cards/science-015.png",
-      "prompt": "Guglielmo Marconi on a windswept Newfoundland clifftop listening at his receiver, a kite hauling the antenna wire into storm clouds over the Atlantic. Event: \"Marconi sends radio across the Atlantic\" (1901). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "Guglielmo Marconi at his receiving apparatus on a windswept Newfoundland clifftop, a kite hauling the antenna wire into storm clouds over the Atlantic. Event: \"Marconi pioneers transatlantic radio\" (1901). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -2308,7 +2308,7 @@
     {
       "id": "card-science-037",
       "file": "art/cards/science-037.png",
-      "prompt": "The physician Trotula studying a medical manuscript and herbs while teaching women healers at the medical school of Salerno, jars of remedies and dried plants around her. Event: \"Trotula writes on women's medicine in Salerno\" (c. 1100). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "The physician Trota of Salerno studying a medical manuscript and herbs while teaching women healers at the medical school of Salerno, jars of remedies and dried plants around her. Event: \"Trota of Salerno writes on women's medicine\" (c. 1100). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -2344,7 +2344,7 @@
     {
       "id": "card-science-041",
       "file": "art/cards/science-041.png",
-      "prompt": "Ada Lovelace at a writing desk drafting an algorithm in neat tables of figures beside a tall brass model of a mechanical calculating engine full of cogwheels. Event: \"Ada Lovelace writes the first program\" (1843). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "Ada Lovelace at a writing desk drafting her notes beside a tall brass model of Babbage's mechanical Analytical Engine full of cogwheels, sheets of handwritten notes. Event: \"Ada Lovelace publishes the first algorithm\" (1843). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -2362,7 +2362,7 @@
     {
       "id": "card-science-043",
       "file": "art/cards/science-043.png",
-      "prompt": "The astronomer Henrietta Leavitt at a desk comparing photographic glass plates of star fields with a magnifier, charting the steady brightness of variable stars in a ledger. Event: \"Henrietta Leavitt measures the stars' distance\" (1912). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "The astronomer Henrietta Leavitt at a desk comparing photographic glass plates of star fields with a magnifier, charting the steady brightness of variable stars in a ledger. Event: \"Henrietta Leavitt measures star distances\" (1912). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -2416,7 +2416,7 @@
     {
       "id": "card-science-049",
       "file": "art/cards/science-049.png",
-      "prompt": "The mathematician Katherine Johnson at a desk covered in trajectory calculations and graph paper, a chalkboard of orbital equations behind her and a small model space capsule on the desk. Event: \"Katherine Johnson charts the first US spaceflight\" (1961). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "The mathematician Katherine Johnson at a desk covered in trajectory calculations and graph paper, a chalkboard of orbital equations behind her and a small model space capsule on the desk. Event: \"Katherine Johnson charts US spaceflight\" (1961). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -2452,7 +2452,7 @@
     {
       "id": "card-world-003",
       "file": "art/cards/world-003.png",
-      "prompt": "Ancient Greek runners sprinting naked on a dusty stadium track at Olympia, marble temple columns and olive trees behind, judges with olive wreaths. Event: \"The first Olympic Games are held\" (776 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "Ancient Greek runners in short tunics sprinting on a dusty stadium track at Olympia, marble temple columns and olive trees behind, judges with olive wreaths. Event: \"The first Olympic Games are held\" (776 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -2479,7 +2479,7 @@
     {
       "id": "card-world-006",
       "file": "art/cards/world-006.png",
-      "prompt": "Qin dynasty laborers building the Great Wall along a mountain ridge, watchtowers under construction, overseers with banners, endless wall vanishing into the hills. Event: \"Building of the Great Wall of China begins\" (c. 221 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "Qin dynasty laborers building the Great Wall along a mountain ridge, watchtowers under construction, overseers with banners, endless wall vanishing into the hills. Event: \"Qin connects the Great Wall of China\" (c. 221 BC). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -2569,7 +2569,7 @@
     {
       "id": "card-world-016",
       "file": "art/cards/world-016.png",
-      "prompt": "A medieval harbour town with a Genoese trading ship at the quay, townsfolk shrinking back, a plague doctor figure and shuttered houses, ominous rats by the mooring ropes. Event: \"The Black Death reaches Europe\" (1347). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "A medieval harbour town with a Genoese trading ship at the quay, townsfolk shrinking back from sick figures, shuttered houses, ominous rats by the mooring ropes. Event: \"The Black Death reaches Europe\" (1347). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -2596,7 +2596,7 @@
     {
       "id": "card-world-019",
       "file": "art/cards/world-019.png",
-      "prompt": "Martin Luther in a monk's habit nailing a large parchment of theses to the wooden door of the Castle Church in Wittenberg, onlookers gathering in the snow. Event: \"Luther posts his 95 Theses\" (1517). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "Martin Luther in a monk's habit holding up the printed sheet of 95 Theses before the wooden door of the Castle Church in Wittenberg, onlookers gathering in the snow. Event: \"Luther posts his 95 Theses\" (1517). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -2677,7 +2677,7 @@
     {
       "id": "card-world-028",
       "file": "art/cards/world-028.png",
-      "prompt": "Freed people on a Caribbean plantation celebrating emancipation at dawn, broken shackles on the ground, a proclamation being read aloud under palm trees. Event: \"Slavery is abolished in the British Empire\" (1833). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "Freed people on a Caribbean plantation celebrating emancipation at dawn, broken shackles on the ground, a proclamation being read aloud under palm trees. Event: \"Slavery is abolished in the British Empire\" (1834). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",
@@ -2812,7 +2812,7 @@
     {
       "id": "card-world-043",
       "file": "art/cards/world-043.png",
-      "prompt": "The Indian tricolour being hoisted over the Red Fort in Delhi at midnight, vast jubilant crowds with lanterns, Gandhi's spinning wheel motif on banners. Event: \"India gains independence\" (1947). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "The Indian tricolour with the Ashoka Chakra wheel being raised amid vast jubilant crowds with lanterns celebrating independence in Delhi. Event: \"India gains independence\" (1947). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",

@@ -18,7 +18,7 @@
     "title": { "da": "Slaget ved Agincourt", "en": "The Battle of Agincourt", "de": "Die Schlacht von Azincourt" },
     "scene": "English longbowmen loosing a storm of arrows from behind sharpened stakes at charging French knights bogged in deep mud, banners of Henry V flying", "tags": ["medieval", "war"], "sub": null },
   { "id": "national-en-007", "category": "national-en", "year": 1534, "precision": "exact",
-    "title": { "da": "Henrik 8. stifter den engelske kirke", "en": "Henry VIII founds the Church of England", "de": "Heinrich VIII. gründet die Anglikanische Kirche" },
+    "title": { "da": "Henrik 8. stifter den engelske kirke", "en": "Henry VIII founds the Church of England", "de": "Heinrich VIII. gründet Anglikanische Kirche" },
     "scene": "Henry VIII enthroned in full Tudor splendour proclaiming himself head of the English church, bishops bowing, a torn papal document at his feet", "tags": ["religion", "politics"], "sub": null },
   { "id": "national-en-008", "category": "national-en", "year": 1559, "precision": "exact",
     "title": { "da": "Elizabeth 1. krones", "en": "Elizabeth I is crowned", "de": "Elisabeth I. wird gekrönt" },
