@@ -14,9 +14,9 @@ dict files (a unit test enforces identical key sets).
 
 | Key | Value |
 |---|---|
-| app.title | Bunny's History Quest |
+| app.title | Time Tiles |
 | menu.campaign | Kampagne |
-| menu.campaign.desc | 100 Level durch die Geschichte |
+| menu.campaign.desc | Level durch die Geschichte |
 | menu.daily | Tagesrätsel |
 | menu.daily.desc | Die heutige Herausforderung |
 | menu.freeplay | Freies Spiel |
@@ -25,9 +25,9 @@ dict files (a unit test enforces identical key sets).
 | menu.continue | Weiter |
 | menu.continue.desc | Mach weiter, wo du warst |
 | menu.soon | Bald verfügbar |
-| menu.theme | Thema |
-| theme.standard | Standard |
-| theme.kids | Kinder |
+| menu.choose | Wähle dein Spiel |
+| menu.adult | Erwachsene |
+| menu.child | Kinder |
 | settings.language | Sprache |
 | settings.sound | Ton |
 | settings.reducedMotion | Reduzierte Bewegung |
@@ -64,6 +64,7 @@ dict files (a unit test enforces identical key sets).
 | duel.quit | Duell verlassen |
 | win.title | Gut gemacht! |
 | win.stars | Sterne |
+| win.stars.aria | {n} von {m} Sternen |
 | win.next | Nächstes Level |
 | win.timeline | Die Zeitleiste |
 | game.timeline | Zeitleiste |
@@ -79,20 +80,22 @@ dict files (a unit test enforces identical key sets).
 | chapter.progress | {n} von {m} Leveln |
 | ui.back | Zurück |
 | ui.locked | Gesperrt |
-| chapter.1 | Weltgeschichte I |
-| chapter.2 | Wissenschaft & Erfindungen I |
-| chapter.3 | Kunst & Kultur I |
-| chapter.4 | Unsere Geschichte I |
-| chapter.5 | Weltgeschichte II |
-| chapter.6 | Wissenschaft & Erfindungen II |
-| chapter.7 | Kunst & Kultur II |
-| chapter.8 | Unsere Geschichte II |
-| chapter.9 | Quer durch die Zeit |
-| chapter.10 | Das große Finale |
+| chapter.1 | Anbeginn der Zeit |
+| chapter.2 | Weltgeschichte I |
+| chapter.3 | Wissenschaft & Erfindungen I |
+| chapter.4 | Kunst & Kultur I |
+| chapter.5 | Unsere Geschichte I |
+| chapter.6 | Weltgeschichte II |
+| chapter.7 | Wissenschaft & Erfindungen II |
+| chapter.8 | Kunst & Kultur II |
+| chapter.9 | Unsere Geschichte II |
+| chapter.10 | Quer durch die Zeit |
+| chapter.11 | Das große Finale |
 | daily.streak | Serie: {n} Tage |
+| daily.streak.one | Serie: {n} Tag |
 | daily.solved | Heute gelöst |
 | daily.share | Ergebnis kopieren |
-| daily.share.text | Bunny's History Quest — Tagesrätsel {date} — in {moves} Zügen gelöst {stars} |
+| daily.share.text | Time Tiles — Tagesrätsel {date} — in {moves} Zügen gelöst {stars} |
 | daily.copied | Kopiert! |
 | freeplay.grid | Größe |
 | freeplay.category | Thema |
@@ -105,6 +108,7 @@ dict files (a unit test enforces identical key sets).
 | freeplay.seed.play | Rätselcode spielen |
 | freeplay.seed.invalid | Der Code funktioniert nicht — bitte prüfen und erneut versuchen |
 | game.par | Par |
+| category.nature | Naturgeschichte |
 | category.world | Weltgeschichte |
 | category.science | Wissenschaft & Erfindungen |
 | category.art | Kunst & Kultur |

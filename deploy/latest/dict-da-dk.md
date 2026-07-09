@@ -14,9 +14,9 @@ dict files (a unit test enforces identical key sets).
 
 | Key | Value |
 |---|---|
-| app.title | Bunny's History Quest |
+| app.title | Time Tiles |
 | menu.campaign | Kampagne |
-| menu.campaign.desc | 100 baner gennem historien |
+| menu.campaign.desc | Baner gennem historien |
 | menu.daily | Dagens puslespil |
 | menu.daily.desc | Dagens udfordring |
 | menu.freeplay | Fri leg |
@@ -25,9 +25,9 @@ dict files (a unit test enforces identical key sets).
 | menu.continue | Fortsæt |
 | menu.continue.desc | Fortsæt hvor du slap |
 | menu.soon | Kommer snart |
-| menu.theme | Tema |
-| theme.standard | Standard |
-| theme.kids | Børn |
+| menu.choose | Vælg dit spil |
+| menu.adult | Voksen |
+| menu.child | Barn |
 | settings.language | Sprog |
 | settings.sound | Lyd |
 | settings.reducedMotion | Begrænset bevægelse |
@@ -64,6 +64,7 @@ dict files (a unit test enforces identical key sets).
 | duel.quit | Forlad duellen |
 | win.title | Flot klaret! |
 | win.stars | Stjerner |
+| win.stars.aria | {n} af {m} stjerner |
 | win.next | Næste bane |
 | win.timeline | Tidslinjen |
 | game.timeline | Tidslinje |
@@ -79,20 +80,22 @@ dict files (a unit test enforces identical key sets).
 | chapter.progress | {n} af {m} baner |
 | ui.back | Tilbage |
 | ui.locked | Låst |
-| chapter.1 | Verdenshistorie I |
-| chapter.2 | Videnskab & opfindelser I |
-| chapter.3 | Kunst & kultur I |
-| chapter.4 | Vores historie I |
-| chapter.5 | Verdenshistorie II |
-| chapter.6 | Videnskab & opfindelser II |
-| chapter.7 | Kunst & kultur II |
-| chapter.8 | Vores historie II |
-| chapter.9 | På tværs af tiden |
-| chapter.10 | Den store finale |
+| chapter.1 | Tidernes morgen |
+| chapter.2 | Verdenshistorie I |
+| chapter.3 | Videnskab & opfindelser I |
+| chapter.4 | Kunst & kultur I |
+| chapter.5 | Vores historie I |
+| chapter.6 | Verdenshistorie II |
+| chapter.7 | Videnskab & opfindelser II |
+| chapter.8 | Kunst & kultur II |
+| chapter.9 | Vores historie II |
+| chapter.10 | På tværs af tiden |
+| chapter.11 | Den store finale |
 | daily.streak | Stime: {n} dage |
+| daily.streak.one | Stime: {n} dag |
 | daily.solved | Løst i dag |
 | daily.share | Kopiér resultat |
-| daily.share.text | Bunny's History Quest — dagens puslespil {date} — løst på {moves} træk {stars} |
+| daily.share.text | Time Tiles — dagens puslespil {date} — løst på {moves} træk {stars} |
 | daily.copied | Kopieret! |
 | freeplay.grid | Størrelse |
 | freeplay.category | Tema |
@@ -105,6 +108,7 @@ dict files (a unit test enforces identical key sets).
 | freeplay.seed.play | Spil banekode |
 | freeplay.seed.invalid | Koden virker ikke — tjek den og prøv igen |
 | game.par | Par |
+| category.nature | Naturhistorie |
 | category.world | Verdenshistorie |
 | category.science | Videnskab & opfindelser |
 | category.art | Kunst & kultur |

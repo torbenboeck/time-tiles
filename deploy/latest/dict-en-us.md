@@ -14,9 +14,9 @@ dict files (a unit test enforces identical key sets).
 
 | Key | Value |
 |---|---|
-| app.title | Bunny's History Quest |
+| app.title | Time Tiles |
 | menu.campaign | Campaign |
-| menu.campaign.desc | 100 levels through history |
+| menu.campaign.desc | Levels through history |
 | menu.daily | Daily puzzle |
 | menu.daily.desc | Today's challenge |
 | menu.freeplay | Free play |
@@ -25,9 +25,9 @@ dict files (a unit test enforces identical key sets).
 | menu.continue | Continue |
 | menu.continue.desc | Pick up where you left off |
 | menu.soon | Coming soon |
-| menu.theme | Theme |
-| theme.standard | Standard |
-| theme.kids | Kids |
+| menu.choose | Choose your game |
+| menu.adult | Adult |
+| menu.child | Kids |
 | settings.language | Language |
 | settings.sound | Sound |
 | settings.reducedMotion | Reduced motion |
@@ -64,6 +64,7 @@ dict files (a unit test enforces identical key sets).
 | duel.quit | Quit the duel |
 | win.title | Well done! |
 | win.stars | Stars |
+| win.stars.aria | {n} of {m} stars |
 | win.next | Next level |
 | win.timeline | The timeline |
 | game.timeline | Timeline |
@@ -79,20 +80,22 @@ dict files (a unit test enforces identical key sets).
 | chapter.progress | {n} of {m} levels |
 | ui.back | Back |
 | ui.locked | Locked |
-| chapter.1 | World History I |
-| chapter.2 | Science & Inventions I |
-| chapter.3 | Art & Culture I |
-| chapter.4 | Our History I |
-| chapter.5 | World History II |
-| chapter.6 | Science & Inventions II |
-| chapter.7 | Art & Culture II |
-| chapter.8 | Our History II |
-| chapter.9 | Across the Ages |
-| chapter.10 | The Grand Finale |
+| chapter.1 | Dawn of Time |
+| chapter.2 | World History I |
+| chapter.3 | Science & Inventions I |
+| chapter.4 | Art & Culture I |
+| chapter.5 | Our History I |
+| chapter.6 | World History II |
+| chapter.7 | Science & Inventions II |
+| chapter.8 | Art & Culture II |
+| chapter.9 | Our History II |
+| chapter.10 | Across the Ages |
+| chapter.11 | The Grand Finale |
 | daily.streak | Streak: {n} days |
+| daily.streak.one | Streak: {n} day |
 | daily.solved | Solved today |
 | daily.share | Copy result |
-| daily.share.text | Bunny's History Quest daily {date} — solved in {moves} moves {stars} |
+| daily.share.text | Time Tiles daily {date} — solved in {moves} moves {stars} |
 | daily.copied | Copied! |
 | freeplay.grid | Size |
 | freeplay.category | Theme |
@@ -105,6 +108,7 @@ dict files (a unit test enforces identical key sets).
 | freeplay.seed.play | Play board code |
 | freeplay.seed.invalid | That code doesn't work — check it and try again |
 | game.par | Par |
+| category.nature | Deep Time |
 | category.world | World History |
 | category.science | Science & Inventions |
 | category.art | Art & Culture |
