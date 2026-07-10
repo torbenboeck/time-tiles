@@ -37,7 +37,7 @@ dict files (a unit test enforces identical key sets).
 | settings.laurelSlide | Lorbeer — Schiebepuzzle |
 | settings.laurelLinear | Lorbeer — Sortierpuzzle |
 | settings.reset | Fortschritt zurücksetzen |
-| settings.reset.confirm | Bist du sicher? Der gesamte Fortschritt wird gelöscht. |
+| settings.reset.confirm | Bist du sicher? Der Fortschritt für den gewählten Modus wird gelöscht. |
 | game.level | Level {n} |
 | game.moves | Züge |
 | tile.settled | Richtig platziert |

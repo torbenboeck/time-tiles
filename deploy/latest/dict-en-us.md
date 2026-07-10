@@ -37,7 +37,7 @@ dict files (a unit test enforces identical key sets).
 | settings.laurelSlide | Laurel — slide puzzle |
 | settings.laurelLinear | Laurel — sort puzzle |
 | settings.reset | Reset progress |
-| settings.reset.confirm | Are you sure? All progress will be erased. |
+| settings.reset.confirm | Are you sure? Progress for the selected mode will be erased. |
 | game.level | Level {n} |
 | game.moves | Moves |
 | tile.settled | In place |
