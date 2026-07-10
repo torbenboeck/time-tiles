@@ -2466,17 +2466,19 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
   function storeSet(key, value) {
     try { window.localStorage.setItem(STORE_PREFIX + key, value); } catch (e) { /* see above */ }
   }
+  function storeRemove(key) {
+    try { window.localStorage.removeItem(STORE_PREFIX + key); } catch (e) { /* see above */ }
+  }
   // Campaign progress (T-012, spec/01 §Persistence): one object per theme —
-  // Standard and Kids are tracked independently — under bhq-progress-<theme>
-  // (within the bhq-progress* range the reset below clears). The engine owns
-  // the schema (emptyProgress/normalizeProgress/applyWin); these wrappers just
-  // marshal it through guarded storage, so a denied or corrupt store degrades
-  // to a fresh start, never a crash.
+  // Standard and Kids are tracked independently — under bhq-progress-<theme>.
+  // The engine owns the schema (emptyProgress/normalizeProgress/applyWin); these
+  // wrappers just marshal it through guarded storage, so a denied or corrupt
+  // store degrades to a fresh start, never a crash.
   // Keyed by theme AND game type (T-068): each of Standard/Kids × slide/linear
   // keeps its own campaign progress / Continue / Start-over. The slide type
   // keeps the original bare `progress-<theme>` key (backward-compatible — an
-  // existing slide save is not orphaned); linear takes a `-linear` suffix. Both
-  // sit under the `bhq-progress*` range clearProgress() wipes.
+  // existing slide save is not orphaned); linear takes a `-linear` suffix. This
+  // one key is exactly what clearProgress() removes for a per-mode Start-over.
   function progressKey(kids, type) {
     const base = 'progress-' + (kids ? 'kids' : 'standard');
     return type === 'linear' ? base + '-linear' : base;
@@ -2492,10 +2494,11 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
 
   // Daily completion log (T-014, spec/04): one record per calendar date under
   // bhq-daily-<date> (the codebase's prefix convention carries the spec's
-  // bhq.daily.<date> intent — DEC-045), inside the bhq-daily* range the reset
-  // below clears. The stored {moves, stars} mirrors the LAST solve of that
-  // date — a replay rewrites the numbers, the date's presence is what feeds
-  // the streak (DEC-046).
+  // bhq.daily.<date> intent — DEC-045). This is a cross-mode log, not one of the
+  // theme×type campaign modes, so the per-mode Start-over leaves it alone
+  // (DEC-099). The stored {moves, stars} mirrors the LAST solve of that date — a
+  // replay rewrites the numbers, the date's presence is what feeds the streak
+  // (DEC-046).
   const DAILY_KEY_PREFIX = 'daily-';
   function loadDailyResult(date) {
     let raw = null;
@@ -2534,19 +2537,15 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       ('0' + d.getDate()).slice(-2);
   }
 
-  // Progress lives under bhq-progress*/bhq-daily* keys (T-012/T-014). The
-  // reset clears exactly those: the button says "reset progress", so the
-  // locale/theme/settings preferences survive it (DEC-036).
-  function clearProgress() {
-    try {
-      const doomed = [];
-      for (let i = 0; i < window.localStorage.length; i++) {
-        const k = window.localStorage.key(i);
-        if (k && (k.indexOf(STORE_PREFIX + 'progress') === 0 ||
-          k.indexOf(STORE_PREFIX + 'daily') === 0)) doomed.push(k);
-      }
-      for (const k of doomed) window.localStorage.removeItem(k);
-    } catch (e) { /* storage denied: nothing was persisted anyway */ }
+  // Start-over (spec/01 §Persistence, T-074): resetting progress clears ONLY the
+  // currently-selected mode's campaign save. The (theme × game-type) axes each
+  // keep independent progress (progressKey), so a reset from Adult/Slide never
+  // wipes the Kids or the linear campaign — Start-over is per-mode just like
+  // Continue (T-062). The cross-mode daily log (bhq-daily*) is not one of these
+  // campaign modes, so a per-mode reset leaves it alone (DEC-099). Preferences
+  // live in the settings namespace and always survive (DEC-036).
+  function clearProgress(kids, type) {
+    storeRemove(progressKey(kids, type));
   }
 
   // Readable-source mode (no build ran): events come only from the catalog
@@ -3920,13 +3919,23 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     });
     el('resetProgress').addEventListener('click', function () {
       openConfirm('settings.reset.confirm', function () {
-        clearProgress();
-        clearTimeout(revealTimer);
-        clearTimeout(winTimer);
-        el('win').hidden = true;
-        game = null; // the in-memory level is progress too
-        boardEl.textContent = '';
-        mainEl.hidden = true;
+        // Start-over resets only the mode currently chosen on the menu
+        // (Voksen/Barn × slide/linear), matching the per-mode Continue (T-074).
+        clearProgress(kidsTheme, gameType);
+        // The in-memory level is progress too, but only for ITS own mode: drop
+        // it only when it is a campaign board of the reset mode, so resetting
+        // Adult/Slide never discards a Kids or linear (or daily/free) game.
+        const g = game;
+        const resettingLiveGame = !!g && !g.config.daily && !g.config.free &&
+          !!g.config.kids === kidsTheme && (g.config.type || 'slide') === gameType;
+        if (resettingLiveGame) {
+          clearTimeout(revealTimer);
+          clearTimeout(winTimer);
+          el('win').hidden = true;
+          game = null;
+          boardEl.textContent = '';
+          mainEl.hidden = true;
+        }
         settingsEl.hidden = true;
         showMenu();
       });

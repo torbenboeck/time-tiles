@@ -6,6 +6,32 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-099 — Start-over (reset progress) is per-mode; the daily log is spared (T-074) [PROVISIONAL/REVISIT]
+
+- **Context:** T-062 made the menu Continue per-mode (theme × game-type). T-074 extends the same
+  independence to **Start-over** — the settings "Reset progress" button. Previously `clearProgress()`
+  wiped EVERY `bhq-progress*` and `bhq-daily*` key, so resetting from Adult/Slide also destroyed the
+  Kids campaign, the linear campaign, and the daily streak. spec/01 §Persistence (lines 104–110) now
+  says the slide and linear campaigns keep "separate progress / Continue / Start-over too", so a
+  global wipe contradicts the spec.
+- **Decision:** `clearProgress(kids, type)` removes only `progressKey(kids, type)` — the mode the
+  menu currently has selected (`kidsTheme × gameType`). The reset handler drops the in-memory `game`
+  only when it is a **campaign** board of that same mode (never a daily/free game, never the other
+  theme/type), so resetting Adult/Slide never discards a Kids/linear/daily board mid-session.
+  Confirm copy tightened in all three locales from "All progress will be erased" to "Progress for
+  the selected mode will be erased" (structurally identical keys → dict-sync intact).
+- **Daily (the ambiguous edge):** the `bhq-daily*` completion log is a **cross-mode**, date-keyed
+  record — it is not one of the theme×type campaign modes, and no theme×type selection "owns" it. So
+  a *per-mode* reset leaves it untouched. **Rejected alternative:** also wipe daily on every reset —
+  rejected because it re-introduces the exact cross-mode contamination T-074 removes ("only resets
+  the matching mode's progress"). Trade-off noted: with this change the daily streak has no in-UI
+  clear path; if the user later wants one, add a separate explicit "reset daily" affordance rather
+  than folding it back into the per-mode button.
+- **Reverse:** to restore the old global wipe, revert `clearProgress` to iterate and delete all
+  `bhq-progress*`/`bhq-daily*` keys and drop the mode arguments; restore the confirm copy.
+
+---
+
 ## DEC-098 — Campaign national chapter follows the active locale (T-073, confirmation)
 
 - **Context:** play-test feedback asked to confirm the campaign's "national" chapter uses the

@@ -37,7 +37,7 @@ dict files (a unit test enforces identical key sets).
 | settings.laurelSlide | Laurbær — skubbepuslespil |
 | settings.laurelLinear | Laurbær — sorteringspuslespil |
 | settings.reset | Nulstil fremgang |
-| settings.reset.confirm | Er du sikker? Al fremgang slettes. |
+| settings.reset.confirm | Er du sikker? Fremgangen for den valgte tilstand slettes. |
 | game.level | Bane {n} |
 | game.moves | Træk |
 | tile.settled | På plads |

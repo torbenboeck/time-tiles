@@ -1126,29 +1126,39 @@ try {
   await page.emulateMedia({ reducedMotion: null });
   console.log('ok 21 - reduced motion skips the duel pair-swap hold (T-036)');
 
-  // 22. Reset-progress (settings) clears every bhq-progress*/bhq-daily* key while
-  //     the UI preferences (locale/theme/settings — incl. the startup-rules
-  //     opt-out) survive (T-041 / B-008, spec/04 + DEC-036). This is the one path
-  //     that mutates localStorage broadly and it had no e2e until now. The assert
-  //     is only meaningful with real progress present, which this long session has
-  //     built up by here: a campaign win (bhq-progress-standard) and a daily win
-  //     (bhq-daily-<date>); the parked globe leaves a bhq-locale preference.
+  // 22. Reset-progress (Start-over) is PER-MODE (T-074, spec/01 §Persistence): it
+  //     clears ONLY the currently-selected (theme × game-type) campaign save. A
+  //     reset from Adult/Slide must leave the Kids campaign, the linear campaign,
+  //     the cross-mode daily log, AND every UI preference (locale/theme/settings,
+  //     incl. the startup-rules opt-out) untouched (T-041/B-008, DEC-036/DEC-099).
+  //     This long session built up bhq-progress-standard (a campaign win) and a
+  //     bhq-daily-<date> (a daily win); we seed the two OTHER campaign modes so
+  //     their survival is a real assertion, not a vacuous one.
   await page.click('#homeBtn'); // the duel-only replay sits at 0 board moves → straight to the menu
   await page.waitForSelector('#menu', { state: 'visible' });
-  const isProgressKey = (k) => k.indexOf('bhq-progress') === 0 || k.indexOf('bhq-daily') === 0;
   const lsSnapshot = () => page.evaluate(() => {
     const o = {};
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); }
     return o;
   });
+  // Force the selected mode to Adult/Slide, then seed the foreign modes' saves.
+  await page.click('#chooseAdult');
+  await page.click('#chooseSlide');
+  await page.evaluate(() => {
+    localStorage.setItem('bhq-progress-kids', '{"unlocked":3,"stars":{}}');
+    localStorage.setItem('bhq-progress-standard-linear', '{"unlocked":2,"stars":{}}');
+  });
   const lsBefore = await lsSnapshot();
-  const survivorsBefore = Object.fromEntries(Object.entries(lsBefore).filter(([k]) => !isProgressKey(k)));
-  assert.ok(Object.keys(lsBefore).some((k) => k.indexOf('bhq-progress') === 0),
-    'precondition: a bhq-progress* key exists before reset (else the test is vacuous)');
+  const foreignKeys = ['bhq-progress-kids', 'bhq-progress-standard-linear'];
+  const survivorsBefore = Object.fromEntries(
+    Object.entries(lsBefore).filter(([k]) => k !== 'bhq-progress-standard'));
+  assert.equal(lsBefore['bhq-progress-standard'] !== undefined, true,
+    'precondition: the selected mode (Adult/Slide) has a bhq-progress-standard save to reset');
   assert.ok(Object.keys(lsBefore).some((k) => k.indexOf('bhq-daily') === 0),
-    'precondition: a bhq-daily* key exists before reset (else the test is vacuous)');
-  assert.ok(Object.keys(survivorsBefore).length > 0,
-    'precondition: at least one preference key (e.g. bhq-locale) exists to prove it survives');
+    'precondition: a bhq-daily* key exists before reset (else its survival is vacuous)');
+  for (const k of foreignKeys) {
+    assert.ok(lsBefore[k] !== undefined, `precondition: foreign mode ${k} is seeded before reset`);
+  }
 
   await page.click('#menuSettings');
   await page.waitForSelector('#settings', { state: 'visible' });
@@ -1160,12 +1170,17 @@ try {
   await page.waitForSelector('#menu', { state: 'visible' }); // reset returns to the menu
 
   const lsAfter = await lsSnapshot();
-  assert.deepEqual(Object.keys(lsAfter).filter(isProgressKey), [],
-    'reset-progress clears every bhq-progress*/bhq-daily* key');
-  for (const [k, v] of Object.entries(survivorsBefore)) {
-    assert.equal(lsAfter[k], v, `preference ${k} survives reset-progress unchanged`);
+  assert.equal(lsAfter['bhq-progress-standard'], undefined,
+    'reset-progress clears the SELECTED mode (Adult/Slide) campaign save');
+  for (const k of foreignKeys) {
+    assert.equal(lsAfter[k], lsBefore[k], `reset-progress leaves the other mode ${k} untouched (per-mode, T-074)`);
   }
-  console.log('ok 22 - reset-progress clears progress/daily keys, preserves preferences (T-041/B-008)');
+  assert.ok(Object.keys(lsAfter).some((k) => k.indexOf('bhq-daily') === 0),
+    'reset-progress leaves the cross-mode daily log untouched (DEC-099)');
+  for (const [k, v] of Object.entries(survivorsBefore)) {
+    assert.equal(lsAfter[k], v, `${k} survives per-mode reset unchanged`);
+  }
+  console.log('ok 22 - reset-progress is per-mode: clears only the selected mode, spares others/daily/prefs (T-074)');
 
   assert.deepEqual(pageErrors, [], 'no page/console errors');
   console.log('e2e-play: all green');
