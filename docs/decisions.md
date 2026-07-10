@@ -2056,3 +2056,48 @@ the binding fact-check-first instruction).
   poorly) — hence the primary fix is separation, z-index only a backstop.
 - **Reverse:** drop the `#board .tile-year` rule, restore `.tile-laurel` z-index to 2, and remove
   the e2e-tiles laurel-visibility assertion + the `laurelBox`/`laurelYearOverlap` snapshot fields.
+
+## DEC-096 — T-071 tutorial tips stay dismissed once dismissed [PROVISIONAL/REVISIT]
+
+**Context:** Play-test round 2 (live build, 2026-06-19) reported the tutorial popups
+(levels 1–3) reappearing after being dismissed — on restart, Continue, and especially a
+mobile-PWA relaunch. Previously `enterGame` called `showTutorial` on *every* entry to a
+tutorial level.
+
+**Decision:** A dismissed tip never returns. `dismissTutorial` records the tip in a new
+`settings.tutorialSeen` set and persists it; `enterGame` shows the popup only when the tip is
+unseen (`game.config.tutorial && !tutorialSeen(game.config)`).
+
+- **Persistence scope — localStorage, not in-session.** "Stay dismissed" must survive a hard
+  relaunch, which is the *common* mobile case (the OS kills backgrounded PWAs). Session-only
+  (in-memory) would re-nag on every reopen — the exact reported pain. Rejected.
+- **Namespace — `settings` (survives reset-progress).** A "learning-intro seen" flag is a
+  preference, not campaign progress — the same reasoning that keeps `hideStartupRules`
+  (the startup-rules opt-out) in `settings`. So "reset progress" does NOT re-arm the
+  tutorials. Rejected alternative: store under `bhq-progress*` so a full reset re-teaches —
+  defensible, but inconsistent with the existing intro-seen precedent and higher churn.
+- **Key granularity — theme × game-type × level** (`standard-slide-L1`, `kids-slide-L1`,
+  `standard-linear-L2`, …). Theme so a Kids child still gets Kids tutorials after an adult
+  used Standard on the same device; game-type because the L2 tip teaches the *move mechanic*,
+  which differs (slide vs linear, `tutorial.2.body` vs `tutorial.2.body.linear`, T-068).
+  Mirrors the per-(theme × type) progress model (T-068/T-074). Rejected level-only keying
+  (would suppress a genuinely different linear/kids lesson).
+- **Mandatory L3 "years disappear" popup (spec/02) — delivered on FIRST encounter only.**
+  The spec's intent is "the player must never be *surprised*"; once seen, they are not
+  surprised, so once-ever satisfies it.
+
+**Load hardening:** `tutorialSeen` entries are copied in only when the key matches
+`^(standard|kids)-(slide|linear)-L[1-3]$` and the value is literally `true` — a corrupt or
+hostile store cannot inject junk.
+
+**Tests:** e2e-play ok9 rewritten — a dismissed L2 tip stays gone across a fresh `?level=2`
+load (the mobile-relaunch case), while first-visit L3 still shows its mandatory popup and then
+also stays gone on the next load. L2 popup content assertions moved to ok8b (its first
+dismissal). No new dict keys → dict-sync untouched; DOM-layer only (below `@@ENGINE_END@@`) →
+determinism/solvability/lint untouched.
+
+**Reverse:** delete `settings.tutorialSeen` (default + load guard), drop `tutorialKey`/
+`tutorialSeen`/`openTutorialKey` and the `!tutorialSeen(...)` guard in `enterGame`, restoring
+the unconditional `showTutorial`; revert the e2e-play ok8b/ok9 edits. To instead make a
+progress-reset re-arm the tutorials, move the set to a `bhq-progress-tutorials` key and add it
+to `clearProgress`.

@@ -2539,9 +2539,17 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // `laurelSlide`/`laurelLinear` (T-078): the settled-card laurel is shown by
     // default and can be hidden per game type (slide vs linear) — a UI
     // preference, so it lives here (survives reset-progress) like the others.
+    // `tutorialSeen` (T-071): a set of dismissed tutorial popups keyed by
+    // theme+type+level (see tutorialKey) — once a tip is dismissed it never
+    // returns, on this or a later launch. It lives in the settings namespace
+    // (survives reset-progress) for the same reason `hideStartupRules` does: a
+    // "learning intro seen" flag is a preference, not campaign progress
+    // (DEC-096). Keyed by theme AND type because the L2 popup teaches the move
+    // mechanic, which differs (slide vs linear) — a kids child, or a first
+    // linear run, still gets its own tutorial.
     const settings = {
       sound: true, reducedMotion: false, hideStartupRules: false,
-      laurelSlide: true, laurelLinear: true
+      laurelSlide: true, laurelLinear: true, tutorialSeen: {}
     };
     try {
       const saved = JSON.parse(storeGet('settings') || '{}');
@@ -2550,6 +2558,15 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       if (typeof saved.hideStartupRules === 'boolean') settings.hideStartupRules = saved.hideStartupRules;
       if (typeof saved.laurelSlide === 'boolean') settings.laurelSlide = saved.laurelSlide;
       if (typeof saved.laurelLinear === 'boolean') settings.laurelLinear = saved.laurelLinear;
+      // Copy only well-formed keys set to `true` — a corrupt/hostile store can
+      // never inject non-tutorial entries or truthy non-booleans.
+      if (saved.tutorialSeen && typeof saved.tutorialSeen === 'object') {
+        for (const k in saved.tutorialSeen) {
+          if (/^(standard|kids)-(slide|linear)-L[1-3]$/.test(k) && saved.tutorialSeen[k] === true) {
+            settings.tutorialSeen[k] = true;
+          }
+        }
+      }
     } catch (e) { /* corrupt store: defaults win */ }
     function t(key) { return strings[key] !== undefined ? strings[key] : key; }
     function fmt(key, vars) {
@@ -2697,8 +2714,10 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('levelLabel').textContent = gameLabel(game.config);
       render();
       // The tutorial popup overlays the freshly rendered board (spec/02:
-      // "before" the level = before the player can act on it).
-      if (game.config.tutorial) showTutorial(game.config.level);
+      // "before" the level = before the player can act on it) — but only the
+      // first time this tip is reached: once dismissed it stays dismissed
+      // (T-071), so a restart / Continue / relaunch never re-nags.
+      if (game.config.tutorial && !tutorialSeen(game.config)) showTutorial(game.config.level);
       else focusBoard();
     }
     // (kids, type) default to the current menu selection; Restart passes the
@@ -2717,13 +2736,25 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     // Tutorial popups (T-010, spec/02 §Tutorial): one popup per tutorial level,
-    // shown whenever that level starts — popup N for level N, keyed
-    // tutorial.<level>.* in the dicts. Level 3's popup is the mandatory
-    // "years disappear from level 4" announcement. The modal blocks board
-    // input until dismissed (tap the icon button, or Enter/Space).
+    // shown the FIRST time that (theme × type × level) tip is reached — popup N
+    // for level N, keyed tutorial.<level>.* in the dicts. Level 3's popup is the
+    // mandatory "years disappear from level 4" announcement (delivered on the
+    // first encounter — once seen the player is no longer surprised). The modal
+    // blocks board input until dismissed (tap the icon button, or Enter/Space).
+    // T-071: a dismissed tip is recorded (below) and never shown again.
     const tutorialEl = el('tutorial');
     const tutorialNextBtn = el('tutorialNext');
     let tutorialOpen = false;
+    // Identity of a tip: theme + game type + level. Type defaults to slide so a
+    // config without an explicit type (defensive) still resolves to a stable
+    // key. Daily/Free never reach here (config.tutorial is false).
+    function tutorialKey(cfg) {
+      return (cfg.kids ? 'kids' : 'standard') + '-' + (cfg.type || 'slide') + '-L' + cfg.level;
+    }
+    function tutorialSeen(cfg) { return settings.tutorialSeen[tutorialKey(cfg)] === true; }
+    // The tip currently on screen — captured at show time so dismiss records the
+    // right key even if `game` were to change underneath the open popup.
+    let openTutorialKey = null;
     function showTutorial(levelNo) {
       el('tutorialTitle').textContent = t('tutorial.' + levelNo + '.title');
       // The "how to play" popup (level 2) describes the move mechanic, which
@@ -2731,6 +2762,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       const bodyKey = (levelNo === 2 && game && game.config.type === 'linear')
         ? 'tutorial.2.body.linear' : 'tutorial.' + levelNo + '.body';
       el('tutorialBody').textContent = t(bodyKey);
+      openTutorialKey = game ? tutorialKey(game.config) : null;
       tutorialEl.hidden = false;
       tutorialOpen = true;
       tutorialNextBtn.focus();
@@ -2738,6 +2770,13 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     function dismissTutorial() {
       tutorialEl.hidden = true;
       tutorialOpen = false;
+      // Record this tip as seen so it never returns (T-071); persist at once so
+      // a hard relaunch (mobile PWA kill) honours the dismissal too.
+      if (openTutorialKey) {
+        settings.tutorialSeen[openTutorialKey] = true;
+        saveSettings();
+        openTutorialKey = null;
+      }
       // Hand focus to the board so keyboard play continues seamlessly
       // (the focused dismiss button just vanished with the popup).
       focusBoard();

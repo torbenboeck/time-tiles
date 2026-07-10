@@ -535,7 +535,14 @@ try {
   // 8b. Per-theme isolation (T-012, spec/01: progress per theme!): Kids runs
   //     its own campaign — fresh at level 1, kids-pool cards only — and the
   //     Standard progress is untouched by it.
-  await page.click('#tutorialNext'); // level 2's popup blocks the HUD
+  //     L2's popup was shown at ok7b but never dismissed (the reload happened
+  //     with it open), so it re-appears here on the re-entered L2 — this is its
+  //     FIRST dismissal (T-071 records it seen from now on; ok9 checks it stays
+  //     gone). Assert its content here since ok9 no longer re-reads it.
+  assert.equal(await page.locator('#tutorial').isVisible(), true, 'L2 popup still up (never dismissed pre-reload)');
+  assert.equal(await page.locator('#tutorialTitle').textContent(), EN['tutorial.2.title']);
+  assert.equal(await page.locator('#tutorialBody').textContent(), EN['tutorial.2.body']);
+  await page.click('#tutorialNext'); // dismiss L2 for good (T-071)
   await page.click('#homeBtn');      // 0 moves: straight to the menu
   await page.click('#chooseKids');    // Standard → Kids
   await page.click('#menuCampaign');
@@ -560,27 +567,47 @@ try {
     'no kids win yet, so no kids progress entry');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('bhq-progress-standard'))),
     { unlocked: 2, stars: { 1: wantStars } }, 'standard progress untouched by kids play');
-  await page.click('#tutorialNext'); // kids L1 popup
+  // T-071 theme-keying: kids L1's own tutorial shows even though standard L1
+  // was dismissed at ok0 — the seen-set is keyed per theme (standard-slide-L1 ≠
+  // kids-slide-L1), so a Kids child still gets Kids tutorials on a device an
+  // adult already used.
+  assert.equal(await page.locator('#tutorial').isVisible(), true,
+    'kids L1 shows its own tutorial despite standard L1 already dismissed (theme-keyed, T-071)');
+  await page.click('#tutorialNext'); // dismiss kids L1 popup
   await page.click('#homeBtn');
   await page.click('#chooseAdult');    // back to Standard for the rest of the run
   assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'standard');
   console.log('ok 8b - kids campaign progress independent, standard progress intact');
 
-  // 9. Tutorial popup sequence (T-010): popup N before level N, years visible
-  //    on every tutorial level. L3 is the mandatory "years disappear from
-  //    level 4" announcement; dismiss it via Enter to cover the keyboard path.
+  // 9. Tutorial popup persistence (T-010 sequence + T-071 stay-dismissed):
+  //    a full page load (?level=…, = the mobile-relaunch case) is where a
+  //    dismissed tip used to return. L2 was dismissed at ok8b, so re-arriving
+  //    shows NO popup — the dismissal survives a fresh load. L3 is reached for
+  //    the FIRST time here, so its mandatory "years disappear from level 4"
+  //    popup DOES show (dismiss via Enter to cover the keyboard path). Years
+  //    stay visible on every tutorial level regardless of the popup.
   for (const lvl of [2, 3]) {
     await page.goto(BUILT_URL + '?level=' + lvl);
     await ready();
-    assert.equal(await page.locator('#tutorial').isVisible(), true, `L${lvl} starts under tutorial popup ${lvl}`);
-    assert.equal(await page.locator('#tutorialTitle').textContent(), EN[`tutorial.${lvl}.title`]);
-    assert.equal(await page.locator('#tutorialBody').textContent(), EN[`tutorial.${lvl}.body`]);
+    const firstVisit = lvl === 3; // L2 already dismissed above; L3 is new
+    assert.equal(await page.locator('#tutorial').isVisible(), firstVisit,
+      firstVisit ? `L${lvl} first visit shows tutorial popup ${lvl}`
+        : `L${lvl} tip stays dismissed across a fresh load (T-071)`);
     assert.equal(await page.locator('#board .tile-year').count(), 8, `years visible on tutorial level ${lvl}`);
-    if (lvl === 3) await page.keyboard.press('Enter');
-    else await page.click('#tutorialNext');
-    assert.equal(await page.locator('#tutorial').isVisible(), false, `popup ${lvl} dismissed`);
+    if (firstVisit) {
+      assert.equal(await page.locator('#tutorialTitle').textContent(), EN[`tutorial.${lvl}.title`]);
+      assert.equal(await page.locator('#tutorialBody').textContent(), EN[`tutorial.${lvl}.body`]);
+      await page.keyboard.press('Enter'); // L3: keyboard dismiss path
+      assert.equal(await page.locator('#tutorial').isVisible(), false, `popup ${lvl} dismissed`);
+      // …and it too stays gone on the next load (T-071, the mandatory L3 popup
+      // is delivered once, then never nags again).
+      await page.goto(BUILT_URL + '?level=' + lvl);
+      await ready();
+      assert.equal(await page.locator('#tutorial').isVisible(), false,
+        `L${lvl} mandatory popup does not return after its one dismissal (T-071)`);
+    }
   }
-  console.log('ok 9 - tutorial popup sequence on L2/L3 (incl. mandatory years-disappear popup)');
+  console.log('ok 9 - tutorial popups stay dismissed across reloads (T-010 sequence + T-071)');
 
   // 10. Year-visibility flip at L4: no popup, no year cartouches, and the
   //     board is playable immediately.
