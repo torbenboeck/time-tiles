@@ -275,3 +275,25 @@ markup — are never deferred here; they are fixed or escalated.)
   `bluestar-logo-on-light{,-menu,-splash}`), wire them at whatever light-background placement
   spec/05 defines (else leave registered/available), regenerate `art/assets.json`, and confirm
   `validate-assets` green.
+
+## B-014 — T-068 follow-up · linear-puzzle test-coverage gaps (non-blocking, from review 20260710-102333)
+- **Finding:** The linear game type ships with an engine unit test + keyboard-path e2e
+  (`tests/e2e-linear.mjs`), but two paths are not yet asserted:
+  (1) the **drag/swipe swap** (touch `touchend` + pointer `pointerup` → `cellFromPoint` drop →
+  `applySwap`) — only the keyboard swap is e2e-covered; both reuse `applySwap`, so risk is contained;
+  (2) the **linear tutorial body** (`tutorial.2.body.linear`, shown only at level 2) rendering.
+- **Why deferred:** non-critical and reversible — the release-blocking properties (determinism,
+  solvability, per-(theme × type) progress isolation) ARE directly tested and green; these are
+  coverage-completeness gaps, not correctness holes. Does not block any other task.
+- **Suggested fix (one short task):** add an e2e that (a) performs a real touch/pointer drag of one
+  card onto another and asserts the swap + move count, and (b) reaches a level-2 linear board and
+  asserts `#tutorialBody` shows `tutorial.2.body.linear` (not the slide body).
+
+## B-015 — T-068 follow-up · Daily/Free with "Linear" selected silently give a slide board
+- **Finding:** Selecting the menu "Linear" type then launching **Daily** or **Free play** yields a
+  slide board with no on-screen signal (deliberate — `genDailyLevel`/`genFreeLevel` don't thread
+  `type`; only the campaign honours the game-type axis today). Documented in code + DEC-092.
+- **Why deferred:** intentional provisional scope — free-play game-type pickers are the queued
+  **T-079**; daily-linear is out of scope. Reversible, blocks nothing.
+- **Suggested fix:** fold into T-079 (free-play type picker) and decide whether Daily gets a type
+  axis or an explicit "Daily is always the slide puzzle" note; add the signal accordingly.

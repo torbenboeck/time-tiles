@@ -10,6 +10,33 @@
 - A level's card set always has **strictly distinct years** (generator constraint, see
   `spec/03-content.md` §Sampling) so the solved order is unambiguous.
 
+## Game types (T-068)
+Two puzzle mechanics share the same board content, sampler, chapters and difficulty ladder — the
+player picks one on the menu (game-type is a content-independent axis, orthogonal to the
+Standard/Kids theme). Everything below the §Game-types line (controls, feedback, scoring, win,
+persistence) applies to **both** unless a bullet says otherwise.
+
+- **Slide puzzle** (the classic n-puzzle described in this file; the "challenging" mode). One empty
+  cell; tiles slide. Everything in §Board / §Controls / §Shuffling above is the slide type.
+- **Linear puzzle** (T-068, decided 2026-06-19). The slide puzzle "made linear": the same `n²−1`
+  event cards, **no empty cell**, laid out as a reading-order sequence (left→right, top→bottom in
+  the same `n`-column board — a literal 1×N strip is unusable at 6×6 on a 360 px viewport, so the
+  wrapping sequence preserves the ordering semantics while staying mobile-first; `[PROVISIONAL /
+  REVISIT]` — card count and column layout are tunable). The player **swaps two cards** to sort the
+  whole set into ascending chronological order; a card in its correct final position shows the same
+  settled laurel as the slide type.
+  - **Solved / distinct years:** identical to §Board — strictly ascending years in reading order,
+    unambiguous by the distinct-years sampler constraint.
+  - **Solvability:** trivially guaranteed — **any** permutation is sortable by swaps (no parity
+    constraint). The seeded start state is a deterministic non-trivial scramble (never the solved
+    permutation; `par` = minimum swaps to sort = `cards − cycles`).
+  - **Controls:** **drag/swipe** one card onto another → swap them (touch + pointer). **Keyboard:**
+    arrow keys move the focus between cards; Enter/Space **picks up** the focused card, then
+    Enter/Space on a second card swaps them (Enter/Space on the picked card deselects). **Tap/click**
+    opens the card detail view (read), exactly as in the slide type — reading never swaps.
+  - **Determinism:** a pure function of `(levelNo, salt)` for the campaign, like the slide type, but
+    seeded from a distinct string so a level's slide and linear scrambles differ.
+
 ## Controls
 - **Tap/click** a tile → opens its **card detail view** (a larger read of the illustration + full
   title; see `spec/05-ui-theming.md` §Tile anatomy, T-066). A tap **never moves a tile** — so a
@@ -60,7 +87,8 @@
   the win overlay (see §Win sequence). Do not re-introduce an in-play strip under the board.
 
 ## Scoring & stars
-- **Par** = the shuffle walk length `S` (known by construction). Stars per level:
+- **Par** = the shuffle walk length `S` (slide) / the minimum swaps to sort `cards − cycles`
+  (linear) — known by construction in both. Stars per level:
   - ★★★ — solved with moves ≤ 1.6×S and 0 helps used.
   - ★★ — moves ≤ 2.5×S, any number of helps.
   - ★ — solved at all.
@@ -76,4 +104,7 @@
 ## Persistence
 - `localStorage`: campaign progress (per theme!), stars, settings (locale, theme, sound,
   reduced motion), daily-puzzle completion log. Keys namespaced `bhq.*`. Standard and Kids
-  campaign progress are tracked independently.
+  campaign progress are tracked independently — and, per game type, the **slide** and **linear**
+  campaigns keep **separate** progress / Continue / Start-over too (T-068; the axes multiply:
+  theme × game-type). Continue is offered only for an in-memory board whose theme *and* game-type
+  match the current menu selection.

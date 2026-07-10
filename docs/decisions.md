@@ -1924,3 +1924,32 @@ the binding fact-check-first instruction).
   solvability untouched — drag emits the same `slideTap` transitions as tap/keyboard ever did.
 - **Reverse:** delete the `pointerdown`/`pointerup` listeners + `dragDirToBlank`/`DRAG_MIN`, drop the
   `user-select:none` line, revert `spec/01` §Controls Drag bullet, and remove e2e-play §4b.
+
+## DEC-092 — T-068 linear puzzle (swap-to-sort) as a game-type axis
+
+- **Decision:** Added a second game type, the **linear puzzle** (swap-to-sort), as an axis
+  orthogonal to the Standard/Kids theme, sharing content/sampler/chapters/difficulty with the
+  classic slide n-puzzle. Board is the same `n²−1` cards with **no blank cell**, laid out in
+  reading order across the same `n`-column grid; the player **swaps two cards** (drag/swipe one
+  onto another, or keyboard pick-up/put-down with Enter/Space) to sort into ascending years. A
+  correctly-placed card shows the same settled laurel as the slide type.
+- **Determinism:** `genCampaignLevel(levelNo, salt, kids, type)` — the slide seed string is
+  **unchanged** (frozen contract, pinned by a new test), linear takes the distinct prefix
+  `bhq-campaign-linear:` so a level's slide and linear scrambles differ. `linearShuffle` is the
+  last rng consumer in `buildGame`, after `sampleEvents`.
+- **Solvability:** trivial — any permutation is swap-sortable (no parity constraint). `linearShuffle`
+  guarantees a non-identity permutation (bounded retry to par ≥ ⌈count/2⌉, reversed-sequence
+  fallback), so the start state is never already solved. Par (spec/01 §Scoring) = `minSwapsToSort`
+  = `cards − cycles`.
+- **Persistence:** `progressKey(kids, type)` keeps the bare `progress-<theme>` key for slide
+  (backward-compatible, no orphaned saves) and adds a `-linear` suffix; Continue/Start-over/next
+  are separate per (theme × type). `continuable()` also matches the game type.
+- **[PROVISIONAL/REVISIT] scope:** Daily and Free play stay slide-only for now (`genDailyLevel`/
+  `genFreeLevel` don't set `type`); free-play game-type pickers are the queued **T-079**. Card
+  count and wrapping-grid layout are tunable (spec/01 §Game types).
+- **Spec:** `spec/01` §Game types added (both types, controls, solvability, determinism, scoring
+  par, per-(theme × type) persistence).
+- **Reverse:** drop the `type` param from `genCampaignLevel`, the `#menuType` menu row + its
+  handlers, `swapCells`/`minSwapsToSort`/`linearShuffle`, the `applySwap`/`handleLinearKey`/linear
+  branches in render/detail/drag/swipe, the `-linear` progress suffix, the new dict keys, and the
+  spec §Game types section.

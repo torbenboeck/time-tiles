@@ -28,6 +28,9 @@ dict files (a unit test enforces identical key sets).
 | menu.choose | Vælg dit spil |
 | menu.adult | Voksen |
 | menu.child | Barn |
+| menu.type | Vælg puslespiltype |
+| menu.slide | Skubbepuslespil |
+| menu.linear | Sorteringspuslespil |
 | settings.language | Sprog |
 | settings.sound | Lyd |
 | settings.reducedMotion | Begrænset bevægelse |
@@ -38,6 +41,7 @@ dict files (a unit test enforces identical key sets).
 | tile.settled | På plads |
 | a11y.board | Puslespilsbræt |
 | a11y.move | {title} flyttet {dir} |
+| a11y.swap | {a} og {b} byttet |
 | a11y.dir.up | op |
 | a11y.dir.down | ned |
 | a11y.dir.left | til venstre |
@@ -71,6 +75,7 @@ dict files (a unit test enforces identical key sets).
 | tutorial.1.body | Skub kortene på plads, så historien står i rækkefølge: ældst først, fra venstre mod højre, oppefra og ned. |
 | tutorial.2.title | Sådan spiller du |
 | tutorial.2.body | Stryg et kort ved siden af det tomme felt (eller brug piletasterne) for at skubbe det. Tryk på et kort for at se det større. Kort, der står rigtigt, får et lille laurbærmærke. |
+| tutorial.2.body.linear | Træk et kort oven på et andet for at bytte dem (med tastatur: vælg et kort med Enter, og tryk så Enter på et andet for at bytte). Tryk på et kort for at se det større. Kort, der står rigtigt, får et lille laurbærmærke. |
 | tutorial.3.title | Snart uden årstal! |
 | tutorial.3.body | De første 3 baner viser årstallene. Fra næste bane er de skjult — men tryk på pæren, så kan du vinde et kig ved at klare Tidsduellen! |
 | tutorial.continue | Videre |

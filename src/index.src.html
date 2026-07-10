@@ -331,7 +331,10 @@
   /* Menu idle (spec/05 screen 2: header → bunny idle → mode cards); the host
      sits on the dark menu skin, so it wears the muted parchment line colour.
      Kids gets the bigger, prominent bunny. */
-  .bunny-menu{ width:60px; height:70px; color:var(--muted); }
+  /* flex-shrink:0 so the fixed-height idle keeps its box when the menu column
+     overflows a short viewport and scrolls (T-068 added a second choice row); a
+     shrinkable empty box would otherwise collapse to 0 height. */
+  .bunny-menu{ width:60px; height:70px; color:var(--muted); flex-shrink:0; }
   body.kids .bunny-menu{ width:84px; height:98px; }
   .bunny-idle{ animation:bunny-bob 3.2s ease-in-out infinite; }
   @keyframes bunny-bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
@@ -476,6 +479,13 @@
     width:clamp(12px, calc(var(--tile) / 4.5), 22px); color:#7a5b22; opacity:.8;
   }
   .tile-laurel svg{ display:block; width:100%; height:auto; }
+  /* Linear "picked up" marker (T-068): the card the keyboard flow has grabbed
+     for a swap. A ring, not just colour (spec/05 accessibility) — focus-visible
+     outline still shows on top. */
+  button.tile.tile-picked{
+    outline:3px solid var(--accent); outline-offset:-3px;
+    box-shadow:inset 0 0 0 3px var(--accent), 0 1px 2px rgba(0,0,0,.45);
+  }
   .win{
     position:fixed; inset:0; z-index:10;
     display:flex; align-items:center; justify-content:center;
@@ -835,6 +845,31 @@
         </svg>
       </span>
       <span id="chooseKidsLabel" class="choice-label"></span>
+    </button>
+  </div>
+  <!-- Puzzle-type choice (T-068, spec/01 §Game types): slide vs linear, an axis
+       orthogonal to Voksen/Barn. The Campaign card below enters the selected
+       type's campaign; Continue/progress are separate per (theme × type). -->
+  <div id="menuType" class="menu-choice" role="group" aria-label="">
+    <button id="chooseSlide" type="button" class="choice-btn" aria-pressed="true">
+      <span class="choice-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <rect x="3.5" y="3.5" width="17" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M9 3.5 V20.5 M15 3.5 V20.5 M3.5 9 H20.5 M3.5 15 H20.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <rect x="15.2" y="15.2" width="5.3" height="5.3" rx="1" fill="currentColor" opacity=".18" stroke="none"/>
+        </svg>
+      </span>
+      <span id="chooseSlideLabel" class="choice-label"></span>
+    </button>
+    <button id="chooseLinear" type="button" class="choice-btn" aria-pressed="false">
+      <span class="choice-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <rect x="2.5" y="8.5" width="5.5" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <rect x="9.25" y="8.5" width="5.5" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <rect x="16" y="8.5" width="5.5" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+      </span>
+      <span id="chooseLinearLabel" class="choice-label"></span>
     </button>
   </div>
   <div class="menu-cards">
@@ -1473,6 +1508,71 @@ function shuffleBoard(n, steps, rng) {
   return { cells: best, steps: steps, estimate: bestEstimate,
     attempts: SHUFFLE_CONFIG.maxAttempts };
 }
+// --- Linear puzzle (T-068; spec/01 §Game types) -------------------------------
+// The "slide puzzle made linear": the same cells representation (a permutation of
+// [0..count-1], value = tile id, id order = chronological reading order, solved =
+// identity — isSolved above works unchanged) but NO blank cell, so the player
+// SWAPS two cards instead of sliding one into a gap. Any permutation is sortable
+// by swaps, so solvability is guaranteed with no parity constraint (unlike the
+// n-puzzle) — the only start-state rule is "not already solved".
+
+// Pure swap of two positions — fresh array, inputs never mutated.
+function swapCells(cells, i, j) {
+  const len = cells.length;
+  if (!Number.isInteger(i) || !Number.isInteger(j) || i < 0 || j < 0 || i >= len || j >= len) {
+    throw new Error('swapCells: indices out of range');
+  }
+  const next = cells.slice();
+  const t = next[i]; next[i] = next[j]; next[j] = t;
+  return next;
+}
+
+// Minimum swaps to sort a permutation into the identity = count − (number of
+// permutation cycles). This is the linear puzzle's par (spec/01 §Scoring): a
+// k-cycle needs exactly k−1 swaps, so summing over cycles gives count − cycles.
+function minSwapsToSort(perm) {
+  const n = perm.length;
+  const seen = new Array(n).fill(false);
+  for (const v of perm) {
+    if (!Number.isInteger(v) || v < 0 || v >= n || seen[v]) {
+      throw new Error('minSwapsToSort: input is not a permutation');
+    }
+    seen[v] = true;
+  }
+  seen.fill(false);
+  let cycles = 0;
+  for (let i = 0; i < n; i++) {
+    if (seen[i]) continue;
+    cycles++;
+    for (let j = i; !seen[j]; j = perm[j]) seen[j] = true;
+  }
+  return n - cycles;
+}
+
+// A deterministic non-trivial start scramble for a linear board: a seeded
+// shuffle of [0..count-1], re-drawn (bounded) until it is scrambled enough
+// (par ≥ ⌈count/2⌉), else the best draw seen. A reversed sequence is the
+// guaranteed non-identity fallback (par = ⌊count/2⌋ ≥ 1) so the function can
+// never return the solved permutation — an already-sorted "puzzle" is a bug.
+// Same rng state ⇒ same scramble, always (CLAUDE.md determinism).
+function linearShuffle(count, rng) {
+  if (!Number.isInteger(count) || count < 2) {
+    throw new Error('linearShuffle: count must be an integer ≥ 2');
+  }
+  const identity = [];
+  for (let i = 0; i < count; i++) identity.push(i);
+  const target = Math.ceil(count / 2);
+  let best = null;
+  let bestPar = 0;
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const cells = seededShuffle(identity, rng);
+    const par = minSwapsToSort(cells);
+    if (par >= target) return cells;
+    if (par > bestPar) { bestPar = par; best = cells; }
+  }
+  if (best) return best;
+  return identity.slice().reverse(); // guaranteed non-identity for count ≥ 2
+}
 // --- Campaign level config (T-007; spec/02) -----------------------------------
 // genCampaignLevel(levelNo, salt[, kids]) resolves one campaign level into the
 // full knob set: grid band, chapter category, proximity tier, year visibility,
@@ -1562,7 +1662,7 @@ function helpParams(tier, kids) {
   };
 }
 
-function genCampaignLevel(levelNo, salt, kids) {
+function genCampaignLevel(levelNo, salt, kids, type) {
   const cfg = CAMPAIGN_CONFIG;
   if (!Number.isInteger(levelNo) || levelNo < 1 || levelNo > cfg.levels) {
     throw new Error('genCampaignLevel: levelNo must be an integer in 1..' + cfg.levels);
@@ -1571,6 +1671,10 @@ function genCampaignLevel(levelNo, salt, kids) {
     throw new Error('genCampaignLevel: salt must be a non-empty string');
   }
   kids = !!kids;
+  // Game type (T-068): the classic slide n-puzzle (default) or the linear
+  // swap-sort. Same chapters/pools/difficulty; only the board mechanic and the
+  // seed differ. Anything but 'linear' is the slide type.
+  type = type === 'linear' ? 'linear' : 'slide';
 
   const chapter = Math.ceil(levelNo / cfg.chapterSize);
   let n = 0;
@@ -1597,6 +1701,7 @@ function genCampaignLevel(levelNo, salt, kids) {
     level: levelNo,
     chapter: chapter,
     kids: kids,
+    type: type,
     grid: n,
     cards: n * n - 1,
     category: kids ? 'kids' : cfg.chapterCategories[chapter - 1],
@@ -1606,8 +1711,12 @@ function genCampaignLevel(levelNo, salt, kids) {
     tutorial: tutorial,
     shuffle: { k: k, steps: Math.round(k * n * n) },
     help: helpParams(tier, kids),
-    // Seed-string format is part of the frozen contract (see header comment).
-    seed: hashSeed('bhq-campaign:' + salt + ':' + (kids ? 'kids' : 'standard') + ':' + levelNo)
+    // Seed-string format is part of the frozen contract (see header comment). The
+    // slide seed is UNCHANGED (never touch it — it reshuffles every shipped
+    // slide level); the linear type takes a distinct prefix so a level's slide
+    // and linear scrambles differ (T-068).
+    seed: hashSeed((type === 'linear' ? 'bhq-campaign-linear:' : 'bhq-campaign:') +
+      salt + ':' + (kids ? 'kids' : 'standard') + ':' + levelNo)
   };
 }
 
@@ -2237,16 +2346,22 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
   // the schema (emptyProgress/normalizeProgress/applyWin); these wrappers just
   // marshal it through guarded storage, so a denied or corrupt store degrades
   // to a fresh start, never a crash.
-  function progressKey(kids) {
-    return 'progress-' + (kids ? 'kids' : 'standard');
+  // Keyed by theme AND game type (T-068): each of Standard/Kids × slide/linear
+  // keeps its own campaign progress / Continue / Start-over. The slide type
+  // keeps the original bare `progress-<theme>` key (backward-compatible — an
+  // existing slide save is not orphaned); linear takes a `-linear` suffix. Both
+  // sit under the `bhq-progress*` range clearProgress() wipes.
+  function progressKey(kids, type) {
+    const base = 'progress-' + (kids ? 'kids' : 'standard');
+    return type === 'linear' ? base + '-linear' : base;
   }
-  function loadProgress(kids) {
+  function loadProgress(kids, type) {
     let raw = null;
-    try { raw = JSON.parse(storeGet(progressKey(kids)) || 'null'); } catch (e) { /* corrupt: fresh start */ }
+    try { raw = JSON.parse(storeGet(progressKey(kids, type)) || 'null'); } catch (e) { /* corrupt: fresh start */ }
     return normalizeProgress(raw, CAMPAIGN_CONFIG.levels);
   }
-  function saveProgress(kids, progress) {
-    storeSet(progressKey(kids), JSON.stringify(progress));
+  function saveProgress(kids, type, progress) {
+    storeSet(progressKey(kids, type), JSON.stringify(progress));
   }
 
   // Daily completion log (T-014, spec/04): one record per calendar date under
@@ -2346,6 +2461,10 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // applies from the NEXT game start — an in-progress board is never
     // reshuffled under the player (DEC-035).
     let kidsTheme = storeGet('theme') === 'kids';
+    // Game type (T-068): the classic slide puzzle (default) or the linear
+    // swap-sort. Orthogonal to the theme (spec/01 §Game types); picked on the
+    // menu, applies from the NEXT game start, persisted like the theme.
+    let gameType = storeGet('gametype') === 'linear' ? 'linear' : 'slide';
     // Persisted preferences (spec/05 screen 8). `sound` is stored but consumed
     // only once audio lands (DEC-036); `reducedMotion` applies immediately.
     // `hideStartupRules` (T-032, spec/05 screen 1b) lives HERE — the settings
@@ -2392,11 +2511,22 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       const rng = createRng(config.seed);
       const opts = Object.assign({}, config.sample, { avoidIds: resolved.avoidIds });
       const sample = sampleEvents(resolved.pool, config.cards, rng, opts);
-      const board = shuffleBoard(config.grid, config.shuffle.steps, rng);
+      // FROZEN rng-consumption order per type: sampleEvents first, then the
+      // board scramble — shuffleBoard for slide, linearShuffle for the T-068
+      // linear type (no blank; par = min swaps to sort). Same seed ⇒ same board.
+      let cells, par;
+      if (config.type === 'linear') {
+        cells = linearShuffle(config.cards, rng);
+        par = minSwapsToSort(cells);
+      } else {
+        cells = shuffleBoard(config.grid, config.shuffle.steps, rng).cells;
+        par = config.shuffle.steps;
+      }
       return {
         config: config,
         events: sample.events, // index = tile id: ascending year = reading order (spec/00)
-        cells: board.cells,
+        cells: cells,
+        par: par,       // stars are scored against this (slide walk length / linear min-swaps)
         moves: 0,
         solved: false,
         helpsUsed: 0,   // completed Time Duels — any reward forfeits ★★★ (spec/01)
@@ -2414,8 +2544,17 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       const lvl = m ? parseInt(m[1], 10) : NaN;
       return lvl >= 1 && lvl <= CAMPAIGN_CONFIG.levels ? lvl : 1;
     }
+    // ?type=linear boots the ?level board as a linear puzzle (T-068 e2e/dev
+    // affordance, mirroring ?level); anything else is the slide type.
+    function typeFromUrl() {
+      return /[?&]type=linear/.test(window.location.search) ? 'linear' : 'slide';
+    }
     const boardEl = el('board');
     let game = null;
+    // The card "picked up" for a linear swap (keyboard flow, T-068), or −1 when
+    // none. Declared here so render() (defined above the input handlers) can
+    // reset it on every board rebuild.
+    let linearSel = -1;
 
     // The HUD label: chapter · level for campaign, mode name · date for the
     // daily, mode name · grid for free play — re-applied on locale changes
@@ -2442,6 +2581,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     function renderChoice() {
       el('chooseAdult').setAttribute('aria-pressed', String(!kidsTheme));
       el('chooseKids').setAttribute('aria-pressed', String(kidsTheme));
+      el('chooseSlide').setAttribute('aria-pressed', String(gameType !== 'linear'));
+      el('chooseLinear').setAttribute('aria-pressed', String(gameType === 'linear'));
     }
     // Switch the active game/theme from the menu — the start choice OR a later
     // flip (spec/05: switchable from the main menu at any time). The change
@@ -2453,6 +2594,15 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       applySkin(kidsTheme); // instant skin preview on the menu (DEC-051)
       applyStrings();       // labels + the choice's pressed state re-read live
       refreshContinue();    // Continue tracks the selected mode's saved game (T-062)
+    }
+    // Switch the active game TYPE from the menu (T-068). Like the theme, it
+    // applies from the next board start and is persisted; Continue tracks the
+    // selected (theme × type), so flipping type re-evaluates it.
+    function setGameType(type) {
+      gameType = type === 'linear' ? 'linear' : 'slide';
+      storeSet('gametype', gameType);
+      applyStrings();    // labels + the choice's pressed state re-read live
+      refreshContinue(); // Continue tracks the selected game type too (T-068)
     }
 
     // (Re)enter a board. Restart re-runs the same config inputs: the same
@@ -2477,8 +2627,13 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       if (game.config.tutorial) showTutorial(game.config.level);
       else focusBoard();
     }
-    function bootLevel(levelNo) {
-      enterGame(buildGame(genCampaignLevel(levelNo, CAMPAIGN_SALT, kidsTheme)));
+    // (kids, type) default to the current menu selection; Restart passes the
+    // running board's OWN theme + game type so "same board, same seed" survives
+    // a menu flip (T-068, matching the daily/free restart contract below).
+    function bootLevel(levelNo, kids, type) {
+      if (typeof kids === 'undefined') kids = kidsTheme;
+      if (typeof type === 'undefined') type = gameType;
+      enterGame(buildGame(genCampaignLevel(levelNo, CAMPAIGN_SALT, kids, type)));
     }
     // Restart passes the running game's own (date, locale, kids) so "same
     // board" holds across a midnight rollover or a menu theme/locale flip;
@@ -2497,7 +2652,11 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     let tutorialOpen = false;
     function showTutorial(levelNo) {
       el('tutorialTitle').textContent = t('tutorial.' + levelNo + '.title');
-      el('tutorialBody').textContent = t('tutorial.' + levelNo + '.body');
+      // The "how to play" popup (level 2) describes the move mechanic, which
+      // differs by game type — the linear type swaps instead of sliding (T-068).
+      const bodyKey = (levelNo === 2 && game && game.config.type === 'linear')
+        ? 'tutorial.2.body.linear' : 'tutorial.' + levelNo + '.body';
+      el('tutorialBody').textContent = t(bodyKey);
       tutorialEl.hidden = false;
       tutorialOpen = true;
       tutorialNextBtn.focus();
@@ -3024,6 +3183,9 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('menuChoice').setAttribute('aria-label', t('menu.choose'));
       el('chooseAdultLabel').textContent = t('menu.adult');
       el('chooseKidsLabel').textContent = t('menu.child');
+      el('menuType').setAttribute('aria-label', t('menu.type'));
+      el('chooseSlideLabel').textContent = t('menu.slide');
+      el('chooseLinearLabel').textContent = t('menu.linear');
       renderChoice();
       el('menuLocale').setAttribute('aria-label', t('settings.language'));
       el('localeBadge').textContent = locale.toUpperCase();
@@ -3108,7 +3270,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // hides a Continue that would otherwise resume the wrong theme's board
     // (T-062, spec/05 menu). Single in-memory game slot ⇒ one candidate at a time.
     function continuable() {
-      return !!game && !game.solved && !!game.config.kids === kidsTheme;
+      return !!game && !game.solved && !!game.config.kids === kidsTheme &&
+        (game.config.type || 'slide') === gameType;
     }
     function refreshContinue() {
       el('menuContinue').hidden = !continuable();
@@ -3182,7 +3345,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     function renderChapters() {
-      const progress = loadProgress(kidsTheme);
+      const progress = loadProgress(kidsTheme, gameType);
       const list = el('chapterList');
       list.textContent = '';
       const count = CAMPAIGN_CONFIG.levels / CAMPAIGN_CONFIG.chapterSize;
@@ -3221,7 +3384,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     function renderLevels() {
-      const progress = loadProgress(kidsTheme);
+      const progress = loadProgress(kidsTheme, gameType);
       const stats = chapterStats(progress, chapterShown);
       el('levelsTitle').textContent = t('chapter.' + chapterShown);
       const grid = el('levelGrid');
@@ -3263,7 +3426,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       chaptersEl.hidden = false;
       // Land focus on the furthest reachable chapter — the one the player is
       // actually progressing through (always unlocked by construction).
-      const current = Math.ceil(loadProgress(kidsTheme).unlocked / CAMPAIGN_CONFIG.chapterSize);
+      const current = Math.ceil(loadProgress(kidsTheme, gameType).unlocked / CAMPAIGN_CONFIG.chapterSize);
       const target = el('chapterList').querySelector('[data-chapter="' + current + '"]');
       (target || el('chaptersBack')).focus();
     }
@@ -3275,7 +3438,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       levelsEl.hidden = false;
       // Focus the frontier level when it is in this chapter, else the chapter's
       // first node (a replay visit to a completed chapter).
-      const unlocked = loadProgress(kidsTheme).unlocked;
+      const unlocked = loadProgress(kidsTheme, gameType).unlocked;
       const lvl = Math.min(Math.max(unlocked, (ch - 1) * CAMPAIGN_CONFIG.chapterSize + 1),
         ch * CAMPAIGN_CONFIG.chapterSize);
       const target = el('levelGrid').querySelector('[data-level="' + lvl + '"]:not([disabled])') ||
@@ -3439,6 +3602,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // The icon row below is now just settings gear + locale globe (T-030).
     el('chooseAdult').addEventListener('click', function () { setTheme(false); });
     el('chooseKids').addEventListener('click', function () { setTheme(true); });
+    el('chooseSlide').addEventListener('click', function () { setGameType('slide'); });
+    el('chooseLinear').addEventListener('click', function () { setGameType('linear'); });
     el('menuLocale').addEventListener('click', function () {
       locale = LOCALE_CYCLE[(LOCALE_CYCLE.indexOf(locale) + 1) % LOCALE_CYCLE.length];
       strings = dicts[LOCALE_KEYS[locale]] || dicts['en-US'];
@@ -3501,7 +3666,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         } else if (game.config.free) {
           bootFree(freeOptsOf(game.config));
         } else {
-          bootLevel(game.config.level);
+          bootLevel(game.config.level, game.config.kids, game.config.type);
         }
       });
     });
@@ -3548,9 +3713,9 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     function detailOpen() { return !detailEl.hidden; }
     function openDetail(cell) {
       if (!game || game.solved) return;
-      const blank = game.cells.length - 1;
+      const blank = game.config.type === 'linear' ? -1 : game.cells.length - 1;
       const tile = game.cells[cell];
-      if (tile === blank) return; // the blank cell carries no card
+      if (tile === blank) return; // the blank cell carries no card (slide only)
       const ev = game.events[tile];
       el('detailTitle').textContent = ev.title[locale];
       const artEl = el('detailArt');
@@ -3600,8 +3765,15 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     detailEl.addEventListener('click', function (e) { if (e.target === detailEl) closeDetail(); });
 
     function render() {
-      const blank = game.cells.length - 1;
+      // The linear type (T-068) has NO blank cell — every cell holds a card, so
+      // the tile value cards−1 is a real card, not the gap. Use −1 (unmatchable)
+      // as the "blank" so the empty-cell branch never fires for a linear board.
+      const blank = game.config.type === 'linear' ? -1 : game.cells.length - 1;
       boardEl.textContent = '';
+      // A full rebuild drops any linear "picked up" highlight (the node is gone),
+      // so clear the selection state too — it must never point at a cell the
+      // player can no longer see is picked (T-068).
+      linearSel = -1;
       for (let i = 0; i < game.cells.length; i++) {
         const tile = game.cells[i];
         if (tile === blank) {
@@ -3711,6 +3883,38 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       announce(fmt('a11y.move', { title: lead.title[locale], dir: t('a11y.dir.' + dir) }));
     }
 
+    // Record a solve (shared by the slide applyMove and the linear applySwap):
+    // score the stars against par and persist before any celebration, so
+    // progress survives a tab closed mid-win. The game's own theme + type decide
+    // the store — the menu toggles may have flipped since this level started
+    // (DEC-035; T-068 game-type). A daily logs to its date's record, free play
+    // records nothing (spec/04); campaign advances the (theme × type) progress.
+    function recordSolve() {
+      game.solved = true;
+      if (game.config.free) return; // stars not recorded; moves vs par on the win screen
+      game.stars = starsFor(game.moves, game.par, game.helpsUsed);
+      if (game.config.daily) {
+        saveDailyResult(game.config.date, game.moves, game.stars);
+      } else {
+        saveProgress(game.config.kids, game.config.type, applyWin(
+          loadProgress(game.config.kids, game.config.type), game.config.level, game.stars,
+          CAMPAIGN_CONFIG.levels));
+      }
+    }
+
+    // Finish a move/swap: re-render (a solved board shows the win reveal), fire
+    // the kids hop only when a NEW card settled, then the win sequence. Shared
+    // tail of applyMove + applySwap. `settledBefore` is the pre-move settled
+    // count (kids only) so a fresh placement can be detected.
+    function finishTurn(settledBefore) {
+      if (isSolved(game.cells)) recordSolve();
+      render();
+      if (game.config.kids && !game.solved && settledCount(game.cells) > settledBefore) {
+        hopBoardBunny();
+      }
+      if (game.solved) startWinSequence();
+    }
+
     function applyMove(result) {
       if (!result) return; // illegal tap / blocked direction
       // Kids bunny reaction input: did this move settle a NEW card? (Compared
@@ -3719,35 +3923,75 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       announceMove(game.cells, result.cells); // before game.cells is overwritten
       game.cells = result.cells;
       game.moves += result.moves;
-      if (isSolved(game.cells)) {
-        game.solved = true;
-        // Free play records nothing (spec/04: never affects campaign progress,
-        // stars are not recorded) — game.stars stays null, moves vs par carry
-        // the score on the win screen.
-        if (!game.config.free) {
-          // Par = the shuffle walk length, known by construction (spec/01).
-          game.stars = starsFor(game.moves, game.config.shuffle.steps, game.helpsUsed);
-          // Persist before any celebration plays: progress must survive a tab
-          // closed mid-win. The game's own theme decides the store — the menu
-          // toggle may have flipped since this level started (DEC-035). A daily
-          // logs to its date's record instead of campaign progress (spec/04:
-          // free-standing, never advances the campaign).
-          if (game.config.daily) {
-            saveDailyResult(game.config.date, game.moves, game.stars);
-          } else {
-            saveProgress(game.config.kids, applyWin(
-              loadProgress(game.config.kids), game.config.level, game.stars,
-              CAMPAIGN_CONFIG.levels));
-          }
+      finishTurn(settledBefore);
+    }
+
+    // Linear swap (T-068): exchange the cards at cells i and j (one move), then
+    // the shared finish. A no-op when i === j or either index is out of range.
+    function applySwap(i, j) {
+      if (!game || game.solved || i === j) return;
+      if (i < 0 || j < 0 || i >= game.cells.length || j >= game.cells.length) return;
+      const settledBefore = game.config.kids ? settledCount(game.cells) : 0;
+      announceSwap(i, j);
+      game.cells = swapCells(game.cells, i, j);
+      game.moves += 1;
+      finishTurn(settledBefore);
+      // Keep keyboard play flowing: focus a swapped card (the board was rebuilt).
+      if (!game.solved) {
+        const b = boardEl.querySelector('button[data-cell="' + j + '"]');
+        if (b) b.focus();
+      }
+    }
+    // "Trafalgar and Waterloo swapped" — the two cards a linear swap exchanged.
+    function announceSwap(i, j) {
+      const a = game.events[game.cells[i]];
+      const b = game.events[game.cells[j]];
+      if (!a || !b) return;
+      announce(fmt('a11y.swap', { a: a.title[locale], b: b.title[locale] }));
+    }
+
+    // The board cell of the currently focused card, or −1.
+    function focusedLinearCell() {
+      const a = document.activeElement;
+      return a && a.matches && a.matches('button.tile') && boardEl.contains(a)
+        ? Number(a.dataset.cell) : -1;
+    }
+    function focusLinearCell(c) {
+      const b = boardEl.querySelector('button[data-cell="' + c + '"]');
+      if (b) b.focus();
+    }
+    // Keyboard swap (T-068, spec/01 §Game types): arrows/WASD move the focus
+    // among cards (±1 in reading order, ±n by row); Enter/Space picks up the
+    // focused card (highlighted), then Enter/Space on a second card swaps them
+    // (on the picked card again = put down). preventDefault suppresses the native
+    // button click so a keyboard activation swaps rather than opening the reader.
+    function handleLinearKey(e) {
+      const n = game.config.grid;
+      const count = game.cells.length;
+      const NAV = { ArrowLeft: -1, a: -1, A: -1, ArrowRight: 1, d: 1, D: 1,
+        ArrowUp: -n, w: -n, W: -n, ArrowDown: n, s: n, S: n };
+      const cur = focusedLinearCell();
+      if (e.key in NAV) {
+        e.preventDefault();
+        if (cur < 0) { focusLinearCell(0); return; }
+        const target = cur + NAV[e.key];
+        if (target >= 0 && target < count) focusLinearCell(target);
+        return;
+      }
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (cur < 0) return;
+        const curBtn = boardEl.querySelector('button[data-cell="' + cur + '"]');
+        if (linearSel < 0) {                 // pick up
+          linearSel = cur;
+          if (curBtn) curBtn.classList.add('tile-picked');
+        } else if (linearSel === cur) {      // put down
+          if (curBtn) curBtn.classList.remove('tile-picked');
+          linearSel = -1;
+        } else {                             // swap the picked card with this one
+          applySwap(linearSel, cur);         // render() clears linearSel + refocuses
         }
       }
-      render(); // a solved board renders with the win year reveal (spec/01)
-      // The win has its own celebration (the win-card bunny): no hop on the
-      // solving move, the overlay is about to take the screen.
-      if (game.config.kids && !game.solved && settledCount(game.cells) > settledBefore) {
-        hopBoardBunny();
-      }
-      if (game.solved) startWinSequence();
     }
 
     // Tap/click opens the card's detail view for full-length reading (T-066,
@@ -3764,14 +4008,29 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       openDetail(Number(btn.dataset.cell));
     });
 
+    // The active game is the T-068 linear swap-sort (vs the slide n-puzzle).
+    function isLinearGame() { return !!game && game.config.type === 'linear'; }
+    // The board cell under a viewport point, or −1 — the drop target of a linear
+    // drag/swipe (drop one card ONTO another to swap them).
+    function cellFromPoint(x, y) {
+      const elp = document.elementFromPoint(x, y);
+      const btn = elp && elp.closest ? elp.closest('button.tile') : null;
+      if (!btn || !boardEl.contains(btn)) return -1;
+      return Number(btn.dataset.cell);
+    }
+
     // Swipe-to-move (T-059): a swipe slides the adjacent tile into the blank — same
     // direction convention as the arrow keys (slideDir). touch-action:none on .board
     // (CSS) stops the page scrolling during the gesture. A move below SWIPE_MIN is a tap.
-    let swStartX = 0, swStartY = 0, swActive = false;
+    let swStartX = 0, swStartY = 0, swActive = false, swStartCell = -1;
     const SWIPE_MIN = 24; // px before a gesture counts as a swipe rather than a tap
     boardEl.addEventListener('touchstart', function (e) {
-      if (!game || tutorialOpen || game.solved || e.touches.length !== 1) { swActive = false; return; }
+      if (!game || tutorialOpen || game.solved || detailOpen() || e.touches.length !== 1) { swActive = false; return; }
       swStartX = e.touches[0].clientX; swStartY = e.touches[0].clientY; swActive = true;
+      // Linear (T-068): remember which card the drag began on — a drag releasing
+      // over another card swaps the two (drop one card onto another).
+      const btn = e.target.closest ? e.target.closest('button.tile') : null;
+      swStartCell = btn && boardEl.contains(btn) ? Number(btn.dataset.cell) : -1;
     }, { passive: true });
     boardEl.addEventListener('touchend', function (e) {
       if (!swActive) return;
@@ -3780,8 +4039,13 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       const dx = t.clientX - swStartX, dy = t.clientY - swStartY;
       const adx = Math.abs(dx), ady = Math.abs(dy);
       if (Math.max(adx, ady) < SWIPE_MIN) return; // a tap — let the click handler act
-      e.preventDefault(); // suppress the synthetic click so the swipe isn't double-counted
+      e.preventDefault(); // suppress the synthetic click so the gesture isn't double-counted
       swipeHandled = true;
+      if (isLinearGame()) {
+        const drop = cellFromPoint(t.clientX, t.clientY);
+        if (drop >= 0 && swStartCell >= 0) applySwap(swStartCell, drop);
+        return;
+      }
       const dir = adx > ady ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
       applyMove(slideDir(game.cells, dir));
     }, { passive: false });
@@ -3830,6 +4094,12 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       if (Math.max(adx, ady) < DRAG_MIN) return; // a click — let the detail handler act
       swipeHandled = true; // a deliberate drag never opens the detail view
       if (!game || game.solved) return;
+      // Linear (T-068): drop one card onto another to swap them.
+      if (isLinearGame()) {
+        const drop = cellFromPoint(e.clientX, e.clientY);
+        if (drop >= 0 && dragCell >= 0) applySwap(dragCell, drop);
+        return;
+      }
       const dir = adx > ady ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
       // Move only when the drag pulls the grabbed tile toward the blank; dragging
       // it away, or dragging a tile outside the blank's row/column, is a no-op.
@@ -3931,7 +4201,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         return;
       }
       if (!menuEl.hidden) return; // the menu blocks board input
-      if (!game || game.solved) return;
+      if (!game || game.solved || tutorialOpen) return;
+      if (isLinearGame()) { handleLinearKey(e); return; } // swap-sort, not slide
       const dir = KEY_DIRS[e.key];
       if (!dir) return;
       e.preventDefault(); // arrows must move tiles, not scroll the page
@@ -3944,6 +4215,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     window.bhqTest = {
       locale: function () { return locale; },
       theme: function () { return kidsTheme ? 'kids' : 'standard'; },
+      gameType: function () { return gameType; },
+      par: function () { return game ? game.par : 0; },
       state: function () { return game ? game.cells.slice() : []; },
       config: function () { return game ? JSON.parse(JSON.stringify(game.config)) : null; },
       moves: function () { return game ? game.moves : 0; },
@@ -3986,6 +4259,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     if (/[?&]level=/.test(window.location.search)) {
       splashDone = true;
       splashEl.hidden = true;
+      gameType = typeFromUrl(); // ?type=linear boots a linear board (T-068)
       startGame(levelFromUrl());
     } else if (window.BHQ_SKIP_SPLASH) {
       splashDone = true;
