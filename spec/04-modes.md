@@ -12,14 +12,21 @@
 - The date used is the device's local date (no timezone cleverness in v1).
 
 ## Free play
-- Player chooses:
+- Player chooses (theme and game type are **independent** axes, chosen in the free-play form
+  itself — T-079; they default to the current menu selection but change freely here):
+  - **Theme:** Standard (Adult) / Kids — scopes the category + grid choices below (Kids = its own
+    pool, capped at 4×4; the isolation invariant holds either way).
+  - **Game type:** Slide / Linear (per spec/01 §Game types). The slide option carries a localised
+    **"(challenging)"** suffix everywhere it is offered (free play + the campaign-type menu),
+    signalling it is the harder mode vs the linear sort.
   - **Grid:** 3×3 / 4×4 / 5×5 / 6×6
   - **Category:** any single category available in the active theme+locale, or "mixed"
   - **Difficulty:** Easy / Medium / Hard → maps to (temporal tier, shuffle k) =
     (T1, 4) / (T3, 7) / (T5, 10). The Help minigame is available at every difficulty.
 - Board is seeded random (`Date.now()` based); a "replay seed" code is shown on the win screen
   and can be entered to replay the exact board (same mechanism as word quest preset codes —
-  simple, no URL routing required).
+  simple, no URL routing required). The code pins the game type too (an `L` marker = linear; its
+  absence = the slide default), so a replayed linear board rebuilds as linear.
 - Free play never affects campaign progress; stars are not recorded (show moves vs par only).
 
 ## Mode select

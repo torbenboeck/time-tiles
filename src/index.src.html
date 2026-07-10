@@ -988,6 +988,14 @@
     <h2 id="freeplayTitle"></h2>
   </div>
   <div class="free-form">
+    <!-- Theme (Adult/Kids) and game-type (Slide/Linear) are orthogonal axes the
+         player picks independently here (T-079), alongside grid/category/
+         difficulty. Both default to the current menu selection on open, then
+         change freely in-form; the chosen theme scopes the category+grid rows. -->
+    <span id="freeThemeLabel" class="free-label"></span>
+    <div id="freeTheme" class="free-options" role="group" aria-labelledby="freeThemeLabel"></div>
+    <span id="freeTypeLabel" class="free-label"></span>
+    <div id="freeType" class="free-options" role="group" aria-labelledby="freeTypeLabel"></div>
     <span id="freeGridLabel" class="free-label"></span>
     <div id="freeGrid" class="free-options" role="group" aria-labelledby="freeGridLabel"></div>
     <span id="freeCategoryLabel" class="free-label"></span>
@@ -2232,10 +2240,15 @@ function genFreeLevel(opts) {
   if (!Number.isInteger(opts.seed) || opts.seed < 0 || opts.seed > 0xFFFFFFFF) {
     throw new Error('genFreeLevel: seed must be a uint32');
   }
+  // Game type (T-079, T-068): slide (default) or linear swap-sort — an axis
+  // orthogonal to theme. buildGame keys the board scramble off config.type;
+  // the type also rides the replay code so a linear board reproduces exactly.
+  const type = opts.type === 'linear' ? 'linear' : 'slide';
   return {
     free: true,
     locale: opts.locale,
     kids: kids,
+    type: type,
     grid: n,
     cards: n * n - 1,
     category: opts.category,
@@ -2252,13 +2265,16 @@ function genFreeLevel(opts) {
 
 // --- Replay codes (T-015; spec/04: a "replay seed" code is shown on the win
 // screen and can be entered to replay the exact board) ---------------------------
-// Format: <grid><category><difficulty><locale>-<seed base36>, e.g. "4WME-K7QZ2" —
-// short enough to copy by hand, no URL routing (the spec's word-quest-style
-// in-app code, DEC-047). The theme is derived from the category (kids ⇔ the
-// kids pool), so a code pins EVERYTHING a board is a function of: the pool
-// (category + locale + theme), the tier + depth (difficulty), grid and seed.
-// Decoding is forgiving about case, whitespace and the dash; anything else
-// returns null — the UI says "invalid code", it never throws at the player.
+// Format: <grid><category><difficulty><locale>[L]-<seed base36>, e.g.
+// "4WME-K7QZ2" (slide) or "4WMEL-K7QZ2" (linear) — short enough to copy by
+// hand, no URL routing (the spec's word-quest-style in-app code, DEC-047). The
+// theme is derived from the category (kids ⇔ the kids pool); the optional 'L'
+// marks the linear game type (its absence = the slide default, so pre-T-079
+// slide codes still decode). A code thus pins EVERYTHING a board is a function
+// of: the pool (category + locale + theme), the tier + depth (difficulty),
+// grid, game type and seed. Decoding is forgiving about case, whitespace and
+// the dash; anything else returns null — the UI says "invalid code", it never
+// throws at the player.
 const FREE_CODE_CATEGORY = { W: 'world', S: 'science', A: 'art', N: 'national', M: 'mixed', K: 'kids' };
 const FREE_CODE_DIFFICULTY = { E: 'easy', M: 'medium', H: 'hard' };
 const FREE_CODE_LOCALE = { D: 'da', E: 'en', G: 'de' };
@@ -2282,16 +2298,22 @@ function encodeFreeCode(config) {
     freeCodeCharOf(FREE_CODE_CATEGORY, config.category, 'category') +
     freeCodeCharOf(FREE_CODE_DIFFICULTY, config.difficulty, 'difficulty') +
     freeCodeCharOf(FREE_CODE_LOCALE, config.locale, 'locale') +
+    (config.type === 'linear' ? 'L' : '') +
     '-' + config.seed.toString(36).toUpperCase();
 }
 
 // → genFreeLevel-ready opts, or null when the string is not a valid code.
 function decodeFreeCode(str) {
   if (typeof str !== 'string') return null;
-  const m = /^([3-6])([WSANMK])([EMH])([DEG])-?([0-9A-Z]{1,7})$/
+  // The optional 'L' type marker is only recognised in front of the dash: the
+  // separator disambiguates it from a seed that itself begins with 'L' (a valid
+  // base36 digit). The `(L)-` alternative is tried first, else the ordinary
+  // (optional) separator — so a dashless slide code whose seed starts with L
+  // still decodes as slide (the T-015 "forgives a missing dash" lenience).
+  const m = /^([3-6])([WSANMK])([EMH])([DEG])(?:(L)-|-?)([0-9A-Z]{1,7})$/
     .exec(str.toUpperCase().replace(/\s+/g, ''));
   if (!m) return null;
-  const seed = parseInt(m[5], 36);
+  const seed = parseInt(m[6], 36);
   if (seed > 0xFFFFFFFF) return null; // 7 base36 chars can overflow a uint32
   const category = FREE_CODE_CATEGORY[m[2]];
   const kids = category === 'kids';
@@ -2303,6 +2325,7 @@ function decodeFreeCode(str) {
     difficulty: FREE_CODE_DIFFICULTY[m[3]],
     locale: FREE_CODE_LOCALE[m[4]],
     kids: kids,
+    type: m[5] === 'L' ? 'linear' : 'slide',
     seed: seed
   };
 }
@@ -3076,8 +3099,11 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         starsEl.textContent = '';
         starsEl.removeAttribute('aria-label');
       }
+      // game.par is the authoritative par buildGame scored the stars against:
+      // the slide shuffle depth (== config.shuffle.steps) for a slide board, or
+      // minSwapsToSort for a linear board (T-079: free play can now be linear).
       el('winMoves').textContent = t('game.moves') + ': ' + game.moves +
-        (free ? ' · ' + t('game.par') + ': ' + game.config.shuffle.steps : '');
+        (free ? ' · ' + t('game.par') + ': ' + game.par : '');
       el('winCode').hidden = !free;
       el('winCode').textContent = free
         ? t('freeplay.seed') + ': ' + encodeFreeCode(game.config) : '';
@@ -3209,6 +3235,12 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       // so re-render the rows when the screen is up.
       el('freeplayTitle').textContent = t('menu.freeplay');
       el('freeplayBack').setAttribute('aria-label', t('ui.back'));
+      // The free-play theme + type rows reuse the menu's own vocabulary
+      // (Choose your game / Choose puzzle type) so the two independent axes
+      // read consistently and never collide with the category row's "Theme"
+      // subject label (T-079).
+      el('freeThemeLabel').textContent = t('menu.choose');
+      el('freeTypeLabel').textContent = t('menu.type');
       el('freeGridLabel').textContent = t('freeplay.grid');
       el('freeCategoryLabel').textContent = t('freeplay.category');
       el('freeDifficultyLabel').textContent = t('freeplay.difficulty');
@@ -3513,7 +3545,9 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // comes from the ACTIVE theme (Standard: mixed + the four standard pools;
     // Kids: exactly the kids pool — the isolation invariant), so a pick that
     // no longer applies re-defaults to the theme's first option (DEC-048).
-    const freePick = { grid: 4, category: 'mixed', difficulty: 'medium' };
+    // Theme (kids) and game type default to the menu selection on each open of
+    // the free-play form (showFreeplay), then change independently in-form (T-079).
+    const freePick = { kids: false, type: 'slide', grid: 4, category: 'mixed', difficulty: 'medium' };
 
     function renderFreeChips(holder, options, current) {
       holder.textContent = '';
@@ -3531,9 +3565,20 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     function renderFreeplay() {
-      const cats = freeCategories(kidsTheme);
+      // The theme + type rows are the two independent axes (T-079); the chosen
+      // theme then scopes which categories and grids the rows below may offer
+      // (kids = its own pool, capped at 4×4 — the isolation invariant).
+      renderFreeChips(el('freeTheme'), [
+        { value: 'adult', label: t('menu.adult') },
+        { value: 'kids', label: t('menu.child') }
+      ], freePick.kids ? 'kids' : 'adult');
+      renderFreeChips(el('freeType'), [
+        { value: 'slide', label: t('menu.slide') },
+        { value: 'linear', label: t('menu.linear') }
+      ], freePick.type);
+      const cats = freeCategories(freePick.kids);
       if (cats.indexOf(freePick.category) < 0) freePick.category = cats[0];
-      const grids = freeGrids(kidsTheme);
+      const grids = freeGrids(freePick.kids);
       if (grids.indexOf(freePick.grid) < 0) freePick.grid = grids[grids.length - 1];
       renderFreeChips(el('freeGrid'), grids.map(function (n) {
         return { value: n, label: n + '×' + n };
@@ -3564,9 +3609,28 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       freePick.difficulty = chip.dataset.value;
       renderFreeplay();
     });
+    el('freeTheme').addEventListener('click', function (e) {
+      const chip = e.target.closest('button.free-chip');
+      if (!chip) return;
+      freePick.kids = chip.dataset.value === 'kids';
+      applySkin(freePick.kids); // preview the picked theme's skin on the form (DEC-051)
+      renderFreeplay();          // re-scope the category + grid rows to the new theme
+    });
+    el('freeType').addEventListener('click', function (e) {
+      const chip = e.target.closest('button.free-chip');
+      if (!chip) return;
+      freePick.type = chip.dataset.value === 'linear' ? 'linear' : 'slide';
+      renderFreeplay();
+    });
 
     function showFreeplay() {
       menuEl.hidden = true;
+      // Seed the two independent axes from the current menu selection as a
+      // sensible default ("start from what I picked"); the in-form pickers then
+      // change them freely (T-079). applySkin keeps the form's skin in step.
+      freePick.kids = kidsTheme;
+      freePick.type = gameType;
+      applySkin(freePick.kids);
       renderFreeplay();
       el('freeCode').value = '';
       el('freeCodeMsg').textContent = '';
@@ -3597,6 +3661,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         difficulty: config.difficulty,
         locale: config.locale,
         kids: config.kids,
+        type: config.type,
         seed: config.seed
       };
     }
@@ -3614,7 +3679,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         category: freePick.category,
         difficulty: freePick.difficulty,
         locale: locale,
-        kids: kidsTheme,
+        kids: freePick.kids,
+        type: freePick.type,
         seed: randomFreeSeed()
       });
     });

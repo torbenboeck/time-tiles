@@ -71,7 +71,15 @@ test('config shape: grid band, hidden years, par from k·n², help from the tier
   // Help available at every difficulty (spec/04), same tier ladder as elsewhere.
   assert.equal(c.help.required, 5);
   assert.equal(c.help.resetOnWrong, true);
+  assert.equal(c.type, 'slide', 'game type defaults to slide (T-079)');
   assert.equal(c.seed, 7, 'the seed passes through untouched — it IS the board identity');
+});
+
+test('game type is an independent axis: slide (default) or linear, anything else → slide', () => {
+  assert.equal(genFreeLevel(opts({ type: 'linear' })).type, 'linear');
+  assert.equal(genFreeLevel(opts({ type: 'slide' })).type, 'slide');
+  assert.equal(genFreeLevel(opts({ type: 'nonsense' })).type, 'slide', 'unknown coerces to slide');
+  assert.equal(genFreeLevel(opts()).type, 'slide', 'absent coerces to slide');
 });
 
 test('same options + seed ⇒ identical config and identical board', () => {
@@ -120,17 +128,20 @@ test('rejects bad grids, difficulties, locales, seeds, and cross-theme categorie
 
 // --- replay codes -----------------------------------------------------------------
 
-test('encode/decode round-trips every grid × category × difficulty × locale × edge seeds', () => {
+test('encode/decode round-trips every grid × category × difficulty × locale × type × edge seeds', () => {
   for (const kids of [false, true]) {
-    for (const grid of freeGrids(kids)) {
-      for (const category of freeCategories(kids)) {
-        for (const difficulty of Object.keys(FREE_DIFFICULTIES)) {
-          for (const locale of LOCALES) {
-            for (const seed of [0, 1, 35, 36, 12345, 0xFFFFFFFF]) {
-              const o = { grid, category, difficulty, locale, kids, seed };
-              const code = encodeFreeCode(genFreeLevel(o));
-              assert.deepEqual(decodeFreeCode(code), o, `round-trip ${code}`);
-              assert.match(code, /^[3-6][WSANMK][EMH][DEG]-[0-9A-Z]+$/, `code shape ${code}`);
+    for (const type of ['slide', 'linear']) {
+      for (const grid of freeGrids(kids)) {
+        for (const category of freeCategories(kids)) {
+          for (const difficulty of Object.keys(FREE_DIFFICULTIES)) {
+            for (const locale of LOCALES) {
+              for (const seed of [0, 1, 35, 36, 12345, 0xFFFFFFFF]) {
+                const o = { grid, category, difficulty, locale, kids, type, seed };
+                const code = encodeFreeCode(genFreeLevel(o));
+                assert.deepEqual(decodeFreeCode(code), o, `round-trip ${code}`);
+                assert.match(code, /^[3-6][WSANMK][EMH][DEG]L?-[0-9A-Z]+$/, `code shape ${code}`);
+                assert.equal(/L-/.test(code), type === 'linear', `L marker iff linear ${code}`);
+              }
             }
           }
         }
@@ -139,14 +150,27 @@ test('encode/decode round-trips every grid × category × difficulty × locale �
   }
 });
 
-test('decoding forgives case, whitespace and a missing dash', () => {
+test('decoding forgives case, whitespace and a missing dash (slide default)', () => {
   const o = opts({ grid: 3, category: 'world', difficulty: 'easy', locale: 'da', seed: 0xCAFE });
   const code = encodeFreeCode(genFreeLevel(o));
-  const want = { grid: 3, category: 'world', difficulty: 'easy', locale: 'da', kids: false, seed: 0xCAFE };
+  const want = { grid: 3, category: 'world', difficulty: 'easy', locale: 'da', kids: false, type: 'slide', seed: 0xCAFE };
   assert.deepEqual(decodeFreeCode(code.toLowerCase()), want, 'lowercase');
   assert.deepEqual(decodeFreeCode('  ' + code + '  '), want, 'padding');
   assert.deepEqual(decodeFreeCode(code.replace('-', '')), want, 'dashless');
   assert.deepEqual(decodeFreeCode(code.replace('-', ' ')), want, 'space for dash');
+});
+
+test('the linear type marker is dash-anchored: a leading-L seed is never misread', () => {
+  const lin = encodeFreeCode(genFreeLevel(opts({ type: 'linear', seed: 0xABC })));
+  assert.match(lin, /L-[0-9A-Z]+$/, 'linear code carries the L marker before the dash');
+  assert.equal(decodeFreeCode(lin).type, 'linear');
+  // Seed 21 encodes as base36 "L"; the marker must not swallow it as linear.
+  const slideCode = encodeFreeCode(genFreeLevel(opts({ type: 'slide', seed: 21 })));
+  assert.match(slideCode, /-L$/, 'slide code whose seed encodes as L');
+  assert.equal(decodeFreeCode(slideCode).type, 'slide');
+  const dashless = slideCode.replace('-', ''); // "…L"
+  assert.equal(decodeFreeCode(dashless).type, 'slide', 'dashless leading-L seed stays slide');
+  assert.equal(decodeFreeCode(dashless).seed, 21);
 });
 
 test('decoding returns null for garbage — the UI message, never a throw', () => {

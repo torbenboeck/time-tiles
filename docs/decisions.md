@@ -1978,3 +1978,40 @@ the binding fact-check-first instruction).
   `renderToggles`/`applyStrings` wiring, the two click handlers, the `showLaurel` render gate, the
   new dict keys, `tests/e2e-settings.mjs` + verification.md #17 + the CI step, and the spec/05
   screen-8 laurel bullet.
+
+## DEC-094 — T-079 free-play theme × game-type pickers + "(challenging)" slide label
+
+- **Decision:** Free play gained two independent picker rows — **Theme** (Adult/Kids) and
+  **Game type** (Slide/Linear) — alongside the existing grid/category/difficulty chips. The two
+  axes are orthogonal (all four combos exist, per the 2026-06-19 call baked into T-079). They live
+  in the free-play form's own `freePick` state (`kids`, `type`), and on each open of the form
+  (`showFreeplay`) default to the current menu selection (`kidsTheme`, `gameType`) as a sensible
+  starting point, then change freely in-form. The chosen theme re-scopes the category+grid rows
+  (kids = its own pool, capped 4×4 — the isolation invariant). `genFreeLevel` now carries
+  `config.type` (coerced to slide for anything but `'linear'`, matching `genCampaignLevel`);
+  `buildGame` already keys the board scramble off `config.type`, so a free linear board is the
+  deterministic `sampleEvents → linearShuffle` pipeline.
+- **Replay code carries the type:** the code format gained an optional `L` marker in front of the
+  dash (`<grid><cat><diff><locale>[L]-<seed>`). Slide codes have no marker, so **pre-T-079 slide
+  codes still decode** (absent = slide). The marker is dash-anchored: decode tries the `(L)-`
+  alternative first, else the ordinary optional separator, so a dashless slide code whose base36
+  seed happens to begin with `L` (21) still reads as slide (the T-015 "forgives a missing dash"
+  lenience is preserved, unambiguously). `freeOptsOf` threads `type` so a restart rebuilds the
+  same type.
+- **"(challenging)" suffix:** `menu.slide` was updated in all three dicts to carry the localised
+  suffix — da "Skubbepuslespil (udfordrende)", en "Slide puzzle (challenging)", de "Schiebepuzzle
+  (herausfordernd)" — so **every** slide-puzzle label (the campaign-type menu `#chooseSlideLabel`
+  and the new free-play slide chip both read `t('menu.slide')`) carries it in one place. spec/01
+  §Game types already frames slide as the "challenging" mode; spec/04 reconciled to list the two
+  new axes + the code's type marker.
+- **Label reuse (low-stakes, [PROVISIONAL]):** the two new row group-labels reuse the menu's own
+  vocabulary — `menu.choose` ("Choose your game") for the theme row, `menu.type` ("Choose puzzle
+  type") for the game-type row — rather than adding redundant `freeplay.*` keys. This keeps the
+  terminology consistent with the menu and, critically, avoids a second "Theme" label colliding
+  with the pre-existing `freeplay.category` = "Theme" (the subject/topic row). The task's "add the
+  dict keys" is satisfied by the `menu.slide` suffix strings. Reversible by swapping in dedicated
+  keys. dict-sync stays green (no keys added or removed; one value changed ×3 symmetrically).
+- **Reverse:** drop the `freeTheme`/`freeType` rows + their labels/handlers, the `freePick.kids`/
+  `freePick.type` fields + `showFreeplay` seeding, revert `renderFreeplay`/`freeStart`/`freeOptsOf`
+  to `kidsTheme`, drop `type` from `genFreeLevel`/encode/decode (restore the old regex), revert the
+  `menu.slide` value ×3, and the spec/04 bullets + the free.test/e2e additions.

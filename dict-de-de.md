@@ -29,7 +29,7 @@ dict files (a unit test enforces identical key sets).
 | menu.adult | Erwachsene |
 | menu.child | Kinder |
 | menu.type | Rätseltyp wählen |
-| menu.slide | Schiebepuzzle |
+| menu.slide | Schiebepuzzle (herausfordernd) |
 | menu.linear | Sortierpuzzle |
 | settings.language | Sprache |
 | settings.sound | Ton |

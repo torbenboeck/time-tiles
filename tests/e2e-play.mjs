@@ -904,6 +904,21 @@ try {
     ['kids'], 'kids theme has exactly its own pool (isolation invariant)');
   assert.deepEqual(await page.$$eval('#freeGrid .free-chip', (els) => els.map((e) => e.textContent)),
     ['3×3', '4×4'], 'kids grids cap at 4×4 (spec/05)');
+  // T-079: free play exposes independent Theme + game-type pickers (defaulting
+  // to the current menu selection — kids here), and every slide-puzzle label
+  // carries the localised "(challenging)" suffix.
+  assert.deepEqual(await page.$$eval('#freeTheme .free-chip', (els) => els.map((e) => e.dataset.value)),
+    ['adult', 'kids'], 'free play has an independent Adult/Kids theme picker');
+  assert.equal(await page.locator('#freeTheme .free-chip[aria-pressed="true"]').getAttribute('data-value'),
+    'kids', 'the theme picker defaults to the current menu selection');
+  assert.deepEqual(await page.$$eval('#freeType .free-chip', (els) => els.map((e) => e.dataset.value)),
+    ['slide', 'linear'], 'free play has an independent slide/linear game-type picker');
+  assert.equal(await page.locator('#freeType .free-chip[data-value="slide"]').textContent(),
+    EN['menu.slide'], 'the free-play slide chip carries the (challenging)-suffixed label');
+  assert.match(EN['menu.slide'], /\(/, 'menu.slide gained a parenthetical "(challenging)" suffix (T-079)');
+  assert.equal(await page.locator('#freeType .free-chip[data-value="linear"]').textContent(), EN['menu.linear']);
+  assert.equal(await page.locator('#chooseSlideLabel').textContent(), EN['menu.slide'],
+    'the campaign-type menu slide label carries the same suffix');
   await page.click('#freeplayBack');
   await page.click('#chooseAdult'); // back to standard
   await page.click('#menuFreeplay');

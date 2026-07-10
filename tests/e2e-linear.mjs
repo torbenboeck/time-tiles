@@ -133,6 +133,59 @@ try {
   assert.equal(slideProg, null, 'the slide campaign progress is untouched');
   console.log('ok 5 - progress is separate per game type; slide store untouched');
 
+  // 6. Free play (T-079): theme and game type are independent in-form axes.
+  //    Pick Kids + Linear inside the free-play form and the booted board is a
+  //    kids-pool linear puzzle (no blank cell) whose replay code round-trips
+  //    the linear type via the 'L' marker.
+  await page.click('#winMenu');
+  await page.waitForSelector('#menu:not([hidden])');
+  await page.click('#menuFreeplay');
+  await page.waitForSelector('#freeplay', { state: 'visible' });
+  assert.equal(await page.locator('#freeType .free-chip[data-value="slide"]').textContent(), EN['menu.slide'],
+    'the free-play slide chip carries the (challenging) suffix');
+  await page.click('#freeTheme .free-chip[data-value="kids"]');
+  await page.click('#freeType .free-chip[data-value="linear"]');
+  await page.click('#freeGrid .free-chip[data-value="3"]');
+  await page.click('#freeStart');
+  await page.waitForFunction(() => window.bhqTest && window.bhqTest.config() && window.bhqTest.config().free);
+  const freeCfg = await page.evaluate(() => window.bhqTest.config());
+  assert.equal(freeCfg.kids, true, 'in-form Kids pick applied independently of the menu');
+  assert.equal(freeCfg.type, 'linear', 'in-form Linear pick applied independently of the menu');
+  assert.equal(await page.locator('#board .tile.empty').count(), 0, 'free linear board has no blank cell');
+  for (const id of await page.evaluate(() => window.bhqTest.ids())) {
+    assert.ok(id.startsWith('kids-'), `kids-pool isolation holds in free linear (${id})`);
+  }
+  const freeCode = eng.encodeFreeCode(freeCfg);
+  assert.match(freeCode, /L-/, 'the free replay code carries the linear type marker');
+  assert.equal(eng.decodeFreeCode(freeCode).type, 'linear', 'the code round-trips the linear type');
+  console.log('ok 6 - free play picks theme × type independently; linear code round-trips');
+
+  // 7. Solving the free linear board wins with the LINEAR par (min swaps), not
+  //    the slide shuffle depth — a free-play win shows "moves vs par" (spec/04)
+  //    and for a linear board par must be game.par (minSwapsToSort), which is
+  //    far below config.shuffle.steps (= shuffleK · n²).
+  let fcells = await page.evaluate(() => window.bhqTest.state());
+  for (let i = 0; i < fcells.length; i++) {
+    if (fcells[i] === i) continue;
+    const j = fcells.indexOf(i);
+    await navTo(page, i);
+    await page.keyboard.press('Enter');
+    await navTo(page, j);
+    await page.keyboard.press('Enter');
+    const tmp = fcells[i]; fcells[i] = fcells[j]; fcells[j] = tmp;
+  }
+  await page.waitForFunction(() => window.bhqTest.solved());
+  await page.waitForSelector('#win:not([hidden])');
+  const freePar = await page.evaluate(() => window.bhqTest.par());
+  const freeMoves = await page.evaluate(() => window.bhqTest.moves());
+  assert.ok(freePar < freeCfg.shuffle.steps,
+    `linear par (${freePar}) is the min-swap count, below the slide shuffle depth (${freeCfg.shuffle.steps})`);
+  assert.equal(await page.locator('#winMoves').textContent(),
+    `${EN['game.moves']}: ${freeMoves} · ${EN['game.par']}: ${freePar}`,
+    'the free linear win shows moves vs the LINEAR par (game.par), not shuffle.steps');
+  assert.equal(await page.locator('#winStars').isVisible(), false, 'no stars on a free-play win');
+  console.log('ok 7 - free linear win shows moves vs the linear (min-swap) par');
+
   console.log('e2e-linear: all green');
 } finally {
   await browser.close();
