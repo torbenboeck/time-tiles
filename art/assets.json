@@ -1192,7 +1192,7 @@
     {
       "id": "card-national-da-010",
       "file": "art/cards/national-da-010.png",
-      "prompt": "The newly finished Round Tower in Copenhagen with its spiral ramp, King Christian IV on horseback riding up the helical corridor, astronomers at the top platform. Event: \"The Round Tower is completed\" (1642). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
+      "prompt": "The newly completed cylindrical Round Tower rising above the rooftops of Copenhagen beside the Trinitatis Church, its broad round brick facade and the open observatory platform at the top where astronomers study the sky with a long telescope, townsfolk looking up from the cobbled street below. Event: \"The Round Tower is completed\" (1642). FACT-CHECK FIRST (binding, see spec/06-assets.md): verify that this event and its year are historically correct before generating. On any discrepancy, log to docs/factcheck-report.md and SKIP this asset instead of generating.",
       "kind": "2d",
       "type": "illustration",
       "size": "1024x1024",

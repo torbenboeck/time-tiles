@@ -6,6 +6,32 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-100 — Fixed the distorted Rundetårn card at its source: the scene prompt (T-076)
+
+- **Context:** `national-da-010` ("Rundetårn står færdigt", 1642) shipped a surreal card — a
+  horseman riding up an *external* spiral ramp of the Round Tower (architecturally impossible;
+  Rundetårn's helical ramp is internal). The root cause was the scene prompt itself:
+  `"…King Christian IV on horseback riding up the helical corridor…"`, which both instructs the
+  surreal composition and is historically off — the famous horse-ride-up-Rundetårn anecdote is
+  **Tsar Peter the Great in 1716**, not the 1642 completion under Christian IV.
+- **Decision:** rewrote the `scene` to a plausible, on-subject depiction (the completed cylindrical
+  brick tower beside the Trinitatis Church, astronomers at the top observatory platform with a
+  telescope, townsfolk below) — dropping the horseman entirely. Regenerated `art/assets.json`
+  (scene flows into the Codex prompt via `${e.scene}`), then re-flagged the PNG for the out-of-loop
+  Codex regen pass by deleting the distorted `national-da-010.png` and running
+  `gen-placeholders.py` (non-destructive → refilled just that file with a `bhq-placeholder=1`-tagged
+  neutral placeholder). The event **year 1642 is correct** (built 1637, completed 1642) — no
+  factcheck OPEN row; only the prompt-only scene was wrong, never a player-facing title/year.
+- **Rejected alternative:** keep the anecdote but say "inside the spiral ramp" — rejected because a
+  horse-in-a-tower render is still failure-prone at 55 px and the anecdote belongs to 1716, not
+  this 1642 completion event. Also rejected: leave the wrong-but-real PNG in place — rejected
+  because the `bhq-placeholder` tag is the machine-detectable flag the regen pass + DONE gate key
+  on, so re-flagging is required (same pattern as the T-065 defect re-flags).
+- **Reverse:** restore the prior scene string in `data/events/national-da.json`, regenerate the
+  manifest, and restore the prior PNG from git history.
+
+---
+
 ## DEC-099 — Start-over (reset progress) is per-mode; the daily log is spared (T-074) [PROVISIONAL/REVISIT]
 
 - **Context:** T-062 made the menu Continue per-mode (theme × game-type). T-074 extends the same
