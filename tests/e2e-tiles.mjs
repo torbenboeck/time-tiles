@@ -218,13 +218,36 @@ try {
   const farLegal = state0.findIndex((_, i) => eng.canSlide(state0, i) && distOf(i) >= 2);
   const legal = farLegal >= 0 ? farLegal : state0.findIndex((_, i) => eng.canSlide(state0, i));
   const after = eng.slideTap(state0, legal);
+  // T-069: a move must REPOSITION the existing tile nodes, not tear the board
+  // down and re-create every <img> (which re-requested/re-decoded the art and made
+  // the board flash). Tag the live art + tile nodes, slide, then prove the SAME
+  // nodes are still on the board — a full rebuild would drop these markers.
+  const markedImgs = await page.evaluate(() => {
+    const imgs = document.querySelectorAll('#board img.tile-art');
+    imgs.forEach((img) => { img.dataset.reuse = 't069'; });
+    document.querySelectorAll('#board button.tile').forEach((b) => { b.dataset.reuse = 't069'; });
+    return imgs.length;
+  });
+  assert.ok(markedImgs > 0, 'a live art layer exists to test node reuse against');
   await tapMove(page, eng, legal);
+  const reuse = await page.evaluate(() => {
+    const imgs = Array.from(document.querySelectorAll('#board img.tile-art'));
+    const btns = Array.from(document.querySelectorAll('#board button.tile'));
+    return {
+      imgCount: imgs.length,
+      imgsKept: imgs.every((img) => img.dataset.reuse === 't069'),
+      btnsKept: btns.every((b) => b.dataset.reuse === 't069')
+    };
+  });
+  assert.equal(reuse.imgCount, markedImgs, 'no art layer added or dropped by a move');
+  assert.ok(reuse.imgsKept, 'T-069: tile-art <img> nodes survive a move (no reload/flash)');
+  assert.ok(reuse.btnsKept, 'T-069: tile buttons are repositioned, not rebuilt, on a move');
   const factsMoved = await tileFacts(page);
   const wantSettled = new Set(fixedPoints(after.cells));
   for (const f of factsMoved) {
     assert.equal(f.settled, wantSettled.has(f.cell), `settled re-derived (cell ${f.cell})`);
   }
-  console.log('ok 2 - settled marker tracks the board state across a move');
+  console.log('ok 2 - settled marker tracks the board state across a move; tile nodes reused (T-069)');
 
   await page.screenshot({ path: path.join(SHOTS_DIR, 't009-3x3.png') });
 

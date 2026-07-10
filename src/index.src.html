@@ -3890,6 +3890,52 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // Backdrop tap closes (a click on the dimmed area outside the card).
     detailEl.addEventListener('click', function (e) { if (e.target === detailEl) closeDetail(); });
 
+    // Board node cache (T-069). A tile's <img> is the costly part of a render:
+    // re-creating every tile from scratch on each move made the art re-request /
+    // re-decode, so the whole board flashed on every slide. Instead we build each
+    // tile node ONCE per (board, locale) and, on a move, merely REPOSITION the same
+    // nodes — moving a DOM node never reloads its <img> — while refreshing only the
+    // cheap per-cell marks (settled state, laurel, year). The cache is discarded and
+    // rebuilt when the card set (a new game) or the locale (new titles) changes.
+    let boardCache = null; // { game, locale, nodes: {tile: <button>}, empty: <div> }
+
+    // A tile's PERMANENT structure: the illustration layer (skipped when the art is
+    // known missing → parchment fallback, DEC-024) plus the title band. Its position
+    // and the per-cell marks (settled class, laurel, year) are applied in render(),
+    // because they change as this SAME card is slid around the board.
+    function buildTileNode(tile) {
+      const ev = game.events[tile];
+      const b = document.createElement('button');
+      b.type = 'button';
+      if (!missingArt[ev.id]) {
+        const img = document.createElement('img');
+        img.className = 'tile-art';
+        img.alt = ''; // decorative: the band + aria-label carry the title
+        img.setAttribute('aria-hidden', 'true');
+        img.draggable = false;
+        // Lazy per-level loading + a placeholder fallback (spec/00; T-026): only
+        // the current board's art is requested, decode is async, and a
+        // missing/failed file degrades to the parchment tile face (DEC-024),
+        // remembered so a later render never re-requests a file known absent.
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.src = 'art/cards/' + ev.id + '.png';
+        img.onerror = function () {
+          missingArt[ev.id] = true;
+          if (img.parentNode) img.parentNode.removeChild(img);
+        };
+        b.appendChild(img);
+      }
+      const band = document.createElement('span');
+      band.className = 'tile-band';
+      const tl = document.createElement('span');
+      tl.className = 'tile-title';
+      tl.textContent = ev.title[locale];
+      band.appendChild(tl);
+      b.appendChild(band);
+      return b;
+    }
+
     function render() {
       // The linear type (T-068) has NO blank cell — every cell holds a card, so
       // the tile value cards−1 is a real card, not the gap. Use −1 (unmatchable)
@@ -3901,54 +3947,57 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       // this hides only the decorative laurel mark.
       const showLaurel = game.config.type === 'linear'
         ? settings.laurelLinear : settings.laurelSlide;
-      boardEl.textContent = '';
-      // A full rebuild drops any linear "picked up" highlight (the node is gone),
-      // so clear the selection state too — it must never point at a cell the
-      // player can no longer see is picked (T-068).
+      // Rebuild every node only when the card set or locale changed; a plain move
+      // keeps the cache so no art reloads (T-069). enterGame() assigns a fresh game
+      // object per board, so `boardCache.game !== game` catches every new/restarted
+      // level; a locale flip re-renders with new titles → also a full rebuild.
+      if (!boardCache || boardCache.game !== game || boardCache.locale !== locale) {
+        boardEl.textContent = '';
+        boardCache = { game: game, locale: locale, nodes: {}, empty: null };
+      }
+      // A re-render clears any linear "picked up" highlight (resetting each node's
+      // className below drops the `tile-picked` mark), so the selection must not
+      // keep pointing at a cell the player can no longer see is picked (T-068).
       linearSel = -1;
       for (let i = 0; i < game.cells.length; i++) {
         const tile = game.cells[i];
         if (tile === blank) {
-          const d = document.createElement('div');
-          d.className = 'tile empty';
-          boardEl.appendChild(d);
+          if (!boardCache.empty) {
+            const d = document.createElement('div');
+            d.className = 'tile empty';
+            boardCache.empty = d;
+          }
+          boardEl.appendChild(boardCache.empty); // move the gap into cell i
           continue;
+        }
+        let node = boardCache.nodes[tile];
+        if (!node) {
+          node = buildTileNode(tile);
+          boardCache.nodes[tile] = node;
         }
         const ev = game.events[tile];
         const title = ev.title[locale];
         // Tile id == its solved cell (ascending year = reading order), so a
         // tile is settled exactly when it sits at cell index == id (spec/01).
         const settled = tile === i;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = settled ? 'tile card settled' : 'tile card';
-        b.dataset.cell = i;
-        b.setAttribute('aria-label', settled ? title + ' — ' + t('tile.settled') : title);
-        if (!missingArt[ev.id]) {
-          const img = document.createElement('img');
-          img.className = 'tile-art';
-          img.alt = ''; // decorative: the band + aria-label carry the title
-          img.setAttribute('aria-hidden', 'true');
-          img.draggable = false;
-          // Lazy per-level loading + a placeholder fallback (spec/00; T-026):
-          // only the current board's art is requested, decode is kept off the
-          // move-render critical path (the board fully rebuilds each move), and
-          // a missing/failed file degrades to the parchment tile face (DEC-024),
-          // remembered so re-renders never re-request a file known absent.
-          img.loading = 'lazy';
-          img.decoding = 'async';
-          img.src = 'art/cards/' + ev.id + '.png';
-          img.onerror = function () {
-            missingArt[ev.id] = true;
-            if (img.parentNode) img.parentNode.removeChild(img);
-          };
-          b.appendChild(img);
-        }
+        // Reset className fresh each render: this reflects the new settled state
+        // AND drops any stale `tile-picked` linear highlight from the old node.
+        node.className = settled ? 'tile card settled' : 'tile card';
+        node.dataset.cell = i;
+        node.setAttribute('aria-label', settled ? title + ' — ' + t('tile.settled') : title);
+        // The dynamic marks (laurel, year) are cheap text spans — no <img> — so
+        // clearing and re-adding them each render costs nothing and never flickers.
+        // Keep the band the last child so their z-index layering is unchanged.
+        const band = node.querySelector('.tile-band');
+        const oldLaurel = node.querySelector('.tile-laurel');
+        if (oldLaurel) node.removeChild(oldLaurel);
+        const oldYear = node.querySelector('.tile-year');
+        if (oldYear) node.removeChild(oldYear);
         if (settled && showLaurel) {
           const laurel = document.createElement('span');
           laurel.className = 'tile-laurel';
           laurel.innerHTML = LAUREL_SVG;
-          b.appendChild(laurel);
+          node.insertBefore(laurel, band);
         }
         // Years show on tutorial levels, during a help reveal, and permanently
         // once solved — the win reveal (spec/01 §Win sequence step 2).
@@ -3964,16 +4013,9 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
             y.style.animationDuration = game.config.help.revealMs + 'ms';
           }
           y.textContent = formatYear(ev.year, ev.precision, locale);
-          b.appendChild(y);
+          node.insertBefore(y, band);
         }
-        const band = document.createElement('span');
-        band.className = 'tile-band';
-        const tl = document.createElement('span');
-        tl.className = 'tile-title';
-        tl.textContent = title;
-        band.appendChild(tl);
-        b.appendChild(band);
-        boardEl.appendChild(b);
+        boardEl.appendChild(node); // reposition into cell i (no <img> reload)
       }
       // One uniform font + fixed band box for the whole board (T-061), after all
       // tiles are in the DOM so the fit measures the real per-grid tile geometry.
