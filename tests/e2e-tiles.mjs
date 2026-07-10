@@ -58,6 +58,19 @@ function tileFacts(page) {
       const fs = parseFloat(getComputedStyle(span).fontSize);
       const spanH = span.getBoundingClientRect().height;
       const rect = b.getBoundingClientRect();
+      // Laurel VISIBILITY, not mere DOM presence (T-070): a settled laurel that
+      // is rendered zero-size, or fully painted over by the year cartouche, is
+      // the regression the count check missed. Capture the laurel's rendered box
+      // and the intersection AREA of its bounding box with the year cartouche's,
+      // so the assertions below can prove it is on screen and not occluded.
+      const laurelEl = b.querySelector('.tile-laurel');
+      const yearEl2 = b.querySelector('.tile-year');
+      const lr = laurelEl ? laurelEl.getBoundingClientRect() : null;
+      const yr = yearEl2 ? yearEl2.getBoundingClientRect() : null;
+      const laurelYearOverlap = (lr && yr)
+        ? Math.max(0, Math.min(lr.right, yr.right) - Math.max(lr.left, yr.left)) *
+          Math.max(0, Math.min(lr.bottom, yr.bottom) - Math.max(lr.top, yr.top))
+        : 0;
       return {
         cell: Number(b.dataset.cell),
         w: rect.width,
@@ -69,6 +82,8 @@ function tileFacts(page) {
         bandClipped: band.scrollHeight > band.clientHeight + 1,
         settled: b.classList.contains('settled'),
         laurels: b.querySelectorAll('.tile-laurel svg').length,
+        laurelBox: lr ? { w: lr.width, h: lr.height } : null,
+        laurelYearOverlap,
         years: b.querySelectorAll('.tile-year').length,
         ariaLabel: b.getAttribute('aria-label'),
         artIds: Array.from(b.querySelectorAll('img.tile-art'))
@@ -108,6 +123,17 @@ function assertAnatomy(facts, expected, { tutorial, requireNoClip }) {
     const want = settledCells.has(f.cell);
     assert.equal(f.settled, want, `settled class on cell ${f.cell}`);
     assert.equal(f.laurels, want ? 1 : 0, `laurel only on settled tiles (cell ${f.cell})`);
+    if (want) {
+      // T-070: the settled laurel must be VISIBLE, not just present in the DOM.
+      // It must have a real rendered box and must NOT be painted over by the year
+      // cartouche (on tutorial deep-time cards the long year string used to span
+      // the whole tile top and cover the top-left laurel — the shipped regression).
+      assert.ok(f.laurelBox && f.laurelBox.w > 0 && f.laurelBox.h > 0,
+        `settled laurel has a non-zero rendered box (cell ${f.cell})`);
+      // Zero bounding-box intersection area ⇒ the cartouche cannot cover the laurel.
+      assert.equal(f.laurelYearOverlap, 0,
+        `year cartouche must not cover the settled laurel (cell ${f.cell})`);
+    }
     assert.equal(f.ariaLabel, want ? ev.title.en + ' — In place' : ev.title.en,
       'aria-label carries the settled state');
   }

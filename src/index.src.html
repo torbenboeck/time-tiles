@@ -466,6 +466,17 @@
     background:rgba(59,44,26,.85); color:var(--parchment);
     font-size:clamp(10px, calc(var(--tile) / 11), 12px); white-space:nowrap;
   }
+  /* A long deep-time year ("c. 4.6 billion years ago") on a narrow tile used to
+     span the whole top edge (nowrap) and, at equal z-index, paint over the
+     top-left laurel so the settled marker vanished (T-070). Only SETTLED tiles
+     carry a laurel, so only they reserve its (proportional) corner — reveal years
+     on unsorted tiles keep the full cartouche width. The reserve mirrors the
+     laurel's own clamped width, so a short year still fits on a small 6×6 tile
+     while a genuinely long year wraps instead of covering the laurel. */
+  #board .tile.settled .tile-year{
+    max-width:calc(100% - clamp(12px, calc(var(--tile) / 4.5), 22px) - 6px);
+    white-space:normal; text-align:center;
+  }
   /* Settled marker (spec/01): faint sepia corner laurel + slightly warmer card
      tone. The laurel is a SHAPE — colour is never the only signal (spec/05
      accessibility) — and never a green checkmark. */
@@ -475,7 +486,9 @@
   }
   .tile.settled .tile-art{ filter:sepia(.28) saturate(1.08) brightness(1.03); }
   .tile-laurel{
-    position:absolute; top:2px; left:2px; z-index:2; pointer-events:none;
+    /* z-index 3 (above the z-index-2 year cartouche): the settled marker must win
+       any residual overlap so it can never be painted over (T-070 safety net). */
+    position:absolute; top:2px; left:2px; z-index:3; pointer-events:none;
     width:clamp(12px, calc(var(--tile) / 4.5), 22px); color:#7a5b22; opacity:.8;
   }
   .tile-laurel svg{ display:block; width:100%; height:auto; }

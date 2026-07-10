@@ -2015,3 +2015,44 @@ the binding fact-check-first instruction).
   `freePick.type` fields + `showFreeplay` seeding, revert `renderFreeplay`/`freeStart`/`freeOptsOf`
   to `kidsTheme`, drop `type` from `genFreeLevel`/encode/decode (restore the old regex), revert the
   `menu.slide` value ×3, and the spec/04 bullets + the free.test/e2e additions.
+
+## DEC-095 — T-070 settled laurel restored (year-cartouche occlusion) [PROVISIONAL/REVISIT]
+
+- **Root cause (probed, not guessed):** the settled laurel renders fine in normal play (L4+,
+  years hidden), but on **tutorial** levels the year cartouche painted over it. Chapter 1 ("Dawn
+  of Time") is deep-time, so its year strings are long ("c. 4.6 billion years ago"); the cartouche
+  is `white-space:nowrap` anchored top-right, so on a narrow 3×3 tile it spanned the WHOLE top edge
+  (measured box x∈[-9,97] on a ~100px tile) and, being later in DOM at the **same `z-index:2`** as
+  the top-left laurel, painted over it → the laurel vanished on the very first levels a player sees.
+- **Fix (two layers):** (1) `#board .tile.settled .tile-year` gets
+  `max-width:calc(100% - clamp(12px, calc(var(--tile)/4.5), 22px) - 6px)` + `white-space:normal`
+  (+ `text-align:center`) so a year that would reach the laurel WRAPS in the top-right instead,
+  reserving the top-left corner — the two markers can no longer collide (verified laurel/year
+  bounding-box intersection area → 0). Scoped to **settled tiles only** (the only tiles that carry a laurel) so help/win
+  year reveals on UNSORTED tiles keep the full-width cartouche (`max-width:none`, unchanged); and
+  the reserve is **proportional** to the laurel's own clamped width, so a short year ("1945") still
+  fits on one line on a 50px 6×6 tile while a genuinely long year wraps. `.win-tcard .tile-year`
+  (win recap) and the detail view `.detail-year` use different selectors → untouched. (2)
+  `.tile-laurel` z-index 2 → 3 (above the year) as a safety net so the settled marker wins any
+  residual overlap.
+- **Reviewer-caught (first cycle FAIL, DEC-063):** the initial fix used a board-WIDE fixed
+  `#board .tile-year { max-width:calc(100% - 30px) }`, which also capped help/win reveal cartouches
+  on unsorted 5×5/6×6 tiles to ~20px and wrapped even "1945" — regressing the year reveal (the
+  educational payoff). Re-scoped to settled tiles + proportional reserve (above) so unsorted-tile
+  reveals are byte-unchanged and short years never wrap.
+- **Accepted residual [REVISIT]:** on a SETTLED 6×6 reveal tile a two-token circa/BC year
+  ("c. 1492", "44 BC") wraps to 2 (readable) short lines. This is rare in practice — late (5×5/6×6)
+  chapters are modern history (single-token exact years, 1 line), and circa/BC years cluster in the
+  early ancient/deep-time chapters whose large tiles don't wrap. Two short readable lines still
+  satisfy the spec's "years reveal"; the alternative (overlap the laurel) is worse. Reversible by
+  shrinking the reserve or dropping the wrap.
+- **Test gap closed:** e2e-tiles previously asserted only `laurels === 1` (DOM presence), which
+  passed even while the laurel was fully occluded — that is why the regression shipped. Added a
+  VISIBILITY assertion: each settled tile's laurel must have a non-zero rendered box AND zero pixel
+  overlap with the year cartouche. It fails on the pre-fix build, passes after.
+- **Rejected alternative:** truncating the year with `overflow:hidden` (nowrap) — discarded because
+  the year IS the teaching content on tutorial levels, so it must stay fully legible; wrapping keeps
+  it whole. Also rejected relying on z-index alone (laurel sepia over the dark cartouche reads
+  poorly) — hence the primary fix is separation, z-index only a backstop.
+- **Reverse:** drop the `#board .tile-year` rule, restore `.tile-laurel` z-index to 2, and remove
+  the e2e-tiles laurel-visibility assertion + the `laurelBox`/`laurelYearOverlap` snapshot fields.
