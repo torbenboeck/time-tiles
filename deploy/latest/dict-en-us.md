@@ -34,6 +34,8 @@ dict files (a unit test enforces identical key sets).
 | settings.language | Language |
 | settings.sound | Sound |
 | settings.reducedMotion | Reduced motion |
+| settings.laurelSlide | Laurel — slide puzzle |
+| settings.laurelLinear | Laurel — sort puzzle |
 | settings.reset | Reset progress |
 | settings.reset.confirm | Are you sure? All progress will be erased. |
 | game.level | Level {n} |
