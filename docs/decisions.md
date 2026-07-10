@@ -1953,3 +1953,28 @@ the binding fact-check-first instruction).
   handlers, `swapCells`/`minSwapsToSort`/`linearShuffle`, the `applySwap`/`handleLinearKey`/linear
   branches in render/detail/drag/swipe, the `-linear` progress suffix, the new dict keys, and the
   spec §Game types section.
+
+## DEC-093 — T-078 per-game-type settled-laurel toggles [PROVISIONAL/REVISIT]
+
+- **Decision:** Added two independent settings toggles — `laurelSlide` and `laurelLinear` — that
+  gate the settled-card laurel per game type (slide vs linear), alongside sound / reduced-motion /
+  reset. Both **default on** (preserves the pre-existing always-show behaviour) and live in the
+  `settings` localStorage namespace like the other UI prefs, so they survive "reset progress".
+  The render gate picks the flag from `game.config.type`.
+- **Spec silence — what the toggle hides:** spec/05 §tile anatomy makes the laurel a *shape*
+  (never colour-only) placement cue, but is silent on a user opt-out. Chosen default: the toggle
+  hides **only the decorative laurel `<span>`**; the `.settled` class (warmer card tone + the
+  `— In place` aria-label suffix) stays, so a settled card is still distinguishable with the laurel
+  off and screen-reader feedback is untouched. Rejected alternative: also stripping the `.settled`
+  class, which would remove the only remaining non-laurel placement signal and break the aria
+  contract — a CRITICAL a11y regression. Reversible by widening the render gate.
+- **Why per-type (not one global toggle):** the task (T-078) specifies two separate flags; the two
+  puzzles present the laurel differently in play, so a player may want it on the linear sort but off
+  on the slide (or vice versa). Matches the per-(theme × type) separation established in DEC-092.
+- **UI:** both rows reuse the `LAUREL_SVG` glyph as the icon (reads as "toggle THAT mark"); the
+  visible label span + aria-label (`settings.laurelSlide` / `settings.laurelLinear`, all 3 locales)
+  carry which puzzle each governs. New dict keys added symmetrically → dict-sync intact.
+- **Reverse:** drop the two `settings` fields + their load guards, the two HTML rows, the
+  `renderToggles`/`applyStrings` wiring, the two click handlers, the `showLaurel` render gate, the
+  new dict keys, `tests/e2e-settings.mjs` + verification.md #17 + the CI step, and the spec/05
+  screen-8 laurel bullet.

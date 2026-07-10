@@ -1041,6 +1041,36 @@
       </button>
       <span id="motionLabel"></span>
     </div>
+    <!-- Per-game-type laurel toggles (T-078): the settled-card laurel can be
+         hidden independently for the slide and the linear puzzle. Same laurel
+         glyph as the settled tile mark (LAUREL_SVG) so the control reads as
+         "toggle THAT mark"; the label span carries which puzzle it governs. -->
+    <div class="settings-row">
+      <button id="laurelSlideToggle" type="button" class="icon-btn" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 21 C6 13 10 6 19 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M6.4 17.2 C3.4 16.2 1.8 13.8 1.7 11 C4.8 12 6.5 14.3 6.4 17.2 Z" fill="currentColor"/>
+          <path d="M8.2 11.7 C5.9 9.6 5.2 6.8 5.9 4 C8.5 5.7 9.4 8.6 8.2 11.7 Z" fill="currentColor"/>
+          <path d="M11.6 6.6 C10.8 3.8 11.8 1.1 14 .2 C14.8 3 13.8 5.6 11.6 6.6 Z" fill="currentColor"/>
+          <path d="M10 16.4 C10.6 13.4 12.8 11.4 15.6 10.9 C15 13.9 12.9 15.9 10 16.4 Z" fill="currentColor"/>
+          <path d="M14.6 11 C15.8 8.2 18.2 6.6 21 6.5 C19.9 9.4 17.5 11 14.6 11 Z" fill="currentColor"/>
+        </svg>
+      </button>
+      <span id="laurelSlideLabel"></span>
+    </div>
+    <div class="settings-row">
+      <button id="laurelLinearToggle" type="button" class="icon-btn" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 21 C6 13 10 6 19 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M6.4 17.2 C3.4 16.2 1.8 13.8 1.7 11 C4.8 12 6.5 14.3 6.4 17.2 Z" fill="currentColor"/>
+          <path d="M8.2 11.7 C5.9 9.6 5.2 6.8 5.9 4 C8.5 5.7 9.4 8.6 8.2 11.7 Z" fill="currentColor"/>
+          <path d="M11.6 6.6 C10.8 3.8 11.8 1.1 14 .2 C14.8 3 13.8 5.6 11.6 6.6 Z" fill="currentColor"/>
+          <path d="M10 16.4 C10.6 13.4 12.8 11.4 15.6 10.9 C15 13.9 12.9 15.9 10 16.4 Z" fill="currentColor"/>
+          <path d="M14.6 11 C15.8 8.2 18.2 6.6 21 6.5 C19.9 9.4 17.5 11 14.6 11 Z" fill="currentColor"/>
+        </svg>
+      </button>
+      <span id="laurelLinearLabel"></span>
+    </div>
     <div class="settings-row">
       <button id="resetProgress" type="button" class="icon-btn">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -2470,12 +2500,20 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // `hideStartupRules` (T-032, spec/05 screen 1b) lives HERE — the settings
     // namespace — exactly so reset-progress (which clears only bhq-progress*/
     // bhq-daily*) leaves the opt-out standing: it is a UI preference.
-    const settings = { sound: true, reducedMotion: false, hideStartupRules: false };
+    // `laurelSlide`/`laurelLinear` (T-078): the settled-card laurel is shown by
+    // default and can be hidden per game type (slide vs linear) — a UI
+    // preference, so it lives here (survives reset-progress) like the others.
+    const settings = {
+      sound: true, reducedMotion: false, hideStartupRules: false,
+      laurelSlide: true, laurelLinear: true
+    };
     try {
       const saved = JSON.parse(storeGet('settings') || '{}');
       if (typeof saved.sound === 'boolean') settings.sound = saved.sound;
       if (typeof saved.reducedMotion === 'boolean') settings.reducedMotion = saved.reducedMotion;
       if (typeof saved.hideStartupRules === 'boolean') settings.hideStartupRules = saved.hideStartupRules;
+      if (typeof saved.laurelSlide === 'boolean') settings.laurelSlide = saved.laurelSlide;
+      if (typeof saved.laurelLinear === 'boolean') settings.laurelLinear = saved.laurelLinear;
     } catch (e) { /* corrupt store: defaults win */ }
     function t(key) { return strings[key] !== undefined ? strings[key] : key; }
     function fmt(key, vars) {
@@ -3195,6 +3233,10 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('soundToggle').setAttribute('aria-label', t('settings.sound'));
       el('motionLabel').textContent = t('settings.reducedMotion');
       el('motionToggle').setAttribute('aria-label', t('settings.reducedMotion'));
+      el('laurelSlideLabel').textContent = t('settings.laurelSlide');
+      el('laurelSlideToggle').setAttribute('aria-label', t('settings.laurelSlide'));
+      el('laurelLinearLabel').textContent = t('settings.laurelLinear');
+      el('laurelLinearToggle').setAttribute('aria-label', t('settings.laurelLinear'));
       el('resetLabel').textContent = t('settings.reset');
       el('resetProgress').setAttribute('aria-label', t('settings.reset'));
       el('winMenu').setAttribute('aria-label', t('hud.home'));
@@ -3626,6 +3668,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     function renderToggles() {
       el('soundToggle').setAttribute('aria-pressed', String(settings.sound));
       el('motionToggle').setAttribute('aria-pressed', String(settings.reducedMotion));
+      el('laurelSlideToggle').setAttribute('aria-pressed', String(settings.laurelSlide));
+      el('laurelLinearToggle').setAttribute('aria-pressed', String(settings.laurelLinear));
     }
     function saveSettings() { storeSet('settings', JSON.stringify(settings)); }
     function applyMotion() {
@@ -3641,6 +3685,22 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       saveSettings();
       applyMotion();
       renderToggles();
+    });
+    // Per-game-type laurel toggles (T-078): flip the flag, persist, and re-render
+    // the live board so the settled laurel appears/disappears at once (settings
+    // opens over the menu, but a game may sit behind it — Continue would show the
+    // change immediately). Only the active game's own type is affected.
+    el('laurelSlideToggle').addEventListener('click', function () {
+      settings.laurelSlide = !settings.laurelSlide;
+      saveSettings();
+      renderToggles();
+      if (game) render();
+    });
+    el('laurelLinearToggle').addEventListener('click', function () {
+      settings.laurelLinear = !settings.laurelLinear;
+      saveSettings();
+      renderToggles();
+      if (game) render();
     });
     el('resetProgress').addEventListener('click', function () {
       openConfirm('settings.reset.confirm', function () {
@@ -3769,6 +3829,12 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       // the tile value cards−1 is a real card, not the gap. Use −1 (unmatchable)
       // as the "blank" so the empty-cell branch never fires for a linear board.
       const blank = game.config.type === 'linear' ? -1 : game.cells.length - 1;
+      // Show the settled-card laurel? Gated per game type by its own setting
+      // (T-078) — default on. The .settled class (warmer tone + aria "In place")
+      // stays regardless, so placement feedback is never colour-only (spec/05);
+      // this hides only the decorative laurel mark.
+      const showLaurel = game.config.type === 'linear'
+        ? settings.laurelLinear : settings.laurelSlide;
       boardEl.textContent = '';
       // A full rebuild drops any linear "picked up" highlight (the node is gone),
       // so clear the selection state too — it must never point at a cell the
@@ -3812,7 +3878,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
           };
           b.appendChild(img);
         }
-        if (settled) {
+        if (settled && showLaurel) {
           const laurel = document.createElement('span');
           laurel.className = 'tile-laurel';
           laurel.innerHTML = LAUREL_SVG;

@@ -24,6 +24,7 @@ Acceptance criteria for what "done" means. `/verify` runs each `Check`, updates 
 | 14 | Accessibility per spec/05: keyboard-only solve, polite move live region (localised, atomic), labelled board group, focus on board at boot, reduced motion both ways | `node tests/e2e-a11y.mjs` |   |   |
 | 15 | Lint green (T-031): determinism ban in the engine region, unused bindings, promise hygiene across hand-written Node modules | `npm run lint` |   |   |
 | 16 | Linear puzzle (T-068): menu-selectable game type, deterministic no-blank board, keyboard swap-to-sort with laurels, win recorded to a separate per-(theme × type) store | `node tests/e2e-linear.mjs` |   |   |
+| 17 | Settings laurel toggles (T-078): two independent show-laurel toggles (slide + linear), default on, persist across reload, gate the settled laurel per game type | `node tests/e2e-settings.mjs` |   |   |
 
 _(Add criteria as features land. Prefer executable `Check` cells — wrap the command in backticks. Use `manual` only when there's no other choice.)_
 

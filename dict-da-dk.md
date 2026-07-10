@@ -34,6 +34,8 @@ dict files (a unit test enforces identical key sets).
 | settings.language | Sprog |
 | settings.sound | Lyd |
 | settings.reducedMotion | Begrænset bevægelse |
+| settings.laurelSlide | Laurbær — skubbepuslespil |
+| settings.laurelLinear | Laurbær — sorteringspuslespil |
 | settings.reset | Nulstil fremgang |
 | settings.reset.confirm | Er du sikker? Al fremgang slettes. |
 | game.level | Bane {n} |

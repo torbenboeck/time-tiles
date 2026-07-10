@@ -34,6 +34,8 @@ dict files (a unit test enforces identical key sets).
 | settings.language | Sprache |
 | settings.sound | Ton |
 | settings.reducedMotion | Reduzierte Bewegung |
+| settings.laurelSlide | Lorbeer — Schiebepuzzle |
+| settings.laurelLinear | Lorbeer — Sortierpuzzle |
 | settings.reset | Fortschritt zurücksetzen |
 | settings.reset.confirm | Bist du sicher? Der gesamte Fortschritt wird gelöscht. |
 | game.level | Level {n} |

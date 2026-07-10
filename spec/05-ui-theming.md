@@ -96,8 +96,10 @@ PNGs. No screen currently specifies a light-background logo placement, so none i
    flash and next pair; wrong → gentle shake (+ reset of dots in Standard). On completion the
    modal closes and the board's year cartouches fade in for 5 seconds.
 7. **Win** — year-reveal → timeline recap → stars/moves → next level.
-8. **Settings** — language (da/en/de), theme, sound on/off, reduced motion, reset progress
-   (confirm dialog). Icon-led rows.
+8. **Settings** — language (da/en/de), theme, sound on/off, reduced motion, show settled-card
+   laurel (two independent toggles: one for the slide puzzle, one for the linear/sort puzzle —
+   default on; a UI preference, so it survives "reset progress"), reset progress (confirm
+   dialog). Icon-led rows.
 
 ## Localisation
 - All UI strings in `dict-da-dk.md`, `dict-en-us.md`, `dict-de-de.md` — markdown-table format
