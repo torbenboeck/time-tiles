@@ -29,7 +29,7 @@ dict files (a unit test enforces identical key sets).
 | menu.adult | Voksen |
 | menu.child | Barn |
 | menu.type | Vælg puslespiltype |
-| menu.slide | Skubbepuslespil |
+| menu.slide | Skubbepuslespil (udfordrende) |
 | menu.linear | Sorteringspuslespil |
 | settings.language | Sprog |
 | settings.sound | Lyd |
