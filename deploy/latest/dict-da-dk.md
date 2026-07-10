@@ -86,17 +86,12 @@ dict files (a unit test enforces identical key sets).
 | chapter.progress | {n} af {m} baner |
 | ui.back | Tilbage |
 | ui.locked | Låst |
-| chapter.1 | Tidernes morgen |
-| chapter.2 | Verdenshistorie I |
-| chapter.3 | Videnskab & opfindelser I |
-| chapter.4 | Kunst & kultur I |
-| chapter.5 | Vores historie I |
-| chapter.6 | Verdenshistorie II |
-| chapter.7 | Videnskab & opfindelser II |
-| chapter.8 | Kunst & kultur II |
-| chapter.9 | Vores historie II |
-| chapter.10 | På tværs af tiden |
-| chapter.11 | Den store finale |
+| chapter.dawn | Tidernes morgen |
+| chapter.world | Verdenshistorie |
+| chapter.science | Videnskab & opfindelser |
+| chapter.art | Kunst & kultur |
+| chapter.national | Vores historie |
+| chapter.finale | Den store finale |
 | daily.streak | Stime: {n} dage |
 | daily.streak.one | Stime: {n} dag |
 | daily.solved | Løst i dag |

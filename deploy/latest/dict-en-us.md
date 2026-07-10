@@ -86,17 +86,12 @@ dict files (a unit test enforces identical key sets).
 | chapter.progress | {n} of {m} levels |
 | ui.back | Back |
 | ui.locked | Locked |
-| chapter.1 | Dawn of Time |
-| chapter.2 | World History I |
-| chapter.3 | Science & Inventions I |
-| chapter.4 | Art & Culture I |
-| chapter.5 | Our History I |
-| chapter.6 | World History II |
-| chapter.7 | Science & Inventions II |
-| chapter.8 | Art & Culture II |
-| chapter.9 | Our History II |
-| chapter.10 | Across the Ages |
-| chapter.11 | The Grand Finale |
+| chapter.dawn | Dawn of Time |
+| chapter.world | World History |
+| chapter.science | Science & Inventions |
+| chapter.art | Art & Culture |
+| chapter.national | Our History |
+| chapter.finale | The Grand Finale |
 | daily.streak | Streak: {n} days |
 | daily.streak.one | Streak: {n} day |
 | daily.solved | Solved today |
