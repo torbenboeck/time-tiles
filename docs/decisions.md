@@ -6,6 +6,38 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-104 — Cloudflare `_headers`: two rules only; T-028/T-056 held, T-057 taken [PROVISIONAL] [REVISIT]
+
+- **Context:** The first `- [ ]` task is **T-028** (full verification sweep → write `DONE`), but its
+  guard forbids `DONE` while any `bhq-placeholder` PNG survives, and **8 placeholders remain** (the 7
+  static illustrations of T-024 + the re-flagged `national-da-010.png` of T-076). Those are blocked on
+  the out-of-loop Codex art track (the loop has no image generation and must never use API keys, per a
+  hard CLAUDE.md invariant), so T-028 cannot honestly complete — same block as [[DEC-103]]. The next
+  task, **T-056** (rename `art/`→`assets/` + repoint sw/manifest), is a large-blast-radius refactor of
+  a tree the out-of-loop art track is still actively writing into (the 8 pending PNGs) — exactly the
+  collision that put T-051's reorg on HOLD — so it stays deferred until the art track finishes. That
+  leaves **T-057** (Cloudflare `_headers`) as the one fully loop-actionable remaining task: no art-path
+  dependency, no collision.
+- **Decision:** Take T-057 and ship a **minimal, two-rule** `_headers` at the repo root (the Cloudflare
+  Pages output dir): (1) `/sw.js` → `Cache-Control: no-cache` so the browser always revalidates the
+  service worker and a new deploy's version-stamped cache (`tt-<version>`) actually activates (a
+  HTTP-cached sw.js would pin the old shell — the core "SW update activates cleanly" acceptance); (2)
+  `/manifest.webmanifest` → explicit `application/manifest+json` MIME so installability is reliable
+  across hosts. Add `_headers` to `deploy.mjs` FILES so the local play-test snapshot carries it. A
+  static committed file (not build-generated) because it references no versioned/derived path and can't
+  drift.
+- **Rejected alternatives:** (a) the task also lists "immutable caching for content-hashed assets" —
+  **omitted deliberately**: this project has NO content-hashed filenames. Card PNGs use stable ids and
+  are regenerated *in place* (e.g. `national-da-010`), and `index.html` changes in place each deploy;
+  marking any of them `immutable` would pin stale bytes in the browser HTTP cache. The SW already owns
+  content caching via its version-stamped cache name, so HTTP immutability is both inapplicable and
+  harmful here. (b) Generating `_headers` from build.mjs — pointless indirection for a 6-line static
+  file with no derived content. (c) Doing T-056/T-028 now — barred (external-art block + active-tree
+  collision), not a user product/values call.
+- **Reverse:** if content-hashed assets are ever introduced (e.g. a hashed bundle step), add an
+  `immutable, max-age=31536000` rule for that path prefix. To drop the file, remove `_headers` + its
+  `deploy.mjs` FILES entry + the `headers.test.mjs` guard.
+
 ## DEC-103 — T-024 static-illustration generation deferred to the out-of-loop Codex art track [PROVISIONAL] [REVISIT]
 
 - **Context:** T-024 (first unchecked task) = "generate static assets (bunny sheet, parchment,

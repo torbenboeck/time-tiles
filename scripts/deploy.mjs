@@ -20,10 +20,11 @@ const LATEST = path.join(DEPLOY, 'latest');
 // Top-level files copied verbatim into every version folder. dict-*.md are inlined into
 // index.html at build time (window.BHQ_DICTS), but ship as source-of-truth references.
 // Cloudflare Pages hosting (series-conventions §7): no netlify.toml / .nojekyll / GitHub Pages.
-// Any custom headers go in a Cloudflare `_headers` file (add to this list if/when it exists).
-// skip-missing tolerates sidecars (sw.js/manifest) that may not be present in every build.
+// Custom response headers live in a Cloudflare `_headers` file at the repo root (T-057) — carried
+// into the snapshot for parity (file:// ignores it; Cloudflare reads it only at the repo root).
+// skip-missing tolerates sidecars (sw.js/manifest/_headers) that may not be present in every build.
 const FILES = ['index.html', 'dict-da-dk.md', 'dict-en-us.md', 'dict-de-de.md',
-  'manifest.webmanifest', 'sw.js'];
+  'manifest.webmanifest', 'sw.js', '_headers'];
 
 // art/ entries that are authoring-only (image-generation inputs / reference shots) — never
 // referenced by the running game, so they stay out of the deploy folder. Everything else
