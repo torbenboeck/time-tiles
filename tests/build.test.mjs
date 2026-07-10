@@ -55,6 +55,14 @@ test('build runs green and emits an obfuscated single-file index.html', () => {
   assert.equal(manifest.name, 'Time Tiles', 'manifest name is the brand name');
   assert.equal(manifest.short_name, 'Time Tiles', 'manifest short_name is the brand name');
 
+  // T-055: the manifest version is generated from package.json, so it can't drift
+  // (it had gone stale at 0.1.0). Every icon it points at must exist on disk.
+  assert.equal(manifest.version, pkg.version, 'manifest version tracks package.json');
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 3, 'manifest lists icons');
+  for (const i of manifest.icons) {
+    assert.ok(fs.existsSync(path.join(REPO, i.src)), `manifest icon exists on disk: ${i.src}`);
+  }
+
   // Obfuscation smoke: comments (incl. the anchor markers) are stripped and
   // top-level identifiers renamed, so the readable engine never ships.
   assert.ok(!built.includes('@@ENGINE_START@@'), 'source comments must not survive the build');
@@ -87,6 +95,43 @@ test('build does not mutate the on-disk index.html (T-039)', () => {
   execFileSync(process.execPath, ['build.mjs'], { cwd: REPO, encoding: 'utf8' });
   const after = fs.readFileSync(BUILT_PATH);
   assert.ok(before.equals(after), 'rebuilding must not change index.html on disk');
+});
+
+test('build generates a versioned sw.js whose precache is the shell and resolves on disk (T-055)', () => {
+  execFileSync(process.execPath, ['build.mjs'], { cwd: REPO, encoding: 'utf8' });
+  const pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8'));
+  const sw = fs.readFileSync(path.join(REPO, 'sw.js'), 'utf8');
+
+  // Cache name is single-sourced from the version, so a release invalidates the old cache.
+  assert.ok(sw.includes(`const CACHE = "tt-${pkg.version}";`), 'sw cache name is version-stamped');
+
+  const m = sw.match(/const PRECACHE = (\[[^\]]*\]);/);
+  assert.ok(m, 'sw exposes a PRECACHE array');
+  const precache = JSON.parse(m[1]);
+
+  // Shell + always-ship asset subtrees only — never the 341-card art tree, never the
+  // 1024px authoring master (those would bloat the atomic install / fail on one 404).
+  assert.ok(precache.includes('index.html') && precache.includes('manifest.webmanifest'),
+    'precache carries the HTML shell');
+  for (const p of precache) {
+    assert.ok(!p.startsWith('art/cards/') && !p.startsWith('art/bunny/') && !p.startsWith('art/ui/'),
+      `precache is shell-only, not runtime art: ${p}`);
+    assert.ok(p !== 'art/icons/icon-master.png', 'authoring master is not precached');
+    // "Cannot drift": every precached path (bar the "./" root alias) resolves to a real file.
+    if (p !== './') assert.ok(fs.existsSync(path.join(REPO, p)), `precache path resolves on disk: ${p}`);
+  }
+  // The PWA icons + brand logos ARE part of the shell.
+  assert.ok(precache.some((p) => p.startsWith('art/icons/')), 'icons precached');
+  assert.ok(precache.some((p) => p.startsWith('art/brand/')), 'brand logos precached');
+});
+
+test('build sidecars (sw.js + manifest) are byte-reproducible (T-055)', () => {
+  execFileSync(process.execPath, ['build.mjs'], { cwd: REPO, encoding: 'utf8' });
+  const sw1 = fs.readFileSync(path.join(REPO, 'sw.js'));
+  const mf1 = fs.readFileSync(path.join(REPO, 'manifest.webmanifest'));
+  execFileSync(process.execPath, ['build.mjs'], { cwd: REPO, encoding: 'utf8' });
+  assert.ok(sw1.equals(fs.readFileSync(path.join(REPO, 'sw.js'))), 'sw.js byte-identical across builds');
+  assert.ok(mf1.equals(fs.readFileSync(path.join(REPO, 'manifest.webmanifest'))), 'manifest byte-identical across builds');
 });
 
 test('build inlines the runtime catalog and dicts (T-008)', () => {
