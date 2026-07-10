@@ -108,7 +108,11 @@ test('every t()/fmt() key referenced in the source exists in all locales', () =>
 // exhaustively since the prefix check above only proves non-emptiness.
 test('dynamic key families are complete in all locales', () => {
   const families = [];
-  for (let n = 1; n <= 11; n++) families.push(`chapter.${n}`);
+  // Chapters are keyed by a stable id (chapter.<id>), one per pool, since
+  // T-072/DEC-097 reshaped the campaign into an explicit chapter list.
+  for (const id of ['dawn', 'world', 'science', 'art', 'national', 'finale']) {
+    families.push(`chapter.${id}`);
+  }
   for (const c of ['nature', 'world', 'science', 'art', 'national', 'kids', 'mixed']) families.push(`category.${c}`);
   for (const d of ['easy', 'medium', 'hard']) families.push(`difficulty.${d}`);
   for (let n = 1; n <= 3; n++) families.push(`tutorial.${n}.title`, `tutorial.${n}.body`);

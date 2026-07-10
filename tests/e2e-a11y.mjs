@@ -82,12 +82,13 @@ function stepToDir(cells, c) {
   throw new Error(`stepToDir: cell ${c} is not a neighbour of blank ${b}`);
 }
 
-// Use a non-tutorial level so the board is playable the instant it boots (no
-// popup to dismiss); 3×3 keeps the IDA* solve cheap.
-const LEVEL = 4;
+// Level 1 keeps the IDA* solve cheap (3×3, shallowest scramble). Since the
+// interim campaign's only 3×3 boards are the tutorial levels (T-072/DEC-097),
+// its onboarding popup is dismissed once at boot before the keyboard solve.
+const LEVEL = 1;
 const expected = expectedLevel(LEVEL);
-assert.equal(expected.config.grid, 3, 'level 4 must be the 3×3 band');
-assert.equal(expected.config.tutorial, false, 'level 4 has no tutorial popup');
+assert.equal(expected.config.grid, 3, 'level 1 must be the 3×3 band');
+assert.equal(expected.config.tutorial, true, 'level 1 opens under the tutorial popup');
 
 const browser = await chromium.launch({ headless: true });
 try {
@@ -104,6 +105,10 @@ try {
 
   await page.goto(BUILT_URL + '?level=' + LEVEL, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length > 0);
+  // The 3×3 board is a tutorial level: dismiss its onboarding popup so keyboard
+  // play begins from the board (the modal correctly holds focus until dismissed).
+  await page.waitForSelector('#tutorial', { state: 'visible' });
+  await page.click('#tutorialNext');
 
   // 1. Live region: in the a11y tree, polite, atomic, but visually hidden.
   const live = page.locator('#liveRegion');
@@ -127,14 +132,15 @@ try {
   assert.equal(await board.getAttribute('aria-label'), EN['a11y.board'], 'board carries the localised label');
   console.log('ok 2 - board is a labelled group');
 
-  // 3. Focus lands on the board at boot — keyboard play needs no manual focus.
+  // 3. Focus lands on the board once onboarding is dismissed — keyboard play
+  //    needs no manual focus (the tutorial modal returns focus to the board).
   const focusedTag = await page.evaluate(() => {
     const a = document.activeElement;
     return { tag: a && a.tagName, cls: a && a.className };
   });
-  assert.equal(focusedTag.tag, 'BUTTON', 'a board button is focused at boot');
+  assert.equal(focusedTag.tag, 'BUTTON', 'a board button is focused after the popup closes');
   assert.ok(/\btile\b/.test(focusedTag.cls || ''), 'the focused element is a tile');
-  console.log('ok 3 - focus lands on the board at boot');
+  console.log('ok 3 - focus lands on the board (keyboard play needs no manual focus)');
 
   // 4. Keyboard-only solve with a per-move announcement assertion. The arrow
   //    keys never touch a specific element — the document-level handler drives

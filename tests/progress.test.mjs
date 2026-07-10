@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { extractEngine } from './helpers.mjs';
 
 const eng = extractEngine();
-const MAX = eng.CAMPAIGN_CONFIG.levels;
+const MAX = eng.campaignLevelCount(false); // standard campaign length (T-072: 9)
 
 test('emptyProgress: level 1 unlocked, no stars', () => {
   assert.deepEqual(eng.emptyProgress(), { unlocked: 1, stars: {} });
@@ -69,7 +69,7 @@ test('normalizeProgress: junk input degrades to a fresh start', () => {
 test('normalizeProgress: clamps unlocked into 1..maxLevels', () => {
   assert.equal(eng.normalizeProgress({ unlocked: -3 }, MAX).unlocked, 1);
   assert.equal(eng.normalizeProgress({ unlocked: 9999 }, MAX).unlocked, MAX);
-  assert.equal(eng.normalizeProgress({ unlocked: 41 }, MAX).unlocked, 41);
+  assert.equal(eng.normalizeProgress({ unlocked: 5 }, MAX).unlocked, 5); // in-range kept
 });
 
 test('normalizeProgress: drops invalid star entries, keeps valid ones', () => {
@@ -86,52 +86,65 @@ test('normalizeProgress: a saved progress object round-trips JSON unchanged', ()
   assert.deepEqual(eng.normalizeProgress(JSON.parse(JSON.stringify(p)), MAX), p);
 });
 
-// --- chapterStats (T-013, spec/02 §Level unlock & progress) ------------------
-
-const CH_SIZE = eng.CAMPAIGN_CONFIG.chapterSize;
-const CHAPTERS = MAX / CH_SIZE;
+// --- chapterStats (T-013, spec/02; T-072/DEC-097 theme-aware variable sizes) --
+// Standard campaign: 6 chapters with sizes [1,2,3,1,1,1] over levels 1..9.
+const CHAPTERS = eng.campaignChapters(false).length;
+// [first, last, size] per standard chapter, derived from the config.
+const RANGES = [[1, 1, 1], [2, 3, 2], [4, 6, 3], [7, 7, 1], [8, 8, 1], [9, 9, 1]];
 
 test('chapterStats: fresh progress — only chapter 1 unlocked, all rings empty', () => {
   const p = eng.emptyProgress();
   for (let ch = 1; ch <= CHAPTERS; ch++) {
-    const s = eng.chapterStats(p, ch);
-    assert.deepEqual(s, {
-      chapter: ch,
-      first: (ch - 1) * CH_SIZE + 1,
-      last: ch * CH_SIZE,
-      size: CH_SIZE,
-      unlocked: ch === 1,
-      completed: 0,
-      stars: 0
+    const [first, last, size] = RANGES[ch - 1];
+    assert.deepEqual(eng.chapterStats(p, ch, false), {
+      chapter: ch, first, last, size, unlocked: ch === 1, completed: 0, stars: 0
     });
+  }
+});
+
+test('chapterStats: kids campaign has one fewer chapter (no 6×6 finale)', () => {
+  assert.equal(eng.campaignChapters(true).length, 5);
+  // Kids chapter sizes [1,2,1,1,1] over levels 1..6.
+  const kidsRanges = [[1, 1, 1], [2, 3, 2], [4, 4, 1], [5, 5, 1], [6, 6, 1]];
+  const p = eng.emptyProgress();
+  for (let ch = 1; ch <= 5; ch++) {
+    const [first, last, size] = kidsRanges[ch - 1];
+    const s = eng.chapterStats(p, ch, true);
+    assert.equal(s.first, first);
+    assert.equal(s.last, last);
+    assert.equal(s.size, size);
   }
 });
 
 test('chapterStats: completed levels and star totals stay within their chapter', () => {
   let p = eng.emptyProgress();
-  p = eng.applyWin(p, 1, 3, MAX);
-  p = eng.applyWin(p, 2, 2, MAX);
-  // An out-of-order replayed win deep in chapter 2's range must not leak back.
-  p = eng.normalizeProgress({ unlocked: 15, stars: { ...p.stars, 12: 1 } }, MAX);
-  const ch1 = eng.chapterStats(p, 1);
-  assert.equal(ch1.completed, 2, 'levels 1+2 completed in chapter 1');
-  assert.equal(ch1.stars, 5, 'chapter 1 star total is 3+2');
-  const ch2 = eng.chapterStats(p, 2);
-  assert.equal(ch2.completed, 1, 'level 12 belongs to chapter 2');
-  assert.equal(ch2.stars, 1);
-  assert.equal(eng.chapterStats(p, 3).completed, 0);
+  p = eng.applyWin(p, 1, 3, MAX); // chapter 1 (level 1 only)
+  p = eng.applyWin(p, 2, 2, MAX); // chapter 2 (levels 2-3)
+  // An out-of-order replayed win in chapter 3's range (levels 4-6) must not leak.
+  p = eng.normalizeProgress({ unlocked: 6, stars: { ...p.stars, 5: 1 } }, MAX);
+  const ch1 = eng.chapterStats(p, 1, false);
+  assert.equal(ch1.completed, 1, 'level 1 completed in chapter 1');
+  assert.equal(ch1.stars, 3);
+  const ch2 = eng.chapterStats(p, 2, false);
+  assert.equal(ch2.completed, 1, 'level 2 belongs to chapter 2');
+  assert.equal(ch2.stars, 2);
+  const ch3 = eng.chapterStats(p, 3, false);
+  assert.equal(ch3.completed, 1, 'level 5 belongs to chapter 3');
+  assert.equal(ch3.stars, 1);
+  assert.equal(eng.chapterStats(p, 4, false).completed, 0);
 });
 
 test('chapterStats: a chapter unlocks exactly when its first level does', () => {
   const cases = [
-    [10, 1],  // level 10 unlocked: chapter 2's first (11) still locked
-    [11, 2],  // level 11 unlocked: chapter 2 reachable
+    [1, 1],   // level 1 unlocked: chapter 2's first (2) still locked
+    [2, 2],   // level 2 unlocked: chapter 2 reachable
+    [7, 4],   // level 7 unlocked: chapter 4 (its first level) reachable
     [MAX, CHAPTERS] // campaign end: everything reachable
   ];
   for (const [unlocked, reachable] of cases) {
     const p = eng.normalizeProgress({ unlocked }, MAX);
     for (let ch = 1; ch <= CHAPTERS; ch++) {
-      assert.equal(eng.chapterStats(p, ch).unlocked, ch <= reachable,
+      assert.equal(eng.chapterStats(p, ch, false).unlocked, ch <= reachable,
         `unlocked=${unlocked}: chapter ${ch} reachable iff ${ch} <= ${reachable}`);
     }
   }
@@ -139,14 +152,14 @@ test('chapterStats: a chapter unlocks exactly when its first level does', () => 
 
 test('chapterStats: a fully completed chapter fills its ring and caps its stars', () => {
   let p = eng.emptyProgress();
-  for (let lvl = 1; lvl <= CH_SIZE; lvl++) p = eng.applyWin(p, lvl, 3, MAX);
-  const s = eng.chapterStats(p, 1);
-  assert.equal(s.completed, CH_SIZE);
-  assert.equal(s.stars, 3 * CH_SIZE);
+  for (let lvl = 2; lvl <= 3; lvl++) p = eng.applyWin(p, lvl, 3, MAX); // chapter 2, size 2
+  const s = eng.chapterStats(p, 2, false);
+  assert.equal(s.completed, 2);
+  assert.equal(s.stars, 6);
 });
 
 test('chapterStats: rejects out-of-range chapters', () => {
   for (const ch of [0, CHAPTERS + 1, 1.5, '1', null]) {
-    assert.throws(() => eng.chapterStats(eng.emptyProgress(), ch), /chapter/);
+    assert.throws(() => eng.chapterStats(eng.emptyProgress(), ch, false), /chapter/);
   }
 });

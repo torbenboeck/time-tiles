@@ -1,6 +1,6 @@
 // T-009 tile-renderer e2e: drives the BUILT artifact (run `node build.mjs`
 // first) at a 360px phone viewport and verifies the spec/05 tile anatomy on a
-// 3×3 (campaign level 1, tutorial) and a 6×6 (level 81, via the ?level dev
+// 3×3 (campaign level 1, tutorial) and a 6×6 (level 9, via the ?level dev
 // affordance, DEC-023) board:
 //   - illustration layer: <img> from art/cards/<id>.png; missing file =>
 //     graceful parchment-face fallback (DEC-024) — exercised BOTH ways on the
@@ -27,13 +27,28 @@ import { loadCatalog } from '../scripts/lib/catalog.mjs';
 const eng = extractEngine();
 
 // Node-side regeneration of the level the page must show (same frozen pipeline
-// as the page: seed -> sampleEvents -> shuffleBoard, DEC-020; locale en).
+// as the page: seed -> sampleEvents -> shuffleBoard, DEC-020; locale en). The
+// campaign deals WITHOUT REPLACEMENT (T-072/DEC-097), so a level excludes every
+// card its run's earlier levels used — replicate that running deal so the
+// expected EVENTS match the page (cells are unaffected: excludeIds is applied
+// after the seeded shuffle, so the rng entering shuffleBoard is unchanged).
+const TILES_CATALOG = loadCatalog(EVENTS_DIR);
+function campaignExcludes(levelNo) {
+  const used = new Set();
+  for (let n = 1; n < levelNo; n++) {
+    const c = eng.genCampaignLevel(n, eng.CAMPAIGN_SALT);
+    const res = eng.levelPool(c, TILES_CATALOG.byCategory, 'en');
+    const ev = eng.sampleEvents(res.pool, c.cards, eng.createRng(c.seed),
+      { ...c.sample, avoidIds: res.avoidIds, excludeIds: [...used] }).events;
+    for (const e of ev) used.add(e.id);
+  }
+  return [...used];
+}
 function expectedLevel(levelNo) {
-  const catalog = loadCatalog(EVENTS_DIR);
   const config = eng.genCampaignLevel(levelNo, eng.CAMPAIGN_SALT);
-  const resolved = eng.levelPool(config, catalog.byCategory, 'en');
+  const resolved = eng.levelPool(config, TILES_CATALOG.byCategory, 'en');
   const rng = eng.createRng(config.seed);
-  const opts = { ...config.sample, avoidIds: resolved.avoidIds };
+  const opts = { ...config.sample, avoidIds: resolved.avoidIds, excludeIds: campaignExcludes(levelNo) };
   const sample = eng.sampleEvents(resolved.pool, config.cards, rng, opts);
   const board = eng.shuffleBoard(config.grid, config.shuffle.steps, rng);
   return { config, events: sample.events, cells: board.cells };
@@ -141,10 +156,10 @@ function assertAnatomy(facts, expected, { tutorial, requireNoClip }) {
 }
 
 const exp1 = expectedLevel(1);
-const exp81 = expectedLevel(81);
+const exp9 = expectedLevel(9);
 assert.equal(exp1.config.grid, 3, 'level 1 is the 3x3 band');
-assert.equal(exp81.config.grid, 6, 'level 81 is the 6x6 band');
-assert.equal(exp81.config.yearsVisible, false, 'level 81 is past the tutorial');
+assert.equal(exp9.config.grid, 6, 'level 9 is the 6x6 band');
+assert.equal(exp9.config.yearsVisible, false, 'level 9 is past the tutorial');
 
 // Self-heal from any prior crashed run before we touch the tree (T-064).
 restoreHeldArt();
@@ -282,32 +297,32 @@ try {
   restoreArt();
   restoreArt = () => {};
 
-  // --- 6x6, post-tutorial (level 81 via ?level, DEC-023) ----------------------
-  await page.goto(BUILT_URL + '?level=81');
+  // --- 6x6, post-tutorial (level 9 via ?level, DEC-023) ----------------------
+  await page.goto(BUILT_URL + '?level=9');
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length === 36);
-  const config81 = await page.evaluate(() => window.bhqTest.config());
-  assert.equal(config81.level, 81);
-  assert.equal(config81.grid, 6);
-  const state81 = await page.evaluate(() => window.bhqTest.state());
-  assert.deepEqual(state81, exp81.cells, '?level=81 board equals seeded Node regeneration');
+  const config9 = await page.evaluate(() => window.bhqTest.config());
+  assert.equal(config9.level, 9);
+  assert.equal(config9.grid, 6);
+  const state9 = await page.evaluate(() => window.bhqTest.state());
+  assert.deepEqual(state9, exp9.cells, '?level=9 board equals seeded Node regeneration');
   // Board must fit the 360px viewport (mobile-first hard requirement).
   const boardBox = await page.locator('#board').boundingBox();
   assert.ok(boardBox.width <= 360, `6x6 board fits 360px (got ${boardBox.width})`);
-  // Every level-81 card has art now; wait until each art layer has loaded (none
+  // Every level-9 card has art now; wait until each art layer has loaded (none
   // pending or errored) before measuring the anatomy. Derive the expected count
   // from disk so a partial checkout still passes (only the present PNGs load).
-  const artOn81 = exp81.events.filter(
+  const artOn9 = exp9.events.filter(
     (e) => fs.existsSync(path.join(CARDS_DIR, e.id + '.png'))).length;
   await page.waitForFunction((want) => {
     const imgs = document.querySelectorAll('#board img.tile-art');
     return imgs.length === want && Array.from(imgs).every((i) => i.complete && i.naturalWidth > 0);
-  }, artOn81);
+  }, artOn9);
   // At 6×6 on a 360px phone the tile is only ~44–50px wide, so a long title
   // cannot render at the 11px floor (DEC-087): the band shows a clean whole-line
   // PREVIEW (no ellipsis, no outward spill), full text via T-066. So we assert
   // the uniform-font + no-outward-overflow contract, not full-title-visible.
   const facts6 = await tileFacts(page);
-  assertAnatomy(facts6, exp81, { tutorial: false, requireNoClip: false });
+  assertAnatomy(facts6, exp9, { tutorial: false, requireNoClip: false });
   const fs6 = new Set(facts6.map((f) => f.fontSize));
   assert.deepEqual([...fs6], [11], `6×6 uniform font sits at the 11px floor (got ${[...fs6].join(',')})`);
   console.log('ok 3 - 6x6 anatomy at 360px: 35 cards >= 44px, uniform 11px band, whole-line preview, no cartouches');
@@ -316,10 +331,10 @@ try {
   // NOT reveal the year — the year is exactly the puzzle's answer and is hidden
   // on the board here, so leaking it in the detail view would be a cheat. The
   // full title still shows (that is the point of the enlarge).
-  const card81 = state81.findIndex((_, i) => i !== state81.indexOf(35));
-  await page.click(`button[data-cell="${card81}"]`);
+  const card9 = state9.findIndex((_, i) => i !== state9.indexOf(35));
+  await page.click(`button[data-cell="${card9}"]`);
   assert.equal(await page.locator('#detail').isVisible(), true, 'tap opens the detail view on the 6×6');
-  assert.equal(await page.locator('#detailTitle').textContent(), exp81.events[state81[card81]].title.en,
+  assert.equal(await page.locator('#detailTitle').textContent(), exp9.events[state9[card9]].title.en,
     'detail view shows the tapped card\'s full title');
   assert.equal(await page.locator('#detailYear').isVisible(), false,
     'NON-tutorial board: the detail view must NOT reveal the hidden year (anti-cheat)');

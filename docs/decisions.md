@@ -2101,3 +2101,55 @@ determinism/solvability/lint untouched.
 the unconditional `showTutorial`; revert the e2e-play ok8b/ok9 edits. To instead make a
 progress-reset re-arm the tutorials, move the set to a `bhq-progress-tutorials` key and add it
 to `clearProgress`.
+
+## DEC-097 — T-072 no-repeat campaign via one-pool-per-chapter + global running deal [PROVISIONAL/REVISIT]
+
+**Context:** Play-test round 2 (2026-06-19): the campaign sampled every level independently,
+so cards recurred across levels of a run. User call (T-072): SHORTEN the campaign so total
+card-slots ≤ distinct cards per pool, guaranteeing no repeats; revisit by adding catalog content
+later. The old 110-level structure is *massively* oversubscribed relative to pool sizes
+(nature 10 cards but Ch1 alone needed ~80 slots; national 25–30 but used at 6×6=35 twice), so
+"no repeat" is fundamentally incompatible with it and forces a reshape.
+
+**Decision:** Redefine the campaign as an explicit, short chapter list and deal cards **without
+replacement across the whole run** (a running "used" set), so no id ever appears in two levels.
+
+- **Structure (standard, 9 levels):** `dawn`(nature 3×3 ×1) · `world`(world 3×3 ×2) ·
+  `science`(science 4×4 ×3) · `art`(art 5×5 ×1) · `national`(national 5×5 ×1) ·
+  `finale`(world 6×6 ×1). Grids ramp 3→4→5→6 (spec/02's four bands preserved). `world` is the
+  only reused pool (Ch2 3×3 + Ch6 6×6 = 16+35 = 51 ≤ 59 distinct), safe under the global dedup.
+- **Kids (6 levels):** same chapters minus `finale` (kids caps at 4×4, never saw 6×6 anyway);
+  counts `dawn`1 `world`2 `science`1 `art`1 `national`1. Kids draws its single pool (87 cards,
+  80 distinct years) for every chapter (categories ignored, as before); 69 ≤ 80, repeat-free.
+- **Per-chapter level counts are FIXED config numbers**, hand-sized to the *most-constrained
+  locale* (national-en, 25 distinct years) and verified by test to fill + stay repeat-free for
+  da/en/de + kids. Fixed (not runtime `floor(cap/cards)`) so the campaign length/structure is
+  locale-independent — the level-select UI stays identical across locales.
+- **Mechanism:** new `excludeIds` option on `sampleEvents` — a HARD exclusion applied *after*
+  `seededShuffle(fullPool, rng)`, so the rng-consumption (and therefore the downstream board
+  scramble) is UNAFFECTED by how many cards are excluded; only *which* events land on the board
+  changes. `buildGame` computes the exclusion set for a campaign level by replaying levels
+  1..N-1's deals (`campaignUsedBefore`, a pure function of salt/theme/type/locale) and passes it
+  in. Determinism preserved: same (salt, theme, type, locale) ⇒ same run ⇒ same board.
+- **Tutorial (L1–3) stays at 3×3** for clean onboarding: L1 deep-time nature (astronomically far
+  apart), L2–3 world. World at 3×3 cannot hit the 500y "far-apart" *target* (relaxes to ~280–375y
+  — sampleEvents' designed degradation), but tutorial years are VISIBLE, so ~280y pairs are still
+  trivially orderable. Kids tutorial still meets ≥500y (its pool spreads wider). spec/02 tutorial
+  note reconciled; the pinned tutorial-gap test now guards kids ≥500y + crossEra-off + distinct
+  years (the real onboarding guarantee) rather than a 500y floor the world pool cannot provide.
+
+**Rejected alternatives:**
+- *Keep the 11-chapter category rotation, shrunk* — infeasible: national is used twice (15+24
+  slots) but has only 25 distinct cards; the rotation cannot be made repeat-free at any length.
+- *Cap at 5×5, drop the 6×6 finale (longest, ~12–14 levels)* — more levels, but loses the 6×6
+  band (spec/02 churn) and forces e2e-tiles/mobile to source their 6×6 board from free play.
+  Reach-6×6 keeps the finale and the existing `?level` e2e approach (renumbered).
+- *Exempt the tutorial from no-repeat* — unnecessary once the tutorial spans nature+world; strict
+  no-repeat holds for every level including L1–3.
+
+**Reverse:** restore the old `CAMPAIGN_CONFIG` (gridBands/chapterCategories/chapterTiers/levels/
+chapterSize) + the `Math.ceil(level/chapterSize)` mappings; drop `excludeIds`, `campaignUsedBefore`,
+`campaignChapters/LevelCount/LevelInfo`, and revert `chapterStats`/`buildGame`/UI helpers to the
+uniform-chapter form; restore chapter.1..11 dict keys. To LENGTHEN the interim (the planned
+"revisit"): add catalog content, then raise the per-chapter `std`/`kids` counts (test verifies
+fill + no-repeat) — no structural change needed.

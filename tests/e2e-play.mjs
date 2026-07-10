@@ -232,18 +232,23 @@ try {
   //     10 chapter cards with a progress ring + star total; only chapter 1 is
   //     reachable on fresh progress (linear unlock, spec/02); the rest are
   //     inert with a padlock. Back arrow and Escape both return to the menu.
+  // Interim no-repeat campaign (T-072/DEC-097): 6 chapters, keyed by pool id,
+  // with sizes [1,2,3,1,1,1] over 9 levels. Only chapter 1 (Dawn of Time, 1
+  // level) is reachable on fresh progress.
+  const CH_IDS = ['dawn', 'world', 'science', 'art', 'national', 'finale'];
+  const CH_SIZES = [1, 2, 3, 1, 1, 1];
   await page.click('#menuCampaign');
   await page.waitForSelector('#chapters', { state: 'visible' });
   assert.equal(await page.locator('#menu').isVisible(), false, 'campaign leaves the menu');
   assert.equal(await page.locator('#chaptersTitle').textContent(), EN['chapters.title']);
   assert.equal(await page.locator('#chaptersBack').getAttribute('aria-label'), EN['ui.back']);
-  assert.equal(await page.locator('.chapter-card').count(), 11, '11 chapter cards (Dawn of Time + 10)');
-  assert.equal(await page.locator('.chapter-card .ring-arc').count(), 11, 'every card carries a progress ring');
-  for (let ch = 1; ch <= 11; ch++) {
+  assert.equal(await page.locator('.chapter-card').count(), 6, '6 chapter cards (one per pool)');
+  assert.equal(await page.locator('.chapter-card .ring-arc').count(), 6, 'every card carries a progress ring');
+  for (let ch = 1; ch <= 6; ch++) {
     const card = page.locator(`.chapter-card[data-chapter="${ch}"]`);
-    assert.equal(await card.locator('.card-title').textContent(), EN[`chapter.${ch}`],
+    assert.equal(await card.locator('.card-title').textContent(), EN[`chapter.${CH_IDS[ch - 1]}`],
       `chapter ${ch} card carries its dict name`);
-    assert.equal(await card.locator('.ring-text').textContent(), '0/10', 'fresh ring is empty');
+    assert.equal(await card.locator('.ring-text').textContent(), `0/${CH_SIZES[ch - 1]}`, 'fresh ring is empty');
     assert.equal(await card.isDisabled(), ch !== 1, `fresh progress: only chapter 1 is reachable (ch ${ch})`);
   }
   assert.equal(await page.locator('.chapter-card[data-chapter="1"] .chapter-stars').textContent(),
@@ -258,26 +263,19 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#menu').isVisible(), true, 'Escape returns to the menu too');
   await page.click('#menuCampaign');
-  console.log('ok 0d - chapter select: 11 ringed cards, linear lock, back/Escape');
+  console.log('ok 0d - chapter select: 6 ringed cards, linear lock, back/Escape');
 
-  // 0e. Level select (T-013, spec/05 screen 4): chapter 1 opens its 10 nodes —
-  //     only level 1 unlocked on fresh progress; back/Escape return to the
-  //     chapter select; tapping the unlocked node starts the game.
+  // 0e. Level select (T-013, spec/05 screen 4): chapter 1 (Dawn of Time) opens
+  //     its single level node — level 1 unlocked on fresh progress; Escape
+  //     returns to the chapter select; tapping the node starts the game.
   await page.click('.chapter-card[data-chapter="1"]');
   await page.waitForSelector('#levels', { state: 'visible' });
   assert.equal(await page.locator('#chapters').isVisible(), false, 'level select replaces the chapter select');
-  assert.equal(await page.locator('#levelsTitle').textContent(), EN['chapter.1'],
+  assert.equal(await page.locator('#levelsTitle').textContent(), EN['chapter.dawn'],
     'level select is headed by the chapter name');
-  assert.equal(await page.locator('.level-node').count(), 10, '10 level nodes');
-  for (let lvl = 1; lvl <= 10; lvl++) {
-    const node = page.locator(`.level-node[data-level="${lvl}"]`);
-    assert.equal(await node.locator('.level-no').textContent(), String(lvl));
-    assert.equal(await node.isDisabled(), lvl !== 1, `fresh progress: only level 1 is playable (lvl ${lvl})`);
-  }
-  assert.equal(await page.locator('.level-node[data-level="2"] .chapter-lock').count(), 1,
-    'locked nodes show the padlock');
-  assert.ok((await page.locator('.level-node[data-level="2"]').getAttribute('aria-label')).includes(EN['ui.locked']),
-    'locked node announces itself');
+  assert.equal(await page.locator('.level-node').count(), 1, 'chapter 1 has a single level node');
+  assert.equal(await page.locator('.level-node[data-level="1"] .level-no').textContent(), '1');
+  assert.equal(await page.locator('.level-node[data-level="1"]').isDisabled(), false, 'level 1 is playable');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#chapters').isVisible(), true, 'Escape returns to the chapter select');
   await page.click('.chapter-card[data-chapter="1"]');
@@ -285,7 +283,7 @@ try {
   await ready();
   assert.equal(await page.locator('#levels').isVisible(), false, 'starting a level leaves the select screens');
   assert.equal((await page.evaluate(() => window.bhqTest.config())).level, 1, 'node 1 starts level 1');
-  console.log('ok 0e - level select: 10 nodes, linear unlock, node starts the game');
+  console.log('ok 0e - level select: single node in chapter 1, node starts the game');
 
   // 0. Tutorial popup before L1 (T-010, spec/02 §Tutorial): popup 1 visible
   //    with the dict strings, board input blocked while open, icon-button
@@ -500,10 +498,12 @@ try {
   console.log('ok 7b - next-level CTA advances to level 2');
 
   // 8. Reload: a cold load again (T-030): splash → menu → campaign. The select
-  //    screens render the persisted progress (T-013): chapter 1's ring counts
-  //    the level-1 win and carries its stars; node 1 is replayable with its
-  //    best rating, node 2 is the unlocked frontier, node 3 still locked.
-  //    Picking node 2 regenerates the identical seeded board.
+  //    screens render the persisted progress (T-013). Chapter 1 (Dawn of Time)
+  //    has a single level; winning it fills its ring (1/1) AND unlocks level 2,
+  //    which is the FIRST level of chapter 2 (World) — so chapter 2 becomes
+  //    reachable (T-072/DEC-097: chapters are small, one pool each). Node 1 is
+  //    replayable with its stars; chapter 2's node 2 is the frontier, node 3
+  //    still locked. Picking node 2 regenerates the identical seeded board.
   await page.reload();
   await page.evaluate(() => document.getElementById('splash').click());
   await page.waitForSelector('#menu', { state: 'visible' });
@@ -511,16 +511,22 @@ try {
   await page.click('#menuCampaign');
   await page.waitForSelector('#chapters', { state: 'visible' });
   assert.equal(await page.locator('.chapter-card[data-chapter="1"] .ring-text').textContent(),
-    '1/10', 'ring counts the level-1 win after the reload');
+    '1/1', 'chapter 1 ring is full after its single level is won');
   assert.equal(await page.locator('.chapter-card[data-chapter="1"] .chapter-stars').textContent(),
     '★ ' + wantStars, 'chapter star total reflects the recorded rating');
-  assert.equal(await page.locator('.chapter-card[data-chapter="2"]').isDisabled(), true,
-    'chapter 2 stays locked at unlocked=2');
+  assert.equal(await page.locator('.chapter-card[data-chapter="2"]').isDisabled(), false,
+    'chapter 2 reachable — its first level (2) is unlocked');
+  assert.equal(await page.locator('.chapter-card[data-chapter="3"]').isDisabled(), true,
+    'chapter 3 stays locked at unlocked=2');
   await page.click('.chapter-card[data-chapter="1"]');
   await page.waitForSelector('#levels', { state: 'visible' });
+  assert.equal(await page.locator('.level-node').count(), 1, 'chapter 1 holds a single node');
   assert.equal(await page.locator('.level-node[data-level="1"]').isDisabled(), false, 'completed level replayable');
   assert.equal(await page.locator('.level-node[data-level="1"] .level-stars').textContent(),
     '★★★'.slice(0, wantStars) + '☆☆☆'.slice(0, 3 - wantStars), 'node 1 shows its best stars');
+  await page.click('#levelsBack');
+  await page.click('.chapter-card[data-chapter="2"]'); // World: levels 2 (frontier) + 3 (locked)
+  await page.waitForSelector('#levels', { state: 'visible' });
   assert.equal(await page.locator('.level-node[data-level="2"]').isDisabled(), false, 'frontier level unlocked');
   assert.equal(await page.locator('.level-node[data-level="2"] .level-stars').textContent(), '',
     'no stars on an unplayed node');
@@ -548,13 +554,11 @@ try {
   await page.click('#menuCampaign');
   await page.waitForSelector('#chapters', { state: 'visible' });
   assert.equal(await page.locator('.chapter-card[data-chapter="1"] .ring-text').textContent(),
-    '0/10', 'kids chapter select renders the KIDS progress — fresh ring');
+    '0/1', 'kids chapter select renders the KIDS progress — fresh ring');
   assert.equal(await page.locator('.chapter-card[data-chapter="2"]').isDisabled(), true,
-    'kids chapter 2 locked on fresh kids progress');
+    'kids chapter 2 locked on fresh kids progress — the Standard unlock does not leak across themes');
   await page.click('.chapter-card[data-chapter="1"]');
   await page.waitForSelector('#levels', { state: 'visible' });
-  assert.equal(await page.locator('.level-node[data-level="2"]').isDisabled(), true,
-    'kids level 2 locked — the Standard unlock does not leak across themes');
   await page.click('.level-node[data-level="1"]');
   await ready();
   const kidsCfg = await page.evaluate(() => window.bhqTest.config());
@@ -683,7 +687,7 @@ try {
   assert.equal(await page.locator('#duelMsg').textContent(), EN['duel.reward']);
   await page.waitForSelector('#duel', { state: 'hidden' });
   assert.equal(await page.evaluate(() => window.bhqTest.helps()), 1, 'one help used');
-  assert.equal(await page.locator('.tile-year').count(), 8, 'reveal shows a year on every card');
+  assert.equal(await page.locator('.tile-year').count(), config4.cards, 'reveal shows a year on every card');
   await page.waitForFunction(() => document.querySelectorAll('.tile-year').length === 0,
     null, { timeout: config4.help.revealMs + 4000 });
   console.log('ok 12 - duel won: 5-second year reveal granted and withdrawn');
@@ -798,7 +802,7 @@ try {
     solve4State = eng.slideTap(solve4State, cell).cells;
   }
   assert.equal(await t.solved(), true, 'level 4 solved');
-  assert.equal(await page.locator('#board .tile-year').count(), 8, 'win reveal: a year on every card');
+  assert.equal(await page.locator('#board .tile-year').count(), config4.cards, 'win reveal: a year on every card');
   // During the reveal beat the HUD must already be inert — a pending showWin()
   // must never fire behind a menu or confirm dialog opened in the gap.
   await page.click('#homeBtn');

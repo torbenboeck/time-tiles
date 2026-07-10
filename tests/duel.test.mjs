@@ -283,9 +283,9 @@ test('real catalog: duels run at full gap off real boards (no relaxation needed)
   // duel beside it, and answer 20 corrects — pairs must hold the level's
   // quizMinGap without ever drawing a board card.
   for (const { level, kids } of [
-    { level: 1, kids: false }, { level: 16, kids: false },
-    { level: 41, kids: false }, { level: 71, kids: false },
-    { level: 100, kids: false }, { level: 16, kids: true }
+    { level: 1, kids: false }, { level: 5, kids: false },
+    { level: 7, kids: false }, { level: 8, kids: false },
+    { level: 9, kids: false }, { level: 4, kids: true }
   ]) {
     const c = genCampaignLevel(level, CAMPAIGN_SALT, kids);
     const { pool, avoidIds } = levelPool(c, catalog.byCategory, 'en');

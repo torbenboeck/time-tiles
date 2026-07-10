@@ -1253,6 +1253,12 @@ function greedyPick(order, count, gap, closeWindow, closeTarget, crossEraOk) {
 //   - T5 clustering toward closeFraction of adjacent pairs within closeWindow;
 //   - avoidIds = the soft "don't repeat recent cards" rule (spec/03 rule 4):
 //     avoided events are eligible but only used when nothing fresh fits.
+//   - excludeIds = the HARD "never use these cards" rule (T-072/DEC-097): the
+//     no-repeat campaign deals without replacement, so a level excludes every
+//     card already used by earlier levels of the run. Excluded cards are dropped
+//     AFTER the seeded shuffle, so the rng consumption — and thus the downstream
+//     board scramble — is identical no matter how many cards are excluded; only
+//     WHICH events land on the board changes.
 // Determinism: same pool order + same rng state + same opts ⇒ same result.
 // Returns { events (ascending by year), gapUsed, relaxSteps, closeAdjacentFraction }.
 function sampleEvents(pool, count, rng, opts) {
@@ -1262,17 +1268,20 @@ function sampleEvents(pool, count, rng, opts) {
   const closeFraction = opts.closeFraction || 0;
   const crossEraOk = !!opts.crossEraOk;
   const avoid = opts.avoidIds ? new Set(opts.avoidIds) : null;
+  const exclude = opts.excludeIds && opts.excludeIds.length ? new Set(opts.excludeIds) : null;
 
+  // Capacity check on the ELIGIBLE (post-exclude) pool: a level that cannot field
+  // `count` distinct years from its fresh cards is a content/sizing bug — fail
+  // loudly here (caught by unit tests) instead of shipping a short board.
   const distinctYears = new Set();
-  for (const e of pool) distinctYears.add(e.year);
+  for (const e of pool) if (!exclude || !exclude.has(e.id)) distinctYears.add(e.year);
   if (count > distinctYears.size) {
-    // A pool that cannot field `count` distinct years is a content/config bug:
-    // fail loudly here (caught by unit tests) instead of shipping a short board.
     throw new Error('sampleEvents: pool has ' + distinctYears.size +
       ' distinct years, need ' + count);
   }
 
   let order = seededShuffle(pool, rng);
+  if (exclude) order = order.filter((e) => !exclude.has(e.id));
   if (avoid) {
     // Stable partition: fresh cards first, recently-used ones as last resort.
     order = order.filter((e) => !avoid.has(e.id))
@@ -1638,42 +1647,44 @@ function linearShuffle(count, rng) {
 const CAMPAIGN_SALT = 'bhq-v1';
 
 // The one tunable campaign object (spec/02: "defaults, tunable in one config
-// object"). Kids runs the same 110-level structure with the spec/02 overrides:
-// kids pool only, grid capped at 4×4 (difficulty keeps rising via proximity
-// tiers instead of size), easier help minigame.
+// object"). T-072/DEC-097 reshaped it into an explicit chapter LIST so the
+// campaign can be dealt WITHOUT REPLACEMENT — no card id appears in two levels
+// of a run. Each chapter draws one category pool at a fixed grid for a fixed
+// number of levels; the counts are hand-sized so the running deal never runs dry
+// (verified by campaign.test across da/en/de + kids). This is the interim
+// "shorten so slots ≤ distinct cards per pool" campaign; lengthen later by adding
+// catalog content and raising the std/kids counts (no structural change).
+//
+// Grids ramp 3→4→5→6 (spec/02's four bands preserved). `world` is reused (a 3×3
+// opener chapter + the 6×6 `finale`); that is safe because the deal is global —
+// 16 + 35 = 51 ≤ 59 distinct world cards. Kids draws its single pool (87 cards,
+// 80 distinct years) for EVERY chapter (categories ignored, cap 4×4) and skips
+// the 6×6 `finale` (kids
+// never reached 6×6 anyway) — a `kids: 0` chapter is simply absent from the kids
+// campaign. `national` resolves to the active locale's national-* pool at runtime.
 const CAMPAIGN_CONFIG = {
-  levels: 110,
-  chapterSize: 10,
-  // Grid-size bands (spec/02 table). The "Dawn of Time" deep-time opener (T-045)
-  // prepends a 10-level 3×3 chapter, so the original four bands shift +10:
-  // 1–25 3×3, 26–50 4×4, 51–80 5×5, 81–110 6×6. The nature pool only fields a
-  // 3×3 (10 events), so the Dawn chapter sits wholly inside the first band.
-  gridBands: [
-    { upTo: 25, n: 3 },
-    { upTo: 50, n: 4 },
-    { upTo: 80, n: 5 },
-    { upTo: 110, n: 6 }
+  chapters: [
+    // id ── dict/name key (chapter.<id>); category ── pool; grid ── standard grid
+    // (kids caps at kidsGridCap); tier ── proximity tier; std/kids ── level counts.
+    { id: 'dawn',     category: 'nature',   grid: 3, tier: 'T1', std: 1, kids: 1 },
+    { id: 'world',    category: 'world',    grid: 3, tier: 'T1', std: 2, kids: 2 },
+    { id: 'science',  category: 'science',  grid: 4, tier: 'T2', std: 3, kids: 1 },
+    { id: 'art',      category: 'art',      grid: 5, tier: 'T3', std: 1, kids: 1 },
+    { id: 'national', category: 'national', grid: 5, tier: 'T4', std: 1, kids: 1 },
+    { id: 'finale',   category: 'world',    grid: 6, tier: 'T5', std: 1, kids: 0 }
   ],
   kidsGridCap: 4,
-  // Chapter → category rotation (spec/02 table). 'nature' (Ch1, Dawn of Time) is
-  // the deep-time pool; 'national' is resolved to the active locale's national-*
-  // pool at runtime (spec/03); 'mixed' = world + science + art + the locale's
-  // national pool (NOT nature — deep-time years would wreck proximity sampling).
-  // Kids ignores this column — every kids chapter draws from the kids pool.
-  chapterCategories: ['nature', 'world', 'science', 'art', 'national',
-    'world', 'science', 'art', 'national', 'mixed', 'mixed'],
-  // Proximity tier per chapter (spec/02 knob 3). Dawn of Time joins the gentle
-  // T1 opening band; the rest shift one chapter later (T1 Ch1–3 … T5 Ch10–11).
-  chapterTiers: ['T1', 'T1', 'T1', 'T2', 'T2', 'T3', 'T3', 'T4', 'T4', 'T5', 'T5'],
   // Knob 2: years are visible on the tiles for the tutorial levels only.
   tutorialLevels: 3,
-  // Tutorial "easy=true" sampling: spec/02 wants far-apart, highly recognisable
-  // events without hardcoded ids. The catalog has no recognisability field, so
-  // far-apart is the data-supported easiness axis: L1–3 raise the tier's minGap
-  // to at least this many years (DEC-014).
+  // Tutorial "easy=true" sampling: spec/02 wants far-apart, recognisable events
+  // without hardcoded ids. L1–3 raise the tier's minGap to this TARGET (DEC-014).
+  // It is a target, not a floor: the deep-time L1 clears it hugely and the kids
+  // pool meets it, but the world pool at 3×3 relaxes to ~280–375y (sampleEvents'
+  // designed degradation) — fine, because tutorial years are VISIBLE, so the
+  // ordering is trivial regardless (DEC-097).
   tutorialMinGap: 500,
   // Knob 4: shuffle depth S = round(k·n²), k linear in the level number from
-  // 3 (L1) to 10 (L100) — continuous across bands (DEC-013).
+  // 3 (L1) to 10 (last level) — continuous across bands (DEC-013).
   shuffleK: { start: 3, end: 10 },
   // Knob 5: Time Duel help parameters. The quiz-pair year gap shrinks linearly
   // with the proximity tier, 300 (T1) down to the 100-year floor (T5) — the
@@ -1695,14 +1706,55 @@ function tierIndexOf(tierId) {
   return Number(tierId.slice(1)) - 1;
 }
 
+// The chapters that exist for a theme (a `kids: 0` chapter is absent from the
+// kids campaign — kids skips the 6×6 finale). Chapter NUMBER is 1-based position
+// in this filtered list, so std has 6 chapters, kids 5.
+function campaignChapters(kids) {
+  return CAMPAIGN_CONFIG.chapters.filter((ch) => (kids ? ch.kids : ch.std) > 0);
+}
+// Total number of levels in a theme's campaign (theme-aware — std 9, kids 6).
+function campaignLevelCount(kids) {
+  let n = 0;
+  for (const ch of campaignChapters(kids)) n += (kids ? ch.kids : ch.std);
+  return n;
+}
+// Resolve a 1-based level number into its chapter (number + config), the
+// chapter's [first,last] level range, and the level's grid — all theme-aware.
+// Returns null for an out-of-range level.
+function campaignLevelInfo(levelNo, kids) {
+  const chapters = campaignChapters(kids);
+  let first = 1;
+  for (let i = 0; i < chapters.length; i++) {
+    const ch = chapters[i];
+    const size = kids ? ch.kids : ch.std;
+    const last = first + size - 1;
+    if (levelNo <= last) {
+      let grid = ch.grid;
+      if (kids && grid > CAMPAIGN_CONFIG.kidsGridCap) grid = CAMPAIGN_CONFIG.kidsGridCap;
+      return { chapter: i + 1, config: ch, first: first, last: last, size: size, grid: grid };
+    }
+    first = last + 1;
+  }
+  return null;
+}
+// The widest proximity-tier index used by any chapter — the span the help-gap
+// ladder is normalised over (theme-independent: same chapter tiers for both).
+function chapterTierSpan() {
+  let maxIdx = 0;
+  for (const ch of CAMPAIGN_CONFIG.chapters) {
+    const idx = tierIndexOf(ch.tier);
+    if (idx > maxIdx) maxIdx = idx;
+  }
+  return maxIdx;
+}
+
 // Time-Duel help parameters for a proximity tier (knob 5): the quiz-pair gap
 // shrinks linearly with the tier, kids always get the easier ruleset. Shared
 // by campaign levels and the daily puzzle so "help available as always"
 // (spec/04) rides the exact same ladder.
 function helpParams(tier, kids) {
   const h = CAMPAIGN_CONFIG.help;
-  const tiers = CAMPAIGN_CONFIG.chapterTiers;
-  const tierSpan = tiers.length ? tierIndexOf(tiers[tiers.length - 1]) : 0;
+  const tierSpan = chapterTierSpan();
   const quizGap = h.quizGapStart - (h.quizGapStart - h.quizGapFloor) *
     (tierSpan > 0 ? tierIndexOf(tier) / tierSpan : 0);
   return {
@@ -1715,47 +1767,46 @@ function helpParams(tier, kids) {
 
 function genCampaignLevel(levelNo, salt, kids, type) {
   const cfg = CAMPAIGN_CONFIG;
-  if (!Number.isInteger(levelNo) || levelNo < 1 || levelNo > cfg.levels) {
-    throw new Error('genCampaignLevel: levelNo must be an integer in 1..' + cfg.levels);
+  kids = !!kids;
+  const total = campaignLevelCount(kids);
+  if (!Number.isInteger(levelNo) || levelNo < 1 || levelNo > total) {
+    throw new Error('genCampaignLevel: levelNo must be an integer in 1..' + total);
   }
   if (typeof salt !== 'string' || salt.length === 0) {
     throw new Error('genCampaignLevel: salt must be a non-empty string');
   }
-  kids = !!kids;
   // Game type (T-068): the classic slide n-puzzle (default) or the linear
   // swap-sort. Same chapters/pools/difficulty; only the board mechanic and the
   // seed differ. Anything but 'linear' is the slide type.
   type = type === 'linear' ? 'linear' : 'slide';
 
-  const chapter = Math.ceil(levelNo / cfg.chapterSize);
-  let n = 0;
-  for (const band of cfg.gridBands) {
-    if (levelNo <= band.upTo) { n = band.n; break; }
-  }
-  if (kids && n > cfg.kidsGridCap) n = cfg.kidsGridCap;
-
-  const tier = cfg.chapterTiers[chapter - 1];
+  const info = campaignLevelInfo(levelNo, kids);
+  const n = info.grid;
+  const tier = info.config.tier;
   const sample = tierConstraints(tier, kids);
   const tutorial = levelNo <= cfg.tutorialLevels;
-  // Tutorial levels (1–3) must be unambiguously far-apart (spec/02-progression):
-  // raise the gap AND disable the Kids T1 cross-era escape hatch, which would
-  // otherwise admit near-year pairs from different sub-eras (review FAIL fix).
+  // Tutorial levels (1–3): raise the gap TARGET (relaxed by the sampler where a
+  // pool cannot meet it — see tutorialMinGap) AND disable the Kids T1 cross-era
+  // escape hatch, which would otherwise admit near-year pairs (DEC-097).
   if (tutorial) {
     sample.minGap = Math.max(sample.minGap, cfg.tutorialMinGap);
     sample.crossEraOk = false;
   }
 
-  const k = cfg.shuffleK.start +
-    (cfg.shuffleK.end - cfg.shuffleK.start) * (levelNo - 1) / (cfg.levels - 1);
+  const k = cfg.shuffleK.start + (total > 1
+    ? (cfg.shuffleK.end - cfg.shuffleK.start) * (levelNo - 1) / (total - 1) : 0);
 
   return {
     level: levelNo,
-    chapter: chapter,
+    chapter: info.chapter,
     kids: kids,
     type: type,
+    // Marks a campaign config so buildGame applies the no-repeat cross-level deal
+    // (daily/free are single/independent boards — DEC-097).
+    campaign: true,
     grid: n,
     cards: n * n - 1,
-    category: kids ? 'kids' : cfg.chapterCategories[chapter - 1],
+    category: kids ? 'kids' : info.config.category,
     tier: tier,
     sample: sample,
     yearsVisible: tutorial,
@@ -1763,9 +1814,8 @@ function genCampaignLevel(levelNo, salt, kids, type) {
     shuffle: { k: k, steps: Math.round(k * n * n) },
     help: helpParams(tier, kids),
     // Seed-string format is part of the frozen contract (see header comment). The
-    // slide seed is UNCHANGED (never touch it — it reshuffles every shipped
-    // slide level); the linear type takes a distinct prefix so a level's slide
-    // and linear scrambles differ (T-068).
+    // slide seed keys off (salt, theme, levelNo); the linear type takes a distinct
+    // prefix so a level's slide and linear scrambles differ (T-068).
     seed: hashSeed((type === 'linear' ? 'bhq-campaign-linear:' : 'bhq-campaign:') +
       salt + ':' + (kids ? 'kids' : 'standard') + ':' + levelNo)
   };
@@ -2004,26 +2054,36 @@ function applyWin(progress, levelNo, stars, maxLevels) {
 // levels are completed (drives the progress ring) and its star total (spec/02:
 // "total stars shown on the chapter card"). A level counts as completed exactly
 // when it has a star rating — stars are only ever recorded by a win.
-function chapterStats(progress, chapter, cfg) {
-  cfg = cfg || CAMPAIGN_CONFIG;
-  const chapters = cfg.levels / cfg.chapterSize;
+// Theme-aware (T-072/DEC-097): chapters have variable sizes and the kids
+// campaign has one fewer chapter (no 6×6 finale), so the range is derived from
+// campaignLevelInfo rather than a uniform chapterSize.
+function chapterStats(progress, chapter, kids) {
+  kids = !!kids;
+  const chapters = campaignChapters(kids).length;
   if (!Number.isInteger(chapter) || chapter < 1 || chapter > chapters) {
     throw new Error('chapterStats: chapter must be an integer in 1..' + chapters);
   }
-  const first = (chapter - 1) * cfg.chapterSize + 1;
-  const last = chapter * cfg.chapterSize;
+  // A chapter's [first,last] range: any level inside it resolves to the same
+  // chapter, so probe from its first level via the shared level walker.
+  let first = 1;
+  for (let ch = 1; ch < chapter; ch++) {
+    const size = campaignChapters(kids)[ch - 1];
+    first += (kids ? size.kids : size.std);
+  }
+  const info = campaignLevelInfo(first, kids);
+  const last = info.last;
   let completed = 0;
   let stars = 0;
-  for (let lvl = first; lvl <= last; lvl++) {
+  for (let lvl = info.first; lvl <= last; lvl++) {
     const s = progress.stars[lvl];
     if (s) { completed++; stars += s; }
   }
   return {
     chapter: chapter,
-    first: first,
+    first: info.first,
     last: last,
-    size: cfg.chapterSize,
-    unlocked: progress.unlocked >= first,
+    size: info.size,
+    unlocked: progress.unlocked >= info.first,
     completed: completed,
     stars: stars
   };
@@ -2424,7 +2484,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
   function loadProgress(kids, type) {
     let raw = null;
     try { raw = JSON.parse(storeGet(progressKey(kids, type)) || 'null'); } catch (e) { /* corrupt: fresh start */ }
-    return normalizeProgress(raw, CAMPAIGN_CONFIG.levels);
+    return normalizeProgress(raw, campaignLevelCount(kids));
   }
   function saveProgress(kids, type, progress) {
     storeSet(progressKey(kids, type), JSON.stringify(progress));
@@ -2589,18 +2649,46 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       (byCategory[e.category] = byCategory[e.category] || []).push(e);
     }
 
+    // Cards used by every campaign level BEFORE `levelNo`, for the same run
+    // (salt, theme, type, locale) — the no-repeat deal's running "used" set
+    // (T-072/DEC-097). Pure function of its inputs (it replays the earlier deals
+    // deterministically), so a level's board is stable across restarts/relaunch.
+    // Cheap: the interim campaign is ≤ 9 levels, and each replay is one sampler
+    // pass. Only campaign configs deal without replacement — daily/free are
+    // single or independently-seeded boards.
+    function campaignUsedBefore(levelNo, kids, type, loc) {
+      const used = new Set();
+      for (let n = 1; n < levelNo; n++) {
+        const c = genCampaignLevel(n, CAMPAIGN_SALT, kids, type);
+        const res = levelPool(c, byCategory, loc);
+        const opts = Object.assign({}, c.sample,
+          { avoidIds: res.avoidIds, excludeIds: [...used] });
+        const ev = sampleEvents(res.pool, c.cards, createRng(c.seed), opts).events;
+        for (const e of ev) used.add(e.id);
+      }
+      return used;
+    }
+
     // Build a playable game from any level config — campaign (genCampaignLevel),
     // daily (genDailyLevel) or free play (genFreeLevel); all modes share this
     // one pipeline. Daily and free configs pin their locale so a restart (or a
     // replay code) rebuilds the identical board even after the menu globe
     // cycled; campaign configs carry none and use the active locale.
     function buildGame(config) {
-      const resolved = levelPool(config, byCategory, config.locale || locale);
+      const loc = config.locale || locale;
+      const resolved = levelPool(config, byCategory, loc);
+      // No-repeat campaign deal (DEC-097): a campaign level HARD-excludes every
+      // card its run's earlier levels used. excludeIds is applied AFTER the
+      // seeded shuffle inside sampleEvents, so the rng consumption — and thus the
+      // board scramble below — is unchanged; only WHICH cards land here differ.
+      const excludeIds = config.campaign
+        ? [...campaignUsedBefore(config.level, config.kids, config.type, loc)] : null;
       // FROZEN rng-consumption order: one rng from config.seed feeds
       // sampleEvents first, shuffleBoard second (DEC-020). Reordering or
       // inserting a draw silently reshuffles every shipped level.
       const rng = createRng(config.seed);
-      const opts = Object.assign({}, config.sample, { avoidIds: resolved.avoidIds });
+      const opts = Object.assign({}, config.sample,
+        { avoidIds: resolved.avoidIds, excludeIds: excludeIds });
       const sample = sampleEvents(resolved.pool, config.cards, rng, opts);
       // FROZEN rng-consumption order per type: sampleEvents first, then the
       // board scramble — shuffleBoard for slide, linearShuffle for the T-068
@@ -2627,13 +2715,13 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     // Campaign play starts at level 1 until level select lands (T-013).
-    // ?level=N (1..100) is a dev/e2e affordance: T-009's acceptance needs a
-    // 6×6 board, which the UI cannot otherwise reach yet (DEC-023). Anything
-    // malformed or out of range falls back to level 1.
+    // ?level=N is a dev/e2e affordance (e.g. jumping straight to the 6×6 finale).
+    // The valid range is theme-aware (T-072/DEC-097); anything malformed or out
+    // of range falls back to level 1.
     function levelFromUrl() {
       const m = /[?&]level=(\d+)/.exec(window.location.search);
       const lvl = m ? parseInt(m[1], 10) : NaN;
-      return lvl >= 1 && lvl <= CAMPAIGN_CONFIG.levels ? lvl : 1;
+      return lvl >= 1 && lvl <= campaignLevelCount(kidsTheme) ? lvl : 1;
     }
     // ?type=linear boots the ?level board as a linear puzzle (T-068 e2e/dev
     // affordance, mirroring ?level); anything else is the slide type.
@@ -3163,7 +3251,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       // A daily win has no "next" either: it swaps in the streak line and the
       // copy-share button (T-014, spec/04). Free play is free-standing too.
       const daily = !!game.config.daily;
-      el('winNext').hidden = daily || free || game.config.level >= CAMPAIGN_CONFIG.levels;
+      el('winNext').hidden = daily || free ||
+        game.config.level >= campaignLevelCount(game.config.kids);
       el('winShare').hidden = !daily;
       el('winStreak').hidden = !daily;
       el('winShareMsg').textContent = '';
@@ -3470,13 +3559,21 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         '</svg>';
     }
 
+    // Chapter display name: chapters are keyed by a stable id (chapter.<id>) so
+    // the label follows the chapter's pool, not a fragile 1-based index that
+    // shifts between the standard (6) and kids (5) campaigns (T-072/DEC-097).
+    function chapterName(chapterNo) {
+      const ch = campaignChapters(kidsTheme)[chapterNo - 1];
+      return ch ? t('chapter.' + ch.id) : '';
+    }
+
     function renderChapters() {
       const progress = loadProgress(kidsTheme, gameType);
       const list = el('chapterList');
       list.textContent = '';
-      const count = CAMPAIGN_CONFIG.levels / CAMPAIGN_CONFIG.chapterSize;
+      const count = campaignChapters(kidsTheme).length;
       for (let ch = 1; ch <= count; ch++) {
-        const stats = chapterStats(progress, ch);
+        const stats = chapterStats(progress, ch, kidsTheme);
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'mode-card chapter-card';
@@ -3484,7 +3581,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         card.disabled = !stats.unlocked;
         // The visible text is terse (name, ring count, star total); the
         // aria-label says the same in words.
-        card.setAttribute('aria-label', t('chapter.' + ch) + ' — ' +
+        card.setAttribute('aria-label', chapterName(ch) + ' — ' +
           fmt('chapter.progress', { n: stats.completed, m: stats.size }) +
           ' — ' + (stats.unlocked ? t('win.stars') + ': ' + stats.stars : t('ui.locked')));
         const icon = document.createElement('span');
@@ -3494,7 +3591,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         card.appendChild(icon);
         const title = document.createElement('span');
         title.className = 'card-title';
-        title.textContent = t('chapter.' + ch);
+        title.textContent = chapterName(ch);
         card.appendChild(title);
         const sub = document.createElement('span');
         sub.className = 'card-desc chapter-stars';
@@ -3511,8 +3608,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
 
     function renderLevels() {
       const progress = loadProgress(kidsTheme, gameType);
-      const stats = chapterStats(progress, chapterShown);
-      el('levelsTitle').textContent = t('chapter.' + chapterShown);
+      const stats = chapterStats(progress, chapterShown, kidsTheme);
+      el('levelsTitle').textContent = chapterName(chapterShown);
       const grid = el('levelGrid');
       grid.textContent = '';
       for (let lvl = stats.first; lvl <= stats.last; lvl++) {
@@ -3552,7 +3649,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       chaptersEl.hidden = false;
       // Land focus on the furthest reachable chapter — the one the player is
       // actually progressing through (always unlocked by construction).
-      const current = Math.ceil(loadProgress(kidsTheme, gameType).unlocked / CAMPAIGN_CONFIG.chapterSize);
+      const unlockedCh = campaignLevelInfo(loadProgress(kidsTheme, gameType).unlocked, kidsTheme);
+      const current = unlockedCh ? unlockedCh.chapter : 1;
       const target = el('chapterList').querySelector('[data-chapter="' + current + '"]');
       (target || el('chaptersBack')).focus();
     }
@@ -3565,8 +3663,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       // Focus the frontier level when it is in this chapter, else the chapter's
       // first node (a replay visit to a completed chapter).
       const unlocked = loadProgress(kidsTheme, gameType).unlocked;
-      const lvl = Math.min(Math.max(unlocked, (ch - 1) * CAMPAIGN_CONFIG.chapterSize + 1),
-        ch * CAMPAIGN_CONFIG.chapterSize);
+      const range = chapterStats(loadProgress(kidsTheme, gameType), ch, kidsTheme);
+      const lvl = Math.min(Math.max(unlocked, range.first), range.last);
       const target = el('levelGrid').querySelector('[data-level="' + lvl + '"]:not([disabled])') ||
         el('levelGrid').querySelector('.level-node:not([disabled])');
       (target || el('levelsBack')).focus();
@@ -4124,7 +4222,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       } else {
         saveProgress(game.config.kids, game.config.type, applyWin(
           loadProgress(game.config.kids, game.config.type), game.config.level, game.stars,
-          CAMPAIGN_CONFIG.levels));
+          campaignLevelCount(game.config.kids)));
       }
     }
 

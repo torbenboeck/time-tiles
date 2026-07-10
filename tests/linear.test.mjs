@@ -126,8 +126,8 @@ test('linear campaign levels are deterministic and build a scrambled board via b
   // Mirror buildGame's rng-consumption ONLY for the scramble half here: two
   // linear configs for the same (level, salt, kids) share a seed ⇒ identical
   // scramble; a slide config for the same level uses a different seed.
-  const cfgA = genCampaignLevel(41, CAMPAIGN_SALT, false, 'linear');
-  const cfgB = genCampaignLevel(41, CAMPAIGN_SALT, false, 'linear');
+  const cfgA = genCampaignLevel(6, CAMPAIGN_SALT, false, 'linear');
+  const cfgB = genCampaignLevel(6, CAMPAIGN_SALT, false, 'linear');
   const scrambleA = linearShuffle(cfgA.cards, createRng(cfgA.seed));
   const scrambleB = linearShuffle(cfgB.cards, createRng(cfgB.seed));
   assert.deepEqual(scrambleA, scrambleB, 'same level ⇒ same linear scramble');

@@ -42,7 +42,7 @@ function fixedPoints(cells, type) {
 // one card already settled — so the laurel-ON case has a laurel to show and the
 // laurel-OFF case has a settled tile that must NOT show one.
 function firstSettledLevel(type) {
-  for (let L = 4; L <= eng.CAMPAIGN_CONFIG.levels; L++) {
+  for (let L = 4; L <= eng.campaignLevelCount(false); L++) {
     const b = boardOf(L, type);
     if (fixedPoints(b.cells, type).length > 0) return { level: L, board: b };
   }

@@ -181,23 +181,23 @@ try {
     'restart returns the seeded start board');
   console.log('ok 3b - kids hop: silent on non-settling moves, one hop on a settling move');
 
-  // 4. Kids grid cap (spec/02): level 51 is the 5×5 band in Standard but
-  //    stays 4×4 in Kids, tile years hidden past the tutorial, and still no
-  //    under-board strip (T-060).
-  //    (Bands shifted +10 with the Dawn-of-Time chapter — T-045; 5×5 now from L51.)
-  assert.equal(eng.genCampaignLevel(51, eng.CAMPAIGN_SALT, false).grid, 5,
-    'standard level 51 is the 5×5 band (contrast)');
-  const expK41 = expectedLevel(51, true);
-  assert.equal(expK41.config.grid, 4, 'kids level 51 caps at 4×4');
-  await page.goto(BUILT_URL + '?level=51'); // theme persisted: still kids
+  // 4. Kids grid cap (spec/02): the Art chapter is the 5×5 band in Standard
+  //    (level 7) but stays 4×4 in Kids (its level 5), tile years hidden past the
+  //    tutorial, and still no under-board strip (T-060). Level numbers differ per
+  //    theme because the kids campaign is shorter (T-072/DEC-097).
+  assert.equal(eng.genCampaignLevel(7, eng.CAMPAIGN_SALT, false).grid, 5,
+    'standard Art chapter (level 7) is the 5×5 band (contrast)');
+  const expK5 = expectedLevel(5, true);
+  assert.equal(expK5.config.grid, 4, 'kids Art chapter (level 5) caps at 4×4');
+  await page.goto(BUILT_URL + '?level=5'); // theme persisted: still kids
   await ready();
-  const k41 = await page.evaluate(() => window.bhqTest.config());
-  assert.equal(k41.kids, true, 'persisted kids theme drives the direct boot');
-  assert.equal(k41.grid, 4, 'kids campaign grid capped at 4×4');
+  const k5 = await page.evaluate(() => window.bhqTest.config());
+  assert.equal(k5.kids, true, 'persisted kids theme drives the direct boot');
+  assert.equal(k5.grid, 4, 'kids campaign grid capped at 4×4');
   assert.equal(await page.locator('button.tile').count(), 15, '15 tiles on the capped board');
   assert.equal(await page.locator('#board .tile-year').count(), 0, 'tile years hidden past the tutorial');
-  await noStrip('kids L51');
-  console.log('ok 4 - kids L51: 4×4 cap, tile years hidden, no in-play strip');
+  await noStrip('kids L5');
+  console.log('ok 4 - kids L5 (Art chapter): 4×4 cap, tile years hidden, no in-play strip');
 
   // 5. Easier kids Time Duel (spec/01 §Assists): 3 dots, pairs from the kids
   //    pool with gap ≥ 300, a wrong answer does NOT reset progress (it just
@@ -209,9 +209,9 @@ try {
   // A correct (non-winning) answer holds the next pair ~300ms before swapping
   // it in (T-036); wait it out before reading/clicking the new pair.
   const settleSwap = () => page.waitForFunction(() => !window.bhqTest.duelSwapping());
-  assert.equal(k41.help.required, 3, 'kids duel needs 3 correct');
-  assert.equal(k41.help.resetOnWrong, false, 'kids duel never resets');
-  assert.equal(k41.help.quizMinGap, 300, 'kids quiz pairs stay ≥ 300 years apart');
+  assert.equal(k5.help.required, 3, 'kids duel needs 3 correct');
+  assert.equal(k5.help.resetOnWrong, false, 'kids duel never resets');
+  assert.equal(k5.help.quizMinGap, 300, 'kids quiz pairs stay ≥ 300 years apart');
   await page.click('#helpBtn');
   assert.equal(await page.locator('#duel').isVisible(), true);
   assert.equal(await page.locator('#duelDots .dot').count(), 3, '3 progress dots in Kids');

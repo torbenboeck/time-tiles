@@ -1,5 +1,5 @@
 // T-026 mobile performance/polish e2e: drives the BUILT artifact (run
-// `node build.mjs` first) on the hardest board — a 6×6 (level 81, via the
+// `node build.mjs` first) on the hardest board — a 6×6 (level 9, via the
 // ?level dev affordance, DEC-023) — at a 360px phone viewport, and verifies the
 // two T-026 deliverables that the static anatomy test (e2e-tiles.mjs) does not:
 //
@@ -28,13 +28,26 @@ import { loadCatalog } from '../scripts/lib/catalog.mjs';
 const eng = extractEngine();
 
 // Node-side regeneration of the level the page must show (same frozen pipeline
-// as the page: seed -> sampleEvents -> shuffleBoard, DEC-020; locale en).
+// as the page: seed -> sampleEvents -> shuffleBoard, DEC-020; locale en). The
+// campaign deals WITHOUT REPLACEMENT (T-072/DEC-097): replicate the running deal
+// (excludeIds) so the expected EVENTS match the page's finale board.
+const MOBILE_CATALOG = loadCatalog(EVENTS_DIR);
+function campaignExcludes(levelNo) {
+  const used = new Set();
+  for (let n = 1; n < levelNo; n++) {
+    const c = eng.genCampaignLevel(n, eng.CAMPAIGN_SALT);
+    const res = eng.levelPool(c, MOBILE_CATALOG.byCategory, 'en');
+    const ev = eng.sampleEvents(res.pool, c.cards, eng.createRng(c.seed),
+      { ...c.sample, avoidIds: res.avoidIds, excludeIds: [...used] }).events;
+    for (const e of ev) used.add(e.id);
+  }
+  return [...used];
+}
 function expectedLevel(levelNo) {
-  const catalog = loadCatalog(EVENTS_DIR);
   const config = eng.genCampaignLevel(levelNo, eng.CAMPAIGN_SALT);
-  const resolved = eng.levelPool(config, catalog.byCategory, 'en');
+  const resolved = eng.levelPool(config, MOBILE_CATALOG.byCategory, 'en');
   const rng = eng.createRng(config.seed);
-  const opts = { ...config.sample, avoidIds: resolved.avoidIds };
+  const opts = { ...config.sample, avoidIds: resolved.avoidIds, excludeIds: campaignExcludes(levelNo) };
   const sample = eng.sampleEvents(resolved.pool, config.cards, rng, opts);
   const board = eng.shuffleBoard(config.grid, config.shuffle.steps, rng);
   return { config, events: sample.events, cells: board.cells };
@@ -49,9 +62,9 @@ function fixedPoints(cells) {
   return out;
 }
 
-const exp81 = expectedLevel(81);
-assert.equal(exp81.config.grid, 6, 'level 81 is the 6×6 band');
-assert.equal(exp81.config.cards, 35, 'a 6×6 board carries 35 cards');
+const exp9 = expectedLevel(9);
+assert.equal(exp9.config.grid, 6, 'level 9 is the 6×6 band');
+assert.equal(exp9.config.cards, 35, 'a 6×6 board carries 35 cards');
 
 // Self-heal from any prior crashed run before we touch the tree (T-064).
 restoreHeldArt();
@@ -65,7 +78,7 @@ const PNG_1PX = Buffer.from(
   'base64');
 const madeDir = !fs.existsSync(CARDS_DIR);
 if (madeDir) fs.mkdirSync(CARDS_DIR, { recursive: true });
-const fixturePaths = exp81.events.map((e) => path.join(CARDS_DIR, e.id + '.png'));
+const fixturePaths = exp9.events.map((e) => path.join(CARDS_DIR, e.id + '.png'));
 const madeFixtures = fixturePaths.filter((p) => !fs.existsSync(p));
 for (const p of madeFixtures) fs.writeFileSync(p, PNG_1PX);
 // Restore fn for the section-3 art hide (assigned there so an early throw leaves
@@ -96,12 +109,12 @@ try {
   const KEY_OF = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
 
   // --- 1. Art-present 6×6 at 360px: lazy + async-decode attributes -----------
-  await page.goto(BUILT_URL + '?level=81');
+  await page.goto(BUILT_URL + '?level=9');
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length === 36);
-  const config81 = await page.evaluate(() => window.bhqTest.config());
-  assert.equal(config81.level, 81);
-  assert.equal(config81.grid, 6);
-  assert.deepEqual(await state(), exp81.cells, '?level=81 board equals seeded Node regeneration');
+  const config9 = await page.evaluate(() => window.bhqTest.config());
+  assert.equal(config9.level, 9);
+  assert.equal(config9.grid, 6);
+  assert.deepEqual(await state(), exp9.cells, '?level=9 board equals seeded Node regeneration');
 
   // Board fits the 360px viewport AND the document never scrolls horizontally
   // (the mobile-first hard requirement, spec/05).
@@ -168,12 +181,12 @@ try {
 
   // --- 3. Placeholder fallback under play: art hidden --> parchment faces -----
   // The art-filled era means we must ACTIVELY hide the art to exercise this path
-  // (T-064): relocate every level-81 card PNG (real files + any fixtures this run
+  // (T-064): relocate every level-9 card PNG (real files + any fixtures this run
   // created) out of art/cards so each tile 404s and must drop its <img>, leaving
   // the parchment tile face with the full title band — and keep doing so across a
   // move, with no error escaping. Restored in the finally.
-  restoreArt = hideCardArt(exp81.events.map((e) => e.id));
-  await page.goto(BUILT_URL + '?level=81');
+  restoreArt = hideCardArt(exp9.events.map((e) => e.id));
+  await page.goto(BUILT_URL + '?level=9');
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length === 36);
   // Every missing-art layer errors out and is removed (DEC-024); the cache then
   // keeps them gone across re-renders, so none survive.
@@ -257,10 +270,10 @@ try {
   // *dispatched* TouchEvents, which (unlike a real gesture) never fire the
   // synthetic click that clears the swipe latch — a reload resets it so this
   // tap is a plain tap, exactly the real-mobile case. Section 3's hideCardArt is
-  // still in force (restored only in the finally), so every level-81 PNG stays
+  // still in force (restored only in the finally), so every level-9 PNG stays
   // physically held out across this reload — the parchment-face assertion below
   // is deterministic, not "green-by-accident".
-  await page.goto(BUILT_URL + '?level=81');
+  await page.goto(BUILT_URL + '?level=9');
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length === 36);
   // Wait for every board art layer to 404 and drop out first (the files are held
   // out): this populates the `missingArt` cache so openDetail takes the no-art
