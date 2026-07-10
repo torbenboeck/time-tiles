@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { minify } from 'terser';
 import JavaScriptObfuscator from 'javascript-obfuscator';
-import { loadCatalog, EVENTS_DIR } from './scripts/lib/catalog.mjs';
+import { loadCatalog, EVENTS_DIR, cardImgPath } from './scripts/lib/catalog.mjs';
 import { loadDicts } from './scripts/lib/dicts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -25,11 +25,15 @@ const RESERVED = ['BHQ_VERSION', 'BHQ_CATALOG', 'BHQ_DICTS', 'BHQ_SKIP_SPLASH', 
 
 // Runtime-relevant catalog fields. `scene` (image-generation prompt) and `tags`
 // (future content filters) are authoring data the game never reads — inlining
-// them would bloat the single file for nothing (DEC-019).
+// them would bloat the single file for nothing (DEC-019). `img` (T-051) is the
+// per-pool card path from the shared cardImgPath(): inlining the precomputed path
+// (rather than re-deriving it in browser JS) keeps ONE definition of the folder
+// convention, so the runtime image src can never drift from the manifest `file`.
 function runtimeCatalog() {
   const { events } = loadCatalog(EVENTS_DIR); // throws on schema violations: bad data fails the build
-  return events.map(({ id, category, year, precision, title, sub }) =>
-    ({ id, category, year, precision, title, sub }));
+  return events.map((e) =>
+    ({ id: e.id, category: e.category, year: e.year, precision: e.precision,
+       title: e.title, sub: e.sub, img: cardImgPath(e) }));
 }
 
 // Inline data as JSON inside a <script>. Escape "<" so no event title or dict

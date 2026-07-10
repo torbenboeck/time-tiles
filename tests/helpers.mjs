@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { loadCatalog, cardImgPath } from '../scripts/lib/catalog.mjs';
 
 // Paths derive from this file's location so tests run from any checkout.
 export const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -35,6 +36,18 @@ export function engineSource() {
 export const CARDS_DIR = path.join(REPO, 'art', 'cards');
 const ART_HOLD_DIR = path.join(REPO, 'tmp', 'e2e-art-hold');
 
+// Card PNGs live in per-pool folders (T-051): art/cards/standard/<id>.png or
+// art/cards/kids/<theme>/<id>.png. Resolve an event id to its real on-disk file
+// via the SAME shared cardImgPath() the manifest + runtime use, so the tests can
+// never disagree with the game about where a card lives. The hold dir stays flat
+// (keyed by <id>.png) since ids are globally unique.
+const _byId = loadCatalog().byId;
+export function cardFile(id) {
+  const ev = _byId[id];
+  const rel = ev ? cardImgPath(ev) : 'art/cards/standard/' + id + '.png';
+  return path.join(REPO, rel);
+}
+
 // Move any card art displaced by a previously-crashed run back into place. Call
 // at the top of each art-aware e2e so a killed run cannot leave the tree missing
 // real PNGs.
@@ -42,9 +55,9 @@ export function restoreHeldArt() {
   if (!fs.existsSync(ART_HOLD_DIR)) return;
   for (const f of fs.readdirSync(ART_HOLD_DIR)) {
     const held = path.join(ART_HOLD_DIR, f);
-    const dest = path.join(CARDS_DIR, f);
+    const dest = cardFile(path.basename(f, '.png')); // back to its per-pool folder (T-051)
     if (fs.existsSync(dest)) fs.unlinkSync(held); // real file already back; drop the stale hold copy
-    else { fs.mkdirSync(CARDS_DIR, { recursive: true }); fs.renameSync(held, dest); }
+    else { fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.renameSync(held, dest); }
   }
   if (fs.existsSync(ART_HOLD_DIR) && fs.readdirSync(ART_HOLD_DIR).length === 0) fs.rmdirSync(ART_HOLD_DIR);
 }
@@ -57,7 +70,7 @@ export function hideCardArt(ids) {
   fs.mkdirSync(ART_HOLD_DIR, { recursive: true });
   const moved = [];
   for (const id of ids) {
-    const src = path.join(CARDS_DIR, id + '.png');
+    const src = cardFile(id); // per-pool location (T-051)
     if (fs.existsSync(src)) {
       fs.renameSync(src, path.join(ART_HOLD_DIR, id + '.png'));
       moved.push(id);
@@ -66,7 +79,8 @@ export function hideCardArt(ids) {
   return function restore() {
     for (const id of moved) {
       const held = path.join(ART_HOLD_DIR, id + '.png');
-      if (fs.existsSync(held)) fs.renameSync(held, path.join(CARDS_DIR, id + '.png'));
+      const dest = cardFile(id);
+      if (fs.existsSync(held)) { fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.renameSync(held, dest); }
     }
     if (fs.existsSync(ART_HOLD_DIR) && fs.readdirSync(ART_HOLD_DIR).length === 0) fs.rmdirSync(ART_HOLD_DIR);
   };

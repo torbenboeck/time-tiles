@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
-import { BUILT_URL, CARDS_DIR, EVENTS_DIR, REPO, extractEngine, hideCardArt, restoreHeldArt } from './helpers.mjs';
+import { BUILT_URL, cardFile, EVENTS_DIR, REPO, extractEngine, hideCardArt, restoreHeldArt } from './helpers.mjs';
 import { loadCatalog } from '../scripts/lib/catalog.mjs';
 
 const eng = extractEngine();
@@ -76,10 +76,10 @@ restoreHeldArt();
 const PNG_1PX = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
   'base64');
-const madeDir = !fs.existsSync(CARDS_DIR);
-if (madeDir) fs.mkdirSync(CARDS_DIR, { recursive: true });
-const fixturePaths = exp9.events.map((e) => path.join(CARDS_DIR, e.id + '.png'));
+const fixturePaths = exp9.events.map((e) => cardFile(e.id)); // per-pool locations (T-051)
 const madeFixtures = fixturePaths.filter((p) => !fs.existsSync(p));
+const madeDirs = [...new Set(madeFixtures.map((p) => path.dirname(p)))].filter((d) => !fs.existsSync(d));
+for (const d of madeDirs) fs.mkdirSync(d, { recursive: true });
 for (const p of madeFixtures) fs.writeFileSync(p, PNG_1PX);
 // Restore fn for the section-3 art hide (assigned there so an early throw leaves
 // it a harmless no-op).
@@ -100,7 +100,7 @@ try {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const url = (m.location() && m.location().url) || '';
-    if (/art\/(cards|bunny)\/[^/]+\.png$/.test(url)) return; // hidden-card 404s (section 3 fallback) + bunny sheet fallback are expected
+    if (/art\/(cards|bunny)\/[^?]+\.png$/.test(url)) return; // hidden-card 404s (per-pool path, section 3 fallback) + bunny sheet fallback are expected
     pageErrors.push('console.error: ' + m.text());
   });
 
@@ -299,7 +299,7 @@ try {
   // run created — never a real generated asset.
   restoreArt();
   for (const p of madeFixtures) if (fs.existsSync(p)) fs.unlinkSync(p);
-  if (madeDir && fs.existsSync(CARDS_DIR) && fs.readdirSync(CARDS_DIR).length === 0) {
-    fs.rmdirSync(CARDS_DIR);
+  for (const d of madeDirs) {
+    if (fs.existsSync(d) && fs.readdirSync(d).length === 0) fs.rmdirSync(d);
   }
 }

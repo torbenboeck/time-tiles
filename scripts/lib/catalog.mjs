@@ -40,6 +40,20 @@ export const LOCALES = ["da", "en", "de"];
 // the portrait band at 6×6 / 360×740 without clipping (DEC-087).
 export const TITLE_MAX = 44;
 
+// Per-pool card art layout (T-051, work-order D10). Card PNGs live in per-pool
+// folders so the two decks are physically separated on disk: the Standard deck
+// (everything non-kids) under art/cards/standard/, the Kids deck under
+// art/cards/kids/<theme>/ (theme = one of KIDS_THEMES). This is the SINGLE source
+// of the path convention — the manifest generator (file paths), the build inliner
+// (per-event `img`), the runtime image src, and the e2e art helpers all derive
+// from it, so the manifest and the game can never disagree about where a card is.
+// Forward slashes on purpose: these are web/manifest paths, not OS paths.
+export function cardImgPath(ev) {
+  return ev.category === "kids"
+    ? `art/cards/kids/${ev.theme}/${ev.id}.png`
+    : `art/cards/standard/${ev.id}.png`;
+}
+
 const REQUIRED_FIELDS = ["id", "category", "year", "precision", "title", "scene", "tags", "sub"];
 // `theme` (T-050) is an optional kids-only key; allowed but not required on every
 // event so the 244 standard events don't all need a redundant `"theme": null`.

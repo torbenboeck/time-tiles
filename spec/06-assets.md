@@ -16,7 +16,10 @@
    correct dimensions, non-empty, plausible size.
 
 ## Image requirements (cards)
-- `art/cards/<event-id>.png`, **1024×1024**, opaque background (the sketch IS the card face).
+- Per-pool card folders (T-051 / D10): `art/cards/standard/<event-id>.png` for the Standard
+  deck, `art/cards/kids/<theme>/<event-id>.png` for the Kids deck. **1024×1024**, opaque
+  background (the sketch IS the card face). The manifest `file` field (from `cardImgPath()`)
+  is authoritative — Codex writes each PNG to the path the manifest gives.
 - **Quality bar (hard requirements, also encoded in `art/style.md`):**
   - The depicted event must be **recognisable as that specific event** to someone who knows it —
     not a generic battle/ship/building. Include the distinguishing visual anchors from the

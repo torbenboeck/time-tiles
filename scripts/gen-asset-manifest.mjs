@@ -12,7 +12,7 @@
 import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadCatalog } from "./lib/catalog.mjs";
+import { loadCatalog, cardImgPath } from "./lib/catalog.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -45,7 +45,7 @@ function whenPhrase(e) {
 
 const cardAssets = events.map((e) => ({
   id: `card-${e.id}`,
-  file: `art/cards/${e.id}.png`,
+  file: cardImgPath(e), // per-pool folder layout (T-051 / D10) — see catalog.mjs
   prompt: `${e.scene}. Event: "${e.title.en}" (${whenPhrase(e)}). ${FACTCHECK}`,
   kind: "2d",
   type: "illustration",

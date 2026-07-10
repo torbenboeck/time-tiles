@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
-import { BUILT_URL, CARDS_DIR, EVENTS_DIR, REPO, extractEngine, hideCardArt, restoreHeldArt, tapMove } from './helpers.mjs';
+import { BUILT_URL, cardFile, EVENTS_DIR, REPO, extractEngine, hideCardArt, restoreHeldArt, tapMove } from './helpers.mjs';
 import { loadCatalog } from '../scripts/lib/catalog.mjs';
 
 const eng = extractEngine();
@@ -170,12 +170,13 @@ restoreHeldArt();
 // event has no real PNG yet (bare checkout), stand in a 1×1; never overwrite a
 // real file.
 const fixtureId = exp1.events[0].id;
-const fixturePath = path.join(CARDS_DIR, fixtureId + '.png');
+const fixturePath = cardFile(fixtureId); // per-pool location (T-051)
+const fixtureDir = path.dirname(fixturePath);
 const PNG_1PX = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
   'base64');
-const madeDir = !fs.existsSync(CARDS_DIR);
-if (madeDir) fs.mkdirSync(CARDS_DIR, { recursive: true });
+const madeDir = !fs.existsSync(fixtureDir);
+if (madeDir) fs.mkdirSync(fixtureDir, { recursive: true });
 const madeFixture = !fs.existsSync(fixturePath);
 if (madeFixture) fs.writeFileSync(fixturePath, PNG_1PX);
 // Restore fn for the level-1 art hidden inside the try (assigned there so a
@@ -196,7 +197,7 @@ try {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const url = (m.location() && m.location().url) || '';
-    if (/art\/(cards|bunny)\/[^/]+\.png$/.test(url)) return; // hidden-card 404s (fallback path) + bunny sheet fallback are expected (DEC-024, T-018)
+    if (/art\/(cards|bunny)\/[^?]+\.png$/.test(url)) return; // hidden-card 404s (per-pool path, fallback) + bunny sheet fallback are expected (DEC-024, T-018)
     pageErrors.push('console.error: ' + m.text());
   });
 
@@ -225,8 +226,8 @@ try {
   const artTile = facts3.find((f) => f.artIds.length > 0);
   assert.equal(exp1.events[state0[artTile.cell]].id, fixtureId,
     'the surviving art layer sits on the fixture event\'s tile');
-  assert.match(artTile.artIds[0], new RegExp('art/cards/' + fixtureId + '\\.png$'),
-    'art src follows the catalog id naming (spec/03)');
+  assert.match(artTile.artIds[0], new RegExp('art/cards/.+/' + fixtureId + '\\.png$'),
+    'art src follows the per-pool card path (T-051: art/cards/<pool>/<id>.png)');
   const yearFs = await page.evaluate(() =>
     Math.min(...Array.from(document.querySelectorAll('#board .tile-year'))
       .map((y) => parseFloat(getComputedStyle(y).fontSize))));
@@ -312,7 +313,7 @@ try {
   // pending or errored) before measuring the anatomy. Derive the expected count
   // from disk so a partial checkout still passes (only the present PNGs load).
   const artOn9 = exp9.events.filter(
-    (e) => fs.existsSync(path.join(CARDS_DIR, e.id + '.png'))).length;
+    (e) => fs.existsSync(cardFile(e.id))).length;
   await page.waitForFunction((want) => {
     const imgs = document.querySelectorAll('#board img.tile-art');
     return imgs.length === want && Array.from(imgs).every((i) => i.complete && i.naturalWidth > 0);
@@ -352,7 +353,7 @@ try {
   // never a real generated asset.
   restoreArt();
   if (madeFixture && fs.existsSync(fixturePath)) fs.unlinkSync(fixturePath);
-  if (madeDir && fs.existsSync(CARDS_DIR) && fs.readdirSync(CARDS_DIR).length === 0) {
-    fs.rmdirSync(CARDS_DIR);
+  if (madeDir && fs.existsSync(fixtureDir) && fs.readdirSync(fixtureDir).length === 0) {
+    fs.rmdirSync(fixtureDir);
   }
 }

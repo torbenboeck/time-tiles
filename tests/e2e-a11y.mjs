@@ -99,7 +99,7 @@ try {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const url = (m.location() && m.location().url) || '';
-    if (/art\/(cards|bunny)\/[^/]+\.png$/.test(url)) return; // art lands in T-019+
+    if (/art\/(cards|bunny)\/[^?]+\.png$/.test(url)) return; // per-pool card path (T-051); art lands in T-019+
     pageErrors.push('console.error: ' + m.text());
   });
 

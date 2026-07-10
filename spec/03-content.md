@@ -40,8 +40,12 @@ shown in Standard, and vice versa.
   "sub": null
 }
 ```
-- `id` — `<category>-NNN`, stable forever, doubles as the image filename
-  (`art/cards/<id>.png`).
+- `id` — `<category>-NNN`, stable forever, names the image file. Cards live in
+  per-pool folders (T-051 / work-order D10): the Standard deck (everything non-kids)
+  under `art/cards/standard/<id>.png`, the Kids deck under
+  `art/cards/kids/<theme>/<id>.png` (theme ∈ {nature, inventions, ancient, space}).
+  `art/assets.json` is the authority on each card's path — see `cardImgPath()` in
+  `scripts/lib/catalog.mjs`.
 - `year` — integer; **negative = BC** (no year 0). For deep time (kids pool) use the
   astronomically large negative year with `precision: "mya"` and the engine formats it
   ("ca. 66 mio. år siden" / "c. 66 million years ago" / "vor ca. 66 Mio. Jahren").

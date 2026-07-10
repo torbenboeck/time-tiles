@@ -6,6 +6,36 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-101 — Per-pool card folders (T-051 / D10); art/→assets/ rename deferred [PROVISIONAL] [REVISIT]
+
+- **Context:** T-051 (work-order D10) moves card PNGs from a flat `art/cards/<id>.png` into
+  per-pool folders — Standard deck under `art/cards/standard/`, Kids deck under
+  `art/cards/kids/<theme>/`. Surrounding notes in `tasks.md` (line 25) and the T-054 done-note
+  also aspire to fold the series-convention `art/`→`assets/` rename into this task, while T-056
+  exists as a *separate* task for the sw.js/manifest half of that rename.
+- **Decision — scope:** implement ONLY the D10 per-pool card reorg (the normative definition of
+  T-051, whose acceptance is "validate-assets green; game still loads all art"). **Defer** the
+  `art/`→`assets/` rename — it is orthogonal, has a far larger blast radius (sw.js precache,
+  manifest icon paths, deploy.mjs, every non-card ref, spec/README), and is already tracked by
+  T-056. Rejected alternative: do both in one commit — balloons risk against a narrow acceptance
+  criterion for no user-facing gain. Reversible: the rename can still land later via T-056.
+- **Decision — mechanism:** one shared `cardImgPath(ev)` in `scripts/lib/catalog.mjs` is the
+  SINGLE source of the folder convention. The manifest generator uses it for `file`; `build.mjs`
+  inlines the precomputed path per event as `img`; the runtime image `src` reads `ev.img`; the
+  e2e art helpers resolve ids to files through it too. Inlining the path (rather than re-deriving
+  it in browser JS from category+theme — `theme` is not inlined) structurally eliminates any
+  drift between the manifest and the game, which is exactly the "loads all art" invariant.
+- **Files physically moved** with `git mv` (331 renames, 0 deletions — "nothing deleted"):
+  244 Standard + 87 Kids (nature 21 / inventions 24 / ancient 25 / space 17).
+- **Verified:** unit 15/15 (new `cardImgPath` shape + on-disk + uniqueness guards in
+  catalog.test; build.test asserts inlined `img` == shared path), build, lint 0/0,
+  validate-assets 341/0, all 8 e2e suites green. sw.js (precaches only icons+logos, no card
+  paths) and deploy.mjs (recurses subfolders) needed no change. spec/03 + spec/06 reconciled.
+- **How to reverse:** flip `cardImgPath` back to `art/cards/${ev.id}.png`, regenerate the
+  manifest, `git mv` the PNGs back, rebuild.
+
+---
+
 ## DEC-100 — Fixed the distorted Rundetårn card at its source: the scene prompt (T-076)
 
 - **Context:** `national-da-010` ("Rundetårn står færdigt", 1642) shipped a surreal card — a

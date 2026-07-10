@@ -10,8 +10,9 @@ import path from 'node:path';
 import { EVENTS_DIR } from './helpers.mjs';
 import {
   CATEGORIES, PRECISIONS, KIDS_SUBS, KIDS_THEMES, LOCALES, TITLE_MAX,
-  validateEvents, loadCatalog
+  validateEvents, loadCatalog, cardImgPath
 } from '../scripts/lib/catalog.mjs';
+import { REPO } from './helpers.mjs';
 
 // Minimal valid event; override fields per case. `null` override deletes the key
 // via the explicit `omit` list because several rules are "field is required".
@@ -241,4 +242,35 @@ test('schema constants match spec/03', () => {
   assert.deepEqual([...KIDS_THEMES].sort(), ['ancient', 'inventions', 'nature', 'space']);
   assert.deepEqual(LOCALES, ['da', 'en', 'de']);
   assert.equal(TITLE_MAX, 44);
+});
+
+// --- per-pool card art layout (T-051 / D10) --------------------------------------
+
+test('cardImgPath: Standard deck under standard/, Kids deck under kids/<theme>/', () => {
+  assert.equal(
+    cardImgPath({ id: 'world-001', category: 'world' }),
+    'art/cards/standard/world-001.png');
+  assert.equal(
+    cardImgPath({ id: 'nature-003', category: 'nature' }),
+    'art/cards/standard/nature-003.png', 'the deep-time nature CATEGORY is Standard, not kids');
+  assert.equal(
+    cardImgPath({ id: 'kids-050', category: 'kids', theme: 'space' }),
+    'art/cards/kids/space/kids-050.png');
+});
+
+test('real catalog: every card path is per-pool, unique, and present on disk (T-051)', () => {
+  const cat = loadCatalog(EVENTS_DIR);
+  const seen = new Set();
+  for (const e of cat.events) {
+    const rel = cardImgPath(e);
+    // Kids -> kids/<one of the 4 themes>/; everything else -> standard/.
+    const expected = e.category === 'kids'
+      ? new RegExp(`^art/cards/kids/(${KIDS_THEMES.join('|')})/${e.id}\\.png$`)
+      : new RegExp(`^art/cards/standard/${e.id}\\.png$`);
+    assert.match(rel, expected, `path shape for ${e.id}`);
+    assert.ok(!seen.has(rel), `no two cards share a path (${rel})`);
+    seen.add(rel);
+    assert.ok(fs.existsSync(path.join(REPO, rel)), `card file exists on disk: ${rel}`);
+  }
+  assert.equal(seen.size, 331);
 });

@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { REPO, SRC_PATH, BUILT_PATH, engineSource, extractEngine } from './helpers.mjs';
+import { cardImgPath, loadCatalog } from '../scripts/lib/catalog.mjs';
+import { EVENTS_DIR } from './helpers.mjs';
 
 test('src has exactly one engine anchor pair, START before END', () => {
   const html = fs.readFileSync(SRC_PATH, 'utf8');
@@ -94,13 +96,19 @@ test('build inlines the runtime catalog and dicts (T-008)', () => {
   assert.ok(catM, 'BHQ_CATALOG assignment present');
   const catalog = JSON.parse(catM[1]);
   assert.equal(catalog.length, 331, 'all 331 events inlined');
+  // Authored catalog carries `theme` (needed to derive the kids path); the runtime
+  // object does not, so compare the inlined `img` against the FULL event by id.
+  const byId = loadCatalog(EVENTS_DIR).byId;
   // Runtime fields only — scene (image prompt) and tags (future filters) are
-  // authoring data and must not ship (DEC-019).
+  // authoring data and must not ship (DEC-019). `img` (T-051) is the per-pool
+  // card path, single-sourced from cardImgPath so the runtime src can't drift
+  // from the manifest `file`.
   for (const e of catalog) {
     assert.deepEqual(Object.keys(e).sort(),
-      ['category', 'id', 'precision', 'sub', 'title', 'year'],
+      ['category', 'id', 'img', 'precision', 'sub', 'title', 'year'],
       `runtime fields only on ${e.id}`);
     assert.deepEqual(Object.keys(e.title).sort(), ['da', 'de', 'en']);
+    assert.equal(e.img, cardImgPath(byId[e.id]), `inlined img matches the shared path on ${e.id}`);
   }
 
   const dictM = built.match(/window\.BHQ_DICTS = (\{.*?\});<\/script>/s);

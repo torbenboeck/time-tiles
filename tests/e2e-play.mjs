@@ -117,7 +117,7 @@ try {
     // sheet is the same until T-024 (SVG fallback, T-018). Only failed loads
     // under art/cards/ + art/bunny/ are tolerated; everything else still fails.
     const url = (m.location() && m.location().url) || '';
-    if (/art\/(cards|bunny)\/[^/]+\.png$/.test(url)) return;
+    if (/art\/(cards|bunny)\/[^?]+\.png$/.test(url)) return; // per-pool card path (T-051)
     pageErrors.push('console.error: ' + m.text());
   });
 

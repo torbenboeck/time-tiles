@@ -3030,7 +3030,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         // The two duel cards are large and immediately visible, so they load
         // eagerly (no `loading=lazy`); the async decode hint still applies.
         img.decoding = 'async';
-        img.src = 'art/cards/' + ev.id + '.png';
+        img.src = ev.img; // per-pool card path, single-sourced from the manifest (T-051)
         img.onerror = function () {
           missingArt[ev.id] = true;
           if (img.parentNode) img.parentNode.removeChild(img);
@@ -3190,7 +3190,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
           img.draggable = false;
           img.loading = 'lazy';
           img.decoding = 'async';
-          img.src = 'art/cards/' + ev.id + '.png';
+          img.src = ev.img; // per-pool card path, single-sourced from the manifest (T-051)
           img.onerror = function () {
             missingArt[ev.id] = true;
             if (img.parentNode) img.parentNode.removeChild(img);
@@ -4012,7 +4012,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         img.setAttribute('aria-hidden', 'true');
         img.draggable = false;
         img.decoding = 'async';
-        img.src = 'art/cards/' + ev.id + '.png';
+        img.src = ev.img; // per-pool card path, single-sourced from the manifest (T-051)
         img.onerror = function () {
           missingArt[ev.id] = true;
           if (img.parentNode) img.parentNode.removeChild(img);
@@ -4078,7 +4078,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         // remembered so a later render never re-requests a file known absent.
         img.loading = 'lazy';
         img.decoding = 'async';
-        img.src = 'art/cards/' + ev.id + '.png';
+        img.src = ev.img; // per-pool card path, single-sourced from the manifest (T-051)
         img.onerror = function () {
           missingArt[ev.id] = true;
           if (img.parentNode) img.parentNode.removeChild(img);
