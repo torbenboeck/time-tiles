@@ -6,6 +6,30 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-098 — Campaign national chapter follows the active locale (T-073, confirmation)
+
+- **Context:** play-test feedback asked to confirm the campaign's "national" chapter uses the
+  active locale's national history (Danmarkshistorie under da, Anglophone under en, Deutsche
+  Geschichte under de) — "not just free play". Concern was that campaign might resolve to a fixed
+  default pool rather than the selected locale.
+- **Finding (source already correct):** `buildGame(config)` resolves the pool with
+  `loc = config.locale || locale` (campaign configs carry no locale, so they use the ACTIVE UI
+  `locale`), then `levelPool → resolvePool` maps the `national` category to `national-<loc>`. Every
+  national pool (da 30, de 31, en 26 cards; ≥24 distinct years each) fills the 5×5=24-card national
+  chapter WITHOUT augmentation, so the national chapter shows only `national-<locale>` cards.
+  Verified empirically: da/en/de campaign L8 boards are drawn entirely from their own national pool
+  and are mutually disjoint. Like T-077, the live "wrong national history" symptom (if any) is a
+  STALE DEPLOY, not a source bug — this task adds the regression guard and redeploys.
+- **Decision:** no code change to the engine. Added three `campaign.test.mjs` guards (T-073): the
+  national campaign level(s) draw ONLY `national-<locale>` cards across da/en/de, and the national
+  board content actually differs by locale (proving it is not fixed to one default). Level number is
+  derived from `genCampaignLevel(...).category === 'national'`, so the test survives a chapter-list
+  reshape.
+- **Reverse:** n/a (test-only). If the national chapter should ever be locale-fixed, drop these
+  guards and pin the locale in `levelPool`.
+
+---
+
 ## DEC-088 — Theme-aware Continue gates on the in-memory game's own mode (T-062)
 
 - **Context (play-test feedback 2026-06-18):** the menu Continue card gated only on

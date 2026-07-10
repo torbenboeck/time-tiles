@@ -249,6 +249,54 @@ test('T-072: pool isolation survives the run (std never draws kids; kids only ki
   }
 });
 
+// --- T-073: campaign national chapter follows the ACTIVE LOCALE ---------------
+// The "national" chapter must draw the active locale's national-* pool (Danish
+// history under da, Anglophone under en, German under de) — the same locale
+// resolution free play already uses, not a fixed default. buildGame resolves it
+// via levelPool(config, byCategory, loc) with loc = config.locale || active UI
+// locale, and national-<da|en|de> all have >= 24 distinct years (the 5×5 = 24
+// national chapter fills WITHOUT augmentation), so every national card is a
+// national-<locale> card. dealRun mirrors buildGame's pipeline exactly.
+
+// The 1-based level(s) whose chapter pool is the national category.
+const NATIONAL_LEVELS = (() => {
+  const out = [];
+  for (let level = 1; level <= STD_LEVELS; level++) {
+    if (genCampaignLevel(level, CAMPAIGN_SALT).category === 'national') out.push(level);
+  }
+  return out;
+})();
+
+test('T-073: the campaign has a national chapter (guards the fixture below)', () => {
+  assert.ok(NATIONAL_LEVELS.length >= 1, 'expected at least one national campaign level');
+});
+
+test('T-073: national chapter draws ONLY the active locale\'s national pool', () => {
+  for (const locale of ['da', 'en', 'de']) {
+    const run = dealRun(locale, false, 'slide');
+    for (const level of NATIONAL_LEVELS) {
+      const ids = run.find((l) => l.level === level).ids;
+      for (const id of ids) {
+        assert.ok(id.startsWith('national-' + locale + '-'),
+          `${locale} campaign national L${level}: ${id} is not national-${locale}`);
+      }
+    }
+  }
+});
+
+test('T-073: national chapter content actually changes with the locale', () => {
+  // Not fixed to one locale: the da national board is a different card set from
+  // the en and de ones (each locale's own Danmarkshistorie / Anglophone /
+  // Deutsche Geschichte pool). Compares the first national level across locales.
+  const level = NATIONAL_LEVELS[0];
+  const setFor = (loc) => new Set(dealRun(loc, false, 'slide').find((l) => l.level === level).ids);
+  const da = setFor('da'), en = setFor('en'), de = setFor('de');
+  const disjoint = (a, b) => [...a].every((id) => !b.has(id));
+  assert.ok(disjoint(da, en), 'da vs en national boards share no cards');
+  assert.ok(disjoint(da, de), 'da vs de national boards share no cards');
+  assert.ok(disjoint(en, de), 'en vs de national boards share no cards');
+});
+
 // --- pool resolution (levelPool, DEC-017) -------------------------------------
 
 test('levelPool augments an undersized chapter pool, chapter cards preferred', () => {
