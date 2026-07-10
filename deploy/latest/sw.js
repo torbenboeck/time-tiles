@@ -1,9 +1,11 @@
 /* Time Tiles service worker — cache-first PWA app shell, modeled on bunnys-math-quest.
    SCAFFOLD (T-024 prep): hand-written for now. The precache list references the CURRENT
-   art/ asset layout; the T-051 folder reorg (art/ -> assets/) must update these paths,
-   and a follow-up moves this file's generation into build.mjs so CACHE/PRECACHE can never
-   drift from package.json + the shipped asset tree (math-quest parity). Bump CACHE on every
-   release until that lands. */
+   art/ asset layout — only icons + brand logos, NOT card art, so the T-051 per-pool card
+   reorg (art/cards/<id>.png -> art/cards/<pool>/<id>.png) did not touch these paths. The
+   series-convention art/ -> assets/ rename (T-056) still must update them, and a follow-up
+   moves this file's generation into build.mjs so CACHE/PRECACHE can never drift from
+   package.json + the shipped asset tree (math-quest parity). Bump CACHE on every release
+   until that lands. */
 const CACHE = "tt-0.1.0";
 const PRECACHE = [
   "./",
