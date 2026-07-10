@@ -28,6 +28,9 @@ dict files (a unit test enforces identical key sets).
 | menu.choose | Choose your game |
 | menu.adult | Adult |
 | menu.child | Kids |
+| menu.type | Choose puzzle type |
+| menu.slide | Slide puzzle |
+| menu.linear | Sort puzzle |
 | settings.language | Language |
 | settings.sound | Sound |
 | settings.reducedMotion | Reduced motion |
@@ -38,6 +41,7 @@ dict files (a unit test enforces identical key sets).
 | tile.settled | In place |
 | a11y.board | Puzzle board |
 | a11y.move | {title} moved {dir} |
+| a11y.swap | {a} and {b} swapped |
 | a11y.dir.up | up |
 | a11y.dir.down | down |
 | a11y.dir.left | left |
@@ -71,6 +75,7 @@ dict files (a unit test enforces identical key sets).
 | tutorial.1.body | Slide the cards into place so history runs in order: oldest first, left to right, top to bottom. |
 | tutorial.2.title | How to play |
 | tutorial.2.body | Swipe a card next to the empty space (or use the arrow keys) to slide it. Tap a card to see it bigger. Cards in the right spot get a small laurel mark. |
+| tutorial.2.body.linear | Drag one card onto another to swap them (with the keyboard: pick a card with Enter, then Enter on another to swap). Tap a card to see it bigger. Cards in the right spot get a small laurel mark. |
 | tutorial.3.title | Soon without years! |
 | tutorial.3.body | The first 3 levels show the years. From the next level they are hidden — but tap the light bulb to win a peek by beating the Time Duel! |
 | tutorial.continue | Continue |

@@ -28,6 +28,9 @@ dict files (a unit test enforces identical key sets).
 | menu.choose | Wähle dein Spiel |
 | menu.adult | Erwachsene |
 | menu.child | Kinder |
+| menu.type | Rätseltyp wählen |
+| menu.slide | Schiebepuzzle |
+| menu.linear | Sortierpuzzle |
 | settings.language | Sprache |
 | settings.sound | Ton |
 | settings.reducedMotion | Reduzierte Bewegung |
@@ -38,6 +41,7 @@ dict files (a unit test enforces identical key sets).
 | tile.settled | Richtig platziert |
 | a11y.board | Puzzle-Brett |
 | a11y.move | {title} {dir} verschoben |
+| a11y.swap | {a} und {b} getauscht |
 | a11y.dir.up | nach oben |
 | a11y.dir.down | nach unten |
 | a11y.dir.left | nach links |
@@ -71,6 +75,7 @@ dict files (a unit test enforces identical key sets).
 | tutorial.1.body | Schiebe die Karten so, dass die Geschichte in der richtigen Reihenfolge steht: das Älteste zuerst, von links nach rechts, von oben nach unten. |
 | tutorial.2.title | So wird gespielt |
 | tutorial.2.body | Wische eine Karte neben dem leeren Feld (oder nutze die Pfeiltasten), um sie zu verschieben. Tippe auf eine Karte, um sie größer zu sehen. Richtig platzierte Karten erhalten ein kleines Lorbeerzeichen. |
+| tutorial.2.body.linear | Ziehe eine Karte auf eine andere, um sie zu tauschen (mit Tastatur: eine Karte mit Enter wählen, dann Enter auf einer anderen zum Tauschen). Tippe auf eine Karte, um sie größer zu sehen. Richtig platzierte Karten erhalten ein kleines Lorbeerzeichen. |
 | tutorial.3.title | Bald ohne Jahreszahlen! |
 | tutorial.3.body | Die ersten 3 Level zeigen die Jahreszahlen. Ab dem nächsten Level sind sie verborgen — tippe auf die Glühbirne und gewinne einen Blick im Zeitduell! |
 | tutorial.continue | Weiter |
