@@ -10,6 +10,25 @@ markup — are never deferred here; they are fixed or escalated.)
 
 ---
 
+## B-016 — T-024 · Codex adversarial-review tool (`scripts/codex-review.sh`) can't run in this environment
+
+- **Finding (2026-07-14, during T-024 close):** `bash scripts/codex-review.sh` produces no verdict.
+  The configured model `gpt-5.6-sol` (`~/.codex/config.toml`) is rejected by `codex-cli 0.138.0`
+  with *"requires a newer version of Codex"*, and every alternative model probed (`gpt-5.1-codex`,
+  `gpt-5-codex`, `gpt-5.1`, `gpt-5.6`, `gpt-5.6-codex`, `gpt-5.1-codex-max`, `gpt-5-codex-max`,
+  `gpt-5.6-codex-max`, `o4-mini`) is rejected on the ChatGPT-account auth with *"not supported when
+  using Codex with a ChatGPT account"*. No CLI-version × account-supported model pair is available.
+- **Why deferred / how handled now:** the review GATE was NOT skipped — DEC-063 defines it as an
+  *adversarial Claude Code review*, so for T-024 an independent Claude subagent performed it
+  (re-ran every verification command, VERDICT: PASS — see `docs/reviews/20260714-140000.md`). The
+  loop must never use API keys, and upgrading the Codex CLI is a human/out-of-loop action, so this
+  can't be self-fixed. Reversible; blocks nothing (the gate has a working fallback).
+- **Suggested fix (human):** upgrade the Codex CLI to a build that supports `gpt-5.6-sol`, OR set
+  `CODEX_REVIEW_CMD`/`~/.codex/config.toml` to a model the ChatGPT account + installed CLI both
+  support. Until then the loop uses the Claude Code adversarial-review fallback for the gate.
+
+---
+
 ## B-010 — T-042 · `tests/e2e-tiles.mjs` red since placeholder art landed (its "7 of 8 card images missing" premise is now stale)
 
 - **Finding (probe 2026-06-15, discovered during T-034):** `node tests/e2e-tiles.mjs` times out at

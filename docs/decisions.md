@@ -6,6 +6,33 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-105 — Close T-024 on the out-of-loop art delivery; deploy real art as v0.9.5 [PROVISIONAL]
+
+- **Context:** T-024's app-icons + PWA-manifest half was long met; its remaining half — the 7 static
+  illustrations — was the last thing gated on the out-of-loop Codex art track (see [[DEC-104]], which
+  held T-028 while 8 placeholders survived). That track has since delivered: `837e52d` landed the 8
+  static/misc assets, `ba59491` re-derived the PWA icons from the real `icon-master` and cleared the
+  escalation (which attests the T-065-method visual QA — on-style, on-subject, no baked-in text). At
+  close the tree has **0 `bhq-placeholder` markers**, `validate-assets` is 341/0/0, and
+  `gen-asset-manifest` reproduces `art/assets.json` with no drift.
+- **Decision:** Close T-024 as a bookkeeping task (no runtime code changed this iteration — the art was
+  landed by the prior out-of-loop commits) and, per the standing continuous-deploy instruction, ship a
+  fresh **patch** deploy (0.9.4 → 0.9.5) so `deploy/latest` — currently the stale v0.9.4 built over
+  placeholders, which is what the human play-tests — carries the real art. Patch, not minor: no new
+  feature or behaviour, only completion of already-declared asset slots; consistent with the recent
+  0.9.x per-task cadence.
+- **Rejected alternatives:** (a) Re-run the subjective visual QA headlessly before closing — the loop
+  has no image generation and the human-eyes T-065 QA was already done and committed out-of-loop; re-
+  doing it in a text loop adds nothing. Format/placeholder integrity IS re-checked mechanically here.
+  (b) Defer the deploy to the T-028 sweep (one deploy instead of two) — rejected because it leaves the
+  human on placeholder art for another iteration; the extra versioned snapshot matches the established
+  per-version deploy pattern. (c) Bump minor — over-signals; nothing behavioural changed.
+- **Reverse:** if any delivered static asset is later judged off-style/wrong-subject, re-flag it
+  `bhq-placeholder=1`, reopen a regen task, and T-028's DONE guard re-blocks automatically. To undo the
+  deploy, `git revert` the deploy commit and re-point `deploy/latest` to 0.9.4.
+
+---
+
 ## DEC-104 — Cloudflare `_headers`: two rules only; T-028/T-056 held, T-057 taken [PROVISIONAL] [REVISIT]
 
 - **Context:** The first `- [ ]` task is **T-028** (full verification sweep → write `DONE`), but its
