@@ -58,6 +58,12 @@ feedback, scoring, win, persistence) applies to **both** unless a bullet says ot
     non-touch pointers (mouse/pen) — touch keeps using swipe, so a gesture is never applied twice. A
     drag shorter than the tap threshold is a **tap** → the card detail view, and a deliberate drag
     never opens that view, so moving and reading never collide.
+- **Move animation.** However a move is triggered (swipe / drag / keyboard), the moved card(s)
+  visibly **lift and travel** from the old cell to the new one rather than teleporting — a FLIP on
+  the *same* reused tile node (no re-created illustration → no flash, T-069), so it applies equally
+  to the slide puzzle and the sort (linear) variant. Under `prefers-reduced-motion` or the explicit
+  reduced-motion setting the animation is **skipped** and the card appears at its new cell instantly
+  (spec/05 §Accessibility). (T-084)
 
 ## Shuffling & solvability (hard invariants)
 - Boards are produced by a **seeded random walk** of `S` single-tile moves backwards from the

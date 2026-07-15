@@ -130,6 +130,10 @@ export async function tapMove(page, eng, c) {
     await page.keyboard.press(ARROW[stepToDir(eng, cells, step)]);
     cells = eng.slideTap(cells, step).cells;
   }
+  // Let the T-084 move animation settle so a follow-up geometry read (a raw
+  // boundingBox that bypasses Playwright's actionability wait) sees the card at
+  // its resting cell, not mid-flight. No-op under reduced motion (never animates).
+  await page.waitForFunction(() => !window.bhqTest || !window.bhqTest.animating());
 }
 
 // Evaluate the engine region (node-side, DOM-free by construction) and hand back

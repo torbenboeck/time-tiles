@@ -100,6 +100,11 @@ try {
   let cells = await page.evaluate(() => window.bhqTest.state());
   const n = cells.length;
   let laurelChecked = false;
+  // T-084: the move animation runs in the SORT variant too — a swap FLIPs both
+  // exchanged cards (shared render() path). Capture the flip count before the
+  // sort so we can prove the swaps animated; the reduced-motion static path is
+  // covered by e2e-play §5b (same render() gate for both variants).
+  const flipsBeforeSort = await page.evaluate(() => window.bhqTest.flips());
   for (let i = 0; i < n; i++) {
     if (cells[i] === i) continue;
     const j = cells.indexOf(i); // where the card that belongs at i currently sits
@@ -120,7 +125,9 @@ try {
     }
   }
   assert.ok(laurelChecked, 'the solve made at least one swap');
-  console.log('ok 3 - swap-to-sort works; settled cards show a visible laurel');
+  assert.ok(await page.evaluate(() => window.bhqTest.flips()) > flipsBeforeSort,
+    'T-084: swaps in the sort variant animate the exchanged cards (FLIP ran)');
+  console.log('ok 3 - swap-to-sort works; settled cards show a visible laurel; swaps animate (T-084)');
 
   // 4. Solving wins: every card settled, the win overlay shows, stars recorded.
   await page.waitForFunction(() => window.bhqTest.solved());

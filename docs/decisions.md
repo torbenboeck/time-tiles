@@ -6,6 +6,42 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-111 — T-084 card move animation via FLIP on the reused tile node [PROVISIONAL/REVISIT]
+
+- **Context:** Play-test round 3 (v0.9.5) asked that grabbing a card make it visibly **lift and
+  travel** to its new cell instead of teleporting, in BOTH the slide and the sort (linear) variants,
+  while respecting reduced motion and NOT reintroducing the T-069 per-move flash.
+- **Decision:** Implemented as a **FLIP** (First-Last-Invert-Play) folded into `render()`. Before the
+  render repositions the cached card nodes, `captureTileRects()` snapshots each node's on-screen box;
+  after they land at their final cells, `flipMoved()` inverts each MOVED node to its old box with
+  `transition:none`, then on the next animation frame releases it so only the `transform` animates
+  home. The card wears a transient `.tile-moving` class (raised `z-index` + a drop shadow = the
+  "lift") for the ~180 ms travel, stripped on `transitionend`. Because it animates the SAME reused
+  node (no re-created `<img>`), the T-069 flash cannot return. It lives in the shared `render()`, so
+  the slide puzzle (`applyMove`) and the sort variant (`applySwap`) both get it for free.
+- **Reduced motion:** the whole FLIP is gated behind `!prefersReducedMotion()` (OS preference OR the
+  explicit setting), so under reduced motion the card just appears at its new cell — verified static
+  in e2e-play §5b.
+- **Duration / easing:** 0.18 s, `cubic-bezier(.22,.61,.36,1)` (ease-out) — a quick, legible glide;
+  a trivial single-constant tune. **Lift look:** z-index + drop shadow only (no scale), since a scale
+  would fight the FLIP's translate-only delta. Reversible/tunable in one CSS rule.
+- **Test hooks:** two read-only `bhqTest` members — `flips()` (monotonic count of moves that actually
+  animated; 0 under reduced motion) and `animating()` (a card is mid-flight) — give the e2e a
+  deterministic, non-racy signal (assert the count rose / stays flat) instead of trying to catch the
+  ~180 ms window, and let geometry-sensitive drivers (`helpers.tapMove`, e2e-play `dragTile`) wait out
+  the flight before a raw `boundingBox` read.
+- **Rejected alternatives:** (a) animating a **ghost/clone** overlay while the real tile teleports —
+  a cloned `<img>` risks the very flash T-069 killed and duplicates DOM; FLIP on the real node is
+  simpler and the task explicitly says "reuse tile nodes; animate transforms". (b) Web Animations API
+  — equivalent result, but a CSS transition + double-buffered transform is fewer moving parts and
+  matches the existing animation style in the file.
+- **Reverse:** delete the `.tile-moving` CSS rule + the `flipMoved`/`captureTileRects`/`releaseFlip`
+  helpers and the two `render()` hooks (`const animate…` / `if (animate) flipMoved(...)`); moves then
+  teleport again as before. The two `bhqTest` hooks and the spec/01 §Controls "Move animation" bullet
+  come out with it.
+
+---
+
 ## DEC-110 — T-081 sort (linear) puzzle is the default + first; theme × game-type persisted [PROVISIONAL/REVISIT]
 
 - **Context:** Play-test round 3 (v0.9.5, 2026-07-14) asked for the menu game-type row to lead with

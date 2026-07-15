@@ -385,6 +385,9 @@ try {
     return b < cell ? 'up' : 'down';
   };
   const dragTile = async (cell, dir, dist) => {
+    // Wait out any in-flight T-084 move animation so the grab point is the
+    // card's resting box, not a mid-flight transformed one.
+    await page.waitForFunction(() => !window.bhqTest.animating());
     const box = await page.locator(`button[data-cell="${cell}"]`).boundingBox();
     const sx = box.x + box.width / 2, sy = box.y + box.height / 2;
     const off = { up: [0, -dist], down: [0, dist], left: [-dist, 0], right: [dist, 0] }[dir];
@@ -434,6 +437,39 @@ try {
   assert.deepEqual(await t.state(), wantKey.cells, `ArrowKey ${dir} must match engine slideDir`);
   movesSoFar += wantKey.moves;
   console.log(`ok 5 - keyboard move (${dir})`);
+
+  // 5b. Card move animation (T-084): a real slide LIFTS + TRAVELS the moved card
+  //     (a FLIP on the SAME reused tile node — no teleport, and no re-created
+  //     <img> so the T-069 flash never returns), while the reduced-motion path is
+  //     static. `bhqTest.flips` counts moves that actually animated; `animating`
+  //     is true while a card is still in flight.
+  const flipsBefore = await page.evaluate(() => window.bhqTest.flips());
+  const animState = await t.state();
+  const arrowOf = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+  const animDir = ['up', 'down', 'left', 'right'].find((d) => eng.slideDir(animState, d));
+  const wantAnim = eng.slideDir(animState, animDir);
+  await page.keyboard.press(arrowOf[animDir]);
+  assert.deepEqual(await t.state(), wantAnim.cells, 'the animated move still lands on the engine state');
+  movesSoFar += wantAnim.moves;
+  assert.ok(await page.evaluate(() => window.bhqTest.flips()) > flipsBefore,
+    'motion on: a slide animates the moved card (FLIP ran)');
+  await page.waitForFunction(() => !window.bhqTest.animating()); // the card lands
+  // Reduced motion: the same kind of move must NOT animate — no FLIP, nothing
+  // mid-flight; the card just appears at its new cell.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const flipsRM = await page.evaluate(() => window.bhqTest.flips());
+  const rmState = await t.state();
+  const rmDir = ['up', 'down', 'left', 'right'].find((d) => eng.slideDir(rmState, d));
+  const wantRM = eng.slideDir(rmState, rmDir);
+  await page.keyboard.press(arrowOf[rmDir]);
+  assert.deepEqual(await t.state(), wantRM.cells, 'reduced-motion move still lands on the engine state');
+  movesSoFar += wantRM.moves;
+  assert.equal(await page.evaluate(() => window.bhqTest.flips()), flipsRM,
+    'reduced motion: the move is static (no FLIP)');
+  assert.equal(await page.evaluate(() => window.bhqTest.animating()), false,
+    'reduced motion: no card is left mid-flight');
+  await page.emulateMedia({ reducedMotion: null });
+  console.log('ok 5b - card move animation lifts+travels with motion, static under reduced motion (T-084)');
 
   // 6. Scripted solve: IDA* path from the current state, driven by ARROW KEYS
   //    (click no longer moves — DEC-090). Win sequence (T-012, spec/01): the

@@ -431,6 +431,19 @@
     -webkit-user-select:none; user-select:none;
   }
   button.tile:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  /* Card move animation (T-084): a moved card LIFTS (raised above its
+     neighbours + a drop shadow) and TRAVELS from its old cell to its new one
+     instead of teleporting — in BOTH the slide and the sort (linear) variants.
+     Implemented as a FLIP on the SAME reused tile node (render() sets the
+     invert transform then releases it, animating only the transform → no
+     re-created <img>, so the T-069 flash never returns). Reduced motion skips
+     the FLIP entirely in render() AND the global reduce rules kill this
+     transition, so the card just appears in place. */
+  #board .tile.tile-moving{
+    z-index:5;
+    box-shadow:inset 0 0 12px rgba(59,44,26,.18), 0 8px 18px rgba(0,0,0,.5);
+    transition:transform .18s cubic-bezier(.22,.61,.36,1);
+  }
   .tile-art{
     position:absolute; inset:0; width:100%; height:100%;
     object-fit:cover; border-radius:inherit;
@@ -4130,7 +4143,14 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       // keeps the cache so no art reloads (T-069). enterGame() assigns a fresh game
       // object per board, so `boardCache.game !== game` catches every new/restarted
       // level; a locale flip re-renders with new titles → also a full rebuild.
-      if (!boardCache || boardCache.game !== game || boardCache.locale !== locale) {
+      const rebuild = !boardCache || boardCache.game !== game || boardCache.locale !== locale;
+      // Card move animation (T-084): remember where every existing card sits
+      // BEFORE this render repositions it, so a real move can travel old→new via
+      // a FLIP (see flipMoved). Skipped on a fresh board (nothing to travel FROM,
+      // and it would slide in from a stale spot) and under reduced motion (static).
+      const animate = !rebuild && !prefersReducedMotion();
+      const firstRects = animate ? captureTileRects() : null;
+      if (rebuild) {
         boardEl.textContent = '';
         boardCache = { game: game, locale: locale, nodes: {}, empty: null };
       }
@@ -4198,8 +4218,69 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       }
       // One uniform font + fixed band box for the whole board (T-061), after all
       // tiles are in the DOM so the fit measures the real per-grid tile geometry.
+      // Runs BEFORE flipMoved so the band measures the true (untransformed) tile.
       fitBoardBand();
       el('moveCounter').textContent = t('game.moves') + ': ' + game.moves;
+      // Cards are now at their FINAL cells; animate the ones that moved from
+      // where they were captured above (no-op when nothing shifted).
+      if (animate) flipMoved(firstRects);
+    }
+
+    // T-084 card move animation (FLIP). captureTileRects() snapshots each cached
+    // card node's on-screen box BEFORE render() moves it. flipMoved() then, after
+    // render() has placed the nodes at their final cells, inverts each moved card
+    // to its old box with no transition and releases it on the next frame so ONLY
+    // the transform animates back to home — the card visibly lifts and travels.
+    // The SAME node is reused (T-069: no re-created <img>, no flash). Final DOM
+    // geometry is the true cell immediately (the transform is transient), so a
+    // read of a card's resting position is never the mid-flight position once the
+    // animation has settled. `flipCount` is a monotonic test hook (bhqTest.flips).
+    let flipCount = 0;
+    function captureTileRects() {
+      const r = {};
+      for (const k in boardCache.nodes) {
+        const nd = boardCache.nodes[k];
+        if (nd && nd.parentNode) r[k] = nd.getBoundingClientRect();
+      }
+      return r;
+    }
+    function releaseFlip(nd) {
+      // Clear the invert transform so the CSS .tile-moving transition carries the
+      // card home, then strip the lift once it lands (or is cancelled).
+      const end = function () {
+        nd.removeEventListener('transitionend', onEnd);
+        nd.classList.remove('tile-moving');
+        nd.style.transform = '';
+        nd.style.transition = '';
+        nd._flipEnd = null;
+      };
+      const onEnd = function (e) { if (e.propertyName === 'transform') end(); };
+      nd._flipEnd = end;
+      nd.addEventListener('transitionend', onEnd);
+      nd.style.transition = ''; // drop the inline 'none' → CSS transition applies
+      nd.style.transform = '';  // …and travel home (delta → 0)
+    }
+    function flipMoved(first) {
+      const moved = [];
+      for (const k in boardCache.nodes) {
+        const nd = boardCache.nodes[k];
+        const f = first[k];
+        if (!nd || !nd.parentNode || !f) continue;
+        const last = nd.getBoundingClientRect();
+        const dx = f.left - last.left, dy = f.top - last.top;
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue; // did not move
+        if (nd._flipEnd) nd._flipEnd(); // cancel any in-flight FLIP on this node
+        nd.classList.add('tile-moving');
+        nd.style.transition = 'none'; // invert to the old spot with no animation…
+        nd.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        moved.push(nd);
+      }
+      if (!moved.length) return;
+      flipCount++;
+      void boardEl.offsetWidth; // commit the inverted start position before release
+      requestAnimationFrame(function () {
+        for (let i = 0; i < moved.length; i++) releaseFlip(moved[i]);
+      });
     }
 
     // Polite live region (T-025, spec/05 §Accessibility): screen readers track
@@ -4580,7 +4661,12 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       stars: function () { return game ? game.stars : null; },
       // True during the post-correct pair-swap hold (T-036): lets the e2e wait
       // out the beat before reading/clicking the next pair, instead of racing it.
-      duelSwapping: function () { return duelSwapping; }
+      duelSwapping: function () { return duelSwapping; },
+      // T-084 card move animation: `flips` is a monotonic count of moves that
+      // actually animated (0 under reduced motion); `animating` is true while a
+      // card is still travelling, so a geometry-sensitive e2e can wait it out.
+      flips: function () { return flipCount; },
+      animating: function () { return !!boardEl.querySelector('.tile-moving'); }
     };
 
     // --- Boot flow (T-030/T-032, DEC-033, DEC-052) ----------------------------
