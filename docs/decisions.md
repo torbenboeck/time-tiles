@@ -6,6 +6,57 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-114 — T-080 version triple-click opens the level select with all levels unlocked [PROVISIONAL/REVISIT]
+
+**Context.** T-080 asks for a version-label triple-click that "opens level selection (same pattern
+as bunnys-word-quest / bunnys-math-quest)". The spec is silent on the exact behaviour, and unlike
+the siblings this game ALREADY has a player-facing chapter/level select reachable from the Campaign
+menu card (T-013). So a shortcut that merely re-opened that same lock-respecting select would be a
+no-op duplicate of the Campaign card — pointless.
+
+**Decision.** Three clicks within a 600 ms window on the small-print `#version` label open the
+existing chapter/level select with an unlock override (`selectUnlockAll`) active for that one
+browse: every chapter + level node is reachable, so it functions as the siblings' "version
+triple-tap level jump" — a support/testing shortcut to ANY campaign level. The override is scoped
+to the single browse: it resets to `false` the moment you leave the select (back to the menu via
+`closeChapters`, or into a level via `startGame`), and the Campaign-card handler also forces it
+`false`, so a normal open always shows the linear lock. It overrides ONLY the reachable/locked gate
+— the rings and star totals still show REAL progress.
+
+**Why this reading.** (a) "Same pattern as the siblings" — their panels deliberately bypass the
+progression lock to reach any level; that bypass IS the value. (b) It adds real capability here
+(reach a locked level) instead of duplicating the Campaign card. (c) Lowest blast radius that still
+delivers the value: a single flag consulted in `renderChapters`/`renderLevels`; no engine, seed,
+solvability, catalog, kids-isolation, dict, or a11y change. Reuses the tested select UI + shared
+`startGame` boot path (which already boots any level — cf. the `?level=N` affordance).
+
+**Progress semantics.** A jumped level plays and, on a win, records normally via the shared
+`recordSolve` — identical to entering the same level through the existing `?level=N` URL boot, which
+this codebase already treats as a legitimate direct entry. I did NOT add a "don't record" flag: it
+would be extra blast radius into the win flow for a behaviour that already has precedent, and a
+player who deliberately triple-clicks AND solves a hard level has demonstrably solved it (reversible
+via per-mode Start-over). If a strict non-corrupting dev-inspection is later wanted, gate
+`recordSolve`'s campaign branch on a `game.config.jumped` flag set by `openLevelJump`.
+
+**Accessibility.** The `#version` `<p>` stays a plain, unlabelled, non-focusable element (no added
+role/aria, `user-select:none`, default cursor) — intentionally invisible to AT and off the tab
+order, because advertising the shortcut would defeat the "a normal player never triggers it by
+accident" requirement. This mirrors the sibling games exactly and is not invalid/contradictory
+markup (nothing claims interactivity), so the a11y contract (keyboard-only solve, live region,
+labelled board) is untouched.
+
+**Rejected alternatives.** (a) Open the existing lock-respecting select — a pointless duplicate of
+the Campaign card. (b) A separate dev-panel with a numeric level input (the sibling HTML shape) —
+more UI + new (English-only) literals for no gain over reusing the richer chapter/level UI this game
+already has. (c) Making the version a real `role=button` with an aria-label — would advertise the
+hidden aid and read out to every AT user, breaking the accident-proofing.
+
+**Reverse.** Delete the `#version` triple-click handler + `openLevelJump`, drop `selectUnlockAll`
+and its four touch-points (`renderChapters` `reachable`, `renderLevels` `locked`, the two resets),
+revert the `.version` `user-select` line and the spec/05 §Menu note. Single-file, self-contained.
+
+---
+
 ## DEC-113 — T-086 unify the mascot size across themes (drop the kids-only holder height overrides) [PROVISIONAL/REVISIT]
 
 - **Context:** Play-test round 3 (v0.9.5, images 3 vs 4) reported the bunny mascot rendering a

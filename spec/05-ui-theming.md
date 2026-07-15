@@ -81,7 +81,12 @@ PNGs. No screen currently specifies a light-background logo placement, so none i
    dice icon, Continue arrow when a game is in progress **for the currently selected Voksen/Barn
    mode** — flipping the choice hides a Continue that would resume the other pool's board, T-062),
    icon row for settings/locale, and
-   the Bluestar logo as footer. Version string in small print.
+   the Bluestar logo as footer. Version string in small print — small + low-contrast, and it
+   doubles as a hidden **level-jump** target: three quick clicks on it open the Chapter/Level
+   select with every chapter + level reachable (a support/testing jump to ANY campaign level,
+   the sibling games' version triple-tap, T-080). Unadvertised and off the tab order so a normal
+   player never triggers it; the override is scoped to that one browse (leaving to the menu or
+   into a level re-applies the linear unlock) and never rewrites saved progress.
 3. **Chapter select** — 10 chapter cards with progress ring + stars.
 4. **Level select** — within chapter, 10 nodes, linear unlock.
 5. **Game** — board, move counter, chapter+level label, and an **icon HUD bar** above the board

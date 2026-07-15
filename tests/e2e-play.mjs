@@ -304,6 +304,42 @@ try {
     'locked chapter announces itself');
   await page.click('#chaptersBack');
   assert.equal(await page.locator('#menu').isVisible(), true, 'back arrow returns to the menu');
+
+  // 0d2. Level-jump shortcut (T-080): three quick clicks on the small-print
+  //      version label open the chapter select with EVERY chapter + level
+  //      reachable — an unadvertised support/testing jump to any campaign level.
+  //      A lone click is inert (a normal player never trips it). Fresh progress
+  //      here → chapter 2 is normally locked, so the unlock is observable; and
+  //      the override must NOT leak into a subsequent normal Campaign open.
+  const ver = page.locator('#version');
+  await ver.click(); // a single stray click does nothing
+  assert.equal(await page.locator('#menu').isVisible(), true, 'one click on the version stays on the menu');
+  assert.equal(await page.locator('#chapters').isVisible(), false, 'one click never opens the level select');
+  await ver.click({ clickCount: 3, delay: 40 }); // three fast clicks fire the shortcut
+  await page.waitForSelector('#chapters', { state: 'visible' });
+  assert.equal(await page.locator('.chapter-card[data-chapter="2"]').isDisabled(), false,
+    'the shortcut unlocks a normally-locked chapter');
+  assert.equal(await page.locator('.chapter-card[data-chapter="2"] .chapter-lock').count(), 0,
+    'no padlock on a shortcut-unlocked chapter');
+  assert.ok(!(await page.locator('.chapter-card[data-chapter="2"]').getAttribute('aria-label')).includes(EN['ui.locked']),
+    'a shortcut-unlocked chapter no longer announces itself locked');
+  await page.click('.chapter-card[data-chapter="6"]'); // the 6×6 finale, deep in the locked zone
+  await page.waitForSelector('#levels', { state: 'visible' });
+  assert.equal(await page.locator('.level-node[disabled]').count(), 0,
+    'every level node in the jumped-to chapter is reachable');
+  await page.click('#levelsBack');
+  await page.click('#chaptersBack');
+  assert.equal(await page.locator('#menu').isVisible(), true, 'the shortcut browse returns to the menu');
+  await page.click('#menuCampaign');
+  await page.waitForSelector('#chapters', { state: 'visible' });
+  assert.equal(await page.locator('.chapter-card[data-chapter="2"]').isDisabled(), true,
+    'the unlock override does not leak into a normal Campaign open');
+  assert.equal(await page.locator('.chapter-card[data-chapter="2"] .chapter-lock').count(), 1,
+    'a normal open re-locks with the padlock');
+  await page.click('#chaptersBack');
+  assert.equal(await page.locator('#menu').isVisible(), true, 'back to the menu after the re-lock check');
+  console.log('ok 0d2 - version triple-click opens an all-unlocked level select; single click inert; no leak');
+
   await page.click('#menuCampaign');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#menu').isVisible(), true, 'Escape returns to the menu too');

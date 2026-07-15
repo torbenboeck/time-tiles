@@ -649,7 +649,10 @@
      animation-duration tracks config.help.revealMs. */
   .tile-year.reveal{ animation:year-reveal 5s ease both; }
   @keyframes year-reveal{ 0%{ opacity:0; } 8%{ opacity:1; } 92%{ opacity:1; } 100%{ opacity:0; } }
-  .version{ color:var(--muted); font-size:13px; letter-spacing:1px; }
+  /* Small + low-contrast: a support aid AND the hidden level-jump target (T-080).
+     user-select:none so three quick clicks fire the shortcut without selecting the
+     text; cursor stays default (not a pointer) so it never advertises itself. */
+  .version{ color:var(--muted); font-size:13px; letter-spacing:1px; user-select:none; }
 </style>
 </head>
 <body>
@@ -3547,6 +3550,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // Enter a level from the level select (or the ?level direct boot); leaving
     // a mid-level game was already confirmed at Home time.
     function startGame(levelNo) {
+      selectUnlockAll = false; // the browse is over; the next select opens locked (T-080)
       menuEl.hidden = true;
       chaptersEl.hidden = true;
       levelsEl.hidden = true;
@@ -3561,7 +3565,10 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     el('menuContinue').addEventListener('click', hideMenu);
     // The Campaign card opens the chapter select (spec/05 screens: menu →
     // chapter → level → game), superseding DEC-039's enter-at-unlocked stub.
-    el('menuCampaign').addEventListener('click', showChapters);
+    el('menuCampaign').addEventListener('click', function () {
+      selectUnlockAll = false; // a normal Campaign open always shows the linear lock (T-080)
+      showChapters();
+    });
     // The Daily card enters today's board directly — no sub-screen to pick
     // (spec/04: one board per date). Re-entering after a solve replays the
     // same board; the date's record then mirrors the latest solve (DEC-046).
@@ -3584,6 +3591,12 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       '</svg>';
 
     let chapterShown = 1; // the chapter the level select is browsing
+    // T-080: the version triple-click shortcut opens the chapter/level select
+    // with EVERY chapter + level reachable (a support/testing jump to any
+    // campaign level). Scoped to a single browse — reset the moment we leave the
+    // select screens (to the menu or into a level) so it never leaks into the
+    // normal, linear-unlock Campaign path.
+    let selectUnlockAll = false;
 
     // Progress ring (spec/02: "Chapters show a progress ring"): a circle with
     // pathLength=100, so the dashoffset is simply the missing percentage. The
@@ -3615,16 +3628,20 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       const count = campaignChapters(kidsTheme).length;
       for (let ch = 1; ch <= count; ch++) {
         const stats = chapterStats(progress, ch, kidsTheme);
+        // Normal play keeps the linear unlock; the T-080 jump makes every
+        // chapter reachable. The ring/star totals still show REAL progress —
+        // only the reachable/locked gate is overridden.
+        const reachable = selectUnlockAll || stats.unlocked;
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'mode-card chapter-card';
         card.dataset.chapter = ch;
-        card.disabled = !stats.unlocked;
+        card.disabled = !reachable;
         // The visible text is terse (name, ring count, star total); the
         // aria-label says the same in words.
         card.setAttribute('aria-label', chapterName(ch) + ' — ' +
           fmt('chapter.progress', { n: stats.completed, m: stats.size }) +
-          ' — ' + (stats.unlocked ? t('win.stars') + ': ' + stats.stars : t('ui.locked')));
+          ' — ' + (reachable ? t('win.stars') + ': ' + stats.stars : t('ui.locked')));
         const icon = document.createElement('span');
         icon.className = 'card-icon';
         icon.setAttribute('aria-hidden', 'true');
@@ -3637,7 +3654,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         const sub = document.createElement('span');
         sub.className = 'card-desc chapter-stars';
         sub.setAttribute('aria-hidden', 'true');
-        if (stats.unlocked) {
+        if (reachable) {
           sub.textContent = '★ ' + stats.stars;
         } else {
           sub.innerHTML = '<span class="chapter-lock">' + LOCK_SVG + '</span>';
@@ -3658,7 +3675,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         node.type = 'button';
         node.className = 'level-node';
         node.dataset.level = lvl;
-        const locked = lvl > progress.unlocked;
+        const locked = !selectUnlockAll && lvl > progress.unlocked; // T-080 jump reaches any level
         const best = progress.stars[lvl] || 0;
         node.disabled = locked;
         node.setAttribute('aria-label', fmt('game.level', { n: lvl }) +
@@ -3712,6 +3729,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     function closeChapters() { // back: chapter select → menu
+      selectUnlockAll = false; // leaving the select: a fresh Campaign open re-locks (T-080)
       chaptersEl.hidden = true;
       showMenu();
     }
@@ -3729,6 +3747,28 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       const node = e.target.closest('button.level-node');
       if (node) startGame(Number(node.dataset.level));
     });
+
+    // T-080: three quick clicks on the version label open the chapter/level
+    // select with every level reachable — an unadvertised support/testing jump
+    // to ANY campaign level, the same gesture the sibling games use (their
+    // version triple-tap). Deliberately kept off the tab order and unlabelled so
+    // a normal player never trips it: it is a hidden aid, not an announced
+    // control (advertising it would defeat the accident-proofing). A lone stray
+    // click does nothing — only three within the window fire it.
+    function openLevelJump() {
+      selectUnlockAll = true;
+      showChapters();
+    }
+    {
+      const verEl = el('version');
+      let clicks = 0, timer = null;
+      verEl.addEventListener('click', function () {
+        clicks += 1;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () { clicks = 0; timer = null; }, 600);
+        if (clicks >= 3) { clicks = 0; clearTimeout(timer); timer = null; openLevelJump(); }
+      });
+    }
 
     // --- Free play setup (T-015, spec/04 §Free play) ---------------------------
     // Three chip pickers (grid / category / difficulty), Start, and the
