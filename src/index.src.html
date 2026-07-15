@@ -284,8 +284,10 @@
   /* Kids skin (T-016, spec/05 §Kids): same layout, brighter warm palette,
      rounder corners, bigger buttons and text, thicker tile borders. Pure
      presentation — variable overrides plus a few size bumps under one body
-     class. The class follows what is on screen (DEC-051): menu screens
-     preview the toggled theme, an entered board wears its own config's skin. */
+     class. The class follows what is on screen, EXCEPT the main menu, which
+     keeps its fixed Standard look (showMenu always drops body.kids) — the skin
+     applies only on the chapter/level screens and in play (T-089/DEC-119,
+     narrowing the earlier DEC-051 live-menu-preview). */
   body.kids{
     --bg:#553a1d; --bg-edge:#3a2710;
     --parchment:#fdf1cd; --parchment-dark:#f3dba4; --parchment-edge:#cfa45e;
@@ -295,8 +297,6 @@
   body.kids .board{ border-width:3px; border-radius:16px; }
   body.kids .icon-btn{ width:52px; height:52px; }
   body.kids .mode-card{ border-radius:18px; }
-  body.kids .choice-btn{ border-radius:18px; }
-  body.kids .choice-label{ font-size:17px; }
   body.kids .card-title{ font-size:19px; }
   body.kids .card-desc{ font-size:14px; }
   body.kids .popup-card{ border-radius:18px; }
@@ -2820,10 +2820,13 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     // Kids skin (T-016, spec/05 §Kids): one body class drives the brighter
-    // palette/sizing overrides. The skin follows what is on screen (DEC-051):
-    // menu screens preview the toggled theme immediately; a board always
-    // wears its own config's skin — content and presentation never disagree
-    // mid-level, even after a menu theme flip (DEC-035 keeps the content).
+    // palette/sizing overrides. The skin follows what is on screen — but the
+    // MAIN MENU is exempt: it keeps one fixed (Standard) look regardless of the
+    // selected Voksen/Barn game (T-089/DEC-119, which REVERSES the DEC-051 live
+    // menu preview and narrows spec/05 §Kids). The brighter palette + size
+    // scaling apply only after leaving the menu — the chapter/level screens
+    // (showChapters/showLevels) and a running board (which wears its own
+    // config's skin, DEC-035). showMenu therefore always forces standard.
     function applySkin(kids) {
       document.body.classList.toggle('kids', !!kids);
     }
@@ -2844,7 +2847,10 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     function setTheme(kids) {
       kidsTheme = !!kids;
       storeSet('theme', kidsTheme ? 'kids' : 'standard');
-      applySkin(kidsTheme); // instant skin preview on the menu (DEC-051)
+      applySkin(false);     // the Voksen/Barn choice lives on the menu, which
+                            // keeps its fixed Standard look — no live re-skin
+                            // (T-089/DEC-119, reverses DEC-051). The pressed
+                            // state below still shows which game is selected.
       applyStrings();       // labels + the choice's pressed state re-read live
       refreshContinue();    // Continue tracks the selected mode's saved game (T-062)
     }
@@ -3585,7 +3591,10 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('menuContinue').hidden = !continuable();
     }
     function showMenu() {
-      applySkin(kidsTheme); // the menu previews the toggled theme (DEC-051)
+      applySkin(false);     // the menu keeps one fixed Standard look regardless
+                            // of the selected game (T-089/DEC-119, reverses the
+                            // DEC-051 live preview); the kids skin returns on the
+                            // chapter/level screens and in play.
       refreshContinue();
       renderDailyCard();
       menuEl.hidden = false;
@@ -3750,6 +3759,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     function showChapters() {
+      applySkin(kidsTheme); // leaving the menu: the chapter select wears the
+                            // selected game's skin (T-089/DEC-119)
       menuEl.hidden = true;
       levelsEl.hidden = true;
       renderChapters();
@@ -3763,6 +3774,9 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     function showLevels(ch) {
+      applySkin(kidsTheme); // level select wears the selected game's skin too
+                            // (T-089/DEC-119); inherited from showChapters, set
+                            // here as well for the direct-entry paths
       chapterShown = ch;
       chaptersEl.hidden = true;
       renderLevels();
@@ -4805,7 +4819,9 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     splashEl.addEventListener('click', dismissSplash);
 
     applyStrings();
-    applySkin(kidsTheme); // the splash/menu wear the persisted theme's skin
+    applySkin(kidsTheme); // the splash wears the persisted theme's skin; the
+                          // menu re-applies its fixed Standard look on show, and
+                          // a ?level direct-boot board its own config's (T-089)
     applyMotion();
     renderToggles();
     if (/[?&]level=/.test(window.location.search)) {

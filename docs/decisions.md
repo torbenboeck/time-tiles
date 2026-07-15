@@ -6,6 +6,36 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-119 — T-089 menu is visually stable across the Voksen/Barn toggle; kids skin only after leaving the menu [PROVISIONAL/REVISIT]
+
+**Context:** Play-test #2 (v0.11.1 on a phone): toggling Voksen/Barn on the main menu re-skinned the
+menu live (the DEC-051 preview) — the background, font sizes and layout jumped, which read as jarring
+instability. Torben's decision (2026-07-15): the MENU keeps **one fixed look**; the brighter kids
+palette + size scaling apply only **after leaving the menu** — the chapter/level select screens and in
+play. This NARROWS spec/05 §Kids and REVERSES the DEC-051 live-menu preview.
+
+**Decision:** `body.kids` (the sole presentational skin class — no JS logic reads it) is dropped while
+the menu is the visible screen. `showMenu()` and the Voksen/Barn `setTheme()` handler now force
+`applySkin(false)`; the selection still reads via the buttons' `aria-pressed`. Leaving the menu
+re-applies the selected game's skin: `showChapters()`/`showLevels()` call `applySkin(kidsTheme)`, and a
+running board keeps `applySkin(game.config.kids)` (DEC-035, unchanged). The persisted theme, the
+kids-pool isolation, the board content and the Continue-tracking logic are all untouched — this is a
+menu-only presentation change.
+
+**Rejected alternatives:** (a) CSS-gate every kids override with `:not(.menu-active)` and keep toggling
+`body.kids` on the menu — more moving parts (a second body class to keep in sync at every screen
+transition) for the same visible result; the single-point `applySkin` retargeting is simpler and there
+are no JS reads of the class to worry about. (b) also freeze the free-play setup form — the decision
+enumerates only "the menu"; the form is a distinct screen reached after leaving the menu and keeps its
+T-079 theme preview (defensible, and a one-line change if Torben wants it frozen too). (c) keep the live
+menu preview — this is exactly the play-test complaint, rejected.
+
+**Reverse:** restore `applySkin(kidsTheme)` in `showMenu()` + the `setTheme` handler and drop the two
+`applySkin(kidsTheme)` calls in `showChapters`/`showLevels`; revert the spec/05 §Screens-2 + §Kids
+edits and the e2e-kids §2/§3 assertions. All in one file each.
+
+---
+
 ## DEC-118 — T-088 tutorial timing + "don't show again" checkbox + settings "show tips again" [PROVISIONAL/REVISIT]
 
 **Context:** Play-test #6 (v0.11.1): a fresh profile "sees the game-explainer only AFTER completing

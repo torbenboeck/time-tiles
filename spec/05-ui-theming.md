@@ -19,7 +19,9 @@ per theme.
 ### Kids
 - **Look:** same layout, brighter palette, rounder corners, bigger buttons and text,
   thicker tile borders. Card art is the kids pool — bright, full-colour children's-book
-  illustration (gouache/watercolour; see `assets/style.md`), friendlier subjects.
+  illustration (gouache/watercolour; see `assets/style.md`), friendlier subjects. This skin
+  applies on the chapter/level select screens and in play; the **main menu is exempt** and keeps
+  its fixed Standard look (T-089/DEC-119 — see §Screens 2).
 - **Bunny role: prominent.** Bunny idles beside the board, reacts to correct placements
   (small hop) and celebrates wins (math-quest-style). Tutorial popups are chattier.
 - Easier Help minigame (3 correct); grid capped at 4×4 (`spec/02-progression.md`). (The former
@@ -76,7 +78,11 @@ PNGs. No screen currently specifies a light-background logo placement, so none i
    UI preference, not game progress). The rules remain reachable any time via the book
    icon; opened that way, the checkbox is absent.
 2. **Menu** — modelled on the math quest menu screen: title header, bunny idle, the prominent
-   **Voksen / Barn** game choice (the active game marked, re-skins the menu live; workorder D7),
+   **Voksen / Barn** game choice (the active game is marked with `aria-pressed`; workorder D7).
+   The menu itself keeps **one fixed look** — toggling Voksen/Barn changes only which game is
+   selected, never the menu's background, font sizes or layout (T-089/DEC-119, which reverses the
+   earlier live-menu-preview). The brighter Kids palette + size scaling apply only **after leaving
+   the menu**: the chapter/level select screens and in play. Below the choice sits
    a vertical stack of icon-led mode cards (Campaign map icon, Daily calendar icon, Free play
    dice icon, Continue arrow when a game is in progress **for the currently selected Voksen/Barn
    mode** — flipping the choice hides a Continue that would resume the other pool's board, T-062),

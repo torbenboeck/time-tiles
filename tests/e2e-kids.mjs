@@ -73,28 +73,37 @@ try {
   console.log('ok 1 - standard boot: no kids skin');
 
   // 2. Choosing "Barn" (the kids game) from the menu's Voksen/Barn choice
-  //    (T-049): the kids skin previews immediately on the menu (DEC-051), the
-  //    choice persists, and the active game button carries aria-pressed.
+  //    (T-049): the MENU stays VISUALLY STABLE across the toggle — no palette,
+  //    font-size or layout change (T-089/DEC-119, reversing the DEC-051 live
+  //    preview). Only the selection state flips; the kids skin returns after
+  //    leaving the menu (asserted in §3).
   assert.equal(await page.locator('#chooseKidsLabel').textContent(), EN['menu.child'],
     'the kids choice is the localised "Barn" label');
-  // T-086: the mascot must render at the SAME size in both themes — the kids
-  // "prominent bunny" role is carried by the board bunny + hop reactions, not by
-  // scaling the shared menu holder up. Measure the menu bunny box in Standard,
-  // flip to Kids, measure again: same size (within 1px rounding). A re-added
-  // `body.kids .bunny-menu{ height }` override would fail this.
-  const menuBunnyStd = await page.locator('#menuBunny').boundingBox();
+  // A snapshot of the menu's fixed look before the toggle: the body/menu
+  // background gradient and a representative font size. T-086's menu-bunny box
+  // is folded in here (it must not change either, and now trivially cannot).
+  const menuLook = () => page.evaluate(() => {
+    const bodyCS = getComputedStyle(document.body);
+    const menuCS = getComputedStyle(document.getElementById('menu'));
+    const titleCS = getComputedStyle(document.getElementById('menuTitle'));
+    const box = document.getElementById('menuBunny').getBoundingClientRect();
+    return {
+      bodyBg: bodyCS.backgroundImage, menuBg: menuCS.backgroundImage,
+      titleSize: titleCS.fontSize,
+      bunnyW: Math.round(box.width), bunnyH: Math.round(box.height),
+    };
+  });
+  const lookStd = await menuLook();
   await page.click('#chooseKids');
   assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'kids');
-  assert.equal(await bodyKids(), true, 'kids skin previews on the menu');
-  const menuBunnyKids = await page.locator('#menuBunny').boundingBox();
-  assert.ok(Math.abs(menuBunnyStd.height - menuBunnyKids.height) <= 1,
-    `menu bunny must be the same height in both themes (T-086): standard ${menuBunnyStd.height} vs kids ${menuBunnyKids.height}`);
-  assert.ok(Math.abs(menuBunnyStd.width - menuBunnyKids.width) <= 1,
-    `menu bunny must be the same width in both themes (T-086): standard ${menuBunnyStd.width} vs kids ${menuBunnyKids.width}`);
+  assert.equal(await bodyKids(), false, 'the menu keeps its fixed Standard look — no kids skin (T-089)');
+  const lookKids = await menuLook();
+  assert.deepEqual(lookKids, lookStd,
+    `toggling Voksen/Barn must not change the menu's background, font size or bunny box (T-089): ${JSON.stringify(lookStd)} vs ${JSON.stringify(lookKids)}`);
   assert.equal(await page.locator('#chooseKids').getAttribute('aria-pressed'), 'true',
-    'Barn is the active game');
+    'Barn is the active game (the selection still reads)');
   assert.equal(await page.locator('#chooseAdult').getAttribute('aria-pressed'), 'false');
-  console.log('ok 2 - choosing Barn: kids skin previews on the menu');
+  console.log('ok 2 - choosing Barn: menu stays visually stable, selection flips');
 
   // 3. Kids campaign level 1 (menu → chapter → level): kids config, kids-pool
   //    cards ONLY (isolation), the deterministic seeded board, and NO in-play
@@ -105,8 +114,12 @@ try {
   await page.click('#chooseSlide');
   await page.click('#menuCampaign');
   await page.waitForSelector('#chapters', { state: 'visible' });
+  // Leaving the menu re-applies the kids skin on the chapter/level screens
+  // (T-089/DEC-119: the palette returns everywhere except the fixed menu).
+  assert.equal(await bodyKids(), true, 'chapter select wears the kids skin (T-089)');
   await page.click('.chapter-card[data-chapter="1"]');
   await page.waitForSelector('#levels', { state: 'visible' });
+  assert.equal(await bodyKids(), true, 'level select wears the kids skin (T-089)');
   await page.click('.level-node[data-level="1"]');
   await ready();
   await page.click('#tutorialNext'); // kids L1 opens under its tutorial popup
@@ -273,7 +286,7 @@ try {
   await page.click('#chooseAdult'); // back to the Voksen (Standard) game
   assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'standard');
   assert.equal(await page.locator('#chooseAdult').getAttribute('aria-pressed'), 'true');
-  assert.equal(await bodyKids(), false, 'standard skin restored on the menu');
+  assert.equal(await bodyKids(), false, 'the menu stays Standard-skinned in either selection (T-089)');
   await page.goto(BUILT_URL + '?level=1');
   await ready();
   await page.click('#tutorialNext');
