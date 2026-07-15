@@ -101,6 +101,7 @@ function tileFacts(page) {
         settled: b.classList.contains('settled'),
         laurels: b.querySelectorAll('.tile-laurel svg').length,
         laurelBox: lr ? { w: lr.width, h: lr.height } : null,
+        laurelColor: laurelEl ? getComputedStyle(laurelEl).color : null,
         laurelYearOverlap,
         years: b.querySelectorAll('.tile-year').length,
         ariaLabel: b.getAttribute('aria-label'),
@@ -157,6 +158,13 @@ function assertAnatomy(facts, expected, { tutorial, requireNoClip }) {
       // Zero bounding-box intersection area ⇒ the cartouche cannot cover the laurel.
       assert.equal(f.laurelYearOverlap, 0,
         `year cartouche must not cover the settled laurel (cell ${f.cell})`);
+      // T-082: the laurel is now GREEN (not the old low-contrast sepia that read
+      // brown-on-brown over the art). Assert the rendered colour is dominantly
+      // green so a regression back to a brown/sepia tint fails the gate.
+      const rgb = (f.laurelColor || '').match(/\d+/g)?.map(Number);
+      assert.ok(rgb && rgb.length >= 3, `laurel has a computed colour (cell ${f.cell})`);
+      assert.ok(rgb[1] > rgb[0] + 20 && rgb[1] > rgb[2] + 20,
+        `settled laurel is green (got ${f.laurelColor}, cell ${f.cell})`);
     }
     assert.equal(f.ariaLabel, want ? ev.title.en + ' — In place' : ev.title.en,
       'aria-label carries the settled state');

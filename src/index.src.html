@@ -392,6 +392,10 @@
   .board{
     --tile: clamp(44px, min(calc((100vw - 32px - (var(--n, 3) - 1) * 6px) / var(--n, 3)), calc((100dvh - 270px) / var(--n, 3) / 1.55)), 110px);
     --tile-h: clamp(44px, min(calc(var(--tile) * 1.55), calc((100dvh - 270px) / var(--n, 3))), 154px);
+    /* Settled-laurel corner size, single-sourced so the .settled year-reserve
+       (below) matches it exactly. Bumped up from the old tile/4.5 so the marker
+       stays obvious even on a ~50px 6×6 tile on a phone (T-082). */
+    --laurel-w: clamp(16px, calc(var(--tile) / 3.2), 28px);
     display:grid; grid-template-columns:repeat(3, var(--tile)); gap:6px;
     justify-content:center; padding:6px;
     /* Swipe-to-move (T-059): claim touch gestures that start on the board so a swipe
@@ -476,12 +480,16 @@
      laurel's own clamped width, so a short year still fits on a small 6×6 tile
      while a genuinely long year wraps instead of covering the laurel. */
   #board .tile.settled .tile-year{
-    max-width:calc(100% - clamp(12px, calc(var(--tile) / 4.5), 22px) - 6px);
+    max-width:calc(100% - var(--laurel-w) - 6px);
     white-space:normal; text-align:center;
   }
-  /* Settled marker (spec/01): faint sepia corner laurel + slightly warmer card
-     tone. The laurel is a SHAPE — colour is never the only signal (spec/05
-     accessibility) — and never a green checkmark. */
+  /* Settled marker (spec/01): a GREEN corner laurel + slightly warmer card tone.
+     The laurel is a SHAPE — colour is never the only signal (spec/05
+     accessibility) — but its colour used to be a low-contrast sepia that read
+     "brown-on-brown" over the card art and all but vanished at 6×6 tile size on a
+     phone (T-082 play-test). It is now a clear leaf-green wreath (still a wreath,
+     not a bare green tick), sized up and given a light halo so it stays obvious
+     over both light parchment and dark illustration. */
   .tile.settled{
     background:linear-gradient(160deg, #f4e4bc, #e3cf9d);
     border-color:var(--accent);
@@ -491,7 +499,9 @@
     /* z-index 3 (above the z-index-2 year cartouche): the settled marker must win
        any residual overlap so it can never be painted over (T-070 safety net). */
     position:absolute; top:2px; left:2px; z-index:3; pointer-events:none;
-    width:clamp(12px, calc(var(--tile) / 4.5), 22px); color:#7a5b22; opacity:.8;
+    width:var(--laurel-w); color:#1f7a34; opacity:1;
+    /* Light halo so the green strokes stay legible over a dark patch of art. */
+    filter:drop-shadow(0 0 1.4px rgba(255,255,255,.95)) drop-shadow(0 1px 1px rgba(0,0,0,.35));
   }
   .tile-laurel svg{ display:block; width:100%; height:auto; }
   /* Linear "picked up" marker (T-068): the card the keyboard flow has grabbed
@@ -2423,7 +2433,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
   const LOCALE_KEYS = { da: 'da-DK', en: 'en-US', de: 'de-DE' };
 
   // Corner laurel for settled tiles (spec/01 placement feedback): an inline-SVG
-  // branch, sepia via currentColor — a shape, not a tint, never a green check.
+  // branch tinted via currentColor (green on the board — T-082; the settings
+  // toggle reuses it inheriting the control colour) — a wreath SHAPE, not a tint.
   const LAUREL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
     '<path d="M6 21 C6 13 10 6 19 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
     '<path d="M6.4 17.2 C3.4 16.2 1.8 13.8 1.7 11 C4.8 12 6.5 14.3 6.4 17.2 Z" fill="currentColor"/>' +

@@ -35,7 +35,9 @@ per theme.
   is always available via tap-to-enlarge (the card detail view, T-066).
 - Year overlay (when visible: tutorial, help reveal, win reveal) renders in a small corner
   cartouche.
-- Settled marker per `spec/01-gameplay.md` — subtle, sepia, no green checkmarks.
+- Settled marker per `spec/01-gameplay.md` — a **leaf-green corner laurel wreath** (a SHAPE, never
+  a bare green checkmark), sized and haloed to stay readable at 6×6 tile size on a phone (T-082 /
+  DEC-109). The original faint sepia read brown-on-brown over the card art and failed criterion #9.
 - Tiles must stay readable at 6×6 on a 360 px-wide phone: **minimum band font 11 px** with strong
   ink-on-parchment contrast, and the illustration must be recognisable at ~55 px — this is a hard
   requirement that feeds back into art prompts (bold compositions, single focal subject; see

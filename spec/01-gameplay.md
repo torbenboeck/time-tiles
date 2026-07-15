@@ -64,12 +64,16 @@ persistence) applies to **both** unless a bullet says otherwise.
   state is < `S/2` moves from solved by linear-conflict-augmented Manhattan estimate.
 
 ## Placement feedback
-- A tile sitting in its **correct final cell** shows a subtle "settled" marker (e.g. a faint
-  sepia corner laurel + slightly warmer card tone). This is what makes hidden-year play solvable
-  with reasoning: the player gets positional confirmation as they work.
+- A tile sitting in its **correct final cell** shows a "settled" marker: a **leaf-green corner
+  laurel wreath** + a slightly warmer card tone. This is what makes hidden-year play solvable
+  with reasoning: the player gets positional confirmation as they work. (The laurel was originally
+  a faint sepia, but at 6×6 tile size on a phone it read brown-on-brown over the sepia art and all
+  but vanished — criterion #9 — so it is now a readable green with a light halo; T-082 / DEC-109.)
 - Feedback is **always on** in v1 (both themes). A `feedback: off` knob may exist in code for
   future hard modes but is not surfaced in UI. `[PROVISIONAL — log if changed]`
-- The marker must be subtle enough not to ruin the sketch aesthetic; never a green checkmark.
+- The marker must stay a laurel-wreath SHAPE that reads clearly at tile size without dominating the
+  sketch aesthetic; the green tint is never the *only* signal (the warmer tone, accent border, and
+  `— In place` aria-label carry it too) and it is never a bare green checkmark.
 
 ## Assists
 - **Help (light-bulb button) — earned via the Time Duel minigame.** Tapping the light-bulb icon

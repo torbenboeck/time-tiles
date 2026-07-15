@@ -6,6 +6,30 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-109 — T-082 settled-laurel colour + size (leaf-green, halo, bigger) [PROVISIONAL/REVISIT]
+
+- **Context:** Play-test (v0.9.6, 2026-07-14) reported the settled laurel is "nearly invisible" on
+  correctly-placed tiles — it was a faint sepia (`#7a5b22`, opacity .8) sitting over sepia card art,
+  so at ~50px 6×6 tile size on a phone it read brown-on-brown and vanished. T-082 mandates a readable
+  **green** laurel that fits the sepia/parchment palette, sits above the art, and is obvious at tile
+  size, while staying a SHAPE (spec/05 a11y — colour is never the only signal) and keeping the T-078
+  per-game-type toggles.
+- **Decision:** (a) Colour `#7a5b22`→`#1f7a34` (a clear leaf-green — natural for a laurel wreath, high
+  contrast on parchment) at full opacity, with a two-layer `drop-shadow` halo (white glow + faint dark
+  edge) so the green strokes stay legible over a dark patch of illustration too. (b) Size bumped from
+  `clamp(12px, tile/4.5, 22px)` to `clamp(16px, tile/3.2, 28px)`, single-sourced as a new `--laurel-w`
+  var on `.board` so the `.settled` year-reserve tracks it exactly (no drift with the T-070 fix). The
+  laurel stays a WREATH shape (not a bare green tick) — the spec's "never a green checkmark" intent is
+  preserved; only the tint changed. The shared `LAUREL_SVG` glyph in the settings toggles/duel flash is
+  unaffected (green is scoped to `.tile-laurel`; the toggles inherit their button colour).
+- **Rejected alternative:** a muted olive that blends into the parchment (loses the "obvious" goal); a
+  solid coloured disc behind the laurel (heavier, less on-style than a haloed wreath).
+- **Reverse:** revert the `.tile-laurel` colour/opacity/filter + `--laurel-w` in `src/index.src.html`
+  and the green assertion in `tests/e2e-tiles.mjs`. [REVISIT] on the next human phone play-test — this
+  is the fix criterion #9 was withheld for, so re-attest #9 only on real-device sign-off (DEC-107).
+
+---
+
 ## DEC-106 — T-028 final verification sweep: write DONE; manual criteria pass on prior human-QA attestation [PROVISIONAL]
 
 - **Context:** T-028 is the release gate — run every `verification.md` acceptance check, update statuses,
