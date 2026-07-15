@@ -6,6 +6,36 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-115 — T-056 rename `art/` → `assets/` (folder-name only; authoring stays flat, not under `assets/_src/`) [PROVISIONAL/REVISIT]
+
+**Context.** T-056 (the deferred half of T-051's reorg; see tasks.md line 25 + series-conventions §65-79)
+renames the single runtime asset tree `art/` → `assets/` to match the series-standard folder name used by
+the sibling games. series-conventions §3 defines the *full* target as `assets/` **plus** authoring inputs
+nested under an explicit `assets/_src/` subfolder, and §76 bundled both moves as one deferred alignment.
+
+**Decision.** Do the pure directory rename (`git mv art assets`, 349 files, history preserved) and repoint
+every live reference — `cardImgPath()`, `build.mjs` (MANIFEST_ICONS + SHELL_ASSET_DIRS), `gen-asset-manifest`,
+`validate-assets`, `deploy.mjs`, `src/index.src.html`, all e2e/unit tests + helpers, eslint ignore, the
+pipeline `.py` scripts, and the normative spec/docs. **Keep the authoring layout flat** —
+`assets/{assets.json, style.md, reference/}` with the existing named `ART_AUTHORING` deploy exclusion — i.e.
+do **not** introduce `assets/_src/` in this task.
+
+**Rationale.** The task's explicit acceptance is "every precache path resolves to a shipped file; PWA installs
+and works offline" — a mechanical, byte-verifiable, trivially-reversible rename. The `_src/` nesting changes
+deploy-exclusion semantics and ripples through every `assets/assets.json` / `assets/style.md` reference for no
+functional gain: the running game never loads authoring inputs regardless of where they sit, so the named
+exclusion already fulfils §3's "ship the tree minus authoring" intent. Splitting the two keeps the diff
+reviewable and low-risk.
+
+**Rejected alternative.** Also move authoring under `assets/_src/` now (full §3 byte-alignment). Rejected as
+over-scoped for T-056's acceptance and higher blast-radius; logged as a follow-up refinement in
+series-conventions §65-79 and backlog.
+
+**Reverse.** `git mv assets art` + revert the path edits (or `git revert` the T-056 commit). The `assets/_src/`
+follow-up can be picked up independently later.
+
+---
+
 ## DEC-114 — T-080 version triple-click opens the level select with all levels unlocked [PROVISIONAL/REVISIT]
 
 **Context.** T-080 asks for a version-label triple-click that "opens level selection (same pattern

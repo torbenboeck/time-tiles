@@ -61,9 +61,9 @@ const SW_OUT = path.join(__dirname, 'sw.js');
 // The maskable/any PWA icons derived by the icon pipeline (T-024). A manifest that points
 // at a missing icon is a store-review failure, so the build asserts they exist on disk.
 const MANIFEST_ICONS = [
-  { src: 'art/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-  { src: 'art/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-  { src: 'art/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+  { src: 'assets/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+  { src: 'assets/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+  { src: 'assets/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
 ];
 
 function buildManifest() {
@@ -95,7 +95,7 @@ function buildManifest() {
 // those are runtime-cached on first use by the fetch handler. Sorted → byte-reproducible.
 function precacheList() {
   const files = ['./', 'index.html', 'manifest.webmanifest'];
-  const SHELL_ASSET_DIRS = ['art/icons', 'art/brand'];
+  const SHELL_ASSET_DIRS = ['assets/icons', 'assets/brand'];
   const SKIP = new Set(['icon-master.png']); // 1024px authoring master, not a runtime shell asset
   for (const relDir of SHELL_ASSET_DIRS) {
     const abs = path.join(__dirname, relDir);

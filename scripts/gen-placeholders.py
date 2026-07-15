@@ -20,7 +20,7 @@ import json, os, hashlib, sys
 from PIL import Image, ImageDraw, PngImagePlugin
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-man = json.load(open(os.path.join(ROOT, "art/assets.json")))["assets"]
+man = json.load(open(os.path.join(ROOT, "assets/assets.json")))["assets"]
 
 TRANSPARENT_TYPES = {"sprite", "sheet", "ui", "icon"}
 # Historical-sketch palette (Standard); kids brighter. (bg_top, bg_bottom, emblem)

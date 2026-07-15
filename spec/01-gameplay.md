@@ -2,7 +2,7 @@
 
 ## Board
 - Square grid `n×n`, `n ∈ {3,4,5,6}`. `n²−1` tiles + exactly one empty cell.
-- Each tile is one **event card**: illustration (PNG from `art/cards/`) + HTML text overlay with
+- Each tile is one **event card**: illustration (PNG from `assets/cards/`) + HTML text overlay with
   the localised event title. The **year is hidden** on the tile except where
   `spec/02-progression.md` says otherwise (tutorial levels, help reveal, reveal on win).
 - **Solved state:** events in strictly ascending chronological order in reading order

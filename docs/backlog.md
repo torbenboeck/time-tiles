@@ -10,6 +10,23 @@ markup — are never deferred here; they are fixed or escalated.)
 
 ---
 
+## B-018 — T-056 follow-up · nest authoring inputs under `assets/_src/` (series §3 full alignment)
+
+- **Finding (T-056, DEC-115):** T-056 renamed `art/` → `assets/` but kept the authoring inputs
+  (`assets.json`, `style.md`, `reference/`) flat at the tree root, excluded from deploy by the named
+  `ART_AUTHORING` set. series-conventions §3 defines the full series-standard target as authoring nested
+  under an explicit `assets/_src/` subfolder (deploy/SW-precache then simply exclude `_src/`).
+- **Why deferred / safe:** purely cosmetic layout alignment — the running game never loads authoring
+  inputs regardless of where they sit, so the current named exclusion already fulfils §3's "ship the tree
+  minus authoring" intent. Not a determinism/solvability/catalog/a11y invariant; reversible.
+- **Suggested fix:** `git mv assets/{assets.json,style.md,reference} assets/_src/`; repoint
+  `gen-asset-manifest` output + `validate-assets` default + `gen-placeholders.py`/`gen-image.mjs` reads +
+  the `assets/style.md` references; switch `deploy.mjs` to exclude the `_src/` dir instead of the three
+  named entries; update spec/06 + series-conventions §3 notes. Guard with a deploy test that `_src/` is
+  never shipped.
+
+---
+
 ## B-017 — T-085 · No unconditional EXECUTABLE unit test for `scripts/crop-bunny-sheet.py`
 
 - **Finding (adversarial review cycles 3–5, 2026-07-15):** the crop tool's promises — fixed-height
@@ -271,7 +288,7 @@ markup — are never deferred here; they are fixed or escalated.)
   BLOCKED banner; remove the banner when unblocked.
 
 ## B-011 — T-041 (review 20260615-174105) · two OPEN fact-check items surfaced in the Codex side log
-- **Finding:** `art/cards/_factcheck-codex.md` (a Codex-side append-only fact-check log, untracked,
+- **Finding:** `assets/cards/_factcheck-codex.md` (a Codex-side append-only fact-check log, untracked,
   pre-dating this task) carries two `OPEN` discrepancy rows not yet merged into the normative
   `docs/factcheck-report.md`: (1) **world-003** `scene` — naked Olympic runners is conventionally
   placed ~720 BC (Orsippus), not the 776 BC first-Olympics date, so depict the stadion runners
@@ -305,7 +322,7 @@ markup — are never deferred here; they are fixed or escalated.)
 
 ## B-013 — T-053 follow-up · register + wire the light Bluestar logos when supplied
 - **Finding:** T-053 expected 3 light-background Bluestar logos
-  (`art/brand/bluestar-logo-on-light{,-menu,-splash}.png`), but they do not exist in the repo
+  (`assets/brand/bluestar-logo-on-light{,-menu,-splash}.png`), but they do not exist in the repo
   (only the 3 dark logos, unchanged from commit `d2cc3c3`). They could not be registered (missing
   files fail `validate-assets`) nor generated (never-regenerate-logos invariant). See DEC-085.
 - **Why deferred:** non-critical and reversible — no screen currently specifies a light-background
@@ -314,7 +331,7 @@ markup — are never deferred here; they are fixed or escalated.)
 - **Suggested fix (one short task, once the user supplies the PNGs):** add 3 `provider:"manual"`
   entries at the `RESERVED` comment in `scripts/gen-asset-manifest.mjs` (ids
   `bluestar-logo-on-light{,-menu,-splash}`), wire them at whatever light-background placement
-  spec/05 defines (else leave registered/available), regenerate `art/assets.json`, and confirm
+  spec/05 defines (else leave registered/available), regenerate `assets/assets.json`, and confirm
   `validate-assets` green.
 
 ## B-014 — T-068 follow-up · linear-puzzle test-coverage gaps (non-blocking, from review 20260710-102333)

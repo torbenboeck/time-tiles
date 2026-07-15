@@ -1,10 +1,11 @@
-/* Per-version deploy: copy the built single-file artifact + the runtime art/ assets into
+/* Per-version deploy: copy the built single-file artifact + the runtime assets/ tree into
    deploy/<version>/ and point deploy/latest/ at it. Local-only — no PR, no remote
    (see docs/ship-deploy-workflow.md). Idempotent: re-running for the same version wipes
    and rewrites the folder cleanly. Run after a passing `npm run build` (bump -> build -> deploy).
 
-   History Quest serves card/bunny/brand images from art/ relative to index.html
-   (e.g. art/cards/<id>.png), so the runnable folder must carry art/ minus authoring files. */
+   History Quest serves card/bunny/brand images from assets/ relative to index.html
+   (e.g. assets/cards/<id>.png; tree renamed from art/ in T-056), so the runnable folder
+   must carry assets/ minus authoring files. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,10 +27,10 @@ const LATEST = path.join(DEPLOY, 'latest');
 const FILES = ['index.html', 'dict-da-dk.md', 'dict-en-us.md', 'dict-de-de.md',
   'manifest.webmanifest', 'sw.js', '_headers'];
 
-// art/ entries that are authoring-only (image-generation inputs / reference shots) — never
+// assets/ entries that are authoring-only (image-generation inputs / reference shots) — never
 // referenced by the running game, so they stay out of the deploy folder. Everything else
-// under art/ (brand/, cards/, bunny/, …) is a runtime asset and ships. These names live only
-// at the TOP level of art/, so `skip` is applied to the first readdir and intentionally not
+// under assets/ (brand/, cards/, bunny/, …) is a runtime asset and ships. These names live only
+// at the TOP level of assets/, so `skip` is applied to the first readdir and intentionally not
 // threaded into the recursion (a nested file that happened to share a name must still ship).
 const ART_AUTHORING = new Set(['assets.json', 'style.md', 'reference']);
 
@@ -74,10 +75,10 @@ function deploy() {
     else console.warn(`deploy: skip missing ${f}`);
   }
 
-  // Ship the runtime art/ tree (brand logos, card art, bunny sheet) minus authoring inputs.
-  const artSrc = path.join(ROOT, 'art');
+  // Ship the runtime assets/ tree (brand logos, card art, bunny sheet) minus authoring inputs.
+  const artSrc = path.join(ROOT, 'assets');
   if (fs.existsSync(artSrc) && fs.statSync(artSrc).isDirectory()) {
-    copyDirRecursive(artSrc, path.join(DEST, 'art'), ART_AUTHORING);
+    copyDirRecursive(artSrc, path.join(DEST, 'assets'), ART_AUTHORING);
     copied++;
   }
 

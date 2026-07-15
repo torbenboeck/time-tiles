@@ -2,7 +2,7 @@
 
 This file is prepended verbatim to every image prompt by the generating agent. It is the ONE
 place the game's look lives. Reference screenshots (if the user has provided any) live in
-`art/reference/` — study them for tone and density before generating, but never copy a
+`assets/reference/` — study them for tone and density before generating, but never copy a
 composition 1:1.
 
 ## Medium & rendering (Standard card pool: world, science, art, national-*)

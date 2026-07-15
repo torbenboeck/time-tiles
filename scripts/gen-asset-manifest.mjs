@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * gen-asset-manifest.mjs — builds art/assets.json from the event catalog.
+ * gen-asset-manifest.mjs — builds assets/assets.json from the event catalog.
  *
  * Why: the catalog (data/events/*.json) is the single source of truth for events;
  * duplicating 220 prompts by hand in assets.json would drift. Re-run this script
  * whenever the catalog or the static asset list changes. Never hand-edit
- * art/assets.json.
+ * assets/assets.json.
  *
  * Usage: node scripts/gen-asset-manifest.mjs
  */
@@ -56,42 +56,42 @@ const cardAssets = events.map((e) => ({
 const staticAssets = [
   {
     id: "bunny-spritesheet",
-    file: "art/bunny/bunny-spritesheet.png",
+    file: "assets/bunny/bunny-spritesheet.png",
     prompt:
       "A friendly cartoon rabbit mascot sprite sheet with 6 poses in one row: side idle, front idle, waving (tutorial speaker pose), thinking with paw at chin, celebratory jump with confetti, gentle hop. Warm, friendly children's-book mascot in soft watercolour with gentle ink linework — a single consistent character that reads well in both the sepia Standard theme and the bright full-colour Kids theme, consistent character across all poses, transparent background",
     kind: "2d", type: "sheet", size: "1536x494", background: "transparent",
   },
   {
     id: "board-parchment",
-    file: "art/ui/board-parchment.png",
+    file: "assets/ui/board-parchment.png",
     prompt:
       "A subtle aged parchment paper texture for a game board background, warm cream with faint fibres and gentle vignette, no drawings, no text, tileable feel",
     kind: "2d", type: "texture", size: "1024x1024", background: "opaque",
   },
   {
     id: "settled-laurel",
-    file: "art/ui/settled-laurel.png",
+    file: "assets/ui/settled-laurel.png",
     prompt:
       "A small delicate hand-drawn laurel corner ornament in sepia ink, single elegant sprig suitable as a subtle corner marker on a card, transparent background",
     kind: "2d", type: "icon", size: "1024x1024", background: "transparent",
   },
   {
     id: "menu-card-campaign",
-    file: "art/ui/menu-campaign.png",
+    file: "assets/ui/menu-campaign.png",
     prompt:
       "An open antique leather-bound atlas with a winding dotted route across an old map, sepia engraving style, single focal subject, no text",
     kind: "2d", type: "illustration", size: "1024x1024", background: "opaque",
   },
   {
     id: "menu-card-daily",
-    file: "art/ui/menu-daily.png",
+    file: "assets/ui/menu-daily.png",
     prompt:
       "An antique desk calendar page-a-day stand beside a pocket watch, sepia engraving style, single focal subject, no text or numerals",
     kind: "2d", type: "illustration", size: "1024x1024", background: "opaque",
   },
   {
     id: "menu-card-freeplay",
-    file: "art/ui/menu-freeplay.png",
+    file: "assets/ui/menu-freeplay.png",
     prompt:
       "A wooden sliding-tile puzzle box with loose engraved picture tiles scattered beside it on a desk, sepia engraving style, no text",
     kind: "2d", type: "illustration", size: "1024x1024", background: "opaque",
@@ -101,31 +101,31 @@ const staticAssets = [
   // deliberately owns/refreshes these (2026-06-17 refresh approved, T-053).
   //
   // RESERVED — light-background variants. When the user supplies
-  //   art/brand/bluestar-logo-on-light{,-menu,-splash}.png, add three more
+  //   assets/brand/bluestar-logo-on-light{,-menu,-splash}.png, add three more
   //   provider:"manual" entries here (ids: bluestar-logo-on-light{,-menu,-splash})
   //   and wire them at any light-background placement (spec/05 §Branding). They are
   //   NOT listed yet because validate-assets fails on missing files (T-053 / B-013).
   {
     id: "bluestar-logo-menu",
-    file: "art/brand/bluestar-logo-on-dark-menu.png",
+    file: "assets/brand/bluestar-logo-on-dark-menu.png",
     prompt: "PRE-EXISTING BRAND ASSET - do not generate, do not restyle.",
     kind: "2d", type: "logo", provider: "manual",
   },
   {
     id: "bluestar-logo-splash",
-    file: "art/brand/bluestar-logo-on-dark-splash.png",
+    file: "assets/brand/bluestar-logo-on-dark-splash.png",
     prompt: "PRE-EXISTING BRAND ASSET - do not generate, do not restyle.",
     kind: "2d", type: "logo", provider: "manual",
   },
   {
     id: "bluestar-logo",
-    file: "art/brand/bluestar-logo-on-dark.png",
+    file: "assets/brand/bluestar-logo-on-dark.png",
     prompt: "PRE-EXISTING BRAND ASSET - do not generate, do not restyle.",
     kind: "2d", type: "logo", provider: "manual",
   },
   {
     id: "app-icon-master",
-    file: "art/icons/icon-master.png",
+    file: "assets/icons/icon-master.png",
     prompt:
       "App icon: a square sliding-puzzle tile drawn in warm sepia engraving style showing a tiny hourglass, one corner tile slid aside revealing a friendly rabbit ear peeking out, parchment background, bold and readable at small sizes, no text",
     kind: "2d", type: "icon", size: "1024x1024", background: "opaque",
@@ -137,12 +137,12 @@ const manifest = {
     "GENERATED FILE - do not edit by hand. Source of truth: data/events/*.json + " +
     "scripts/gen-asset-manifest.mjs. Regenerate with: node scripts/gen-asset-manifest.mjs. " +
     "IMAGE GENERATION: Codex generates images ITSELF with its built-in image generation, " +
-    "prepending art/style.md to each prompt and writing PNGs to the manifest paths. " +
+    "prepending assets/style.md to each prompt and writing PNGs to the manifest paths. " +
     "NEVER use the user's API keys (no scripts/gen-image.mjs, no OPENAI_API_KEY) - see " +
     "spec/06-assets.md. Entries with provider 'manual' are pre-existing files: validate " +
     "existence only, never generate.",
   assets: [...cardAssets, ...staticAssets],
 };
 
-writeFileSync(join(root, "art", "assets.json"), JSON.stringify(manifest, null, 2) + "\n");
-console.log(`art/assets.json written: ${cardAssets.length} cards + ${staticAssets.length} static assets.`);
+writeFileSync(join(root, "assets", "assets.json"), JSON.stringify(manifest, null, 2) + "\n");
+console.log(`assets/assets.json written: ${cardAssets.length} cards + ${staticAssets.length} static assets.`);

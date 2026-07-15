@@ -33,18 +33,18 @@ export function engineSource() {
 // put them back, so the fallback path stays genuinely tested without ever
 // deleting a real, git-tracked asset. The e2e run sequentially in CI, so a
 // single shared hold dir is safe.
-export const CARDS_DIR = path.join(REPO, 'art', 'cards');
+export const CARDS_DIR = path.join(REPO, 'assets', 'cards');
 const ART_HOLD_DIR = path.join(REPO, 'tmp', 'e2e-art-hold');
 
-// Card PNGs live in per-pool folders (T-051): art/cards/standard/<id>.png or
-// art/cards/kids/<theme>/<id>.png. Resolve an event id to its real on-disk file
+// Card PNGs live in per-pool folders (T-051): assets/cards/standard/<id>.png or
+// assets/cards/kids/<theme>/<id>.png. Resolve an event id to its real on-disk file
 // via the SAME shared cardImgPath() the manifest + runtime use, so the tests can
 // never disagree with the game about where a card lives. The hold dir stays flat
 // (keyed by <id>.png) since ids are globally unique.
 const _byId = loadCatalog().byId;
 export function cardFile(id) {
   const ev = _byId[id];
-  const rel = ev ? cardImgPath(ev) : 'art/cards/standard/' + id + '.png';
+  const rel = ev ? cardImgPath(ev) : 'assets/cards/standard/' + id + '.png';
   return path.join(REPO, rel);
 }
 
@@ -62,7 +62,7 @@ export function restoreHeldArt() {
   if (fs.existsSync(ART_HOLD_DIR) && fs.readdirSync(ART_HOLD_DIR).length === 0) fs.rmdirSync(ART_HOLD_DIR);
 }
 
-// Temporarily relocate the given event ids' card PNGs out of art/cards so those
+// Temporarily relocate the given event ids' card PNGs out of assets/cards so those
 // tiles exercise the missing-art fallback. Returns a restore() that moves every
 // displaced file back — ALWAYS call it in a finally. Ids without a file on disk
 // are skipped (already "missing").

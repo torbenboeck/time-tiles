@@ -2,7 +2,7 @@
 // first) at a 360px phone viewport and verifies the spec/05 tile anatomy on a
 // 3×3 (campaign level 1, tutorial) and a 6×6 (level 9, via the ?level dev
 // affordance, DEC-023) board:
-//   - illustration layer: <img> from art/cards/<id>.png; missing file =>
+//   - illustration layer: <img> from assets/cards/<id>.png; missing file =>
 //     graceful parchment-face fallback (DEC-024) — exercised BOTH ways on the
 //     3×3 by hermetically hiding every level-1 card PNG except one (T-064), so
 //     one art layer loads and the other seven fall back, whatever art is on disk;
@@ -214,7 +214,7 @@ try {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const url = (m.location() && m.location().url) || '';
-    if (/art\/(cards|bunny)\/[^?]+\.png$/.test(url)) return; // hidden-card 404s (per-pool path, fallback) + bunny sheet fallback are expected (DEC-024, T-018)
+    if (/assets\/(cards|bunny)\/[^?]+\.png$/.test(url)) return; // hidden-card 404s (per-pool path, fallback) + bunny sheet fallback are expected (DEC-024, T-018)
     pageErrors.push('console.error: ' + m.text());
   });
 
@@ -243,8 +243,8 @@ try {
   const artTile = facts3.find((f) => f.artIds.length > 0);
   assert.equal(exp1.events[state0[artTile.cell]].id, fixtureId,
     'the surviving art layer sits on the fixture event\'s tile');
-  assert.match(artTile.artIds[0], new RegExp('art/cards/.+/' + fixtureId + '\\.png$'),
-    'art src follows the per-pool card path (T-051: art/cards/<pool>/<id>.png)');
+  assert.match(artTile.artIds[0], new RegExp('assets/cards/.+/' + fixtureId + '\\.png$'),
+    'art src follows the per-pool card path (T-051: assets/cards/<pool>/<id>.png)');
   const yearFs = await page.evaluate(() =>
     Math.min(...Array.from(document.querySelectorAll('#board .tile-year'))
       .map((y) => parseFloat(getComputedStyle(y).fontSize))));

@@ -28,7 +28,7 @@ State lives in **files and git**, not in context. Each Ralph iteration starts fr
   (`docs/ship-deploy-workflow.md`) in the same iteration: bump **patch** (bugfix) / **minor**
   (feature) in `package.json`, rebuild (`npm run build`; prebuild = the unit suite, never bypass),
   then `node scripts/deploy.mjs` — it copies the runnable set (`index.html` + `dict-*.md` +
-  `manifest.webmanifest` + `sw.js` + the `art/` tree **minus the authoring inputs** `assets.json`/
+  `manifest.webmanifest` + `sw.js` + the `assets/` tree **minus the authoring inputs** `assets.json`/
   `style.md`/`reference`) into `deploy/<version>/`, writes `version.txt`, and re-points
   `deploy/latest/` as a **plain copy** (never a symlink/junction). **Commit the deploy with
   explicit paths only** (`deploy/<version>/`, `deploy/latest/`, `package.json`, `index.html`) —
@@ -67,12 +67,12 @@ the codebase** (DEC-063) → **local commit** on PASS), `/deploy <bump>` (build 
 - **Kids theme isolation.** The Kids theme draws ONLY from the `kids` category pool. Standard
   theme never shows kids-pool cards.
 - **No user API keys for image generation.** Codex generates card/static images ITSELF
-  (built-in image generation) from `art/assets.json` + `art/style.md`. Never call key-based
+  (built-in image generation) from `assets/assets.json` + `assets/style.md`. Never call key-based
   image APIs (`scripts/gen-image.mjs`, `OPENAI_API_KEY`, etc.) — see `spec/06-assets.md`.
-- **Bluestar branding.** Logos in `art/brand/` are user-supplied brand assets: splash + menu
+- **Bluestar branding.** Logos in `assets/brand/` are user-supplied brand assets: splash + menu
   footer placement per `spec/05-ui-theming.md`; the loop never regenerates or restyles them.
   The user may deliberately refresh this set (e.g. the 2026-06-17 logo refresh, T-053) — when
-  they do, treat the files in `art/brand/` as the approved set and do NOT flag or revert them in
+  they do, treat the files in `assets/brand/` as the approved set and do NOT flag or revert them in
   review. Light-background variants (`bluestar-logo-on-light{,-menu,-splash}.png`) are reserved
   for any light-background placement; register them `provider:"manual"` and wire them only once
   the user supplies the PNGs (else validate-assets fails on the missing files).
@@ -121,8 +121,8 @@ and keep going; reserve halting for genuine user product/values calls that are c
   no `.nojekyll`, no GitHub Pages; custom headers only via Cloudflare `_headers`. GitHub setup steps →
   `docs/github-setup.md`.
 - Build/test/run → `README.md` (+ `## Runtime` below).
-- Art/asset generation + validation gate → `docs/asset-pipeline.md` (style in `art/style.md`,
-  manifest in `art/assets.json` — REGENERATED from the catalog by
+- Art/asset generation + validation gate → `docs/asset-pipeline.md` (style in `assets/style.md`,
+  manifest in `assets/assets.json` — REGENERATED from the catalog by
   `node scripts/gen-asset-manifest.mjs`, do not hand-edit). Codex fact-check duty: `spec/06-assets.md`.
 - Sibling repos for proven patterns (read-only inspiration, do not copy blindly):
   `../bunnys-word-quest` (catalog + assets.json pipeline), `../bunnys-math-quest`

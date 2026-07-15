@@ -19,8 +19,8 @@ hooks**.
 ## Building a game?
 This template is a **generic, any-game generator** (2D or 3D, indie to AAA — engine-agnostic).
 Two reads before you start: `docs/engine-selection.md` (pick an engine a Ralph loop can
-verify headlessly) and `docs/asset-pipeline.md` (style lives in `art/style.md`, assets in
-`art/assets.json`, gated by `scripts/validate-assets.mjs`). `docs/worked-example.md` shows
+verify headlessly) and `docs/asset-pipeline.md` (style lives in `assets/style.md`, assets in
+`assets/assets.json`, gated by `scripts/validate-assets.mjs`). `docs/worked-example.md` shows
 the whole flow end to end.
 
 ## The loop

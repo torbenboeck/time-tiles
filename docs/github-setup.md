@@ -37,7 +37,7 @@ never run before.
 ## 4. Hosting (later, separate)
 Per series-conventions §7: **Cloudflare Pages only** (no Netlify, no GitHub Pages). Git-connected,
 **production branch `main`**, build command empty, **output dir = repo root** (the committed
-`index.html` + `manifest.webmanifest` + `sw.js` + `art/`). Custom subdomain via a **simply.com CNAME**
+`index.html` + `manifest.webmanifest` + `sw.js` + `assets/`). Custom subdomain via a **simply.com CNAME**
 → `<project>.pages.dev`; subdomain is Torben's call — `time-tiles.tbjensen.dk` or
 `bunnys-history-quest.tbjensen.dk`. **simply.com stays DNS + email only.** PWA install on Android needs
 HTTPS (Cloudflare provides it) + the registered service worker (already wired). Custom headers, if ever

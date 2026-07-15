@@ -42,16 +42,17 @@ export const TITLE_MAX = 44;
 
 // Per-pool card art layout (T-051, work-order D10). Card PNGs live in per-pool
 // folders so the two decks are physically separated on disk: the Standard deck
-// (everything non-kids) under art/cards/standard/, the Kids deck under
-// art/cards/kids/<theme>/ (theme = one of KIDS_THEMES). This is the SINGLE source
+// (everything non-kids) under assets/cards/standard/, the Kids deck under
+// assets/cards/kids/<theme>/ (theme = one of KIDS_THEMES). This is the SINGLE source
 // of the path convention — the manifest generator (file paths), the build inliner
 // (per-event `img`), the runtime image src, and the e2e art helpers all derive
 // from it, so the manifest and the game can never disagree about where a card is.
-// Forward slashes on purpose: these are web/manifest paths, not OS paths.
+// The runtime asset tree is `assets/` (series-conventions §3; renamed from `art/`
+// in T-056). Forward slashes on purpose: these are web/manifest paths, not OS paths.
 export function cardImgPath(ev) {
   return ev.category === "kids"
-    ? `art/cards/kids/${ev.theme}/${ev.id}.png`
-    : `art/cards/standard/${ev.id}.png`;
+    ? `assets/cards/kids/${ev.theme}/${ev.id}.png`
+    : `assets/cards/standard/${ev.id}.png`;
 }
 
 const REQUIRED_FIELDS = ["id", "category", "year", "precision", "title", "scene", "tags", "sub"];
@@ -182,7 +183,7 @@ export function validateEvents(events) {
  * Load, merge, and validate the catalog from a directory of per-category
  * JSON files. Throws with ALL collected errors on any violation.
  * Returns { events, byId, byCategory } with file-sorted, in-file order
- * preserved (stable order keeps generated artifacts like art/assets.json
+ * preserved (stable order keeps generated artifacts like assets/assets.json
  * deterministic).
  */
 export function loadCatalog(eventsDir = EVENTS_DIR) {

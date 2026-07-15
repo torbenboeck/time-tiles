@@ -9,9 +9,9 @@
 # over bytes that already passed the T-065 motiv-QA. Motifs are unchanged, so no motiv-QA rerun.
 #
 # Invariants honoured:
-#   * STANDARD pool only (art/cards/standard/*.png). Kids art is never touched.
+#   * STANDARD pool only (assets/cards/standard/*.png). Kids art is never touched.
 #   * Originals are preserved under a GITIGNORED backup (repo-root .card-originals/standard/),
-#     OUTSIDE art/ so deploy.mjs never ships them. The enhancement is always derived FROM the
+#     OUTSIDE assets/ so deploy.mjs never ships them. The enhancement is always derived FROM the
 #     pristine backup, so the pass is REPEATABLE/idempotent — re-running never double-enhances.
 #   * PNG dimensions are preserved (validate-assets checks size against the manifest).
 #   * The bhq-* tEXt chunks are copied verbatim onto the re-saved PNG (bhq-art=real etc.).
@@ -32,7 +32,7 @@ import sys
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps, PngImagePlugin
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CARDS = os.path.join(ROOT, "art", "cards", "standard")
+CARDS = os.path.join(ROOT, "assets", "cards", "standard")
 BACKUP = os.path.join(ROOT, ".card-originals", "standard")
 
 

@@ -79,7 +79,7 @@ export default [
       'templates/**',
       'logs/**',
       'coverage/**',
-      'art/**',
+      'assets/**',
       'data/**'
     ]
   },

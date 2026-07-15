@@ -3,7 +3,7 @@
    is the app shell only (HTML + PWA icons + brand logos); card art is runtime-cached on
    first play by the fetch handler below. */
 const CACHE = "tt-0.11.0";
-const PRECACHE = ["./","index.html","manifest.webmanifest","art/icons/apple-touch-icon.png","art/icons/icon-192.png","art/icons/icon-512.png","art/icons/icon-maskable-512.png","art/brand/bluestar-logo-on-dark-menu.png","art/brand/bluestar-logo-on-dark-splash.png","art/brand/bluestar-logo-on-dark.png"];
+const PRECACHE = ["./","index.html","manifest.webmanifest","assets/icons/apple-touch-icon.png","assets/icons/icon-192.png","assets/icons/icon-512.png","assets/icons/icon-maskable-512.png","assets/brand/bluestar-logo-on-dark-menu.png","assets/brand/bluestar-logo-on-dark-splash.png","assets/brand/bluestar-logo-on-dark.png"];
 self.addEventListener("install", (e) => {
   // addAll is atomic: keep PRECACHE to files that always ship, or one 404 fails install.
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));

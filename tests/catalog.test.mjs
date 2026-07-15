@@ -249,13 +249,13 @@ test('schema constants match spec/03', () => {
 test('cardImgPath: Standard deck under standard/, Kids deck under kids/<theme>/', () => {
   assert.equal(
     cardImgPath({ id: 'world-001', category: 'world' }),
-    'art/cards/standard/world-001.png');
+    'assets/cards/standard/world-001.png');
   assert.equal(
     cardImgPath({ id: 'nature-003', category: 'nature' }),
-    'art/cards/standard/nature-003.png', 'the deep-time nature CATEGORY is Standard, not kids');
+    'assets/cards/standard/nature-003.png', 'the deep-time nature CATEGORY is Standard, not kids');
   assert.equal(
     cardImgPath({ id: 'kids-050', category: 'kids', theme: 'space' }),
-    'art/cards/kids/space/kids-050.png');
+    'assets/cards/kids/space/kids-050.png');
 });
 
 test('real catalog: every card path is per-pool, unique, and present on disk (T-051)', () => {
@@ -265,8 +265,8 @@ test('real catalog: every card path is per-pool, unique, and present on disk (T-
     const rel = cardImgPath(e);
     // Kids -> kids/<one of the 4 themes>/; everything else -> standard/.
     const expected = e.category === 'kids'
-      ? new RegExp(`^art/cards/kids/(${KIDS_THEMES.join('|')})/${e.id}\\.png$`)
-      : new RegExp(`^art/cards/standard/${e.id}\\.png$`);
+      ? new RegExp(`^assets/cards/kids/(${KIDS_THEMES.join('|')})/${e.id}\\.png$`)
+      : new RegExp(`^assets/cards/standard/${e.id}\\.png$`);
     assert.match(rel, expected, `path shape for ${e.id}`);
     assert.ok(!seen.has(rel), `no two cards share a path (${rel})`);
     seen.add(rel);

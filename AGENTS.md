@@ -40,9 +40,9 @@ never be generated for an unverified or disputed event.
 
 ## Image generation (when you are asked to create assets)
 Generate images **yourself** with your built-in image-generation capability, reading prompts
-from `art/assets.json` and prepending `art/style.md`. **Never use the user's API keys** — do
+from `assets/assets.json` and prepending `assets/style.md`. **Never use the user's API keys** — do
 not run `scripts/gen-image.mjs` or call key-based image APIs (`OPENAI_API_KEY` etc.).
-Entries with `provider: "manual"` (e.g. the Bluestar logos in `art/brand/`) are pre-existing
+Entries with `provider: "manual"` (e.g. the Bluestar logos in `assets/brand/`) are pre-existing
 files: never generate or restyle them.
 
 ## Distinguish bugs from the user's calls

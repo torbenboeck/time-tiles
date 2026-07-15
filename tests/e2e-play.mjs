@@ -115,9 +115,9 @@ try {
     // Missing card art is an EXPECTED state until T-019+ generates the PNGs:
     // the renderer falls back to the parchment face (DEC-024); the bunny
     // sheet is the same until T-024 (SVG fallback, T-018). Only failed loads
-    // under art/cards/ + art/bunny/ are tolerated; everything else still fails.
+    // under assets/cards/ + assets/bunny/ are tolerated; everything else still fails.
     const url = (m.location() && m.location().url) || '';
-    if (/art\/(cards|bunny)\/[^?]+\.png$/.test(url)) return; // per-pool card path (T-051)
+    if (/assets\/(cards|bunny)\/[^?]+\.png$/.test(url)) return; // per-pool card path (T-051)
     pageErrors.push('console.error: ' + m.text());
   });
 
@@ -139,7 +139,7 @@ try {
   // time the ~2.2s splash may already have auto-dismissed (it did, flakily).
   await page.goto(BUILT_URL, { waitUntil: 'domcontentloaded' });
   assert.equal(await page.locator('#splash').isVisible(), true, 'cold load starts on the splash');
-  assert.ok((await page.locator('#splash img').getAttribute('src')).includes('art/brand/bluestar-logo-on-dark-splash.png'),
+  assert.ok((await page.locator('#splash img').getAttribute('src')).includes('assets/brand/bluestar-logo-on-dark-splash.png'),
     'splash shows the Bluestar splash asset');
   assert.equal(await page.locator('#splashTitle').textContent(), EN['app.title'], 'splash carries the app title');
   assert.equal(await page.title(), EN['app.title'], 'browser tab carries the app title (T-052)');
@@ -177,7 +177,7 @@ try {
     'Adult is the default game choice');
   assert.equal(await page.locator('#chooseKids').getAttribute('aria-pressed'), 'false');
   assert.equal(await page.locator('#menuLocale').getAttribute('aria-label'), EN['settings.language']);
-  assert.ok((await page.locator('.menu-footer img').getAttribute('src')).includes('art/brand/bluestar-logo-on-dark-menu.png'),
+  assert.ok((await page.locator('.menu-footer img').getAttribute('src')).includes('assets/brand/bluestar-logo-on-dark-menu.png'),
     'menu footer carries the Bluestar menu asset');
   assert.match(await page.locator('#version').textContent(), /^v\d+\.\d+\.\d+$/, 'version small print in the footer');
   // Menu bunny idle (T-018, spec/05 screen 2): present between the title and
@@ -190,7 +190,7 @@ try {
   // bug drew a 256:1024 frame (aspect 0.25) into a near-square ~0.86 box → the
   // bunny squashed flat. Assert the rendered box aspect tracks the real sheet
   // frame (width/6 : height) within 3%, and is nowhere near the old squashed box.
-  const sheetHeader = fs.readFileSync(join(REPO, 'art', 'bunny', 'bunny-spritesheet.png'));
+  const sheetHeader = fs.readFileSync(join(REPO, 'assets', 'bunny', 'bunny-spritesheet.png'));
   const sheetW = sheetHeader.readUInt32BE(16), sheetH = sheetHeader.readUInt32BE(20);
   const frameAspect = (sheetW / 6) / sheetH;
   const bunnyBox = await page.locator('#menuBunny').boundingBox();

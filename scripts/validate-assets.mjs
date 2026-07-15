@@ -14,14 +14,14 @@
 // Node-only, zero dependencies (PNG header parsed by hand).
 //
 // Usage:
-//   node scripts/validate-assets.mjs [--manifest art/assets.json] [--strict]
+//   node scripts/validate-assets.mjs [--manifest assets/assets.json] [--strict]
 //   --strict  => "pending" 3D entries are treated as failures too (release gate).
 
 import { readFile, access } from "node:fs/promises";
 import { extname } from "node:path";
 
 const args = process.argv.slice(2);
-let manifestPath = "art/assets.json";
+let manifestPath = "assets/assets.json";
 let strict = false;
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "--manifest") manifestPath = args[++i];

@@ -8,7 +8,7 @@ per theme.
 
 ### Standard
 - **Look:** aged parchment / museum desk. Deep sepia-brown background, parchment board frame,
-  desaturated warm palette matching the card art (`art/style.md`). Serif-leaning UI font for
+  desaturated warm palette matching the card art (`assets/style.md`). Serif-leaning UI font for
   headings (system stack, no webfonts), high-contrast text.
 - **Tone:** calm, elegant, adult-friendly. No cartoon sound effects; subtle paper/wood slide
   sounds.
@@ -19,7 +19,7 @@ per theme.
 ### Kids
 - **Look:** same layout, brighter palette, rounder corners, bigger buttons and text,
   thicker tile borders. Card art is the kids pool — bright, full-colour children's-book
-  illustration (gouache/watercolour; see `art/style.md`), friendlier subjects.
+  illustration (gouache/watercolour; see `assets/style.md`), friendlier subjects.
 - **Bunny role: prominent.** Bunny idles beside the board, reacts to correct placements
   (small hop) and celebrates wins (math-quest-style). Tutorial popups are chattier.
 - Easier Help minigame (3 correct); grid capped at 4×4 (`spec/02-progression.md`). (The former
@@ -41,7 +41,7 @@ per theme.
 - Tiles must stay readable at 6×6 on a 360 px-wide phone: **minimum band font 11 px** with strong
   ink-on-parchment contrast, and the illustration must be recognisable at ~55 px — this is a hard
   requirement that feeds back into art prompts (bold compositions, single focal subject; see
-  `art/style.md`).
+  `assets/style.md`).
 - Tap targets ≥ 44 px even at 6×6 (the tile itself is the target, so this holds).
 
 ## Icon-first UI (binding)
@@ -50,13 +50,13 @@ symbols, 44×44 px touch targets, `aria-label` for accessibility, no visible tex
 buttons). Text appears in headings, popups and card overlays; never as long button captions.
 
 ## Branding (binding)
-The **Bluestar Games logo** ships in `art/brand/`:
+The **Bluestar Games logo** ships in `assets/brand/`:
 `bluestar-logo-on-dark-splash.png` on the loading/splash screen, and
 `bluestar-logo-on-dark-menu.png` in the main-menu footer — same placement as math quest.
 Both placements use a **dark** background, hence the `-on-dark-*` variants.
 Logos are user-supplied brand assets: the autonomous loop never regenerates or restyles them.
 The user may deliberately refresh the set (the 2026-06-17 refresh is approved; T-053) — the
-files currently in `art/brand/` are the approved set. **Light-background variants**
+files currently in `assets/brand/` are the approved set. **Light-background variants**
 (`bluestar-logo-on-light{,-menu,-splash}.png`) are reserved for any future light-background
 placement; they are registered (`provider:"manual"`) and wired only once the user supplies the
 PNGs. No screen currently specifies a light-background logo placement, so none is wired today.
@@ -125,4 +125,4 @@ PNGs. No screen currently specifies a light-background logo placement, so none i
 
 ## PWA / icons
 - Same icon set pattern as math quest (192/512/maskable/apple-touch), manifest, installable.
-  Icons are listed in `art/assets.json` alongside cards.
+  Icons are listed in `assets/assets.json` alongside cards.

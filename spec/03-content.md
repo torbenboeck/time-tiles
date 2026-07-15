@@ -42,9 +42,9 @@ shown in Standard, and vice versa.
 ```
 - `id` — `<category>-NNN`, stable forever, names the image file. Cards live in
   per-pool folders (T-051 / work-order D10): the Standard deck (everything non-kids)
-  under `art/cards/standard/<id>.png`, the Kids deck under
-  `art/cards/kids/<theme>/<id>.png` (theme ∈ {nature, inventions, ancient, space}).
-  `art/assets.json` is the authority on each card's path — see `cardImgPath()` in
+  under `assets/cards/standard/<id>.png`, the Kids deck under
+  `assets/cards/kids/<theme>/<id>.png` (theme ∈ {nature, inventions, ancient, space}).
+  `assets/assets.json` is the authority on each card's path — see `cardImgPath()` in
   `scripts/lib/catalog.mjs`.
 - `year` — integer; **negative = BC** (no year 0). For deep time (kids pool) use the
   astronomically large negative year with `precision: "mya"` and the engine formats it
@@ -57,7 +57,7 @@ shown in Standard, and vice versa.
 - `title` — localised display title, ≤ 44 chars per locale (tightened from 55 by T-061 so the
   uniform tile-overlay font fits the longest title at 6×6 — see `spec/05-ui-theming.md`).
   Sentence case, present tense ("Berlinmuren falder").
-- `scene` — English-only image-generation content prompt (style comes from `art/style.md`).
+- `scene` — English-only image-generation content prompt (style comes from `assets/style.md`).
   Describes a concrete, visually recognisable moment. No style words, no text instructions.
 - `tags` — lowercase content tags; must include `"war"`, `"disaster"`, or `"death"` when
   applicable (reserved for future content filters; no filter ships in v1).

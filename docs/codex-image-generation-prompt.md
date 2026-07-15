@@ -13,23 +13,23 @@ API keys — do not run `scripts/gen-image.mjs`, do not call `OPENAI_API_KEY` or
 image API.**
 
 PREPARATION (do this first, in order):
-1. Read `art/style.md` in full — it is the binding art direction. If `art/reference/`
+1. Read `assets/style.md` in full — it is the binding art direction. If `assets/reference/`
    contains HistoryLine screenshots, study them for line density, tonal range and mood
    (style calibration only — never copy a composition).
 2. Read `spec/06-assets.md` (pipeline + your fact-check duty) and skim `spec/05-ui-theming.md`
    §Tile anatomy so you understand how the images are displayed (tiles down to ~55 px).
-3. Read `art/assets.json` — the complete manifest. Every entry has `file` (output path) and
+3. Read `assets/assets.json` — the complete manifest. Every entry has `file` (output path) and
    `prompt` (content). Skip any entry whose file already exists, and skip every entry with
    `"provider": "manual"` (the Bluestar logos are pre-existing brand assets — never generate
    or restyle them).
 
-FOR EVERY CARD IMAGE (`art/cards/<event-id>.png`), per image:
+FOR EVERY CARD IMAGE (`assets/cards/<event-id>.png`), per image:
 1. **FACT-CHECK FIRST (binding):** verify the event and year stated in the prompt against the
    historical record, and cross-check the full entry in `data/events/*.json` (year, precision,
    da/en/de titles, scene plausibility). On ANY discrepancy: append an OPEN row to
    `docs/factcheck-report.md` (format in that file), SKIP this image, continue with the next.
    On confirmation: append the event id to the verified list in the same file.
-2. **Generate** at 1024×1024, opaque background, prepending the entire `art/style.md` to the
+2. **Generate** at 1024×1024, opaque background, prepending the entire `assets/style.md` to the
    per-asset prompt. The style is non-negotiable: fine pen-and-ink sepia engraving
    (HistoryLine register) for standard pools; the gentler watercolour-tinted variant for
    `kids-*` ids, exactly as style.md specifies.

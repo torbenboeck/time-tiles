@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2a2016">
 <!-- iOS PWA fallbacks (Android/Chrome reads the manifest; iOS still needs these). -->
-<link rel="apple-touch-icon" href="art/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Time Tiles">
@@ -101,7 +101,7 @@
      EVERY start, skippable early by tap/click/any key. SPLASH_MS (the one
      tunable constant, in the boot flow) drives both the timeout and the fade's
      animation-duration; reduced motion drops the fade (static logo, same
-     duration). The logo is a pre-existing brand asset (art/brand/, CLAUDE.md):
+     duration). The logo is a pre-existing brand asset (assets/brand/, CLAUDE.md):
      never regenerated, never restyled. Above everything (overlays top out at
      z-40) so the splash is the first visible paint — the board/menu/game UI
      additionally stays [hidden] beneath it (the word-quest flash bug). */
@@ -306,14 +306,14 @@
   body.kids .level-node{ border-radius:14px; }
   body.kids .free-chip{ border-radius:14px; }
   /* Bunny host (T-018, spec/05 §Bunny role). Every bunny holder carries BOTH
-     representations: a sprite frame cropped from art/bunny/bunny-spritesheet.png
+     representations: a sprite frame cropped from assets/bunny/bunny-spritesheet.png
      (generated in T-024) and an inline-SVG fallback — the math-quest pattern.
      One boot probe flips the page to sprite mode (body.bunny-sheet); until the
      sheet exists the fallback is what plays. Decorative only: aria-hidden,
      pointer-events off, and every animation dies under reduced motion via the
      global kill rules above. */
   /* T-085: every holder locks the sprite FRAME's native aspect ratio
-     (art/bunny/bunny-spritesheet.png is 6×256 wide × 494 tall after the
+     (assets/bunny/bunny-spritesheet.png is 6×256 wide × 494 tall after the
      crop-bunny-sheet.py pad-trim → one frame is 256:494). background-size below
      paints exactly one frame per box, so the box MUST match that ratio or the
      bunny stretches (the pre-crop 256:1024 frame in a near-square box was the
@@ -323,10 +323,10 @@
   .bunny{ position:relative; pointer-events:none; aspect-ratio:256 / 494; }
   .bunny .bunny-pose, .bunny .bunny-fallback{ display:block; width:100%; height:100%; }
   .bunny .bunny-fallback svg{ display:block; width:100%; height:100%; }
-  /* 6 poses in one row (art/assets.json order): side idle, front idle, waving,
+  /* 6 poses in one row (assets/assets.json order): side idle, front idle, waving,
      thinking, jump, hop — 600% width shows exactly one frame per holder. */
   .bunny .bunny-pose{
-    background:url("art/bunny/bunny-spritesheet.png") no-repeat 0 0;
+    background:url("assets/bunny/bunny-spritesheet.png") no-repeat 0 0;
     background-size:600% 100%;
   }
   .bunny .pose-1{ background-position:20% 0; }
@@ -663,7 +663,7 @@
      and BHQ_SKIP_SPLASH test boots (DEC-052). Brand asset: never regenerate
      (CLAUDE.md). -->
 <div id="splash" role="img" aria-label="Bluestar Games — Time Tiles">
-  <img src="art/brand/bluestar-logo-on-dark-splash.png" alt="Bluestar Games" draggable="false">
+  <img src="assets/brand/bluestar-logo-on-dark-splash.png" alt="Bluestar Games" draggable="false">
   <p id="splashTitle">Time Tiles</p>
 </div>
 <main hidden>
@@ -990,7 +990,7 @@
   <div class="menu-footer">
     <!-- Discreet studio mark, math-quest placement; brand name is a proper
          noun — no i18n. Pre-existing asset (CLAUDE.md): never regenerate. -->
-    <img src="art/brand/bluestar-logo-on-dark-menu.png" alt="Bluestar Games" draggable="false">
+    <img src="assets/brand/bluestar-logo-on-dark-menu.png" alt="Bluestar Games" draggable="false">
     <p id="version" class="version"></p>
   </div>
 </section>
@@ -2918,7 +2918,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // board-side idle (CSS gates it on body.kids). Each slot mounts a sprite
     // frame AND the SVG fallback; one boot probe decides which one shows for
     // the whole page — a single shared asset needs no per-element onerror.
-    // Frame order pins art/assets.json's bunny-spritesheet prompt.
+    // Frame order pins assets/assets.json's bunny-spritesheet prompt.
     const BUNNY_POSE = { sideIdle: 0, frontIdle: 1, wave: 2, think: 3, cheer: 4, hop: 5 };
     function mountBunny(id, pose) {
       const holder = el(id);
@@ -2936,7 +2936,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     mountBunny('boardBunny', BUNNY_POSE.frontIdle);
     const bunnyProbe = new Image();
     bunnyProbe.onload = function () { document.body.classList.add('bunny-sheet'); };
-    bunnyProbe.src = 'art/bunny/bunny-spritesheet.png';
+    bunnyProbe.src = 'assets/bunny/bunny-spritesheet.png';
 
     // Kids reaction (spec/05 §Kids: "reacts to correct placements (small
     // hop)"): one-shot hop, retriggerable mid-flight via the reflow trick;

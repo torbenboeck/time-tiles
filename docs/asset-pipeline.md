@@ -2,40 +2,40 @@
 
 The art track is a first-class, gated part of the loop — not an afterthought. It is
 **genre-neutral by design**: nothing about the game's look is hardcoded in the scripts.
-The style lives in your project's `art/style.md` (derived from `spec/`), so the same
+The style lives in your project's `assets/style.md` (derived from `spec/`), so the same
 pipeline produces a friendly kids' math game or a grim pixel roguelite — you change the
 style file, not the code.
 
 ## The three moving parts
 
-1. **`art/style.md`** — the project's art direction, prepended to every prompt for a
+1. **`assets/style.md`** — the project's art direction, prepended to every prompt for a
    consistent set. Start from `templates/art/style.md.template`.
-2. **`art/assets.json`** — the manifest: every asset to produce, what it is, where it goes.
+2. **`assets/assets.json`** — the manifest: every asset to produce, what it is, where it goes.
    Start from `templates/art/assets.json.template`.
 3. **`scripts/gen-image.mjs`** (generate) + **`scripts/validate-assets.mjs`** (gate).
 
 ```
-spec/ (art direction)  ─►  art/style.md  ─┐
-                                          ├─►  gen-image.mjs  ─►  art/**  ─►  validate-assets.mjs  ─►  PASS/FAIL
-art/assets.json (what to make) ───────────┘
+spec/ (art direction)  ─►  assets/style.md  ─┐
+                                             ├─►  gen-image.mjs  ─►  assets/**  ─►  validate-assets.mjs  ─►  PASS/FAIL
+assets/assets.json (what to make) ──────────┘
 ```
 
 ## Generate
 
 ```
 # plan without spending (no API calls):
-node scripts/gen-image.mjs --manifest art/assets.json --dry-run
+node scripts/gen-image.mjs --manifest assets/assets.json --dry-run
 # real run (2D needs an OpenAI platform key):
-OPENAI_API_KEY=sk-... node scripts/gen-image.mjs --manifest art/assets.json
+OPENAI_API_KEY=sk-... node scripts/gen-image.mjs --manifest assets/assets.json
 ```
 
 Idempotent: existing files are skipped. Delete an asset to regenerate it. Each prompt is
-auto-prefixed with `art/style.md` unless the entry sets `"raw": true`.
+auto-prefixed with `assets/style.md` unless the entry sets `"raw": true`.
 
 ## Validate (the gate)
 
 ```
-node scripts/validate-assets.mjs --manifest art/assets.json
+node scripts/validate-assets.mjs --manifest assets/assets.json
 ```
 
 Exits non-zero on any failure, so it drops straight into `verification.md` as a check:
@@ -54,7 +54,7 @@ model extension. Add `--strict` to also fail on `pending` 3D entries (use for re
 |---|---|
 | `id` | label for logs (optional) |
 | `file` | output path (required) |
-| `prompt` | **content** only — keep style in `art/style.md` (required) |
+| `prompt` | **content** only — keep style in `assets/style.md` (required) |
 | `kind` | `"2d"` (default) or `"3d"` |
 | `type` | `sprite`/`sheet`/`ui`/`background`/`texture`/`icon`/`illustration`/`model` — drives defaults (e.g. sprites default to transparent) |
 | `size` | 2D only, e.g. `"1024x1024"`; validated against the output |
@@ -72,7 +72,7 @@ A provider is a small async function `(entry, ctx) => writes ctx.out`, registere
 - **`openai`** (2D, ships working): OpenAI Images (`gpt-image-1`). Honours `size` and
   transparency. This is the out-of-the-box default; only an `OPENAI_API_KEY` is needed.
 - **`manual`** (3D, ships working & safe): does **not** auto-generate a model. It records
-  the slot to `art/3d-todo.md` and lets validation flag it `pending`. This keeps the loop
+  the slot to `assets/3d-todo.md` and lets validation flag it `pending`. This keeps the loop
   unblocked while real 3D assets are produced by a human or an external tool.
 
 ### Why 3D auto-generation is opt-in

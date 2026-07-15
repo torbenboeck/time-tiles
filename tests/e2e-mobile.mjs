@@ -100,7 +100,7 @@ try {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const url = (m.location() && m.location().url) || '';
-    if (/art\/(cards|bunny)\/[^?]+\.png$/.test(url)) return; // hidden-card 404s (per-pool path, section 3 fallback) + bunny sheet fallback are expected
+    if (/assets\/(cards|bunny)\/[^?]+\.png$/.test(url)) return; // hidden-card 404s (per-pool path, section 3 fallback) + bunny sheet fallback are expected
     pageErrors.push('console.error: ' + m.text());
   });
 
@@ -182,7 +182,7 @@ try {
   // --- 3. Placeholder fallback under play: art hidden --> parchment faces -----
   // The art-filled era means we must ACTIVELY hide the art to exercise this path
   // (T-064): relocate every level-9 card PNG (real files + any fixtures this run
-  // created) out of art/cards so each tile 404s and must drop its <img>, leaving
+  // created) out of assets/cards so each tile 404s and must drop its <img>, leaving
   // the parchment tile face with the full title band — and keep doing so across a
   // move, with no error escaping. Restored in the finally.
   restoreArt = hideCardArt(exp9.events.map((e) => e.id));

@@ -114,15 +114,15 @@ test('build generates a versioned sw.js whose precache is the shell and resolves
   assert.ok(precache.includes('index.html') && precache.includes('manifest.webmanifest'),
     'precache carries the HTML shell');
   for (const p of precache) {
-    assert.ok(!p.startsWith('art/cards/') && !p.startsWith('art/bunny/') && !p.startsWith('art/ui/'),
+    assert.ok(!p.startsWith('assets/cards/') && !p.startsWith('assets/bunny/') && !p.startsWith('assets/ui/'),
       `precache is shell-only, not runtime art: ${p}`);
-    assert.ok(p !== 'art/icons/icon-master.png', 'authoring master is not precached');
+    assert.ok(p !== 'assets/icons/icon-master.png', 'authoring master is not precached');
     // "Cannot drift": every precached path (bar the "./" root alias) resolves to a real file.
     if (p !== './') assert.ok(fs.existsSync(path.join(REPO, p)), `precache path resolves on disk: ${p}`);
   }
   // The PWA icons + brand logos ARE part of the shell.
-  assert.ok(precache.some((p) => p.startsWith('art/icons/')), 'icons precached');
-  assert.ok(precache.some((p) => p.startsWith('art/brand/')), 'brand logos precached');
+  assert.ok(precache.some((p) => p.startsWith('assets/icons/')), 'icons precached');
+  assert.ok(precache.some((p) => p.startsWith('assets/brand/')), 'brand logos precached');
 });
 
 test('build sidecars (sw.js + manifest) are byte-reproducible (T-055)', () => {

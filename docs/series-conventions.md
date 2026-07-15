@@ -62,21 +62,23 @@ diverges, the divergence is **deliberate** and tracked; this section is normativ
 onto the series model today. (The series doc above is not edited per-repo — it is shared and updated
 upstream.)
 
-### Asset tree (§3) — `art/`, shipped minus authoring entries
-History Quest's single runtime asset tree is **`art/`** (not yet `assets/`), with type subfolders
-`art/brand/`, `art/cards/`, `art/bunny/`, `art/ui/`, `art/icons/`. It already follows the series
-**"one tree, authoring excluded"** model:
-- `scripts/deploy.mjs` ships all of `art/` **except** the top-level authoring entries
+### Asset tree (§3) — `assets/`, shipped minus authoring entries
+History Quest's single runtime asset tree is **`assets/`** (renamed from `art/` in **T-056**, matching
+the series standard folder name), with type subfolders `assets/brand/`, `assets/cards/`, `assets/bunny/`,
+`assets/ui/`, `assets/icons/`. It follows the series **"one tree, authoring excluded"** model:
+- `scripts/deploy.mjs` ships all of `assets/` **except** the top-level authoring entries
   `ART_AUTHORING = { assets.json, style.md, reference }` — i.e. the image-generation manifest, the style
-  guide, and reference shots, which the running game never loads. Everything else under `art/`
+  guide, and reference shots, which the running game never loads. Everything else under `assets/`
   (`brand/`, `cards/`, `bunny/`, `ui/`, `icons/`) ships as a runtime asset.
 - This is the exact analogue of the series `assets/` + `assets/_src/` split: the excluded authoring
   entries play the role of `_src/`.
 
-**Deferred — folder-name alignment.** Renaming `art/` → `assets/` and moving authoring inputs under
-`assets/_src/` to match the series standard byte-for-byte is **folded into T-051's reorg** and is **ON
-HOLD** (it moves image files and rewrites manifest paths, which collides with the live out-of-loop card-art
-generation). T-054 deliberately moves **zero** art/runtime paths.
+**Deferred refinement — authoring under `assets/_src/`.** The folder-name alignment (`art/` → `assets/`)
+is **done** (T-056). The remaining series-standard nicety — nesting the authoring inputs under an explicit
+`assets/_src/` subfolder instead of the current named-exclusion (`ART_AUTHORING`) — is intentionally left as
+a follow-up (DEC-115): it changes the deploy-exclusion semantics and ripples through every `assets/assets.json`
+/ `assets/style.md` reference for no functional gain, since the named exclusion already fulfils §3's "ship the
+tree minus authoring" intent (the running game never loads authoring inputs regardless of where they sit).
 
 ### Other tracked divergences (informational)
 - **Identifiers (§1 bundle-ID, §4 version/cache prefix):** History Quest uses its own `BHQ_*` /
@@ -85,7 +87,7 @@ generation). T-054 deliberately moves **zero** art/runtime paths.
   `index.html` via `build.mjs`). PWA `manifest.webmanifest` exists (T-052); the SW + app icons land with
   T-024 (out-of-loop art track, on HOLD).
 - **Visual style (§1):** History Quest's card art is **HistoryLine-style sepia engraving** (Standard) and a
-  **bright full-colour children's-book** look (Kids) per `spec/05-ui-theming.md` + `art/style.md` — a
+  **bright full-colour children's-book** look (Kids) per `spec/05-ui-theming.md` + `assets/style.md` — a
   game-specific art direction, not the series pixel-art. The shared **Bluestar logo** and **bunny mascot**
   are honoured as cross-series brand assets.
 - **Branching/governance (§2, §5):** `main` is the only branch (no `master`) and the production line;

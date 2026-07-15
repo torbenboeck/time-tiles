@@ -35,7 +35,7 @@ function pngInfo(buf) {
 }
 
 test('T-085 bunny sheet: cropped, real art, dims consistent across PNG/manifest/CSS', () => {
-  const sheetPath = path.join(REPO, 'art', 'bunny', 'bunny-spritesheet.png');
+  const sheetPath = path.join(REPO, 'assets', 'bunny', 'bunny-spritesheet.png');
   const { width, height, text } = pngInfo(fs.readFileSync(sheetPath));
 
   // The crop pass ran (marker stamped) and did NOT strip it into a placeholder.
@@ -52,7 +52,7 @@ test('T-085 bunny sheet: cropped, real art, dims consistent across PNG/manifest/
 
   // Manifest declares the ACTUAL dims (validate-assets enforces file==manifest;
   // this asserts the generator was re-run after the crop).
-  const manifest = JSON.parse(fs.readFileSync(path.join(REPO, 'art', 'assets.json'), 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(path.join(REPO, 'assets', 'assets.json'), 'utf8'));
   const entry = manifest.assets.find((a) => a.id === 'bunny-spritesheet');
   assert.ok(entry, 'manifest has a bunny-spritesheet entry');
   assert.equal(entry.size, `${width}x${height}`, 'manifest size must track the real sheet dims');

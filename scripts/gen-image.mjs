@@ -2,7 +2,7 @@
 // gen-image.mjs — generic, provider-pluggable game-asset generator.
 //
 // This is engine- and genre-agnostic. The visual style is NOT hardcoded here:
-// it is read per-project from an art-direction file (default art/style.md), which is
+// it is read per-project from an art-direction file (default assets/style.md), which is
 // itself derived from the game's spec/. Swapping the game means swapping that file,
 // not editing this script.
 //
@@ -15,24 +15,24 @@
 // Node-only, zero dependencies.
 //
 // Usage:
-//   OPENAI_API_KEY=sk-...  node scripts/gen-image.mjs --manifest art/assets.json
+//   OPENAI_API_KEY=sk-...  node scripts/gen-image.mjs --manifest assets/assets.json
 //   OPENAI_API_KEY=sk-...  node scripts/gen-image.mjs "<prompt>" path/out.png 1024x1024
-//   node scripts/gen-image.mjs --manifest art/assets.json --dry-run   # plan only, no API calls
+//   node scripts/gen-image.mjs --manifest assets/assets.json --dry-run   # plan only, no API calls
 //
 // Env:
 //   OPENAI_API_KEY  required for the openai (2D) provider — a platform key from
 //                   platform.openai.com (NOT the codex/ChatGPT login).
 //   IMAGE_MODEL     default "gpt-image-1".
 //   IMAGE_SIZE      default "1024x1024" — used when an entry/arg omits a size.
-//   ART_STYLE_FILE  default "art/style.md" then "art/style.txt" — the shared style preamble.
+//   ART_STYLE_FILE  default "assets/style.md" then "assets/style.txt" — the shared style preamble.
 //
-// Manifest (art/assets.json) — either a plain JSON array of entries, or an object:
+// Manifest (assets/assets.json) — either a plain JSON array of entries, or an object:
 //   { "style": "<optional inline style override>", "assets": [ <entry>, ... ] }
 //
 // Entry shape:
 //   {
 //     "id":        "player-idle",        // optional, for logs
-//     "file":      "art/player/idle.png",// required: output path
+//     "file":      "assets/player/idle.png",// required: output path
 //     "prompt":    "a knight, idle pose",// required
 //     "kind":      "2d" | "3d",          // default "2d"
 //     "type":      "sprite",             // sprite|sheet|ui|background|texture|icon|illustration|model — informational + drives defaults
@@ -51,7 +51,7 @@ import { dirname, extname } from "node:path";
 
 const MODEL = process.env.IMAGE_MODEL || "gpt-image-1";
 const DEFAULT_SIZE = process.env.IMAGE_SIZE || "1024x1024";
-const STYLE_FILES = [process.env.ART_STYLE_FILE, "art/style.md", "art/style.txt"].filter(Boolean);
+const STYLE_FILES = [process.env.ART_STYLE_FILE, "assets/style.md", "assets/style.txt"].filter(Boolean);
 
 const TRANSPARENT_TYPES = new Set(["sprite", "sheet", "ui", "icon"]);
 const MODEL_3D_EXTS = new Set([".glb", ".gltf", ".obj", ".fbx", ".usdz"]);
@@ -123,8 +123,8 @@ async function manualModel(entry, ctx) {
   const note = `- [ ] ${entry.id || ctx.out} — ${ctx.out}\n      prompt: ${entry.prompt}\n`;
   if (ctx.dryRun) { console.log(`  [dry-run] manual-3d TODO -> ${ctx.out}`); return; }
   await mkdir(dirname(ctx.out), { recursive: true });
-  await appendFile("art/3d-todo.md", note).catch(() => {});
-  console.log(`  3d slot recorded (manual provider): ${ctx.out} — see art/3d-todo.md`);
+  await appendFile("assets/3d-todo.md", note).catch(() => {});
+  console.log(`  3d slot recorded (manual provider): ${ctx.out} — see assets/3d-todo.md`);
 }
 
 const PROVIDERS = {
@@ -154,7 +154,7 @@ async function runManifest(path, opts) {
   if (!Array.isArray(items)) die("manifest must be a JSON array, or an object with an 'assets' array");
 
   const globalStyle = await loadGlobalStyle(inlineStyle);
-  if (!globalStyle) console.warn("  (note: no art style found — set art/style.md or pass an inline 'style'. Prompts used as-is.)");
+  if (!globalStyle) console.warn("  (note: no art style found — set assets/style.md or pass an inline 'style'. Prompts used as-is.)");
 
   console.log(`gen-image: ${items.length} assets from ${path} (image model ${MODEL})${opts.dryRun ? " [DRY RUN]" : ""}`);
   for (const entry of items) {

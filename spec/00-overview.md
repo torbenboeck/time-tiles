@@ -40,7 +40,7 @@ the sibling repos `bunnys-word-quest` and `bunnys-math-quest`.
 - Vanilla JS, no framework, no runtime network calls. Works from `file://`.
 - Engine (generator, solvability, ordering logic) is DOM-free between
   `@@ENGINE_START@@`/`@@ENGINE_END@@` anchors and unit-tested in Node.
-- Card images: pre-generated PNGs in `art/cards/`, listed in `art/assets.json`
+- Card images: pre-generated PNGs in `assets/cards/`, listed in `assets/assets.json`
   (generated from the catalog — see `spec/06-assets.md`). At build time images are
   referenced as files next to `index.html` (same deploy-folder pattern as math quest assets);
   inlining as base64 is NOT required for v1 (≈220 images would bloat the file — load lazily

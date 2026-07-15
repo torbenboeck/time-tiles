@@ -2,7 +2,7 @@
 """T-085 — un-squash the bunny mascot by cropping the sprite sheet's dead padding.
 
 ROOT CAUSE of the squashed/flattened bunny (play-test v0.9.5, images 3+4): the
-generated sheet `art/bunny/bunny-spritesheet.png` is 1536x1024 = six 256x1024
+generated sheet `assets/bunny/bunny-spritesheet.png` is 1536x1024 = six 256x1024
 frames, but each frame's drawn rabbit only occupies the central ~470 px of the
 1024 px height — roughly the top and bottom quarters of every frame are fully
 transparent padding. The CSS renders one frame per holder with
@@ -26,7 +26,7 @@ REGENERATION-COMPATIBLE + IDEMPOTENT (why crop IN PLACE, not from a backup):
 spec/06-assets.md's asset workflow is "delete a PNG to regenerate it". So the
 pass must act on WHATEVER sheet is on disk, and never resurrect a stale copy. It
 therefore:
-  * crops the CURRENT `art/bunny/bunny-spritesheet.png` in place, then
+  * crops the CURRENT `assets/bunny/bunny-spritesheet.png` in place, then
   * stamps a `bhq-bunny-crop` tEXt marker and SKIPS if that marker is already
     present — so a second run is a no-op, but a freshly *regenerated* (unmarked)
     sheet is cropped anew instead of being overwritten by an old backup.
@@ -42,7 +42,7 @@ from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
 REPO = Path(__file__).resolve().parent.parent
-SHEET = REPO / "art" / "bunny" / "bunny-spritesheet.png"
+SHEET = REPO / "assets" / "bunny" / "bunny-spritesheet.png"
 MARKER_KEY = "bhq-bunny-crop"
 MARKER_VAL = "v1"
 PLACEHOLDER_KEY = "bhq-placeholder"  # release guard (T-028 DONE-gate): never erase it
