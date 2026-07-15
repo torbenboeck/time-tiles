@@ -61,3 +61,5 @@ eslint-tmp/
 # does NOT depend on it (it crops in place, marker-guarded) — this only keeps a
 # leftover local stash from being committed; the pristine sheet lives in git history.
 .bunny-original/
+
+deploy/
