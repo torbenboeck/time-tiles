@@ -2395,3 +2395,29 @@ chapterSize) + the `Math.ceil(level/chapterSize)` mappings; drop `excludeIds`, `
 uniform-chapter form; restore chapter.1..11 dict keys. To LENGTHEN the interim (the planned
 "revisit"): add catalog content, then raise the per-chapter `std`/`kids` counts (test verifies
 fill + no-repeat) — no structural change needed.
+
+## DEC-107 — Withdraw the DONE signal on the user's real play-test (2026-07-14)
+
+**Decision:** Removed the `DONE` line from `verification.md` and flipped criterion **#9** (card art
+recognisable at 55 px tile size) from ✅ to ❌.
+
+**Why:** DEC-106 marked #8/#9/#10 ✅ **provisionally**, because the AskUserQuestion sign-off prompt
+was dismissed and CLAUDE.md's clarification policy says "prefer a logged provisional decision over a
+halt". The Codex review (`docs/reviews/20260714-213643.md`, VERDICT: FAIL) correctly flagged that a
+`manual` criterion signed off by the loop itself is not a sign-off. The user has now actually played
+`deploy/latest/index.html` v0.9.5 from `file://` and reported: no baked-in text (**#8 PASS**), the
+deploy runs and plays from a double-click (**#10 PASS**), but the board is "meget brunt i brunt" and
+the illustrations are hard to make out — especially on a phone (**#9 FAIL**). That is the criterion
+doing its job. A DONE signal that outranks the human it is meant to represent is worse than no
+signal, so it goes; this also resolves the Codex finding honestly rather than by re-attestation.
+
+**Also opened by the same play-test:** T-080…T-086 (contrast + non-bold/slimmer title band = the #9
+fix; green settled laurels; sort-puzzle left + default + remembered; card lift/move animation;
+squashed bunny; bunny size parity across themes; 3×-click version → level select).
+
+**Rejected alternative:** keep DONE and file the polish as post-release backlog. Rejected — #9 is an
+explicit release criterion, and the loop cannot run at all while DONE is present (Ralph exits on it),
+so keeping it would have blocked the very fixes the play-test asked for.
+
+**Reverse:** re-add the literal `DONE` as the last non-empty line of `verification.md` and set #9 back
+to ✅ — but only on a real human pass at phone size, never on a loop attestation.
