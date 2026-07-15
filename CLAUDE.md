@@ -23,19 +23,23 @@ State lives in **files and git**, not in context. Each Ralph iteration starts fr
   (apply the idempotency rule). IDs `T-NNN`, never reused.
 - `verification.md` — acceptance criteria; when all green, the file's last non-empty
   line is the literal `DONE` (the Ralph exit signal).
-- **Continuous deploy — new deploys are CHECKED IN (user call, 2026-06-18):** after EVERY task
-  that lands (review PASS + local commit), immediately run the `/deploy` mechanics
-  (`docs/ship-deploy-workflow.md`) in the same iteration: bump **patch** (bugfix) / **minor**
-  (feature) in `package.json`, rebuild (`npm run build`; prebuild = the unit suite, never bypass),
-  then `node scripts/deploy.mjs` — it copies the runnable set (`index.html` + `dict-*.md` +
-  `manifest.webmanifest` + `sw.js` + the `assets/` tree **minus the authoring inputs** `assets.json`/
-  `style.md`/`reference`) into `deploy/<version>/`, writes `version.txt`, and re-points
-  `deploy/latest/` as a **plain copy** (never a symlink/junction). **Commit the deploy with
-  explicit paths only** (`deploy/<version>/`, `deploy/latest/`, `package.json`, `index.html`) —
-  never `git add -A`. The human play-tests `deploy/latest/index.html`. This standing instruction
-  supersedes any "ship never auto-triggers deploy" note. (Cloudflare Pages serves the committed
-  **repo root** per series-conventions §7; `deploy/<version>/` is the versioned local play-test
-  snapshot that is also kept in git.)
+- **Continuous deploy — `deploy/` is UNTRACKED build output (user call 2026-07-15; REVERSES the
+  2026-06-18 "deploys are checked in" instruction after it broke CI: 31 checked-in versions =
+  23.4 GB checkout > the runner's disk):** after EVERY task that lands (review PASS + local
+  commit), immediately run the `/deploy` mechanics (`docs/ship-deploy-workflow.md`) in the same
+  iteration: bump **patch** (bugfix) / **minor** (feature) in `package.json`, rebuild
+  (`npm run build`; prebuild = the unit suite, never bypass), then `node scripts/deploy.mjs` — it
+  copies the runnable set (`index.html` + `dict-*.md` + `manifest.webmanifest` + `sw.js` + the
+  `assets/` tree **minus the authoring inputs** `assets.json`/`style.md`/`reference`) into
+  `deploy/<version>/`, writes `version.txt`, and re-points `deploy/latest/` as a **plain copy**
+  (never a symlink/junction). **`deploy/` is gitignored — NEVER `git add` it, never force-add
+  around the ignore, and never propose re-tracking it in review.** Commit only `package.json` +
+  `index.html` + whatever source the task touched — never `git add -A`. The human play-tests
+  `deploy/latest/index.html`; any historical build is reproducible via `git checkout <tag>` +
+  `node scripts/deploy.mjs` (deterministic pipeline). This supersedes both the old "ship never
+  auto-triggers deploy" note AND the 2026-06-18 checked-in-deploys call. (Cloudflare Pages serves
+  the committed **repo root** per series-conventions §7; `deploy/` is the local-only play-test
+  snapshot.)
 
 Commands: `/ship <task>` (implement → self-verify green → **Claude Code adversarial review on
 the codebase** (DEC-063) → **local commit** on PASS), `/deploy <bump>` (build → runnable
@@ -142,4 +146,4 @@ and keep going; reserve halting for genuine user product/values calls that are c
   Mechanically enforces the determinism invariant — no wall-clock / `Math.random` in the
   extracted engine region — plus unused bindings and promise hygiene on the Node modules.
   Part of self-verify: tests + build + lint must be green before review/commit.
-- **Build:** `node build.mjs`. **Deploy:** `node scripts/deploy.mjs` → `deploy/<version>/`.
+- **Build:** `node build.mjs`. **Deploy:** `node scripts/deploy.mjs` → 
