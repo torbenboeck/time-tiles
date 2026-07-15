@@ -9,7 +9,7 @@
  *
  * Usage: node scripts/gen-asset-manifest.mjs
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadCatalog, cardImgPath } from "./lib/catalog.mjs";
@@ -19,6 +19,28 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Full schema validation per spec/03 lives in scripts/lib/catalog.mjs; an
 // invalid catalog throws here rather than generating a broken manifest.
 const { events } = loadCatalog();
+
+// Card provenance markers (T-094 / DEC-116). The shipped cards are WebP, which
+// carries no PNG tEXt chunks, so the bhq-* markers live in a committed sidecar
+// written by scripts/pack-cards.py from the master PNGs. Fold them into each card
+// entry so validate-assets can run the no-placeholder gate off the shipped tree.
+// A missing/incomplete sidecar is a hard error — the markers are release gating.
+const markersPath = join(root, "assets", "card-markers.json");
+let cardMarkers;
+try {
+  cardMarkers = JSON.parse(readFileSync(markersPath, "utf8")).cards;
+} catch (e) {
+  throw new Error(`gen-asset-manifest: cannot read ${markersPath} — run ` +
+    `\`python scripts/pack-cards.py\` first (${e.message})`);
+}
+function markerFor(id) {
+  const m = cardMarkers && cardMarkers[id];
+  if (!m || typeof m.art !== "string") {
+    throw new Error(`gen-asset-manifest: no marker for card "${id}" in card-markers.json ` +
+      `(re-run \`python scripts/pack-cards.py\`)`);
+  }
+  return m;
+}
 
 // Per-card factcheck note: the image-generating agent (Codex) must verify before generating.
 const FACTCHECK =
@@ -43,15 +65,24 @@ function whenPhrase(e) {
   return `${e.precision === "exact" ? "" : "c. "}${mag}${e.year < 0 ? " BC" : ""}`;
 }
 
-const cardAssets = events.map((e) => ({
-  id: `card-${e.id}`,
-  file: cardImgPath(e), // per-pool folder layout (T-051 / D10) — see catalog.mjs
-  prompt: `${e.scene}. Event: "${e.title.en}" (${whenPhrase(e)}). ${FACTCHECK}`,
-  kind: "2d",
-  type: "illustration",
-  size: "1024x1024",
-  background: "opaque",
-}));
+const cardAssets = events.map((e) => {
+  const m = markerFor(e.id);
+  return {
+    id: `card-${e.id}`,
+    file: cardImgPath(e), // per-pool folder layout (T-051 / D10) — see catalog.mjs
+    prompt: `${e.scene}. Event: "${e.title.en}" (${whenPhrase(e)}). ${FACTCHECK}`,
+    kind: "2d",
+    type: "illustration",
+    // Shipped cards are 512px WebP (T-094); the 1024px PNG masters live in the
+    // authoring tree assets/card-masters/. `art` (real|placeholder) + optional
+    // `enhanced` are the provenance markers lifted from the master tEXt chunks so
+    // validate-assets can gate the WebP tree that has no tEXt of its own.
+    size: "512x512",
+    background: "opaque",
+    art: m.art,
+    ...(m.enhanced ? { enhanced: m.enhanced } : {}),
+  };
+});
 
 const staticAssets = [
   {

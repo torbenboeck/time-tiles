@@ -2,7 +2,7 @@
    versioned by the package.json version so a release can't serve a stale cache. PRECACHE
    is the app shell only (HTML + PWA icons + brand logos); card art is runtime-cached on
    first play by the fetch handler below. */
-const CACHE = "tt-0.11.1";
+const CACHE = "tt-0.12.0";
 const PRECACHE = ["./","index.html","manifest.webmanifest","assets/icons/apple-touch-icon.png","assets/icons/icon-192.png","assets/icons/icon-512.png","assets/icons/icon-maskable-512.png","assets/brand/bluestar-logo-on-dark-menu.png","assets/brand/bluestar-logo-on-dark-splash.png","assets/brand/bluestar-logo-on-dark.png"];
 self.addEventListener("install", (e) => {
   // addAll is atomic: keep PRECACHE to files that always ship, or one 404 fails install.

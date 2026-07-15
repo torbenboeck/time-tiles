@@ -44,9 +44,12 @@ Exits non-zero on any failure, so it drops straight into `verification.md` as a 
 |---|---|---|
 | N | All declared assets exist and match the manifest | `node scripts/validate-assets.mjs` |
 
-It verifies: file present, PNG dimensions match the declared `size`, sprites/UI/icons (or
+It verifies: file present, PNG/WebP dimensions match the declared `size`, sprites/UI/icons (or
 `background:"transparent"`) actually carry an alpha channel, and 3D files use an allowed
 model extension. Add `--strict` to also fail on `pending` 3D entries (use for release).
+In this project (T-094) it also runs two card gates over `assets/cards/`: no shipped card may
+be `art:"placeholder"`, and no two cards may be byte-identical (dup-hash). Shipped cards are
+512px WebP packed from the 1024px PNG masters by `scripts/pack-cards.py`.
 
 ## Manifest entry reference
 

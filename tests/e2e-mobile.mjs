@@ -100,7 +100,7 @@ try {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const url = (m.location() && m.location().url) || '';
-    if (/assets\/(cards|bunny)\/[^?]+\.png$/.test(url)) return; // hidden-card 404s (per-pool path, section 3 fallback) + bunny sheet fallback are expected
+    if (/assets\/(cards|bunny)\/[^?]+\.(png|webp)$/.test(url)) return; // hidden-card 404s (per-pool path, section 3 fallback) + bunny sheet fallback are expected
     pageErrors.push('console.error: ' + m.text());
   });
 

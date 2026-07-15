@@ -41,7 +41,7 @@ try {
     // Missing card art is EXPECTED until T-019+ generates the PNGs (DEC-024);
     // same for the bunny sheet until T-024 (SVG fallback, T-018).
     const url = (m.location() && m.location().url) || '';
-    if (/assets\/(cards|bunny)\/[^?]+\.png$/.test(url)) return; // per-pool card path (T-051)
+    if (/assets\/(cards|bunny)\/[^?]+\.(png|webp)$/.test(url)) return; // per-pool card path (T-051)
     pageErrors.push('console.error: ' + m.text());
   });
 

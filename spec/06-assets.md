@@ -7,19 +7,34 @@
    the catalog or the generator script and re-run.
 3. **Image generation is done by Codex itself** using its own built-in image-generation
    capability: Codex reads `assets/assets.json`, prepends `assets/style.md` to each prompt, and
-   writes the PNGs to the manifest paths. Idempotent: skip entries whose file already exists;
-   delete a PNG to regenerate it. **Hard rule: do NOT use the user's API keys** — never call
+   writes the 1024×1024 PNG **masters** to the authoring tree `assets/card-masters/` (mirroring
+   the per-pool path, `.png`). Idempotent: skip entries whose master already exists; delete a
+   master to regenerate it. **Hard rule: do NOT use the user's API keys** — never call
    the OpenAI Images API via `scripts/gen-image.mjs`/`OPENAI_API_KEY` or any other key-based
    endpoint for asset generation. `scripts/gen-image.mjs` remains in the repo as harness
    legacy only; using it requires the user's explicit go-ahead.
-4. `node scripts/validate-assets.mjs` is the executable gate: every manifest entry has a file,
-   correct dimensions, non-empty, plausible size.
+4. `node scripts/pack-cards.py` (T-094) converts each master into the light **512×512 WebP**
+   the game actually loads (`assets/cards/**/<id>.webp`) and lifts the master's `bhq-*`
+   provenance markers into `assets/card-markers.json` (WebP has no PNG tEXt chunks). Re-run it
+   after regenerating any master.
+5. `node scripts/validate-assets.mjs` is the executable gate: every manifest entry has a file,
+   correct dimensions, non-empty, plausible size, plus the shipped-card **no-placeholder** and
+   **dup-hash** gates (T-065).
 
 ## Image requirements (cards)
-- Per-pool card folders (T-051 / D10): `assets/cards/standard/<event-id>.png` for the Standard
-  deck, `assets/cards/kids/<theme>/<event-id>.png` for the Kids deck. **1024×1024**, opaque
-  background (the sketch IS the card face). The manifest `file` field (from `cardImgPath()`)
-  is authoritative — Codex writes each PNG to the path the manifest gives.
+- **Masters vs shipped (T-094 / DEC-116).** The irreproducible Codex-generated masters are
+  1024×1024 PNGs kept in the git-tracked authoring tree `assets/card-masters/standard/<id>.png`
+  and `assets/card-masters/kids/<theme>/<id>.png` — excluded from the deploy snapshot and the
+  SW precache. The **shipped** cards the game loads are 512×512 WebP at the same per-pool path
+  under `assets/cards/` (`.webp`): `assets/cards/standard/<id>.webp`, `assets/cards/kids/<theme>/<id>.webp`
+  (theme ∈ {nature, inventions, ancient, space}). Both are **opaque** (the sketch IS the card
+  face). The manifest `file` field (from `cardImgPath()`) points at the shipped WebP and is
+  authoritative — `pack-cards.py` writes each WebP to the path the manifest gives.
+- **Provenance markers.** WebP carries no PNG tEXt chunks, so the `bhq-placeholder` / `bhq-art`
+  / `bhq-enhanced` markers on the masters are recorded per-card in `assets/card-markers.json`
+  (written by `pack-cards.py`) and folded into each manifest card entry as `art` (+ optional
+  `enhanced`). `validate-assets.mjs` fails on any `art:"placeholder"` and on any two byte-identical
+  shipped cards.
 - **Quality bar (hard requirements, also encoded in `assets/style.md`):**
   - The depicted event must be **recognisable as that specific event** to someone who knows it —
     not a generic battle/ship/building. Include the distinguishing visual anchors from the

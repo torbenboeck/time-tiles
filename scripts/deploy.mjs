@@ -4,7 +4,7 @@
    and rewrites the folder cleanly. Run after a passing `npm run build` (bump -> build -> deploy).
 
    History Quest serves card/bunny/brand images from assets/ relative to index.html
-   (e.g. assets/cards/<id>.png; tree renamed from art/ in T-056), so the runnable folder
+   (e.g. assets/cards/<id>.webp; tree renamed from art/ in T-056), so the runnable folder
    must carry assets/ minus authoring files. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,12 +27,16 @@ const LATEST = path.join(DEPLOY, 'latest');
 const FILES = ['index.html', 'dict-da-dk.md', 'dict-en-us.md', 'dict-de-de.md',
   'manifest.webmanifest', 'sw.js', '_headers'];
 
-// assets/ entries that are authoring-only (image-generation inputs / reference shots) — never
-// referenced by the running game, so they stay out of the deploy folder. Everything else
-// under assets/ (brand/, cards/, bunny/, …) is a runtime asset and ships. These names live only
-// at the TOP level of assets/, so `skip` is applied to the first readdir and intentionally not
-// threaded into the recursion (a nested file that happened to share a name must still ship).
-const ART_AUTHORING = new Set(['assets.json', 'style.md', 'reference']);
+// assets/ entries that are authoring-only (image-generation inputs / reference shots / the
+// heavy card masters) — never referenced by the running game, so they stay out of the deploy
+// folder. Everything else under assets/ (brand/, cards/, bunny/, …) is a runtime asset and ships.
+//   - card-masters/     : the 1024px PNG card masters (T-094) — the game loads the 512px WebP
+//                         under cards/; the masters are git-tracked but far too heavy to ship.
+//   - card-markers.json : provenance sidecar consumed only by the build/validate tooling.
+// These names live only at the TOP level of assets/, so `skip` is applied to the first readdir
+// and intentionally not threaded into the recursion (a nested file that happened to share a
+// name must still ship).
+const ART_AUTHORING = new Set(['assets.json', 'style.md', 'reference', 'card-masters', 'card-markers.json']);
 
 function copyDirRecursive(src, dst, skip) {
   fs.mkdirSync(dst, { recursive: true });

@@ -6,6 +6,43 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-116 — T-094 ship 512px WebP cards; keep 1024px PNG masters in git; markers → sidecar [PROVISIONAL/REVISIT]
+
+**Context.** The 331 shipped cards were 1024×1024 PNG (~2.3 MB each ≈ 750 MB) rendered at 55–120 px —
+~15× oversized, disqualifying for the PWA offline cache and a store launch. Torben's T-094 call
+(2026-07-15): ship ~512px WebP, keep the irreproducible Codex-generated masters in git.
+
+**Decision.**
+- **Masters** (1024px PNG) moved via `git mv assets/cards → assets/card-masters/` (same per-pool
+  substructure), git-tracked but **excluded** from the deploy snapshot (added to `ART_AUTHORING`) and
+  never in the SW precache (which only walks `assets/icons` + `assets/brand`).
+- **Shipped** cards are 512×512 WebP (quality 82, method 6, Lanczos) at `assets/cards/**/<id>.webp`,
+  built by the new `scripts/pack-cards.py` from the masters — repeatable/idempotent (libwebp is
+  deterministic). Total ≈ 33 MB (budget ≤ 60 MB). Spot-check target was 120 px (detail view, the
+  largest consumer); 640px is the documented fallback if 512 degrades there.
+- **Path** flipped `.png → .webp` in the single source `cardImgPath()`, so the manifest `file`, the
+  build-inlined `img`, the runtime `<img>.src`, and the e2e helpers all follow automatically.
+- **Markers.** WebP has no PNG tEXt chunks, so the `bhq-placeholder`/`bhq-art`/`bhq-enhanced`
+  provenance markers on the masters are lifted into a committed sidecar `assets/card-markers.json`
+  (by `pack-cards.py`), folded into each manifest card entry as `art`(+`enhanced`) by
+  `gen-asset-manifest.mjs`, and gated by `validate-assets.mjs` (no `art:"placeholder"` may ship).
+  The **dup-hash** gate now hashes the shipped WebP bytes directly (both gates in `validate-assets`).
+
+**Rejected alternatives.** (a) Delete the masters / rely on the gitignored `.card-originals` — rejected:
+masters are irreproducible (Codex art), must stay in git per the task. (b) Keep gating placeholders on
+the master PNG tEXt via a shell grep — rejected: the task wants the gate on the *shipped* tree, and a
+manifest-carried marker is Node-native, deterministic, and what `validate-assets` already consumes.
+(c) Immutable `_headers` caching for the WebP — **not** added, consistent with DEC-104: filenames are
+not content-hashed and regenerate in place, so `immutable` would pin stale bytes; the SW's
+version-stamped cache already owns content caching.
+
+**Reverse.** `git mv assets/card-masters → assets/cards`, revert `cardImgPath` to `.png`, drop the
+`art`/`enhanced` manifest fields + the sidecar + the two `validate-assets` gates + `pack-cards.py`,
+and undo the `ART_AUTHORING` additions. **[REVISIT]** if a future play-test finds 512 too soft at the
+120 px detail view — re-run `python scripts/pack-cards.py --size 640` (one command; masters intact).
+
+---
+
 ## DEC-115 — T-056 rename `art/` → `assets/` (folder-name only; authoring stays flat, not under `assets/_src/`) [PROVISIONAL/REVISIT]
 
 **Context.** T-056 (the deferred half of T-051's reorg; see tasks.md line 25 + series-conventions §65-79)

@@ -36,15 +36,15 @@ export function engineSource() {
 export const CARDS_DIR = path.join(REPO, 'assets', 'cards');
 const ART_HOLD_DIR = path.join(REPO, 'tmp', 'e2e-art-hold');
 
-// Card PNGs live in per-pool folders (T-051): assets/cards/standard/<id>.png or
-// assets/cards/kids/<theme>/<id>.png. Resolve an event id to its real on-disk file
-// via the SAME shared cardImgPath() the manifest + runtime use, so the tests can
-// never disagree with the game about where a card lives. The hold dir stays flat
-// (keyed by <id>.png) since ids are globally unique.
+// Card images live in per-pool folders (T-051): assets/cards/standard/<id>.webp or
+// assets/cards/kids/<theme>/<id>.webp (512px WebP since T-094). Resolve an event id to
+// its real on-disk file via the SAME shared cardImgPath() the manifest + runtime use, so
+// the tests can never disagree with the game about where a card lives. The hold dir stays
+// flat (keyed by <id>.webp) since ids are globally unique.
 const _byId = loadCatalog().byId;
 export function cardFile(id) {
   const ev = _byId[id];
-  const rel = ev ? cardImgPath(ev) : 'assets/cards/standard/' + id + '.png';
+  const rel = ev ? cardImgPath(ev) : 'assets/cards/standard/' + id + '.webp';
   return path.join(REPO, rel);
 }
 
@@ -55,7 +55,7 @@ export function restoreHeldArt() {
   if (!fs.existsSync(ART_HOLD_DIR)) return;
   for (const f of fs.readdirSync(ART_HOLD_DIR)) {
     const held = path.join(ART_HOLD_DIR, f);
-    const dest = cardFile(path.basename(f, '.png')); // back to its per-pool folder (T-051)
+    const dest = cardFile(path.basename(f, '.webp')); // back to its per-pool folder (T-051)
     if (fs.existsSync(dest)) fs.unlinkSync(held); // real file already back; drop the stale hold copy
     else { fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.renameSync(held, dest); }
   }
@@ -72,13 +72,13 @@ export function hideCardArt(ids) {
   for (const id of ids) {
     const src = cardFile(id); // per-pool location (T-051)
     if (fs.existsSync(src)) {
-      fs.renameSync(src, path.join(ART_HOLD_DIR, id + '.png'));
+      fs.renameSync(src, path.join(ART_HOLD_DIR, id + '.webp'));
       moved.push(id);
     }
   }
   return function restore() {
     for (const id of moved) {
-      const held = path.join(ART_HOLD_DIR, id + '.png');
+      const held = path.join(ART_HOLD_DIR, id + '.webp');
       const dest = cardFile(id);
       if (fs.existsSync(held)) { fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.renameSync(held, dest); }
     }

@@ -30,7 +30,7 @@ State lives in **files and git**, not in context. Each Ralph iteration starts fr
   iteration: bump **patch** (bugfix) / **minor** (feature) in `package.json`, rebuild
   (`npm run build`; prebuild = the unit suite, never bypass), then `node scripts/deploy.mjs` — it
   copies the runnable set (`index.html` + `dict-*.md` + `manifest.webmanifest` + `sw.js` + the
-  `assets/` tree **minus the authoring inputs** `assets.json`/`style.md`/`reference`) into
+  `assets/` tree **minus the authoring inputs** `assets.json`/`style.md`/`reference`/`card-masters`/`card-markers.json`) into
   `deploy/<version>/`, writes `version.txt`, and re-points `deploy/latest/` as a **plain copy**
   (never a symlink/junction). **`deploy/` is gitignored — NEVER `git add` it, never force-add
   around the ignore, and never propose re-tracking it in review.** Commit only `package.json` +
