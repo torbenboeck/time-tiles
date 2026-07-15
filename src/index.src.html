@@ -475,6 +475,22 @@
     box-shadow:inset 0 0 12px rgba(59,44,26,.18), 0 8px 18px rgba(0,0,0,.5);
     transition:transform .18s cubic-bezier(.22,.61,.36,1);
   }
+  /* Drag lift (T-092): while a card is being dragged (mouse or touch), a
+     floating clone of the grabbed card follows the pointer so the grab gets a
+     visible "lift" — the play-test-#5 gap (T-084 only animated the LANDING, not
+     the pickup). The REAL tile stays put during the drag and the T-084 FLIP
+     travels it to its new cell on release; the ghost is purely presentational —
+     aria-hidden + pointer-events:none so it can never block the linear
+     drop-target hit-test (cellFromPoint) or reach the a11y tree. The follow is
+     skipped entirely under reduced motion (see beginGhost), the static path. */
+  .tile-ghost{
+    position:fixed; z-index:60; pointer-events:none; will-change:transform;
+    border-radius:6px; overflow:hidden;
+    box-shadow:0 10px 22px rgba(0,0,0,.5);
+    opacity:.9;
+  }
+  .tile-ghost .tile{ width:100%; height:100%; margin:0; box-shadow:none; }
+  body.kids .tile-ghost{ border-radius:12px; }
   .tile-art{
     position:absolute; inset:0; width:100%; height:100%;
     object-fit:cover; border-radius:inherit;
@@ -4614,6 +4630,62 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       return Number(btn.dataset.cell);
     }
 
+    // Drag lift (T-092): a floating clone of the grabbed card that follows the
+    // pointer while a drag is live, so the pickup visibly LIFTS (play-test #5 —
+    // T-084 animated only the landing). The real tile never moves during the
+    // drag; on release the T-084 FLIP travels it home and the ghost is removed.
+    // The ghost is inert (aria-hidden + pointer-events:none) so it never blocks
+    // the linear drop hit-test (cellFromPoint uses elementFromPoint) nor reaches
+    // the a11y tree. Under reduced motion the whole follow is skipped (following
+    // IS motion) — the static path, matching the T-084 FLIP's reduced-motion gate.
+    let ghostEl = null, ghostOriginX = 0, ghostOriginY = 0, ghostActive = false;
+    // The live tile node for a cell, or null for the blank/gap (which has no
+    // cached node) — so grabbing the empty cell never spawns a ghost.
+    function ghostNodeAt(cell) {
+      if (!boardCache || cell < 0 || !game) return null;
+      const node = boardCache.nodes[game.cells[cell]];
+      return node && node.parentNode ? node : null;
+    }
+    function beginGhost(cell, originX, originY, curX, curY) {
+      if (ghostActive || prefersReducedMotion()) return;
+      const node = ghostNodeAt(cell);
+      if (!node) return;
+      const r = node.getBoundingClientRect();
+      if (!ghostEl) {
+        ghostEl = document.createElement('div');
+        ghostEl.className = 'tile-ghost';
+        ghostEl.setAttribute('aria-hidden', 'true');
+      }
+      // Reuse the cached <img> via clone — no re-created element, so the T-069
+      // flash cannot return; the original node is untouched.
+      const clone = node.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.removeAttribute('data-cell');
+      clone.style.transform = '';
+      ghostEl.textContent = '';
+      ghostEl.appendChild(clone);
+      ghostEl.style.left = r.left + 'px';
+      ghostEl.style.top = r.top + 'px';
+      ghostEl.style.width = r.width + 'px';
+      ghostEl.style.height = r.height + 'px';
+      document.body.appendChild(ghostEl);
+      ghostOriginX = originX; ghostOriginY = originY;
+      ghostActive = true;
+      moveGhost(curX, curY); // reflect the drag delta already travelled at pickup
+    }
+    function moveGhost(curX, curY) {
+      if (!ghostActive || !ghostEl) return;
+      // Follow the pointer (translate) + a slight scale so the card reads as
+      // raised off the board.
+      ghostEl.style.transform =
+        'translate(' + (curX - ghostOriginX) + 'px,' + (curY - ghostOriginY) + 'px) scale(1.05)';
+    }
+    function endGhost() {
+      if (ghostEl && ghostEl.parentNode) ghostEl.parentNode.removeChild(ghostEl);
+      if (ghostEl) ghostEl.textContent = '';
+      ghostActive = false;
+    }
+
     // Swipe-to-move (T-059): a swipe slides the adjacent tile into the blank — same
     // direction convention as the arrow keys (slideDir). touch-action:none on .board
     // (CSS) stops the page scrolling during the gesture. A move below SWIPE_MIN is a tap.
@@ -4630,6 +4702,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     boardEl.addEventListener('touchend', function (e) {
       if (!swActive) return;
       swActive = false;
+      endGhost(); // drop the lift; a real move now FLIP-travels the tile (T-084)
       const t = e.changedTouches[0];
       const dx = t.clientX - swStartX, dy = t.clientY - swStartY;
       const adx = Math.abs(dx), ady = Math.abs(dy);
@@ -4649,8 +4722,22 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // the swipe even where touch-action is unreliable (older iOS Safari). Gated
     // on swActive so multi-finger gestures (pinch-zoom, a11y) are left alone.
     boardEl.addEventListener('touchmove', function (e) {
-      if (swActive && e.cancelable) e.preventDefault();
+      if (!swActive) return;
+      if (e.cancelable) e.preventDefault();
+      const tt = e.touches[0];
+      if (!tt) return;
+      // Raise the lift once the gesture clears the tap threshold (a tap must not
+      // flash a ghost), then follow the finger. The ghost only appears while the
+      // finger is down and moving — spec/T-092.
+      const mdx = tt.clientX - swStartX, mdy = tt.clientY - swStartY;
+      if (!ghostActive && Math.max(Math.abs(mdx), Math.abs(mdy)) < SWIPE_MIN) return;
+      if (!ghostActive) beginGhost(swStartCell, swStartX, swStartY, tt.clientX, tt.clientY);
+      moveGhost(tt.clientX, tt.clientY);
     }, { passive: false });
+    // A cancelled/interrupted touch (system gesture, extra finger) drops the lift.
+    boardEl.addEventListener('touchcancel', function () {
+      swActive = false; endGhost();
+    }, { passive: true });
 
     // Pointer-drag to move (T-067): the primary desktop-pointer move input. Grab
     // a tile sharing the blank's row/column and drag it TOWARD the empty cell to
@@ -4681,9 +4768,39 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       dragCell = Number(btn.dataset.cell);
       dragStartX = e.clientX; dragStartY = e.clientY; dragActive = true;
     });
+    boardEl.addEventListener('pointermove', function (e) {
+      if (!dragActive || e.pointerType === 'touch') return; // touch owns the swipe/lift
+      // Raise the lift once past the click threshold (a click must not flash a
+      // ghost), then follow the cursor while the button stays down (T-092).
+      const mdx = e.clientX - dragStartX, mdy = e.clientY - dragStartY;
+      if (!ghostActive && Math.max(Math.abs(mdx), Math.abs(mdy)) < DRAG_MIN) return;
+      if (!ghostActive) beginGhost(dragCell, dragStartX, dragStartY, e.clientX, e.clientY);
+      moveGhost(e.clientX, e.clientY);
+    });
+    boardEl.addEventListener('pointercancel', function (e) {
+      if (e.pointerType === 'touch') return;
+      dragActive = false; endGhost();
+    });
+    // Safety net: a mouse/pen release OUTSIDE the board still ends the drag and
+    // drops the lift. Pointer capture is deliberately NOT used — it would
+    // retarget the follow-up `click` to the board and break tap-to-read (§3) —
+    // so the board's own pointerup can miss an off-board release; this window
+    // handler catches it. On an on-board release the board's pointerup has
+    // already cleared dragActive, so this is a no-op then.
+    window.addEventListener('pointerup', function (e) {
+      if (e.pointerType === 'touch' || !dragActive) return;
+      dragActive = false; endGhost();
+    });
+    // …and the same net for a cancel that fires off-board (e.g. the browser
+    // steals the gesture) so a stale lift can never linger.
+    window.addEventListener('pointercancel', function (e) {
+      if (e.pointerType === 'touch' || !dragActive) return;
+      dragActive = false; endGhost();
+    });
     boardEl.addEventListener('pointerup', function (e) {
       if (!dragActive || e.pointerType === 'touch') return;
       dragActive = false;
+      endGhost(); // drop the lift; a real move now FLIP-travels the tile (T-084)
       const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
       const adx = Math.abs(dx), ady = Math.abs(dy);
       if (Math.max(adx, ady) < DRAG_MIN) return; // a click — let the detail handler act
@@ -4830,7 +4947,15 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       // actually animated (0 under reduced motion); `animating` is true while a
       // card is still travelling, so a geometry-sensitive e2e can wait it out.
       flips: function () { return flipCount; },
-      animating: function () { return !!boardEl.querySelector('.tile-moving'); }
+      animating: function () { return !!boardEl.querySelector('.tile-moving'); },
+      // T-092 drag lift: the live floating clone's viewport box while a drag is
+      // in progress, else null — lets the e2e prove the ghost follows the pointer
+      // (and stays null under reduced motion / on a tap).
+      ghost: function () {
+        if (!(ghostActive && ghostEl && ghostEl.parentNode)) return null;
+        const r = ghostEl.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      }
     };
 
     // --- Boot flow (T-030/T-032, DEC-033, DEC-052) ----------------------------

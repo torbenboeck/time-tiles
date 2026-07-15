@@ -259,6 +259,46 @@ try {
   assert.equal(await moves(), preTapMoves, 'a sub-threshold drag counts no move');
   console.log(`ok 4 - swipe-to-move (${swDir}) slides like the arrow keys; no page scroll; sub-threshold drag is a tap`);
 
+  // --- 4b. Drag lift on TOUCH (T-092): a live board swipe raises the floating
+  // card ghost that follows the finger — the touch counterpart of e2e-play §5c
+  // (which covers the mouse/pointer path). Dispatched on the grabbed TILE (not
+  // the board) so `e.target.closest('button.tile')` resolves the start cell the
+  // lift keys off, exactly like a real finger-down on a card. The ghost is read
+  // synchronously mid-gesture (beginGhost/moveGhost are sync), so the check is
+  // deterministic. The gesture may also slide the board — irrelevant to the lift,
+  // and §5 reloads a fresh board next.
+  const touchLift = await page.evaluate((dist) => {
+    const board = document.getElementById('board');
+    const r = board.getBoundingClientRect();
+    const cx = Math.round(r.left + r.width / 2), cy = Math.round(r.top + r.height / 2);
+    const tile = (document.elementFromPoint(cx, cy) || {}).closest
+      ? document.elementFromPoint(cx, cy).closest('button.tile') : null;
+    const target = tile || board.querySelector('button.tile');
+    const b = target.getBoundingClientRect();
+    const sx = Math.round(b.left + b.width / 2), sy = Math.round(b.top + b.height / 2);
+    const mk = (type, x, y) => {
+      const t = new Touch({ identifier: 1, target: target, clientX: x, clientY: y });
+      const isEnd = type === 'touchend';
+      return new TouchEvent(type, { cancelable: true, bubbles: true,
+        touches: isEnd ? [] : [t], targetTouches: isEnd ? [] : [t], changedTouches: [t] });
+    };
+    target.dispatchEvent(mk('touchstart', sx, sy));
+    const before = window.bhqTest.ghost();               // grab-only: no ghost yet
+    target.dispatchEvent(mk('touchmove', sx + dist, sy));
+    const g1 = window.bhqTest.ghost();
+    target.dispatchEvent(mk('touchmove', sx + dist * 2, sy));
+    const g2 = window.bhqTest.ghost();
+    target.dispatchEvent(mk('touchend', sx + dist * 2, sy));
+    const after = window.bhqTest.ghost();
+    return { before, g1, g2, after };
+  }, 40);
+  assert.equal(touchLift.before, null, 'touch: no lift ghost before the finger moves');
+  assert.ok(touchLift.g1 && touchLift.g2, 'touch: a live swipe raises the floating card ghost');
+  const tShift = Math.abs(touchLift.g2.x - touchLift.g1.x) + Math.abs(touchLift.g2.y - touchLift.g1.y);
+  assert.ok(tShift > 20, `touch: the lift follows the finger (ghost moved ${tShift.toFixed(0)}px)`);
+  assert.equal(touchLift.after, null, 'touch: the ghost is gone once the swipe ends');
+  console.log('ok 4b - touch drag lift ghost follows the finger (T-092)');
+
   // --- 5. Tap opens the card detail view (T-066, DEC-090): on mobile a
   // stationary tap opens the enlarged card and NEVER moves the board. A tap
   // surfaces as the tile's synthetic click (the swipe handler above proved a

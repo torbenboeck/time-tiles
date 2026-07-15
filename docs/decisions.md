@@ -6,6 +6,44 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-122 — T-092 drag lift: a floating card "ghost" follows the pointer [PROVISIONAL/REVISIT]
+
+**Context:** Play-test #5 (v0.13.x on a phone/desktop): grabbing a card with mouse/touch gave NO
+visible lift — T-084 only animated the LANDING (the release FLIP), not the pickup. Torben's decision:
+while the pointer is down and moving, the grabbed card must visibly lift and FOLLOW the pointer; if
+rendering the full card live is too heavy, a card-sized outline/ghost following the cursor is the
+approved fallback.
+
+**Decision (spec-silent on the lift's exact form → provisional):** during a live drag/swipe (past the
+existing tap threshold) a floating CLONE of the grabbed tile — `.tile-ghost`, `position:fixed`,
+`z-index:60`, a raised drop-shadow + `scale(1.05)` + `opacity:.9` — is appended to `<body>` and
+`transform:translate()`d to follow the pointer/finger. Chosen over a bare outline because a single
+cloned node is cheap (the `<img>` reuses the browser cache — no reload, so the T-069 flash cannot
+return) and reads unambiguously as "the card you're holding". The REAL tile never moves during the
+drag; on release the ghost is removed and the existing T-084 FLIP travels the real card to its new
+cell, so pickup + landing are now both animated. The ghost is inert — `aria-hidden="true"` +
+`pointer-events:none` — so it can never block the linear-mode `cellFromPoint`/`elementFromPoint`
+drop hit-test nor reach the a11y tree. Grabbing the blank/gap raises no ghost (`ghostNodeAt` returns
+null for the cached-node-less empty cell).
+
+**Reduced motion (static path):** following the pointer IS motion, so `beginGhost` early-returns under
+`prefersReducedMotion()` — no ghost at all, matching the T-084 FLIP's reduced-motion gate. e2e asserts
+the suppression on both the pointer (e2e-play §5c) and touch (e2e-mobile §4b) paths.
+
+**Pointer capture deliberately NOT used:** capturing the pointer on `pointerdown` retargets the
+follow-up `click` to the board, which broke tap-to-read (detail view opens from `e.target.closest(
+'button.tile')`, and a board-targeted click resolves to null). Instead the follow works over the board
+region (where drags happen) and a `window`-level `pointerup`/`pointercancel` safety net ends a
+mouse/pen drag released OFF the board so a stale lift can never linger. Touch keeps its implicit
+capture (touchend always fires on the board), plus `touchcancel` drops the lift.
+
+**Reverse:** delete the `.tile-ghost` CSS, the `beginGhost`/`moveGhost`/`endGhost` helpers + the
+`bhqTest.ghost` hook, the ghost calls in the pointer/touch move+up+cancel handlers, and the window
+safety nets; e2e §5c (play) + §4b (mobile) drop out. Presentation only — engine/determinism/
+solvability/catalog/kids-isolation/dict-sync all untouched (DOM-only, below `@@ENGINE_END@@`).
+
+---
+
 ## DEC-121 — T-091 in-game HUD compaction: one row, text left / icons right [PROVISIONAL/REVISIT]
 
 **Context:** Play-test #4 (v0.11.1 on a phone): the game screen spent a whole row on the standalone

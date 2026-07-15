@@ -549,6 +549,55 @@ try {
   await page.emulateMedia({ reducedMotion: null });
   console.log('ok 5b - card move animation lifts+travels with motion, static under reduced motion (T-084)');
 
+  // 5c. Drag lift (T-092): grabbing a card and moving the pointer raises a
+  //     floating "ghost" of the card that FOLLOWS the cursor — the play-test-#5
+  //     pickup feedback the T-084 FLIP (landing only) lacked. Verified WITHOUT
+  //     changing the board: the grabbed tile is dragged along the axis it cannot
+  //     slide (perpendicular to its toward-blank direction), a guaranteed no-op,
+  //     so the assertions isolate the lift itself. A grab alone (no pointer move)
+  //     raises no ghost; reduced motion is static (no ghost at all).
+  await page.waitForFunction(() => !window.bhqTest.animating()); // let §5b settle
+  const liftState = await t.state();
+  const lb = eng.blankIndex(liftState);
+  let liftCell, liftDelta;
+  if ((lb % config.grid) > 0) { liftCell = lb - 1; liftDelta = [0, 40]; }
+  else if ((lb % config.grid) < config.grid - 1) { liftCell = lb + 1; liftDelta = [0, 40]; }
+  else if (Math.floor(lb / config.grid) > 0) { liftCell = lb - config.grid; liftDelta = [40, 0]; }
+  else { liftCell = lb + config.grid; liftDelta = [40, 0]; }
+  const liftBox = await page.locator(`button[data-cell="${liftCell}"]`).boundingBox();
+  const lcx = liftBox.x + liftBox.width / 2, lcy = liftBox.y + liftBox.height / 2;
+  const liftMovesBefore = await t.moves();
+  await page.mouse.move(lcx, lcy);
+  await page.mouse.down();
+  assert.equal(await page.evaluate(() => window.bhqTest.ghost()), null,
+    'no lift ghost before the pointer moves (a grab alone is not a drag)');
+  // Past the drag threshold: the ghost appears, offset toward the pointer.
+  await page.mouse.move(lcx + liftDelta[0], lcy + liftDelta[1], { steps: 3 });
+  const g1 = await page.evaluate(() => window.bhqTest.ghost());
+  assert.ok(g1, 'a live drag raises the floating card ghost');
+  // Drag further; the ghost tracks the cursor (its box shifts by ~the extra delta).
+  await page.mouse.move(lcx + liftDelta[0] * 2, lcy + liftDelta[1] * 2, { steps: 3 });
+  const g2 = await page.evaluate(() => window.bhqTest.ghost());
+  assert.ok(g2, 'the ghost persists through the drag');
+  const shifted = Math.abs(g2.x - g1.x) + Math.abs(g2.y - g1.y);
+  assert.ok(shifted > 20, `the lift follows the pointer (ghost moved ${shifted.toFixed(0)}px)`);
+  await page.mouse.up();
+  assert.equal(await page.evaluate(() => window.bhqTest.ghost()), null,
+    'the ghost is gone once the drag ends');
+  assert.deepEqual(await t.state(), liftState, 'the non-move lift drag left the board unchanged');
+  assert.equal(await t.moves(), liftMovesBefore, 'the lift drag counted no move');
+  // Reduced motion: the lift IS motion, so it is suppressed entirely (static path).
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.mouse.move(lcx, lcy);
+  await page.mouse.down();
+  await page.mouse.move(lcx + liftDelta[0], lcy + liftDelta[1], { steps: 3 });
+  assert.equal(await page.evaluate(() => window.bhqTest.ghost()), null,
+    'reduced motion: the drag lift is suppressed (static path)');
+  await page.mouse.up();
+  await page.emulateMedia({ reducedMotion: null });
+  assert.deepEqual(await t.state(), liftState, 'reduced-motion lift drag left the board unchanged');
+  console.log('ok 5c - drag lift ghost follows the pointer; none on grab-only/reduced-motion (T-092)');
+
   // 6. Scripted solve: IDA* path from the current state, driven by ARROW KEYS
   //    (click no longer moves — DEC-090). Win sequence (T-012, spec/01): the
   //    recap overlay waits out the year-reveal beat, then shows the timeline
