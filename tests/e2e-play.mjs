@@ -795,6 +795,45 @@ try {
   assert.deepEqual(await duelPairIds(), pair, 'the same pair stays for the retry');
   console.log('ok 11 - Time Duel modal: pool rules, gap rule, wrong-answer reset');
 
+  // 11b. Side balance (T-087): across ≥20 seeded duel questions the correct
+  //      (earlier-year) card must appear on BOTH slots — the pre-fix scan-order
+  //      return parked it on the right ~68% of the time, so you could win
+  //      without reading. duelPairIds() is [left, right] in DOM order; the seed
+  //      is pinned (level-4 config + the per-open duelsStarted counter), so the
+  //      split is deterministic (10 left / 10 right here). We answer only
+  //      `required-1` corrects per open (never winning, so no reveal beat),
+  //      then quit and reopen for a fresh seeded pair stream.
+  {
+    await page.click('#duelQuit'); // leave the step-11 duel for a clean slate
+    await page.waitForSelector('#duel', { state: 'hidden' });
+    const perOpen = config4.help.required - 1;
+    let left = 0, right = 0, samples = 0;
+    while (samples < 20) {
+      await page.click('#helpBtn');
+      await page.waitForSelector('#duel', { state: 'visible' });
+      for (let q = 0; q < perOpen && samples < 20; q++) {
+        const ids = await duelPairIds();
+        const earlier = earlierOf(ids);
+        if (ids[0] === earlier) left++; else right++;
+        samples++;
+        await clickDuelCard(earlier);
+        await settleSwap();
+      }
+      await page.click('#duelQuit');
+      await page.waitForSelector('#duel', { state: 'hidden' });
+    }
+    assert.equal(left + right, 20);
+    assert.ok(left >= 4 && right >= 4,
+      `T-087: correct card must mix across sides, not a fixed slot (left ${left}, right ${right} of 20)`);
+    assert.equal(await page.evaluate(() => window.bhqTest.helps()), 0,
+      'quitting every duel earns no help — reward count untouched by the balance sweep');
+    console.log(`ok 11b - Time Duel correct answer mixes across sides (left ${left}, right ${right})`);
+    // Re-open a fresh duel (progress 0) so step 12 finds the modal open, as it
+    // did before this balance sweep was inserted.
+    await page.click('#helpBtn');
+    await page.waitForSelector('#duel', { state: 'visible' });
+  }
+
   // 12. Win the duel: 5 corrects in a row → the modal closes and the board's
   //     year cartouches show for 5 seconds, then disappear (spec/01 reward).
   for (let i = 0; i < config4.help.required; i++) {

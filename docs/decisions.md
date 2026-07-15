@@ -6,6 +6,30 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-117 — T-087 Time Duel: randomise the correct card's side via a seeded coin-flip [PROVISIONAL/REVISIT]
+
+**Context:** Play-test #7 reported the correct (earlier-year) card "always" on the right. A runtime
+probe over the real catalog (levels 1/3/5/7/9, 3 duels each, 20 questions per duel) confirmed a real
+bias: correct-on-right **204/300 (68%)** — some duels near-100% right. Root cause: `drawPair` returned
+the pair in scan order `[ranked[i], ranked[j]]` (i<j), and scan position correlates with year, so the
+earlier card gravitated to slot 1 (the right card in the DOM). The pre-existing engine test only
+asserted each side got `> 0`, so it never caught the skew.
+
+**Decision:** In `createTimeDuel.drawPair` (engine region), the display order is now an explicit
+seeded coin-flip — `return rng() < 0.5 ? [i,j] : [j,i]` — one extra `rng()` draw per pair, so the
+side is decorrelated from correctness while staying a pure function of the seed. Re-probe: 166/134,
+and the exact e2e collection (level-4 config, per-open `duelsStarted`) is a deterministic 10/10.
+
+**Rejected alternative:** ordering the pair by year (earlier always left) — that would make the game
+*more* readable-free, the opposite of the fix. Also rejected: reshuffling only when a skew is
+detected — non-deterministic and needlessly complex.
+
+**Reverse:** delete the coin-flip and restore `return [ranked[i], ranked[j]];` in `drawPair`; revert
+the spec/01 §Assists sentence and the two duel tests. One-line engine change; determinism/solvability/
+catalog/kids-isolation/dict-sync are all untouched (display order only, no change to which cards pair
+or their years). Since the flip consumes an rng draw, the exact pair *sequence* differs from pre-fix,
+but no test pins a golden sequence — all duel determinism checks are run-to-run or set-based.
+
 ## DEC-116 — T-094 ship 512px WebP cards; keep 1024px PNG masters in git; markers → sidecar [PROVISIONAL/REVISIT]
 
 **Context.** The 331 shipped cards were 1024×1024 PNG (~2.3 MB each ≈ 750 MB) rendered at 55–120 px —

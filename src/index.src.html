@@ -1932,8 +1932,9 @@ function levelPool(config, byCategory, locale) {
 // sampleEvents when the pool cannot satisfy it — a degraded pair beats a help
 // button that dies mid-duel. Cards already shown this duel are soft-avoided:
 // fresh cards first, repeats only once the fresh ones cannot form a pair.
-// Display order within a pair is seeded-random — the earlier event must not
-// gravitate to one side.
+// Display order within a pair is an explicit seeded coin-flip (T-087) — the
+// earlier (correct) event must not gravitate to one side, or the player could
+// win the duel without ever reading the cards.
 function createTimeDuel(pool, boardIds, help, seed) {
   if (!help || !Number.isInteger(help.required) || help.required < 1) {
     throw new Error('createTimeDuel: help.required must be a positive integer');
@@ -1968,7 +1969,13 @@ function createTimeDuel(pool, boardIds, help, seed) {
           if (pairOk(ranked[i], ranked[j], gap, false)) {
             shown.add(ranked[i].id);
             shown.add(ranked[j].id);
-            return [ranked[i], ranked[j]];
+            // Display order MUST be an explicit seeded coin-flip (T-087), not
+            // the scan order [i, j]: scan position correlates with year, so
+            // returning [ranked[i], ranked[j]] parked the earlier (correct)
+            // card on one side ~68% of the time — you could win without
+            // reading. One extra rng() draw per pair decorrelates the side
+            // from correctness; still a pure function of the seed.
+            return rng() < 0.5 ? [ranked[i], ranked[j]] : [ranked[j], ranked[i]];
           }
         }
       }

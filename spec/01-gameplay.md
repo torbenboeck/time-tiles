@@ -91,7 +91,9 @@ feedback, scoring, win, persistence) applies to **both** unless a bullet says ot
   in the HUD opens a modal minigame (same modal mechanics as the math-quest quiz): two event
   cards from the active theme+locale pool are shown side by side (cards NOT on the current
   board, years hidden, gap ≥ 100 years standard / ≥ 300 years kids); the player taps the
-  **earlier** one. **5 correct placements** (Kids: **3**) win the help; a progress dots row
+  **earlier** one. Which side (left/right) hosts the earlier card is a **seeded coin-flip per
+  question** (T-087) — the correct answer must not favour a fixed slot, or the duel can be won
+  without reading. **5 correct placements** (Kids: **3**) win the help; a progress dots row
   shows n/5. A wrong answer resets progress to 0 (Standard) or simply doesn't count (Kids).
   The player can quit the minigame at any time (no penalty, no reward).
 - **Help reward:** all years on the board are revealed for **5 seconds** (year cartouches fade

@@ -135,20 +135,47 @@ test('an exhausted pool reuses cards instead of dying (2 eligible, many draws)',
   }
 });
 
-test('display order is seeded-random: the earlier card lands on both sides', () => {
+test('display order is an explicit seeded coin-flip: the correct card mixes across sides (T-087)', () => {
+  // A single pinned seed, a run of ≥20 questions (spec: T-087 acceptance): the
+  // correct (earlier-year) card must land on BOTH sides, and roughly balanced —
+  // the old scan-order return parked it on the second slot ~68% of the time, so
+  // a bare `> 0` check missed the bias. Here we demand each side gets a real
+  // share, which fails on any fixed-slot or scan-order regression.
   const pool = mkPool(0, 200, 400, 600, 800, 1000, 1200, 1400);
+  const perDuel = 20;
+  const seeds = [12345, 777, 2, 99, 4040, 31337];
   let earlierFirst = 0;
   let earlierSecond = 0;
-  for (let seed = 1; seed <= 40; seed++) {
-    const duel = createTimeDuel(pool, [], { ...STD_HELP, required: 100 }, seed);
-    for (let k = 0; k < 3; k++) {
+  for (const seed of seeds) {
+    const duel = createTimeDuel(pool, [], { ...STD_HELP, required: perDuel + 1 }, seed);
+    for (let k = 0; k < perDuel; k++) {
       const [a, b] = duel.pair();
       if (a.year < b.year) earlierFirst++; else earlierSecond++;
       answerRight(duel);
     }
   }
-  assert.ok(earlierFirst > 0 && earlierSecond > 0,
-    `earlier card stuck on one side (first ${earlierFirst}, second ${earlierSecond})`);
+  const total = perDuel * seeds.length;
+  assert.equal(earlierFirst + earlierSecond, total);
+  // Aggregate over several seeds (breadth) and ≥20 questions each (spec: T-087
+  // acceptance): neither side may hold the correct card more than 70% of the
+  // time. A fixed slot would be 100/0; the pre-fix scan order was ~68% right.
+  assert.ok(earlierFirst >= total * 0.3 && earlierSecond >= total * 0.3,
+    `correct card skewed to one side (left ${earlierFirst}, right ${earlierSecond} of ${total})`);
+});
+
+test('display order is deterministic per seed: same seed ⇒ identical side sequence (T-087)', () => {
+  const pool = mkPool(0, 200, 400, 600, 800, 1000, 1200, 1400);
+  const sideSeq = () => {
+    const duel = createTimeDuel(pool, [], { ...STD_HELP, required: 100 }, 777);
+    const sides = [];
+    for (let k = 0; k < 20; k++) {
+      const [a, b] = duel.pair();
+      sides.push(a.year < b.year ? 'L' : 'R');
+      answerRight(duel);
+    }
+    return sides.join('');
+  };
+  assert.equal(sideSeq(), sideSeq(), 'the side of the correct card is a pure function of the seed');
 });
 
 test('creation fails fast when the off-board pool cannot field a pair', () => {
