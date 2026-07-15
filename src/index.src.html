@@ -210,7 +210,7 @@
     background:var(--accent); color:var(--bg-edge);
     font-size:9px; line-height:1.2; letter-spacing:.5px;
   }
-  .menu-footer{ margin-top:auto; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .menu-footer{ display:flex; flex-direction:column; align-items:center; gap:4px; }
   .menu-footer img{ width:140px; max-width:40vw; height:auto; opacity:.85; user-select:none; }
   /* Settings overlay (T-030, spec/05 screen 8): icon-led rows — sound,
      reduced motion, reset progress. Language lives as a dedicated icon in the
@@ -357,8 +357,9 @@
   .bunny .pose-5{ background-position:100% 0; }
   body:not(.bunny-sheet) .bunny-pose{ display:none; }
   body.bunny-sheet .bunny-fallback{ display:none; }
-  /* Menu idle (spec/05 screen 2: header → bunny idle → mode cards); the host
-     sits on the dark menu skin, so it wears the muted parchment line colour.
+  /* Menu idle (spec/05 screen 2: the host now stands directly above the Bluestar
+     footer logo, T-093/DEC-123 — moved down from under the title); it sits on the
+     dark menu skin, so it wears the muted parchment line colour.
      The SHARED holders (menu, tutorial speaker, win) render at ONE height in
      both themes — the kids "prominent bunny" role (spec/05 §Kids) is carried by
      the Kids-only board bunny + hop reactions below, NOT by scaling these
@@ -366,8 +367,11 @@
      (T-086 / DEC-113; the kids brighter palette is untouched). */
   /* flex-shrink:0 so the fixed-height idle keeps its box when the menu column
      overflows a short viewport and scrolls (T-068 added a second choice row); a
-     shrinkable empty box would otherwise collapse to 0 height. */
-  .bunny-menu{ height:70px; color:var(--muted); flex-shrink:0; }
+     shrinkable empty box would otherwise collapse to 0 height.
+     margin-top:auto absorbs the column's free space ABOVE the bunny so the bunny
+     and the footer (which no longer carries the auto margin) anchor together at
+     the bottom, the bunny immediately above the logo (T-093). */
+  .bunny-menu{ height:70px; color:var(--muted); flex-shrink:0; margin-top:auto; }
   .bunny-idle{ animation:bunny-bob 3.2s ease-in-out infinite; }
   @keyframes bunny-bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
   /* Tutorial speaker + win celebration sit on parchment cards: dark sepia ink. */
@@ -923,9 +927,6 @@
      the dicts. -->
 <section id="menu" class="menu" aria-labelledby="menuTitle" hidden>
   <h2 id="menuTitle"></h2>
-  <!-- Menu bunny idle (T-018, spec/05 screen 2: title header → bunny idle →
-       mode cards); discreet in Standard, bigger in Kids. Decorative. -->
-  <div id="menuBunny" class="bunny bunny-menu bunny-idle" aria-hidden="true"></div>
   <!-- Voksen / Barn game choice (T-049, spec/05 screen 2, workorder D7): the
        menu's prominent start choice. Kids is its own complete game; this picks
        which standalone game to play and re-skins the menu live. Card-style
@@ -1043,6 +1044,11 @@
       <span id="localeBadge" class="locale-badge" aria-hidden="true"></span>
     </button>
   </div>
+  <!-- Menu bunny idle (T-018; T-093/DEC-123 moved it from under the title DOWN
+       to stand directly above the Bluestar footer logo, play-test #1). Its
+       `margin-top:auto` collects the column's free space above it, so the bunny
+       and the footer sit together at the bottom. Discreet host; decorative. -->
+  <div id="menuBunny" class="bunny bunny-menu bunny-idle" aria-hidden="true"></div>
   <div class="menu-footer">
     <!-- Discreet studio mark, math-quest placement; brand name is a proper
          noun — no i18n. Pre-existing asset (CLAUDE.md): never regenerate. -->

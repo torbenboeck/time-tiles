@@ -99,6 +99,39 @@ try {
     'just closing the rules persists nothing');
   console.log('ok 2 - auto-dismiss after SPLASH_MS, rules auto-open, default-unchecked checkbox');
 
+  // 2b. Menu bunny placement (T-093): the mascot stands directly above the
+  //     Bluestar footer logo — not under the title — with NO overlap of the
+  //     mode cards or the footer, at the 360px phone viewport, in BOTH themes.
+  //     The menu keeps one fixed Standard look (T-089), so the geometry must
+  //     hold identically whether Voksen or Barn is selected.
+  const menuGeom = () => page.evaluate(() => {
+    const r = (el) => { const b = el.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, h: b.height }; };
+    const cards = Array.from(document.querySelectorAll('.menu-cards .mode-card:not([hidden])'));
+    const lastCardBottom = Math.max(...cards.map((c) => c.getBoundingClientRect().bottom));
+    return {
+      bunny: r(document.getElementById('menuBunny')),
+      logo: r(document.querySelector('.menu-footer img')),
+      lastCardBottom,
+    };
+  });
+  for (const [theme, sel] of [['voksen', '#chooseAdult'], ['barn', '#chooseKids']]) {
+    await page.click(sel);
+    const g = await menuGeom();
+    assert.ok(g.bunny.h > 0 && g.logo.h > 0, `menu bunny + footer logo both rendered (${theme})`);
+    // Bunny sits ABOVE the logo (no overlap) and immediately above it — the only
+    // gap is the menu column's flex gap (20px), so a small threshold proves
+    // "directly above" rather than floating up by the title/cards.
+    assert.ok(g.bunny.bottom <= g.logo.top + 1,
+      `menu bunny is above the footer logo, not overlapping it (${theme}): bunny.bottom=${g.bunny.bottom} logo.top=${g.logo.top}`);
+    assert.ok(g.logo.top - g.bunny.bottom <= 40,
+      `menu bunny stands DIRECTLY above the footer logo (${theme}): gap=${(g.logo.top - g.bunny.bottom).toFixed(1)}px`);
+    // And well clear of the mode cards above it — no overlap either way.
+    assert.ok(g.bunny.top >= g.lastCardBottom - 1,
+      `menu bunny does not overlap the mode cards (${theme}): bunny.top=${g.bunny.top} lastCard.bottom=${g.lastCardBottom}`);
+  }
+  await page.click('#chooseAdult'); // leave the selection back on Voksen for the rest
+  console.log('ok 2b - menu bunny stands directly above the footer logo, no overlap, both themes (T-093)');
+
   // 3. The checkbox label is localised: cycle the menu globe (en→de, de→da)
   //    and reload each time — splash again on EVERY start, early tap-dismissal,
   //    and the auto-opened rules carry the active dict's label. (Key-set sync

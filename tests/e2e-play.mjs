@@ -180,8 +180,9 @@ try {
   assert.ok((await page.locator('.menu-footer img').getAttribute('src')).includes('assets/brand/bluestar-logo-on-dark-menu.png'),
     'menu footer carries the Bluestar menu asset');
   assert.match(await page.locator('#version').textContent(), /^v\d+\.\d+\.\d+$/, 'version small print in the footer');
-  // Menu bunny idle (T-018, spec/05 screen 2): present between the title and
-  // the mode cards, decorative (aria-hidden), SVG fallback until T-024's sheet.
+  // Menu bunny idle (T-018, spec/05 screen 2): present directly above the
+  // Bluestar footer logo (T-093), decorative (aria-hidden), SVG fallback until
+  // T-024's sheet. (The above-footer geometry is asserted in e2e-startup §2b.)
   assert.equal(await page.locator('#menuBunny').isVisible(), true, 'menu shows the bunny idle (T-018)');
   assert.equal(await page.locator('#menuBunny').getAttribute('aria-hidden'), 'true', 'menu bunny is decorative');
   assert.equal(await page.locator('#menuBunny .bunny-fallback svg').count(), 1, 'fallback bunny mounted');

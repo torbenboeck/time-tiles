@@ -6,6 +6,35 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-123 — T-093 menu bunny moved down to stand above the Bluestar footer logo [PROVISIONAL/REVISIT]
+
+**Context:** Play-test #1 (v0.11.1 on a phone): Torben's call — move the menu mascot from under the
+title DOWN to stand directly above the Bluestar footer logo. Keep the T-085/T-086 proportions and
+cross-theme size (unchanged).
+
+**Decision (mechanics spec-silent → provisional):** the `#menuBunny` node was moved in the DOM from
+right under `#menuTitle` to immediately before `.menu-footer`, and the `margin-top:auto` that anchored
+the footer to the column bottom was moved onto `.bunny-menu`. In the menu's flex column that auto
+margin now absorbs all free space ABOVE the bunny, so the bunny + footer sit together at the bottom
+with only the 20px column gap between them — the bunny stands directly above the logo. Chosen over
+wrapping bunny+footer in a new flex container (fewer DOM/CSS changes, same result; the auto-margin
+hand-off is a one-line move). No size/aspect change → T-085 (aspect-ratio) and T-086 (one height in
+both themes) are untouched; the menu still keeps its fixed Standard look across Voksen/Barn (T-089),
+so the geometry is identical in both themes.
+
+**Rejected alternative:** absolutely position the bunny above the footer — brittle against the footer's
+own height and the scroll-on-short-viewport case; the flex auto-margin degrades correctly (when the
+column overflows and scrolls, the bunny simply sits directly above the footer with the flex gap, no
+overlap).
+
+**Reverse:** move `#menuBunny` back under `#menuTitle` and restore `margin-top:auto` on `.menu-footer`
+(drop it from `.bunny-menu`); revert the spec/05 screen-2 order line and delete e2e-startup §2b.
+
+**Spec:** spec/05 screen 2 reconciled (bunny idle now listed above the footer, not between title and
+the Voksen/Barn choice) — spec-wins reconciliation of Torben's play-test decision.
+
+---
+
 ## DEC-122 — T-092 drag lift: a floating card "ghost" follows the pointer [PROVISIONAL/REVISIT]
 
 **Context:** Play-test #5 (v0.13.x on a phone/desktop): grabbing a card with mouse/touch gave NO

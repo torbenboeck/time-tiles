@@ -79,7 +79,7 @@ PNGs. No screen currently specifies a light-background logo placement, so none i
    the opt-out as a *setting* (settings namespace; it survives "reset progress" — it is a
    UI preference, not game progress). The rules remain reachable any time via the book
    icon; opened that way, the checkbox is absent.
-2. **Menu** — modelled on the math quest menu screen: title header, bunny idle, the prominent
+2. **Menu** — modelled on the math quest menu screen: title header, then the prominent
    **Voksen / Barn** game choice (the active game is marked with `aria-pressed`; workorder D7).
    The menu itself keeps **one fixed look** — toggling Voksen/Barn changes only which game is
    selected, never the menu's background, font sizes or layout (T-089/DEC-119, which reverses the
@@ -88,8 +88,9 @@ PNGs. No screen currently specifies a light-background logo placement, so none i
    a vertical stack of icon-led mode cards (Campaign map icon, Daily calendar icon, Free play
    dice icon, Continue arrow when a game is in progress **for the currently selected Voksen/Barn
    mode** — flipping the choice hides a Continue that would resume the other pool's board, T-062),
-   icon row for settings/locale, and
-   the Bluestar logo as footer. Version string in small print — small + low-contrast, and it
+   icon row for settings/locale, then the **bunny idle** standing directly above
+   the Bluestar logo footer (T-093/DEC-123 moved the mascot down from under the
+   title to sit immediately above the logo; play-test #1). Version string in small print — small + low-contrast, and it
    doubles as a hidden **level-jump** target: three quick clicks on it open the Chapter/Level
    select with every chapter + level reachable (a support/testing jump to ANY campaign level,
    the sibling games' version triple-tap, T-080). Unadvertised and off the tab order so a normal
