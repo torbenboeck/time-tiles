@@ -59,7 +59,7 @@ const staticAssets = [
     file: "art/bunny/bunny-spritesheet.png",
     prompt:
       "A friendly cartoon rabbit mascot sprite sheet with 6 poses in one row: side idle, front idle, waving (tutorial speaker pose), thinking with paw at chin, celebratory jump with confetti, gentle hop. Warm, friendly children's-book mascot in soft watercolour with gentle ink linework — a single consistent character that reads well in both the sepia Standard theme and the bright full-colour Kids theme, consistent character across all poses, transparent background",
-    kind: "2d", type: "sheet", size: "1536x1024", background: "transparent",
+    kind: "2d", type: "sheet", size: "1536x494", background: "transparent",
   },
   {
     id: "board-parchment",

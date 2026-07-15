@@ -56,3 +56,8 @@ eslint-tmp/
 
 # T-083 pristine card originals (backup for the repeatable enhance-cards.py pass; never shipped/committed)
 .card-originals/
+
+# T-085: inert local scratch copy of the pre-crop bunny sheet. crop-bunny-sheet.py
+# does NOT depend on it (it crops in place, marker-guarded) — this only keeps a
+# leftover local stash from being committed; the pristine sheet lives in git history.
+.bunny-original/

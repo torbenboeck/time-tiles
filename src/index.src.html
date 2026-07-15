@@ -312,7 +312,15 @@
      sheet exists the fallback is what plays. Decorative only: aria-hidden,
      pointer-events off, and every animation dies under reduced motion via the
      global kill rules above. */
-  .bunny{ position:relative; pointer-events:none; }
+  /* T-085: every holder locks the sprite FRAME's native aspect ratio
+     (art/bunny/bunny-spritesheet.png is 6×256 wide × 494 tall after the
+     crop-bunny-sheet.py pad-trim → one frame is 256:494). background-size below
+     paints exactly one frame per box, so the box MUST match that ratio or the
+     bunny stretches (the pre-crop 256:1024 frame in a near-square box was the
+     squashed/flattened play-test bug). Holders set HEIGHT only; width derives
+     from the ratio — `aspect-ratio` is ignored when both dims are set, so an
+     explicit width must never be re-added (that reintroduces the squash). */
+  .bunny{ position:relative; pointer-events:none; aspect-ratio:256 / 494; }
   .bunny .bunny-pose, .bunny .bunny-fallback{ display:block; width:100%; height:100%; }
   .bunny .bunny-fallback svg{ display:block; width:100%; height:100%; }
   /* 6 poses in one row (art/assets.json order): side idle, front idle, waving,
@@ -334,15 +342,15 @@
   /* flex-shrink:0 so the fixed-height idle keeps its box when the menu column
      overflows a short viewport and scrolls (T-068 added a second choice row); a
      shrinkable empty box would otherwise collapse to 0 height. */
-  .bunny-menu{ width:60px; height:70px; color:var(--muted); flex-shrink:0; }
-  body.kids .bunny-menu{ width:84px; height:98px; }
+  .bunny-menu{ height:70px; color:var(--muted); flex-shrink:0; }
+  body.kids .bunny-menu{ height:98px; }
   .bunny-idle{ animation:bunny-bob 3.2s ease-in-out infinite; }
   @keyframes bunny-bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
   /* Tutorial speaker + win celebration sit on parchment cards: dark sepia ink. */
-  .bunny-speaker{ width:48px; height:56px; margin:0 auto 8px; color:#7a5b22; }
-  body.kids .bunny-speaker{ width:64px; height:74px; }
-  .bunny-win{ width:52px; height:60px; margin:0 auto 6px; color:#7a5b22; }
-  body.kids .bunny-win{ width:80px; height:92px; }
+  .bunny-speaker{ height:56px; margin:0 auto 8px; color:#7a5b22; }
+  body.kids .bunny-speaker{ height:74px; }
+  .bunny-win{ height:60px; margin:0 auto 6px; color:#7a5b22; }
+  body.kids .bunny-win{ height:92px; }
   .bunny-celebrate{ animation:bunny-cheer .9s ease-in-out infinite; }
   @keyframes bunny-cheer{
     0%,100%{ transform:translateY(0) rotate(-3deg); }
@@ -358,7 +366,7 @@
   #boardBunny{ display:none; }
   body.kids #boardBunny{
     display:block; margin-left:auto; align-self:flex-end;
-    width:46px; height:54px; color:var(--muted);
+    height:54px; color:var(--muted);
   }
   /* One-shot hop on a newly settled card (spec/05 §Kids: "reacts to correct
      placements"); the class is dropped on animationend so the idle bob (the

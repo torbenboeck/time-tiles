@@ -6,6 +6,71 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-112 — T-085 un-squash the bunny by trimming the sprite sheet's transparent padding [PROVISIONAL/REVISIT]
+
+- **Context:** Play-test round 3 (v0.9.5, images 3+4) reported the bunny mascot rendering
+  **squashed/flattened**. Runtime probe (headless screenshot of `#menuBunny`, DEC "runtime probes beat
+  diagnosis") confirmed it and pinned the root cause: `art/bunny/bunny-spritesheet.png` is 1536×1024 =
+  six 256×1024 frames, but the drawn rabbit only fills the central ~470 px of each frame's 1024 px
+  height — the top and bottom quarters are fully transparent. The CSS paints one frame per holder with
+  `background-size:600% 100%`, stretching the whole 256:1024 frame (native aspect 0.25) into a
+  near-square (~0.86) holder box → severe vertical compression. (The sheet's corner RGB is green, but
+  the PNG carries an **alpha channel** and the green sits under alpha=0 — it is transparent in-browser,
+  NOT a visible background; an initial `convert('RGB')` reading was misleading. So this is purely an
+  aspect-ratio bug, no chroma/green problem to fix.)
+- **Decision:** Two parts, both below `@@ENGINE_END@@` (UI/art only). (a) New repeatable Pillow pass
+  `scripts/crop-bunny-sheet.py` trims the fully-transparent rows off the top and bottom of the sheet,
+  keeping the **full width** so the 6×1 frame grid and the `background-position` 20/40/60/80/100 % math
+  are untouched, then re-centres the drawn content on a **FIXED-height canvas** so the output is ALWAYS
+  1536×**494** (frame 256:494, aspect 0.518) regardless of how much padding the input carried — so a
+  regeneration reliably reproduces the manifest `size` + CSS `aspect-ratio` and the crop is never a
+  source of drift (a regen whose content is taller than 494 fails loudly, prompting a deliberate bump —
+  the cycle-3 review fix). Not image generation (no network/API/Codex — honours the spec/06 invariant);
+  only crops transparent padding, every drawn pixel preserved. The pass crops **IN PLACE** (no persistent
+  backup) guarded by a `bhq-bunny-crop` tEXt marker: a marked sheet is a no-op (idempotent, fresh-clone
+  safe), while a freshly *regenerated* (unmarked) sheet is cropped anew rather than overwritten by a
+  stale copy — honouring spec/06's "delete a PNG to regenerate it" (the cycle-1 review fix). It **SKIPS
+  any `bhq-placeholder` sheet** (cropping one would erase that release marker = T-028's DONE-gate) and
+  captures the tEXt chunks *before* `convert("RGBA")` — which silently drops them — so real-art tags
+  like `bhq-art=real` survive the crop (the cycle-2/3 review fix: the committed sheet keeps `bhq-art=real`
+  alongside the crop marker). (b) The `.bunny` holders now lock
+  `aspect-ratio:256 / 494` and set **height
+  only** (widths dropped) so the box always matches the frame ratio — `aspect-ratio` is ignored when
+  both dims are set, so this structurally prevents a future one-dimension tweak from re-squashing.
+- **Sizing:** kept every holder's existing **height** and let width derive (menu 60→~36 px wide, etc.).
+  Rationale: the squash was horizontal-over-stretch, so narrowing width while holding height is the
+  minimal reversal; heights govern the menu column / HUD-row rhythm and stay put. The absolute
+  per-theme sizes (and the Voksen-vs-Barn size mismatch) are **T-086's** scope — deliberately left alone
+  here beyond the aspect fix.
+- **Manifest:** `gen-asset-manifest.mjs` static-asset `size` updated `1536x1024`→`1536x494` (the
+  generator is the source of truth; assets.json regenerated, validate-assets 341/0/0 confirms the PNG
+  dims match the manifest).
+- **Rejected alternatives:** (i) CSS-only, no sheet change — would force holder boxes to the raw 0.25
+  frame aspect (thin slivers with huge empty vertical padding); ugly and layout-breaking. (ii) Rebuild
+  the sheet with per-frame recrop + baseline re-alignment — unnecessary; the frames already share
+  padding and a consistent baseline, so a single global vertical crop preserves the artist's proportions
+  and relative pose heights (e.g. the airborne cheer pose) with far less risk.
+- **Test:** e2e-play asserts the `#menuBunny` rendered box aspect tracks the real sheet frame aspect
+  (from the PNG header, within 3 %), is portrait (<0.7, not the pre-fix squashed near-square), AND —
+  structurally over the stylesheet — that `.bunny` locks an aspect-ratio and **no** holder selector
+  (menu/speaker/win/#boardBunny incl. `body.kids` variants) sets an explicit width, covering EVERY
+  slot not just the standard menu (the cycle-1 coverage fix). `bunny-sheet.test.mjs` (unit) guards the
+  crop's release-critical OUTCOME on the shipped sheet — unconditionally and with **no external
+  toolchain** (the CI is node-only): the sheet carries the crop marker AND `bhq-art=real` (the
+  metadata-loss regression), is NOT a `bhq-placeholder` (T-028's DONE-gate), and its dims agree across
+  PNG ↔ manifest `size` ↔ CSS `aspect-ratio` (a drifting regen fails loudly). This artifact-level check
+  is deliberately preferred over shelling out to the Python crop tool: a python-gated test was tried
+  (cycle 3) but it only SKIPS in the node-only CI — false confidence — and wrote fixtures outside the
+  repo root (a CLAUDE.md invariant breach); both were the cycle-4 review findings. The crop script is
+  loop-side tooling, so guarding its committed OUTPUT (which is what a build ships) is the correct,
+  always-on coverage; the script's placeholder-skip / idempotency behaviour was verified by hand at
+  authoring time and any downstream breakage surfaces in this artifact test.
+- **Reverse:** `git checkout` the sheet + the CSS holder edits + the manifest `size`. To re-derive a
+  differently-cropped sheet, regenerate the PNG (spec/06 delete-to-regenerate) so it is unmarked, then
+  re-run `crop-bunny-sheet.py`; there is no pristine backup to restore from (crop-in-place by design).
+
+---
+
 ## DEC-111 — T-084 card move animation via FLIP on the reused tile node [PROVISIONAL/REVISIT]
 
 - **Context:** Play-test round 3 (v0.9.5) asked that grabbing a card make it visibly **lift and

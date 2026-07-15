@@ -10,6 +10,28 @@ markup — are never deferred here; they are fixed or escalated.)
 
 ---
 
+## B-017 — T-085 · No unconditional EXECUTABLE unit test for `scripts/crop-bunny-sheet.py`
+
+- **Finding (adversarial review cycles 3–5, 2026-07-15):** the crop tool's promises — fixed-height
+  output, tEXt-metadata preservation, `bhq-placeholder` skipping, marker-guarded idempotency,
+  oversized-content rejection — are not exercised by an always-on test. `tests/bunny-sheet.test.mjs`
+  asserts on the committed cropped PNG (the OUTCOME), not by running the script.
+- **Why deferred / how handled now:** the script is **loop-side tooling** (like `enhance-cards.py`,
+  `gen-placeholders.py`), not game runtime — not a determinism/solvability/catalog/a11y invariant, so
+  non-critical. Its release-critical OUTCOMES **are** gated unconditionally in the node-only CI by the
+  artifact test (crop marker present, `bhq-art=real` preserved, NOT a `bhq-placeholder`, and PNG ↔
+  manifest `size` ↔ CSS `aspect-ratio` all consistent) — so a regression that reaches a committed
+  sheet fails CI. A python-gated integration test was tried (cycle 3) but only SKIPS in the node-only
+  CI (false confidence) and wrote fixtures outside the repo (invariant breach) — both were cycle-4
+  findings, so it was removed. The behaviours were verified by hand at authoring time. Reversible;
+  blocks nothing. Deferred at the 5-cycle review limit.
+- **Suggested fix (human):** if executable coverage is wanted, add `python` + `pillow` to `ci.yml`
+  (a deliberate, human-owned deviation from the series node-only CI, bunny-series-conventions §7),
+  then reinstate an executable test that runs `crop-bunny-sheet.py` on synthetic fixtures written to
+  the repo-local gitignored `tmp/` (never the system temp dir) and cleaned up after.
+
+---
+
 ## B-016 — T-024 · Codex adversarial-review tool (`scripts/codex-review.sh`) can't run in this environment
 
 - **Finding (2026-07-14, during T-024 close):** `bash scripts/codex-review.sh` produces no verdict.

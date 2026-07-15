@@ -185,6 +185,48 @@ try {
   assert.equal(await page.locator('#menuBunny').isVisible(), true, 'menu shows the bunny idle (T-018)');
   assert.equal(await page.locator('#menuBunny').getAttribute('aria-hidden'), 'true', 'menu bunny is decorative');
   assert.equal(await page.locator('#menuBunny .bunny-fallback svg').count(), 1, 'fallback bunny mounted');
+  // T-085 regression: the holder box must carry the sprite FRAME's native aspect
+  // ratio so `background-size:600% 100%` paints one frame undistorted. The pre-fix
+  // bug drew a 256:1024 frame (aspect 0.25) into a near-square ~0.86 box → the
+  // bunny squashed flat. Assert the rendered box aspect tracks the real sheet
+  // frame (width/6 : height) within 3%, and is nowhere near the old squashed box.
+  const sheetHeader = fs.readFileSync(join(REPO, 'art', 'bunny', 'bunny-spritesheet.png'));
+  const sheetW = sheetHeader.readUInt32BE(16), sheetH = sheetHeader.readUInt32BE(20);
+  const frameAspect = (sheetW / 6) / sheetH;
+  const bunnyBox = await page.locator('#menuBunny').boundingBox();
+  const boxAspect = bunnyBox.width / bunnyBox.height;
+  assert.ok(Math.abs(boxAspect - frameAspect) / frameAspect < 0.03,
+    `menu bunny box aspect ${boxAspect.toFixed(3)} must track sheet frame aspect ${frameAspect.toFixed(3)} (T-085, no squash)`);
+  assert.ok(boxAspect < 0.7,
+    `menu bunny must be portrait, not the pre-T-085 squashed near-square (got ${boxAspect.toFixed(3)})`);
+  // T-085 covers EVERY slot, not just this one: the fix removes the explicit width
+  // from all bunny holders (menu incl. kids, tutorial speaker, win, kids board
+  // bunny) and locks `aspect-ratio` on `.bunny` — `aspect-ratio` is ignored the
+  // moment a width is re-added, which would re-squash that holder. Rather than
+  // navigate to each context, assert the invariant structurally over the stylesheet:
+  // `.bunny` declares an aspect-ratio, and NO holder selector sets a width. This
+  // guards holders that live in overlays/other themes (tutorial, win, kids) too.
+  const cssGuard = await page.evaluate(() => {
+    const HOLDER = /(^|[\s,])(\.bunny-(menu|speaker|win)|#boardBunny)$/; // holder, not descendant .bunny-pose
+    let baseHasAspect = false;
+    const widthOffenders = [];
+    for (const sheet of Array.from(document.styleSheets)) {
+      let rules;
+      try { rules = sheet.cssRules; } catch { continue; }
+      for (const rule of Array.from(rules || [])) {
+        const sel = rule.selectorText;
+        if (!sel || !rule.style) continue;
+        for (const part of sel.split(',').map((s) => s.trim())) {
+          if (/(^|\s)\.bunny$/.test(part) && rule.style.aspectRatio) baseHasAspect = true;
+          if (HOLDER.test(' ' + part) && rule.style.width) widthOffenders.push(part + ' { width:' + rule.style.width + ' }');
+        }
+      }
+    }
+    return { baseHasAspect, widthOffenders };
+  });
+  assert.ok(cssGuard.baseHasAspect, '.bunny must lock an aspect-ratio so every frame renders undistorted (T-085)');
+  assert.deepEqual(cssGuard.widthOffenders, [],
+    `no bunny holder may set an explicit width — it overrides aspect-ratio and re-squashes that slot (T-085): ${cssGuard.widthOffenders.join('; ')}`);
   await page.screenshot({ path: join(SHOTS_DIR, 't030-menu.png') });
   console.log('ok 0a - splash → menu boot flow, menu anatomy per spec/05');
 
