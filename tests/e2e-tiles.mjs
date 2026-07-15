@@ -88,6 +88,14 @@ function tileFacts(page) {
         ? Math.max(0, Math.min(lr.right, yr.right) - Math.max(lr.left, yr.left)) *
           Math.max(0, Math.min(lr.bottom, yr.bottom) - Math.max(lr.top, yr.top))
         : 0;
+      // T-090: the laurel now lives INSIDE the title band (over the opaque
+      // parchment strip), beside the title text — not over the illustration.
+      // Prove it by checking the laurel box sits within the band box (±1px).
+      const bandRect = band.getBoundingClientRect();
+      const laurelInBand = lr
+        ? (lr.top >= bandRect.top - 1 && lr.bottom <= bandRect.bottom + 1 &&
+           lr.left >= bandRect.left - 1 && lr.right <= bandRect.right + 1)
+        : false;
       return {
         cell: Number(b.dataset.cell),
         w: rect.width,
@@ -103,6 +111,7 @@ function tileFacts(page) {
         laurelBox: lr ? { w: lr.width, h: lr.height } : null,
         laurelColor: laurelEl ? getComputedStyle(laurelEl).color : null,
         laurelYearOverlap,
+        laurelInBand,
         years: b.querySelectorAll('.tile-year').length,
         ariaLabel: b.getAttribute('aria-label'),
         artIds: Array.from(b.querySelectorAll('img.tile-art'))
@@ -155,6 +164,11 @@ function assertAnatomy(facts, expected, { tutorial, requireNoClip }) {
       // the whole tile top and cover the top-left laurel — the shipped regression).
       assert.ok(f.laurelBox && f.laurelBox.w > 0 && f.laurelBox.h > 0,
         `settled laurel has a non-zero rendered box (cell ${f.cell})`);
+      // T-090: the laurel must render INSIDE the title band (over the opaque
+      // parchment, beside the title text) — never over the illustration, where a
+      // busy sketch swallowed it at 6×6 on a phone.
+      assert.ok(f.laurelInBand,
+        `settled laurel sits inside the title band, beside the title (cell ${f.cell})`);
       // Zero bounding-box intersection area ⇒ the cartouche cannot cover the laurel.
       assert.equal(f.laurelYearOverlap, 0,
         `year cartouche must not cover the settled laurel (cell ${f.cell})`);

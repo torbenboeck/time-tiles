@@ -401,10 +401,6 @@
   .board{
     --tile: clamp(44px, min(calc((100vw - 32px - (var(--n, 3) - 1) * 6px) / var(--n, 3)), calc((100dvh - 270px) / var(--n, 3) / 1.55)), 110px);
     --tile-h: clamp(44px, min(calc(var(--tile) * 1.55), calc((100dvh - 270px) / var(--n, 3))), 154px);
-    /* Settled-laurel corner size, single-sourced so the .settled year-reserve
-       (below) matches it exactly. Bumped up from the old tile/4.5 so the marker
-       stays obvious even on a ~50px 6×6 tile on a phone (T-082). */
-    --laurel-w: clamp(16px, calc(var(--tile) / 3.2), 28px);
     display:grid; grid-template-columns:repeat(3, var(--tile)); gap:6px;
     justify-content:center; padding:6px;
     /* Swipe-to-move (T-059): claim touch gestures that start on the board so a swipe
@@ -431,7 +427,8 @@
   .tile.empty{ background:none; border:1px dashed rgba(184,158,110,.35); box-shadow:none; }
   /* Tile anatomy (T-009, spec/05): illustration fills the tile, a translucent
      parchment band at the bottom carries the title, the year (when visible)
-     sits in a corner cartouche, and a settled tile shows a corner laurel. */
+     sits in a corner cartouche, and a settled tile shows a laurel inline in the
+     title band, immediately left of the title text (T-090). */
   button.tile{
     position:relative; padding:0; margin:0; cursor:pointer; overflow:hidden;
     font:inherit; color:var(--ink); text-align:center;
@@ -494,38 +491,41 @@
     background:rgba(59,44,26,.85); color:var(--parchment);
     font-size:clamp(10px, calc(var(--tile) / 11), 12px); white-space:nowrap;
   }
-  /* A long deep-time year ("c. 4.6 billion years ago") on a narrow tile used to
-     span the whole top edge (nowrap) and, at equal z-index, paint over the
-     top-left laurel so the settled marker vanished (T-070). Only SETTLED tiles
-     carry a laurel, so only they reserve its (proportional) corner — reveal years
-     on unsorted tiles keep the full cartouche width. The reserve mirrors the
-     laurel's own clamped width, so a short year still fits on a small 6×6 tile
-     while a genuinely long year wraps instead of covering the laurel. */
-  #board .tile.settled .tile-year{
-    max-width:calc(100% - var(--laurel-w) - 6px);
-    white-space:normal; text-align:center;
-  }
-  /* Settled marker (spec/01): a GREEN corner laurel + slightly warmer card tone.
-     The laurel is a SHAPE — colour is never the only signal (spec/05
-     accessibility) — but its colour used to be a low-contrast sepia that read
-     "brown-on-brown" over the card art and all but vanished at 6×6 tile size on a
-     phone (T-082 play-test). It is now a clear leaf-green wreath (still a wreath,
-     not a bare green tick), sized up and given a light halo so it stays obvious
-     over both light parchment and dark illustration. */
+  /* Settled marker (spec/01): a GREEN laurel wreath + slightly warmer card tone.
+     T-090 moves the wreath OFF the illustration and INTO the title band — it now
+     renders inline immediately before the title text. On the opaque parchment band
+     it stays clearly legible at 6×6 on a phone, where the old on-art placement
+     (even after T-082's green + halo) still drowned in busy illustrations. The
+     laurel is a SHAPE — colour is never the only signal (spec/05 accessibility);
+     the warmer .settled tone, accent border and "— In place" aria-label carry the
+     state too, and it is never a bare green tick. Sized in em so it tracks the
+     board's uniform font; the halo keeps the green strokes crisp on any band tone. */
   .tile.settled{
     background:linear-gradient(160deg, #f4e4bc, #e3cf9d);
     border-color:var(--accent);
   }
   .tile.settled .tile-art{ filter:sepia(.28) saturate(1.08) brightness(1.03); }
+  /* The wreath is absolutely positioned at the band's top-left (over line 1 of the
+     title) rather than flowed inline, so it can never inflate the line height —
+     which would throw off fitBoardBand's band-fit math and clip the title. Line-1
+     space for it is reserved by the text-indent below. Sized in em so it tracks
+     the board's uniform font. */
   .tile-laurel{
-    /* z-index 3 (above the z-index-2 year cartouche): the settled marker must win
-       any residual overlap so it can never be painted over (T-070 safety net). */
-    position:absolute; top:2px; left:2px; z-index:3; pointer-events:none;
-    width:var(--laurel-w); color:#1f7a34; opacity:1;
-    /* Light halo so the green strokes stay legible over a dark patch of art. */
+    position:absolute; left:2px; top:1px; z-index:2; pointer-events:none;
+    width:1.15em; height:1.15em; color:#1f7a34; opacity:1;
+    /* Light halo so the green strokes stay legible over any band tone. */
     filter:drop-shadow(0 0 1.4px rgba(255,255,255,.95)) drop-shadow(0 1px 1px rgba(0,0,0,.35));
   }
-  .tile-laurel svg{ display:block; width:100%; height:auto; }
+  .tile-laurel svg{ display:block; width:100%; height:100%; }
+  /* Reserve line-1 space for the in-band laurel on SETTLED tiles only, so the
+     wreath sits beside — never over — the title text. text-indent shifts only the
+     first line and never the line height, so it can't inflate the band-fit; a tile
+     already settled when fitBoardBand measures it has its reserved line accounted
+     for exactly. (fitBoardBand's cache is keyed by geometry only, so a tile that
+     settles LATER on a cached grid could want one extra line — but that is just the
+     already-tolerated whole-line preview clip: overflow-hidden, top-anchored, full
+     text one tap away per DEC-087/T-066.) Non-settled titles keep full width. */
+  #board .tile.settled .tile-title{ text-indent:1.35em; }
   /* Linear "picked up" marker (T-068): the card the keyboard flow has grabbed
      for a swap. A ring, not just colour (spec/05 accessibility) — focus-visible
      outline still shows on top. */
@@ -4312,15 +4312,20 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         // clearing and re-adding them each render costs nothing and never flickers.
         // Keep the band the last child so their z-index layering is unchanged.
         const band = node.querySelector('.tile-band');
+        const titleEl = band.querySelector('.tile-title');
         const oldLaurel = node.querySelector('.tile-laurel');
-        if (oldLaurel) node.removeChild(oldLaurel);
+        if (oldLaurel) oldLaurel.remove();
         const oldYear = node.querySelector('.tile-year');
         if (oldYear) node.removeChild(oldYear);
         if (settled && showLaurel) {
+          // T-090: the settled laurel lives INSIDE the title band, at its top-left
+          // beside the title text (the title reserves line-1 space via text-indent),
+          // so on the opaque parchment band it stays legible at 6×6 where the old
+          // on-art placement drowned in the illustration.
           const laurel = document.createElement('span');
           laurel.className = 'tile-laurel';
           laurel.innerHTML = LAUREL_SVG;
-          node.insertBefore(laurel, band);
+          band.insertBefore(laurel, titleEl);
         }
         // Years show on tutorial levels, during a help reveal, and permanently
         // once solved — the win reveal (spec/01 §Win sequence step 2).

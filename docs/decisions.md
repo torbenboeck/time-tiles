@@ -6,6 +6,41 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-120 — T-090 settled laurel moved off the illustration into the title band [PROVISIONAL/REVISIT]
+
+**Context:** Play-test #3: even after T-082 (leaf-green + halo, sized up), the settled laurel painted
+over the card art still drowned in busy illustrations at 6×6 on a phone (e.g. the kids card "De første
+pattedyr opstår"). Torben's decision: take the laurel OFF the artwork and place it IN the title band,
+beside the title text; smaller is fine there. Keep the leaf-green + halo, the shape-not-colour-only a11y
+contract, and the T-078 per-game-type toggles.
+
+**Decision (spec-silent on the exact in-band geometry → provisional):** the wreath now renders inside the
+opaque `.tile-band`, at its top-left over line 1, **absolutely positioned** (a band child, inserted
+before the title). Absolute — not inline — so it can never inflate the line height, which would throw off
+`fitBoardBand`'s uniform-line band-fit math and clip titles (the first inline attempt did exactly that at
+3×3: a 1.3em glyph made line 1 taller than `lineH`, under-sizing the band). Line-1 space is reserved with
+`text-indent:1.35em` scoped to `#board .tile.settled .tile-title` — text-indent shifts only the first
+line and never the line height, and settled titles are already settled in the DOM when fitBoardBand
+measures them, so the reserved line is accounted for exactly; non-settled titles keep full width (best
+legibility for the majority). Removed the now-dead `--laurel-w` var and the T-070 `#board .tile.settled
+.tile-year { max-width }` corner-overlap guard (structurally moot — laurel now bottom-band, year
+top-corner). spec/01 §Placement-feedback + spec/05 reconciled (spec-wins).
+
+**Rejected alternative:** inline leading glyph inside the title flow (simplest, "beside the text"
+literally) — rejected because an inline-block sized to be visible (≥ the line height) inflates line 1 and
+clips titles via the band-fit; shrinking it below `lineH` to avoid that made it too small to read at 6×6.
+A uniform text-indent on ALL board titles (cache-perfectly-robust) was also rejected — it narrows every
+non-settled title's line 1, hurting the majority reading case on a 50px 6×6 tile.
+
+**Residual (NOTE, within design envelope):** fitBoardBand's cache is keyed by geometry only, so a title
+that settles LATER on an already-measured grid could want one extra line 1 — but that is just the
+already-tolerated whole-line preview clip (overflow-hidden, top-anchored, full text one tap away,
+DEC-087/T-066), not a regression; the 6×6 anatomy test uses `requireNoClip:false` for exactly this.
+
+**Reverse:** restore the old `.tile-laurel` absolute-over-art rule (top:2px;left:2px;z-index:3) + the
+`--laurel-w` var + the settled-year max-width guard, drop the text-indent, and re-point the render
+insertion to `node.insertBefore(laurel, band)`.
+
 ## DEC-119 — T-089 menu is visually stable across the Voksen/Barn toggle; kids skin only after leaving the menu [PROVISIONAL/REVISIT]
 
 **Context:** Play-test #2 (v0.11.1 on a phone): toggling Voksen/Barn on the main menu re-skinned the

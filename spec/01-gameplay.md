@@ -75,11 +75,14 @@ feedback, scoring, win, persistence) applies to **both** unless a bullet says ot
   state is < `S/2` moves from solved by linear-conflict-augmented Manhattan estimate.
 
 ## Placement feedback
-- A tile sitting in its **correct final cell** shows a "settled" marker: a **leaf-green corner
-  laurel wreath** + a slightly warmer card tone. This is what makes hidden-year play solvable
-  with reasoning: the player gets positional confirmation as they work. (The laurel was originally
-  a faint sepia, but at 6×6 tile size on a phone it read brown-on-brown over the sepia art and all
-  but vanished — criterion #9 — so it is now a readable green with a light halo; T-082 / DEC-109.)
+- A tile sitting in its **correct final cell** shows a "settled" marker: a **leaf-green laurel
+  wreath in the title band** (inline, immediately left of the title text) + a slightly warmer card
+  tone. This is what makes hidden-year play solvable with reasoning: the player gets positional
+  confirmation as they work. (The laurel was originally a faint sepia, but at 6×6 tile size on a
+  phone it read brown-on-brown over the sepia art and all but vanished — criterion #9 — so it was
+  made a readable green with a light halo; T-082 / DEC-109. It was then moved off the illustration
+  and into the opaque title band, beside the title, so a busy sketch can no longer swallow it;
+  T-090.)
 - Feedback is **always on** in v1 (both themes). A `feedback: off` knob may exist in code for
   future hard modes but is not surfaced in UI. `[PROVISIONAL — log if changed]`
 - The marker must stay a laurel-wreath SHAPE that reads clearly at tile size without dominating the
