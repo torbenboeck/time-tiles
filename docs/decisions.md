@@ -2421,3 +2421,43 @@ so keeping it would have blocked the very fixes the play-test asked for.
 
 **Reverse:** re-add the literal `DONE` as the last non-empty line of `verification.md` and set #9 back
 to ✅ — but only on a real human pass at phone size, never on a loop attestation.
+
+---
+
+## DEC-108 — T-083 contrast fix: recipe-C card enhancement + non-bold/slimmer title band [PROVISIONAL] [REVISIT]
+
+**Context:** Criterion #9 (see [[DEC-107]]) fails — the standard sepia cards read brown-on-brown at
+tile size. Torben decided (2026-07-15, in T-083) on a pure PIXEL post-process ("recipe C", a
+hand-tinted engraving look) over the 244 STANDARD cards only, as a repeatable script, plus a
+non-bold + slimmer title band. Those are the user's calls; the sub-choices below are mine.
+
+**Decisions taken:**
+1. **Recipe-C interpretation (additive).** The task states "recipe B = autocontrast(cutoff 1) +
+   unsharp(r18,p60) + saturation ×1.25 + contrast ×1.08; recipe C = B + saturation ×1.6 + tone
+   split". I read the "B + …" literally: `recipe_C` runs the full B pipeline, THEN an additional
+   `Color.enhance(1.6)`, THEN the luminance-mapped warm/cool tone split (highlights ×[1.06,1.0,0.88],
+   shadows ×[0.92,0.96,1.05], blended per-pixel by luminance via `Image.composite`). For near-mono
+   sepia the cumulative chroma lift is what yields the "hand-tinted" tint; figure/ground separation
+   comes from autocontrast + local-contrast unsharp + the tone split. Measured effect: per-card
+   luminance stddev rose ~55–61 → ~90. The task blesses these numbers as "a validated starting
+   point — tune only if a board-level check demands it".
+2. **Backup location.** Pristine originals are stashed under repo-root `.card-originals/standard/`
+   (gitignored), OUTSIDE `art/` so `deploy.mjs` (which ships the whole `art/` tree) never carries
+   them. The pass always re-derives FROM the backup, so it is idempotent — re-running never stacks
+   the effect. `--reset` re-copies pristine originals; `--recipe B` selects the milder preset.
+3. **Band values.** Non-bold = `font-weight:400` (was 600) — "must NOT be bold"; 400 is
+   unambiguously non-bold and legibility now rides on the higher-contrast art + the strongly-opaque
+   (.95) parchment band. Slimmer = `BAND_MAX_FRAC 0.72 → 0.55`, so the band caps at ≤55% of the tile
+   and a bigger strip of the illustration shows (at 6×6 the preview drops ~2 lines → ~1). e2e-tiles
+   now asserts both (non-bold weight + band ≤55% of tile) so a regression fails the gate.
+
+**Rejected alternatives:** (a) full colour REPAINT of the cards — voids the T-065 motiv-QA and
+reopens fact-check; explicitly the last resort. (b) a live CSS `filter:` on `.tile-art` instead of a
+byte pass — kept available as a final live-tuning knob but not the primary fix, since the root cause
+is tonal flatness in the PNGs themselves. (c) reading recipe C's ×1.6 as REPLACING B's ×1.25 (total
+×1.6, not ×2.0) — plausible, but the literal "B + …" wording and the "hand-tinted" goal favour the
+additive read; either is a one-line tune if Torben's A/B/C sheet says otherwise.
+
+**Reverse:** `python scripts/enhance-cards.py --reset` after restoring originals (or `git checkout`
+the 244 PNGs), revert the two `src/index.src.html` band lines to 600 / 0.72, rebuild. Recipe numbers
+live in one place (`scripts/enhance-cards.py`), band numbers in one place (`fitBoardBand`).

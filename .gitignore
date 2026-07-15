@@ -53,3 +53,6 @@ playwright-report/
 
 # Lint scratch: the engine region extracted from src for the determinism check (T-031)
 eslint-tmp/
+
+# T-083 pristine card originals (backup for the repeatable enhance-cards.py pass; never shipped/committed)
+.card-originals/

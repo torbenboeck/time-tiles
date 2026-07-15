@@ -70,7 +70,9 @@ function tileFacts(page) {
     return Array.from(document.querySelectorAll('button.tile')).map((b) => {
       const band = b.querySelector('.tile-band');
       const span = b.querySelector('.tile-title');
-      const fs = parseFloat(getComputedStyle(span).fontSize);
+      const cs = getComputedStyle(span);
+      const fs = parseFloat(cs.fontSize);
+      const fontWeight = parseInt(cs.fontWeight, 10);
       const spanH = span.getBoundingClientRect().height;
       const rect = b.getBoundingClientRect();
       // Laurel VISIBILITY, not mere DOM presence (T-070): a settled laurel that
@@ -92,6 +94,7 @@ function tileFacts(page) {
         h: rect.height,
         title: span.textContent,
         fontSize: fs,
+        fontWeight,
         lines: Math.round(spanH / (fs * 1.15)),
         bandH: band.getBoundingClientRect().height,
         bandClipped: band.scrollHeight > band.clientHeight + 1,
@@ -126,6 +129,12 @@ function assertAnatomy(facts, expected, { tutorial, requireNoClip }) {
     assert.equal(f.title, ev.title.en, 'band span carries the FULL localised title');
     assert.ok(f.fontSize >= 11, `band font >= 11px floor (got ${f.fontSize})`);
     assert.ok(f.fontSize <= 15, `band font <= 15px cap (got ${f.fontSize})`);
+    // T-083: the board title must be NON-bold (crowds the art less; contrast now
+    // comes from the recipe-C art + opaque band, not a heavy weight).
+    assert.ok(f.fontWeight < 600, `board title is non-bold (got font-weight ${f.fontWeight})`);
+    // T-083: the band takes LESS of the tile — it may never exceed the slimmed
+    // BAND_MAX_FRAC (0.55) of the tile height, so a strip of the illustration shows.
+    assert.ok(f.bandH <= f.h * 0.55 + 1, `band <= 55% of the tile (got ${Math.round(f.bandH)}/${Math.round(f.h)})`);
     // The band is a fixed box that never spills OUTSIDE the tile (overflow is
     // clipped within), so a title can never overlap neighbours or the grid.
     assert.ok(f.bandH <= f.h + 0.5, 'band never taller than the tile (no outward overflow)');

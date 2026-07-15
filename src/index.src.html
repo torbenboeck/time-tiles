@@ -450,9 +450,11 @@
   }
   /* Board-only uniform overlay (T-061): one font size + one fixed band height for
      the whole board, both authored by fitBoardBand() (falls back to sane statics
-     before the first measure). font-weight lifts small-size legibility; the fixed
-     height + column-centre give a tidy, identical box on every tile. */
-  #board .tile-title{ font-size:var(--tile-font, 12px); font-weight:600; }
+     before the first measure). T-083: the title is NON-bold (normal weight) and the
+     band is slimmer (see BAND_MAX_FRAC) so it crowds the art less — legibility now
+     rides on the recipe-C figure/ground contrast + the strongly-opaque band bg, not
+     on a heavy weight. The fixed height + column-centre keep a tidy box on every tile. */
+  #board .tile-title{ font-size:var(--tile-font, 12px); font-weight:400; }
   #board .tile-band{
     height:var(--band-h, auto);
     /* Top-anchored: when a long 6×6 title overflows the whole-line box it clips
@@ -2948,7 +2950,10 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // text one tap away (card detail view, T-066). LH mirrors the .tile-title
     // line-height; BAND_PAD is the border-box border+padding budget (1px border
     // + 2px vertical padding). See DEC-087.
-    const FONT_MIN = 11, FONT_MAX = 15, LH = 1.15, BAND_PAD = 3, BAND_MAX_FRAC = 0.72;
+    // T-083: BAND_MAX_FRAC lowered 0.72 -> 0.55 so the title band takes LESS of the
+    // tile and a bigger strip of the (now higher-contrast) illustration always shows;
+    // an over-long 6×6 title previews fewer whole lines, full text one tap away (T-066).
+    const FONT_MIN = 11, FONT_MAX = 15, LH = 1.15, BAND_PAD = 3, BAND_MAX_FRAC = 0.55;
     const boardBandCache = {};
     function fitBoardBand() {
       const spans = boardEl.querySelectorAll('.tile-title');
