@@ -77,9 +77,20 @@ try {
   //    choice persists, and the active game button carries aria-pressed.
   assert.equal(await page.locator('#chooseKidsLabel').textContent(), EN['menu.child'],
     'the kids choice is the localised "Barn" label');
+  // T-086: the mascot must render at the SAME size in both themes — the kids
+  // "prominent bunny" role is carried by the board bunny + hop reactions, not by
+  // scaling the shared menu holder up. Measure the menu bunny box in Standard,
+  // flip to Kids, measure again: same size (within 1px rounding). A re-added
+  // `body.kids .bunny-menu{ height }` override would fail this.
+  const menuBunnyStd = await page.locator('#menuBunny').boundingBox();
   await page.click('#chooseKids');
   assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'kids');
   assert.equal(await bodyKids(), true, 'kids skin previews on the menu');
+  const menuBunnyKids = await page.locator('#menuBunny').boundingBox();
+  assert.ok(Math.abs(menuBunnyStd.height - menuBunnyKids.height) <= 1,
+    `menu bunny must be the same height in both themes (T-086): standard ${menuBunnyStd.height} vs kids ${menuBunnyKids.height}`);
+  assert.ok(Math.abs(menuBunnyStd.width - menuBunnyKids.width) <= 1,
+    `menu bunny must be the same width in both themes (T-086): standard ${menuBunnyStd.width} vs kids ${menuBunnyKids.width}`);
   assert.equal(await page.locator('#chooseKids').getAttribute('aria-pressed'), 'true',
     'Barn is the active game');
   assert.equal(await page.locator('#chooseAdult').getAttribute('aria-pressed'), 'false');

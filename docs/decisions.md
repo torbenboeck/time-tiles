@@ -6,6 +6,33 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-113 — T-086 unify the mascot size across themes (drop the kids-only holder height overrides) [PROVISIONAL/REVISIT]
+
+- **Context:** Play-test round 3 (v0.9.5, images 3 vs 4) reported the bunny mascot rendering a
+  **different size in the Kids theme than in the Standard theme** (kids larger). Root cause (CSS
+  read, no runtime probe needed — the difference is a static rule set, not layout-dependent): the
+  three shared bunny holders that appear in BOTH themes — `.bunny-menu` (menu idle), `.bunny-speaker`
+  (tutorial popup), `.bunny-win` (win celebration) — each carried an explicit `body.kids` height
+  override (98/74/92 px vs the base 70/56/60 px). With T-085's `aspect-ratio:256/494` on `.bunny`,
+  a taller holder is also proportionally wider, so the whole mascot scaled up under the kids skin.
+  There is no global `body.kids` transform/scale — the size delta came *only* from those three rules.
+- **Decision:** Delete the three `body.kids .bunny-{menu,speaker,win}{ height }` overrides so each
+  shared holder renders at ONE height (hence one size, width derived from the locked aspect-ratio) in
+  both themes. Scope is the bunny only; the kids brighter palette (`body.kids{ --bg… }`) and the other
+  kids skin overrides (thicker borders, bigger buttons/text) are untouched, per the task NOTE. The
+  Kids-only board bunny (`#boardBunny`, which Standard never shows) and the hop-on-settle reactions
+  are left as-is — that is where spec/05 §Kids's "Bunny role: **prominent**" is fulfilled, so unifying
+  the *shared* holder sizes does not contradict the spec (which never mandates the shared holders be
+  physically larger; "prominent" = board presence + reactions + chattier tutorials).
+- **Rejected alternatives:** (a) unify UP — give Standard the larger kids sizes: rejected, spec/05
+  §Standard calls the bunny a "discreet host / small idle sprite", so enlarging Standard is off-spec.
+  (b) keep the delta and instead exempt the bunny from an assumed kids UI up-scale: there is no such
+  global scale to exempt from — the delta was these explicit rules, so removing them is the direct fix.
+- **Reverse:** re-add `body.kids .bunny-menu{ height:98px }`, `body.kids .bunny-speaker{ height:74px }`,
+  `body.kids .bunny-win{ height:92px }` under the shared holder rules in `src/index.src.html`, rebuild.
+
+---
+
 ## DEC-112 — T-085 un-squash the bunny by trimming the sprite sheet's transparent padding [PROVISIONAL/REVISIT]
 
 - **Context:** Play-test round 3 (v0.9.5, images 3+4) reported the bunny mascot rendering

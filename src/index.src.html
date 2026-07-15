@@ -338,19 +338,20 @@
   body.bunny-sheet .bunny-fallback{ display:none; }
   /* Menu idle (spec/05 screen 2: header → bunny idle → mode cards); the host
      sits on the dark menu skin, so it wears the muted parchment line colour.
-     Kids gets the bigger, prominent bunny. */
+     The SHARED holders (menu, tutorial speaker, win) render at ONE height in
+     both themes — the kids "prominent bunny" role (spec/05 §Kids) is carried by
+     the Kids-only board bunny + hop reactions below, NOT by scaling these
+     up, so the mascot is never a different size across themes by accident
+     (T-086 / DEC-113; the kids brighter palette is untouched). */
   /* flex-shrink:0 so the fixed-height idle keeps its box when the menu column
      overflows a short viewport and scrolls (T-068 added a second choice row); a
      shrinkable empty box would otherwise collapse to 0 height. */
   .bunny-menu{ height:70px; color:var(--muted); flex-shrink:0; }
-  body.kids .bunny-menu{ height:98px; }
   .bunny-idle{ animation:bunny-bob 3.2s ease-in-out infinite; }
   @keyframes bunny-bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
   /* Tutorial speaker + win celebration sit on parchment cards: dark sepia ink. */
   .bunny-speaker{ height:56px; margin:0 auto 8px; color:#7a5b22; }
-  body.kids .bunny-speaker{ height:74px; }
   .bunny-win{ height:60px; margin:0 auto 6px; color:#7a5b22; }
-  body.kids .bunny-win{ height:92px; }
   .bunny-celebrate{ animation:bunny-cheer .9s ease-in-out infinite; }
   @keyframes bunny-cheer{
     0%,100%{ transform:translateY(0) rotate(-3deg); }
