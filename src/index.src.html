@@ -766,6 +766,14 @@
     <div id="tutorialBunny" class="bunny bunny-speaker" aria-hidden="true"></div>
     <h2 id="tutorialTitle"></h2>
     <p id="tutorialBody"></p>
+    <!-- "Don't show again" (T-088): a real labelled checkbox (icon-first governs
+         buttons, not form controls — same pattern as the startup-rules opt-out).
+         Checking it sets the global `hideTutorials` preference so no further
+         tutorial popup opens; the settings "show tips again" action reverses it. -->
+    <label id="tutorialOptOut" class="rules-optout">
+      <input id="tutorialOptOutBox" type="checkbox">
+      <span id="tutorialOptOutLabel"></span>
+    </label>
     <button id="tutorialNext" type="button" class="icon-btn">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M5 12 H19 M13 6 L19 12 L13 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1138,6 +1146,18 @@
         </svg>
       </button>
       <span id="resetLabel"></span>
+    </div>
+    <!-- Show tips again (T-088): clears every dismissed tutorial popup + the
+         "don't show again" / startup-rules opt-outs so the intro popups return.
+         Non-destructive (it only re-enables help), so no confirm — unlike reset
+         progress. Circular-arrow icon = "restore". -->
+    <div class="settings-row">
+      <button id="resetTips" type="button" class="icon-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M20 12 a8 8 0 1 1 -2.3 -5.6 M20 3.5 V7 H16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <span id="resetTipsLabel"></span>
     </div>
   </div>
 </div>
@@ -2652,12 +2672,17 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // returns, on this or a later launch. It lives in the settings namespace
     // (survives reset-progress) for the same reason `hideStartupRules` does: a
     // "learning intro seen" flag is a preference, not campaign progress
-    // (DEC-096). Keyed by theme AND type because the L2 popup teaches the move
-    // mechanic, which differs (slide vs linear) — a kids child, or a first
-    // linear run, still gets its own tutorial.
+    // (DEC-096). Keyed by theme AND type because the L1 popup teaches the move
+    // mechanic (T-088), which differs (slide vs linear) — a kids child, or a
+    // first linear run, still gets its own tutorial.
+    // `hideTutorials` (T-088): a global "don't show again" flag for the L1–3
+    // tutorial popups, toggled by the checkbox on those popups. Like
+    // `hideStartupRules` it is a UI preference (survives reset-progress); the
+    // settings "show tips again" action clears it AND `tutorialSeen`/the
+    // startup-rules opt-out so every dismissed popup returns.
     const settings = {
       sound: true, reducedMotion: false, hideStartupRules: false,
-      laurelSlide: true, laurelLinear: true, tutorialSeen: {}
+      laurelSlide: true, laurelLinear: true, hideTutorials: false, tutorialSeen: {}
     };
     try {
       const saved = JSON.parse(storeGet('settings') || '{}');
@@ -2666,6 +2691,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       if (typeof saved.hideStartupRules === 'boolean') settings.hideStartupRules = saved.hideStartupRules;
       if (typeof saved.laurelSlide === 'boolean') settings.laurelSlide = saved.laurelSlide;
       if (typeof saved.laurelLinear === 'boolean') settings.laurelLinear = saved.laurelLinear;
+      if (typeof saved.hideTutorials === 'boolean') settings.hideTutorials = saved.hideTutorials;
       // Copy only well-formed keys set to `true` — a corrupt/hostile store can
       // never inject non-tutorial entries or truthy non-booleans.
       if (saved.tutorialSeen && typeof saved.tutorialSeen === 'object') {
@@ -2853,7 +2879,9 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       // "before" the level = before the player can act on it) — but only the
       // first time this tip is reached: once dismissed it stays dismissed
       // (T-071), so a restart / Continue / relaunch never re-nags.
-      if (game.config.tutorial && !tutorialSeen(game.config)) showTutorial(game.config.level);
+      // The global "don't show again" opt-out (T-088) suppresses the whole
+      // sequence; otherwise each tip still shows once until dismissed (T-071).
+      if (game.config.tutorial && !settings.hideTutorials && !tutorialSeen(game.config)) showTutorial(game.config.level);
       else focusBoard();
     }
     // (kids, type) default to the current menu selection; Restart passes the
@@ -2880,6 +2908,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // T-071: a dismissed tip is recorded (below) and never shown again.
     const tutorialEl = el('tutorial');
     const tutorialNextBtn = el('tutorialNext');
+    const tutorialOptOutBox = el('tutorialOptOutBox');
     let tutorialOpen = false;
     // Identity of a tip: theme + game type + level. Type defaults to slide so a
     // config without an explicit type (defensive) still resolves to a stable
@@ -2893,11 +2922,14 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     let openTutorialKey = null;
     function showTutorial(levelNo) {
       el('tutorialTitle').textContent = t('tutorial.' + levelNo + '.title');
-      // The "how to play" popup (level 2) describes the move mechanic, which
-      // differs by game type — the linear type swaps instead of sliding (T-068).
-      const bodyKey = (levelNo === 2 && game && game.config.type === 'linear')
-        ? 'tutorial.2.body.linear' : 'tutorial.' + levelNo + '.body';
+      // The level-1 popup is the game-explainer (goal + move mechanic, T-088);
+      // the mechanic differs by game type — the linear type swaps instead of
+      // sliding (T-068) — so level 1 carries a per-type body variant.
+      const bodyKey = (levelNo === 1 && game && game.config.type === 'linear')
+        ? 'tutorial.1.body.linear' : 'tutorial.' + levelNo + '.body';
       el('tutorialBody').textContent = t(bodyKey);
+      // The checkbox mirrors the persisted opt-out each open (normally unchecked).
+      tutorialOptOutBox.checked = settings.hideTutorials;
       openTutorialKey = game ? tutorialKey(game.config) : null;
       tutorialEl.hidden = false;
       tutorialOpen = true;
@@ -2918,6 +2950,13 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       focusBoard();
     }
     tutorialNextBtn.addEventListener('click', dismissTutorial);
+    // "Don't show again" (T-088): persist the opt-out the instant it is toggled
+    // (like the startup-rules checkbox — unchecking before dismiss must stick
+    // too), into the settings namespace so it survives reset-progress.
+    tutorialOptOutBox.addEventListener('change', function () {
+      settings.hideTutorials = tutorialOptOutBox.checked;
+      saveSettings();
+    });
 
     // --- Bunny host (T-018, spec/05 §Bunny role) -------------------------------
     // Four fixed slots: menu idle + tutorial speaker + win celebration (both
@@ -3395,6 +3434,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('splashTitle').textContent = t('app.title');
       el('menuTitle').textContent = t('app.title');
       tutorialNextBtn.setAttribute('aria-label', t('tutorial.continue'));
+      el('tutorialOptOutLabel').textContent = t('rules.dontShowAgain');
       el('duelTitle').textContent = t('duel.title');
       el('duelPrompt').textContent = t('duel.question');
       el('duelQuit').setAttribute('aria-label', t('duel.quit'));
@@ -3463,6 +3503,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       el('laurelLinearToggle').setAttribute('aria-label', t('settings.laurelLinear'));
       el('resetLabel').textContent = t('settings.reset');
       el('resetProgress').setAttribute('aria-label', t('settings.reset'));
+      el('resetTipsLabel').textContent = t('settings.resetTips');
+      el('resetTips').setAttribute('aria-label', t('settings.resetTips'));
       el('winMenu').setAttribute('aria-label', t('hud.home'));
       el('winNext').setAttribute('aria-label', t('win.next'));
       el('winTimeline').setAttribute('aria-label', t('win.timeline'));
@@ -4028,6 +4070,18 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         settingsEl.hidden = true;
         showMenu();
       });
+    });
+    // Show tips again (T-088): restore every dismissed intro popup. Clears the
+    // per-tip "seen" set (T-071), the global tutorial opt-out, AND the
+    // startup-rules opt-out — so the L1–3 tutorials return on their next visit
+    // and the rules re-open on the next launch. Non-destructive → no confirm;
+    // toggle the button's aria-pressed briefly is unnecessary since the effect
+    // is a preference change, not a visible state on this screen.
+    el('resetTips').addEventListener('click', function () {
+      settings.tutorialSeen = {};
+      settings.hideTutorials = false;
+      settings.hideStartupRules = false;
+      saveSettings();
     });
 
     el('restartBtn').addEventListener('click', function () {
@@ -4640,6 +4694,9 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       if (tutorialOpen) {
         // Modal blocks play; Enter/Space dismiss (math-quest convention).
         if (e.key === 'Tab') { trapTab(tutorialEl, e); return; }
+        // The "don't show again" checkbox owns Space (its native toggle, T-088);
+        // every other focus target treats Enter/Space as "continue".
+        if (e.key === ' ' && e.target === tutorialOptOutBox) return;
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissTutorial(); }
         return;
       }

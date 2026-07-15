@@ -38,6 +38,7 @@ dict files (a unit test enforces identical key sets).
 | settings.laurelLinear | Laurel — sort puzzle |
 | settings.reset | Reset progress |
 | settings.reset.confirm | Are you sure? Progress for the selected mode will be erased. |
+| settings.resetTips | Show tips again |
 | game.level | Level {n} |
 | game.moves | Moves |
 | tile.settled | In place |
@@ -73,11 +74,11 @@ dict files (a unit test enforces identical key sets).
 | win.stars.aria | {n} of {m} stars |
 | win.next | Next level |
 | win.timeline | The timeline |
-| tutorial.1.title | Welcome! |
-| tutorial.1.body | Slide the cards into place so history runs in order: oldest first, left to right, top to bottom. |
-| tutorial.2.title | How to play |
-| tutorial.2.body | Swipe a card next to the empty space (or use the arrow keys) to slide it. Tap a card to see it bigger. Cards in the right spot get a small laurel mark. |
-| tutorial.2.body.linear | Drag one card onto another to swap them (with the keyboard: pick a card with Enter, then Enter on another to swap). Tap a card to see it bigger. Cards in the right spot get a small laurel mark. |
+| tutorial.1.title | How to play |
+| tutorial.1.body | Put the cards in order so history runs oldest first, left to right, top to bottom. Swipe a card next to the empty space (or use the arrow keys) to slide it. |
+| tutorial.1.body.linear | Put the cards in order so history runs oldest first, left to right, top to bottom. Drag one card onto another to swap them (or with the keyboard: pick a card with Enter, then Enter on another). |
+| tutorial.2.title | Good to know |
+| tutorial.2.body | Tap a card to see it bigger. Cards in the right spot get a small laurel mark. |
 | tutorial.3.title | Soon without years! |
 | tutorial.3.body | The first 3 levels show the years. From the next level they are hidden — but tap the light bulb to win a peek by beating the Time Duel! |
 | tutorial.continue | Continue |

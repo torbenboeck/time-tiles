@@ -38,6 +38,7 @@ dict files (a unit test enforces identical key sets).
 | settings.laurelLinear | Lorbeer — Sortierpuzzle |
 | settings.reset | Fortschritt zurücksetzen |
 | settings.reset.confirm | Bist du sicher? Der Fortschritt für den gewählten Modus wird gelöscht. |
+| settings.resetTips | Tipps erneut zeigen |
 | game.level | Level {n} |
 | game.moves | Züge |
 | tile.settled | Richtig platziert |
@@ -73,11 +74,11 @@ dict files (a unit test enforces identical key sets).
 | win.stars.aria | {n} von {m} Sternen |
 | win.next | Nächstes Level |
 | win.timeline | Die Zeitleiste |
-| tutorial.1.title | Willkommen! |
-| tutorial.1.body | Schiebe die Karten so, dass die Geschichte in der richtigen Reihenfolge steht: das Älteste zuerst, von links nach rechts, von oben nach unten. |
-| tutorial.2.title | So wird gespielt |
-| tutorial.2.body | Wische eine Karte neben dem leeren Feld (oder nutze die Pfeiltasten), um sie zu verschieben. Tippe auf eine Karte, um sie größer zu sehen. Richtig platzierte Karten erhalten ein kleines Lorbeerzeichen. |
-| tutorial.2.body.linear | Ziehe eine Karte auf eine andere, um sie zu tauschen (mit Tastatur: eine Karte mit Enter wählen, dann Enter auf einer anderen zum Tauschen). Tippe auf eine Karte, um sie größer zu sehen. Richtig platzierte Karten erhalten ein kleines Lorbeerzeichen. |
+| tutorial.1.title | So wird gespielt |
+| tutorial.1.body | Bringe die Karten in die richtige Reihenfolge: das Älteste zuerst, von links nach rechts, von oben nach unten. Wische eine Karte neben dem leeren Feld (oder nutze die Pfeiltasten), um sie zu verschieben. |
+| tutorial.1.body.linear | Bringe die Karten in die richtige Reihenfolge: das Älteste zuerst, von links nach rechts, von oben nach unten. Ziehe eine Karte auf eine andere, um sie zu tauschen (oder mit Tastatur: eine Karte mit Enter wählen, dann Enter auf einer anderen). |
+| tutorial.2.title | Gut zu wissen |
+| tutorial.2.body | Tippe auf eine Karte, um sie größer zu sehen. Richtig platzierte Karten erhalten ein kleines Lorbeerzeichen. |
 | tutorial.3.title | Bald ohne Jahreszahlen! |
 | tutorial.3.body | Die ersten 3 Level zeigen die Jahreszahlen. Ab dem nächsten Level sind sie verborgen — tippe auf die Glühbirne und gewinne einen Blick im Zeitduell! |
 | tutorial.continue | Weiter |

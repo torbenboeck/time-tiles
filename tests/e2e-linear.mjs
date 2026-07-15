@@ -80,6 +80,11 @@ try {
   await page.waitForSelector('#levels:not([hidden])');
   await page.click('.level-node[data-level="1"]');
   await page.waitForSelector('#tutorial:not([hidden])'); // level 1 is a tutorial level
+  // T-088: the L1 popup IS the game-explainer (goal + controls), and the controls
+  // sentence is the LINEAR variant here — proving the per-type body moved to L1.
+  assert.equal(await page.locator('#tutorialTitle').textContent(), EN['tutorial.1.title']);
+  assert.equal(await page.locator('#tutorialBody').textContent(), EN['tutorial.1.body.linear'],
+    'linear L1 shows the linear (drag-to-swap) controls, not the slide body');
   await page.click('#tutorialNext');
   await page.waitForFunction(() => window.bhqTest && window.bhqTest.state().length > 0);
 

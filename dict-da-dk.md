@@ -38,6 +38,7 @@ dict files (a unit test enforces identical key sets).
 | settings.laurelLinear | Laurbær — sorteringspuslespil |
 | settings.reset | Nulstil fremgang |
 | settings.reset.confirm | Er du sikker? Fremgangen for den valgte tilstand slettes. |
+| settings.resetTips | Vis tips igen |
 | game.level | Bane {n} |
 | game.moves | Træk |
 | tile.settled | På plads |
@@ -73,11 +74,11 @@ dict files (a unit test enforces identical key sets).
 | win.stars.aria | {n} af {m} stjerner |
 | win.next | Næste bane |
 | win.timeline | Tidslinjen |
-| tutorial.1.title | Velkommen! |
-| tutorial.1.body | Skub kortene på plads, så historien står i rækkefølge: ældst først, fra venstre mod højre, oppefra og ned. |
-| tutorial.2.title | Sådan spiller du |
-| tutorial.2.body | Stryg et kort ved siden af det tomme felt (eller brug piletasterne) for at skubbe det. Tryk på et kort for at se det større. Kort, der står rigtigt, får et lille laurbærmærke. |
-| tutorial.2.body.linear | Træk et kort oven på et andet for at bytte dem (med tastatur: vælg et kort med Enter, og tryk så Enter på et andet for at bytte). Tryk på et kort for at se det større. Kort, der står rigtigt, får et lille laurbærmærke. |
+| tutorial.1.title | Sådan spiller du |
+| tutorial.1.body | Læg kortene i rækkefølge, så historien står ældst først, fra venstre mod højre, oppefra og ned. Stryg et kort ved siden af det tomme felt (eller brug piletasterne) for at skubbe det. |
+| tutorial.1.body.linear | Læg kortene i rækkefølge, så historien står ældst først, fra venstre mod højre, oppefra og ned. Træk et kort oven på et andet for at bytte dem (eller med tastatur: vælg et kort med Enter, og tryk så Enter på et andet). |
+| tutorial.2.title | Godt at vide |
+| tutorial.2.body | Tryk på et kort for at se det større. Kort, der står rigtigt, får et lille laurbærmærke. |
 | tutorial.3.title | Snart uden årstal! |
 | tutorial.3.body | De første 3 baner viser årstallene. Fra næste bane er de skjult — men tryk på pæren, så kan du vinde et kig ved at klare Tidsduellen! |
 | tutorial.continue | Videre |

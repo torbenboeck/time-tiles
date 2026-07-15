@@ -4,6 +4,9 @@
 // laurel PER GAME TYPE (turning slide off never touches linear, and vice versa).
 // Drives the real UI (menu → settings clicks + the ?level dev boot) at the
 // 360px mobile-first viewport. Exit 0 = green.
+// Also covers T-088: the tutorial-popup "don't show again" checkbox (a global
+// suppress that survives reloads) and the settings "show tips again" action that
+// clears every dismissed intro popup/tip.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { BUILT_URL, EVENTS_DIR, extractEngine } from './helpers.mjs';
@@ -147,6 +150,56 @@ try {
   f = await laurelFacts(page);
   assert.equal(f.strayLaurels, 0, 'linear laurel OFF: no laurel on the linear board');
   console.log('ok 6 - the per-type gate flips cleanly the other way');
+
+  // 7. Tutorial "don't show again" checkbox (T-088): a tutorial level (L1) opens
+  //    under its popup, which carries a localised opt-out checkbox; checking it
+  //    persists a global suppress.
+  await bootBoard(page, 1, 'slide');
+  await page.waitForSelector('#tutorial:not([hidden])');
+  assert.equal(await page.locator('#tutorialOptOutBox').count(), 1,
+    'the tutorial popup carries a "don\'t show again" checkbox');
+  assert.equal(await page.locator('#tutorialOptOutBox').isChecked(), false, 'the opt-out starts unchecked');
+  assert.ok((await page.locator('#tutorialOptOutLabel').textContent()).trim().length > 0,
+    'the checkbox is labelled (localised)');
+  await page.click('#tutorialOptOutBox');
+  assert.equal(
+    (await page.evaluate(() => JSON.parse(localStorage.getItem('bhq-settings')))).hideTutorials,
+    true, 'checking the box persists hideTutorials=true');
+  await page.click('#tutorialNext'); // dismiss L1
+  console.log('ok 7 - tutorial opt-out checkbox present, labelled, persists the global suppress');
+
+  // 8. The suppress holds across reloads AND across levels: a never-seen tutorial
+  //    level (L2) now opens with no popup at all.
+  await bootBoard(page, 2, 'slide');
+  await page.waitForSelector('#board button.tile');
+  assert.equal(await page.locator('#tutorial').isVisible(), false,
+    'hideTutorials suppresses the popup on an unseen tutorial level across a reload');
+  console.log('ok 8 - the opt-out suppresses tutorial popups across levels and reloads');
+
+  // 9. "Show tips again" (settings) clears EVERY dismissed-popup flag: the per-tip
+  //    seen set (T-071), the tutorial opt-out, and the startup-rules opt-out.
+  //    Seed all three true, reload so they load into memory, then reset.
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('bhq-settings') || '{}');
+    s.hideStartupRules = true;
+    s.hideTutorials = true;
+    s.tutorialSeen = { 'standard-slide-L1': true, 'standard-slide-L2': true };
+    localStorage.setItem('bhq-settings', JSON.stringify(s));
+  });
+  await openSettings(page); // reload picks the seeded flags into the live settings
+  await page.click('#resetTips');
+  const afterReset = await page.evaluate(() => JSON.parse(localStorage.getItem('bhq-settings')));
+  assert.deepEqual(afterReset.tutorialSeen, {}, 'reset clears every dismissed tip');
+  assert.equal(afterReset.hideTutorials, false, 'reset clears the tutorial opt-out');
+  assert.equal(afterReset.hideStartupRules, false, 'reset clears the startup-rules opt-out');
+  console.log('ok 9 - "show tips again" restores every dismissed popup/tip');
+
+  // 10. After the reset the L1 popup returns, with its checkbox back to unchecked.
+  await bootBoard(page, 1, 'slide');
+  await page.waitForSelector('#tutorial:not([hidden])');
+  assert.equal(await page.locator('#tutorialOptOutBox').isChecked(), false,
+    'after the reset the popup returns and its opt-out is unchecked');
+  console.log('ok 10 - tutorial popups return after "show tips again"');
 
   assert.deepEqual(pageErrors, [], 'no page errors');
   console.log('e2e-settings: all green');

@@ -6,6 +6,41 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-118 — T-088 tutorial timing + "don't show again" checkbox + settings "show tips again" [PROVISIONAL/REVISIT]
+
+**Context:** Play-test #6 (v0.11.1): a fresh profile "sees the game-explainer only AFTER completing
+level 1." The engine already opens tutorial popup 1 when L1 *starts* (e2e-play §0 proves it), so the
+literal-timing acceptance was already met — the real gap was **content**: per spec/02 §Tutorial the L1
+popup taught only the *goal* while the *controls* (swipe/keys/tap, or drag-to-swap for linear) lived in
+the L2 popup, so a first-timer only learned how to move *after* finishing L1. Code and spec agreed; the
+play-test is Torben's decision that overrides the old split (CLAUDE.md: reconcile spec, spec-wins).
+
+**Decision:** Make the **L1 popup the game-explainer** — goal + controls together, before the first
+move. The move mechanic differs by type, so L1 now carries a per-type body variant
+(`tutorial.1.body` / `tutorial.1.body.linear`); the linear-variant selector in `showTutorial` moved
+from level 2 → level 1. L2 became a distinct "good to know" tip (tap-to-enlarge + the settled laurel);
+`tutorial.2.body.linear` was dropped (L2 no longer teaches controls). Added the two concrete features:
+(a) a localised **"don't show again"** checkbox on the tutorial popups → a global `hideTutorials`
+preference (settings namespace, survives reset-progress, mirrors the T-032 startup-rules opt-out);
+(b) a settings **"show tips again"** action (`#resetTips`) that clears `tutorialSeen` (T-071),
+`hideTutorials`, and `hideStartupRules` so every dismissed intro popup returns. spec/02 §Tutorial
+reconciled; dicts updated in all three locales (structurally identical); Space on the checkbox is
+guarded so it toggles natively instead of dismissing the popup.
+
+**Rejected alternative:** leaving L1=goal / L2=controls and only arguing the timing already passed —
+ignores the play-tester's actual complaint. Also rejected: a per-popup "seen" checkbox instead of a
+global flag — the task explicitly asks for a single opt-out "like the startup-rules checkbox."
+Also rejected: a confirm dialog on "show tips again" — the action is non-destructive (it re-enables
+help), so an "are you sure?" would be noise.
+
+**Reverse:** restore the old `tutorial.1/2` dict rows (goal-only L1, controls-at-L2 + the L2 linear
+variant) and the `levelNo === 2` selector in `showTutorial`; delete the checkbox row, the
+`hideTutorials` flag + its load/save/gate, the `#resetTips` row + handler, and the e2e-settings §7–10;
+revert spec/02 §Tutorial. UI/dict/spec/test only — determinism/solvability/catalog/kids-isolation are
+untouched, and dict-sync stays balanced (one key removed, three added, in every locale).
+
+---
+
 ## DEC-117 — T-087 Time Duel: randomise the correct card's side via a seeded coin-flip [PROVISIONAL/REVISIT]
 
 **Context:** Play-test #7 reported the correct (earlier-year) card "always" on the right. A runtime
