@@ -872,21 +872,13 @@
       <span id="chooseKidsLabel" class="choice-label"></span>
     </button>
   </div>
-  <!-- Puzzle-type choice (T-068, spec/01 §Game types): slide vs linear, an axis
-       orthogonal to Voksen/Barn. The Campaign card below enters the selected
-       type's campaign; Continue/progress are separate per (theme × type). -->
+  <!-- Puzzle-type choice (T-068, spec/01 §Game types): sort (linear) vs slide, an
+       axis orthogonal to Voksen/Barn. The SORT puzzle sits first (left) and is the
+       default (T-081) — the slide puzzle is the "(challenging)" variant. The
+       Campaign card below enters the selected type's campaign; Continue/progress
+       are separate per (theme × type). -->
   <div id="menuType" class="menu-choice" role="group" aria-label="">
-    <button id="chooseSlide" type="button" class="choice-btn" aria-pressed="true">
-      <span class="choice-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" focusable="false">
-          <rect x="3.5" y="3.5" width="17" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-          <path d="M9 3.5 V20.5 M15 3.5 V20.5 M3.5 9 H20.5 M3.5 15 H20.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
-          <rect x="15.2" y="15.2" width="5.3" height="5.3" rx="1" fill="currentColor" opacity=".18" stroke="none"/>
-        </svg>
-      </span>
-      <span id="chooseSlideLabel" class="choice-label"></span>
-    </button>
-    <button id="chooseLinear" type="button" class="choice-btn" aria-pressed="false">
+    <button id="chooseLinear" type="button" class="choice-btn" aria-pressed="true">
       <span class="choice-ico" aria-hidden="true">
         <svg viewBox="0 0 24 24" focusable="false">
           <rect x="2.5" y="8.5" width="5.5" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
@@ -895,6 +887,16 @@
         </svg>
       </span>
       <span id="chooseLinearLabel" class="choice-label"></span>
+    </button>
+    <button id="chooseSlide" type="button" class="choice-btn" aria-pressed="false">
+      <span class="choice-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <rect x="3.5" y="3.5" width="17" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M9 3.5 V20.5 M15 3.5 V20.5 M3.5 9 H20.5 M3.5 15 H20.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <rect x="15.2" y="15.2" width="5.3" height="5.3" rx="1" fill="currentColor" opacity=".18" stroke="none"/>
+        </svg>
+      </span>
+      <span id="chooseSlideLabel" class="choice-label"></span>
     </button>
   </div>
   <div class="menu-cards">
@@ -2599,10 +2601,12 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // applies from the NEXT game start — an in-progress board is never
     // reshuffled under the player (DEC-035).
     let kidsTheme = storeGet('theme') === 'kids';
-    // Game type (T-068): the classic slide puzzle (default) or the linear
-    // swap-sort. Orthogonal to the theme (spec/01 §Game types); picked on the
-    // menu, applies from the NEXT game start, persisted like the theme.
-    let gameType = storeGet('gametype') === 'linear' ? 'linear' : 'slide';
+    // Game type (T-068): the SORT (linear) swap-sort — the default on a fresh
+    // profile (T-081) — or the classic slide puzzle (the "(challenging)"
+    // variant). Orthogonal to the theme (spec/01 §Game types); picked on the
+    // menu, applies from the NEXT game start, persisted like the theme, so a
+    // relaunch returns you to the type you were last playing.
+    let gameType = storeGet('gametype') === 'slide' ? 'slide' : 'linear';
     // Persisted preferences (spec/05 screen 8). `sound` is stored but consumed
     // only once audio lands (DEC-036); `reducedMotion` applies immediately.
     // `hideStartupRules` (T-032, spec/05 screen 1b) lives HERE — the settings

@@ -89,6 +89,9 @@ try {
   //    cards ONLY (isolation), the deterministic seeded board, and NO in-play
   //    timeline strip under the board (T-060 removed it).
   const expK1 = expectedLevel(1, true);
+  // The sort (linear) puzzle is now the fresh-profile default (T-081); this
+  // section plays the SLIDE campaign, so select the slide type explicitly.
+  await page.click('#chooseSlide');
   await page.click('#menuCampaign');
   await page.waitForSelector('#chapters', { state: 'visible' });
   await page.click('.chapter-card[data-chapter="1"]');

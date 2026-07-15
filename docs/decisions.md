@@ -6,6 +6,38 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-110 — T-081 sort (linear) puzzle is the default + first; theme × game-type persisted [PROVISIONAL/REVISIT]
+
+- **Context:** Play-test round 3 (v0.9.5, 2026-07-14) asked for the menu game-type row to lead with
+  the **Sorteringspuslespil (sort/linear)** puzzle on the LEFT and make it the DEFAULT, with the
+  **Skubbepuslespil (slide)** puzzle on the RIGHT keeping its "(udfordrende)/(challenging)" suffix;
+  and for the menu to REMEMBER the last-played game type (and theme) across sessions.
+- **Decision:**
+  1. **DOM order** in `#menuType` swapped so `chooseLinear` (sort) is the first/left button and
+     `chooseSlide` (slide) is second/right — this also puts the default first in tab order.
+  2. **Fresh-profile default** flipped: the runtime menu variable is now
+     `gameType = storeGet('gametype') === 'slide' ? 'slide' : 'linear'` (was `=== 'linear' ? … : 'slide'`),
+     so an unset profile boots into the sort puzzle. Only the MENU default changed; the ENGINE
+     function parameter defaults (`genCampaignLevel`/`genFreeLevel` → `'slide'` when a caller omits
+     the arg) are left untouched so every byte-frozen determinism seed and the free/linear engine
+     tests keep passing — the menu always passes `gameType` explicitly.
+  3. **Persistence** of theme (`storeGet/Set('theme')`, 2601/2784) and game type
+     (`storeGet/Set('gametype')`, 2605/2794) was already implemented — this task adds e2e coverage
+     (`e2e-linear` §8) proving both restore across a full reload from the NON-default combination.
+- **Rejected alternatives:** (a) also flip the engine parameter defaults to `'linear'` — would break
+  the pinned slide seed tests and `linear.test.mjs`/`free.test.mjs` engine-default assertions for no
+  user-facing gain (the menu never relies on the parameter default); (b) CSS `order:` to visually
+  reorder while keeping slide first in the DOM — worse for tab/AT order, and the default marker would
+  disagree with reading order.
+- **Spec reconciliation (spec-wins):** `spec/01` §Game types reordered (Linear bullet first, marked
+  the default) and the intro records the menu order + persisted-type/theme behaviour, referencing
+  T-081.
+- **Reverse:** flip the `gameType` initializer back to `=== 'linear' ? 'linear' : 'slide'`, swap the
+  two `#menuType` buttons back (slide first), revert the `spec/01` §Game-types edits, rebuild. The
+  three tests' explicit `#chooseSlide` clicks stay valid either way.
+
+---
+
 ## DEC-109 — T-082 settled-laurel colour + size (leaf-green, halo, bigger) [PROVISIONAL/REVISIT]
 
 - **Context:** Play-test (v0.9.6, 2026-07-14) reported the settled laurel is "nearly invisible" on

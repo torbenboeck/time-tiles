@@ -237,6 +237,9 @@ try {
   // level) is reachable on fresh progress.
   const CH_IDS = ['dawn', 'world', 'science', 'art', 'national', 'finale'];
   const CH_SIZES = [1, 2, 3, 1, 1, 1];
+  // The sort (linear) puzzle is now the fresh-profile default (T-081); this suite
+  // exercises the SLIDE campaign, so select it explicitly before entering.
+  await page.click('#chooseSlide');
   await page.click('#menuCampaign');
   await page.waitForSelector('#chapters', { state: 'visible' });
   assert.equal(await page.locator('#menu').isVisible(), false, 'campaign leaves the menu');

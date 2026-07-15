@@ -13,12 +13,14 @@
 ## Game types (T-068)
 Two puzzle mechanics share the same board content, sampler, chapters and difficulty ladder — the
 player picks one on the menu (game-type is a content-independent axis, orthogonal to the
-Standard/Kids theme). Everything below the §Game-types line (controls, feedback, scoring, win,
-persistence) applies to **both** unless a bullet says otherwise.
+Standard/Kids theme). On the menu the **sort (linear) puzzle sits first (left) and is the default**
+on a fresh profile (T-081, decided 2026-07-15); the slide puzzle is the harder "(challenging)"
+variant, second (right). The last-used game type — and theme — is persisted, so a relaunch returns
+the player to what they were last playing. Everything below the §Game-types line (controls,
+feedback, scoring, win, persistence) applies to **both** unless a bullet says otherwise.
 
-- **Slide puzzle** (the classic n-puzzle described in this file; the "challenging" mode). One empty
-  cell; tiles slide. Everything in §Board / §Controls / §Shuffling above is the slide type.
-- **Linear puzzle** (T-068, decided 2026-06-19). The slide puzzle "made linear": the same `n²−1`
+- **Linear puzzle** (T-068, decided 2026-06-19; the default, T-081). The slide puzzle "made
+  linear": the same `n²−1`
   event cards, **no empty cell**, laid out as a reading-order sequence (left→right, top→bottom in
   the same `n`-column board — a literal 1×N strip is unusable at 6×6 on a 360 px viewport, so the
   wrapping sequence preserves the ordering semantics while staying mobile-first; `[PROVISIONAL /
@@ -36,6 +38,9 @@ persistence) applies to **both** unless a bullet says otherwise.
     opens the card detail view (read), exactly as in the slide type — reading never swaps.
   - **Determinism:** a pure function of `(levelNo, salt)` for the campaign, like the slide type, but
     seeded from a distinct string so a level's slide and linear scrambles differ.
+- **Slide puzzle** (the classic n-puzzle described in this file; the "(challenging)" variant, second
+  on the menu). One empty cell; tiles slide. Everything in §Board / §Controls / §Shuffling above is
+  the slide type.
 
 ## Controls
 - **Tap/click** a tile → opens its **card detail view** (a larger read of the illustration + full

@@ -53,19 +53,24 @@ try {
   await page.goto(BUILT_URL);
   await page.waitForSelector('#menu:not([hidden])');
 
-  // 1. The puzzle-type choice is on the menu; slide is the default, labels are
-  //    localised, and picking Linear flips the pressed state + the live gameType.
+  // 1. The puzzle-type choice is on the menu; the SORT (linear) puzzle sits FIRST
+  //    (left) and is the DEFAULT on a fresh profile (T-081), labels are localised,
+  //    and picking Slide flips the pressed state + the live gameType.
   assert.equal(await page.locator('#chooseSlideLabel').textContent(), EN['menu.slide']);
   assert.equal(await page.locator('#chooseLinearLabel').textContent(), EN['menu.linear']);
   assert.equal(await page.locator('#menuType').getAttribute('aria-label'), EN['menu.type']);
-  assert.equal(await page.locator('#chooseSlide').getAttribute('aria-pressed'), 'true', 'slide is default');
-  assert.equal(await page.locator('#chooseLinear').getAttribute('aria-pressed'), 'false');
-  assert.equal(await page.evaluate(() => window.bhqTest.gameType()), 'slide');
-  await page.click('#chooseLinear');
-  assert.equal(await page.evaluate(() => window.bhqTest.gameType()), 'linear', 'menu selects the linear type');
-  assert.equal(await page.locator('#chooseLinear').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('#menuType button.choice-btn').first().getAttribute('id'), 'chooseLinear',
+    'the sort (linear) puzzle sits first (left) in the game-type row');
+  assert.equal(await page.locator('#chooseLinear').getAttribute('aria-pressed'), 'true', 'sort (linear) is the default');
   assert.equal(await page.locator('#chooseSlide').getAttribute('aria-pressed'), 'false');
-  console.log('ok 1 - puzzle type is menu-selectable; Linear flips the choice');
+  assert.equal(await page.evaluate(() => window.bhqTest.gameType()), 'linear');
+  await page.click('#chooseSlide');
+  assert.equal(await page.evaluate(() => window.bhqTest.gameType()), 'slide', 'menu selects the slide type');
+  assert.equal(await page.locator('#chooseSlide').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('#chooseLinear').getAttribute('aria-pressed'), 'false');
+  await page.click('#chooseLinear'); // back to the default linear type for the campaign boot below
+  assert.equal(await page.evaluate(() => window.bhqTest.gameType()), 'linear');
+  console.log('ok 1 - sort (linear) is the default + first; Slide flips the choice');
 
   // 2. Campaign → chapter 1 → level 1 now boots a LINEAR board (no blank cell,
   //    n²−1 cards) that byte-matches the engine's deterministic prediction.
@@ -185,6 +190,29 @@ try {
     'the free linear win shows moves vs the LINEAR par (game.par), not shuffle.steps');
   assert.equal(await page.locator('#winStars').isVisible(), false, 'no stars on a free-play win');
   console.log('ok 7 - free linear win shows moves vs the linear (min-swap) par');
+
+  // 8. Persistence across a full reload (T-081): the menu REMEMBERS the last-used
+  //    theme × game-type, so a relaunch returns you to what you were playing. Pick
+  //    the NON-default combination (Kids theme + Slide type) on the menu, reload
+  //    the page, and assert both the live state and the menu's pressed markers
+  //    come back as chosen (proving neither falls back to a hard-coded default).
+  await page.click('#winMenu');
+  await page.waitForSelector('#menu:not([hidden])');
+  await page.click('#chooseKids');
+  await page.click('#chooseSlide');
+  assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'kids');
+  assert.equal(await page.evaluate(() => window.bhqTest.gameType()), 'slide');
+  await page.goto(BUILT_URL); // BHQ_SKIP_SPLASH initscript persists → straight to the menu
+  await page.waitForSelector('#menu:not([hidden])');
+  assert.equal(await page.evaluate(() => window.bhqTest.theme()), 'kids',
+    'the theme is restored from the previous session');
+  assert.equal(await page.evaluate(() => window.bhqTest.gameType()), 'slide',
+    'the game type is restored from the previous session');
+  assert.equal(await page.locator('#chooseKids').getAttribute('aria-pressed'), 'true',
+    'the restored theme shows as pressed on the menu');
+  assert.equal(await page.locator('#chooseSlide').getAttribute('aria-pressed'), 'true',
+    'the restored game type shows as pressed on the menu');
+  console.log('ok 8 - theme × game-type persist across a full reload (T-081)');
 
   console.log('e2e-linear: all green');
 } finally {
