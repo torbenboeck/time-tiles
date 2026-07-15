@@ -139,6 +139,28 @@ try {
   assert.equal(await page.locator('#boardBunny').isVisible(), true, 'kids play shows the board bunny (T-018)');
   assert.equal(await page.locator('#boardBunny').getAttribute('aria-hidden'), 'true', 'board bunny is decorative');
   assert.equal(await page.locator('#boardBunny .bunny-fallback svg').count(), 1, 'fallback bunny mounted');
+  // T-091: the merged HUD row holds its invariants in the BUSIEST case — the kids
+  // skin's four icons + the board bunny + the two-line status block on a 360px
+  // board. The status label may ellipsize here (spec-permitted HUD degradation,
+  // DEC-121), but the hard contract must survive: one row, four icons at the 44px
+  // floor, and the status block LEFT of (not overlapping) the icon cluster.
+  const kidsHud = await page.evaluate(() => {
+    const r = (el) => el.getBoundingClientRect();
+    const bar = document.querySelector('.icon-bar');
+    const btns = Array.from(bar.querySelectorAll('.icon-btn'));
+    return {
+      infoRight: r(document.querySelector('.hud-info')).right,
+      barLeft: r(bar).left,
+      hudH: r(document.querySelector('.hud')).height,
+      btnCount: btns.length,
+      minBtn: Math.min(...btns.map((b) => Math.min(r(b).width, r(b).height)))
+    };
+  });
+  assert.equal(kidsHud.btnCount, 4, 'kids HUD keeps exactly four icons');
+  assert.ok(kidsHud.minBtn >= 44, `kids HUD icons keep the 44px touch floor (got ${Math.round(kidsHud.minBtn)})`);
+  assert.ok(kidsHud.hudH <= 64, `kids HUD is a single row (got ${Math.round(kidsHud.hudH)}px)`);
+  assert.ok(kidsHud.infoRight <= kidsHud.barLeft + 0.5,
+    `kids status block does not overlap the icons (info.right ${Math.round(kidsHud.infoRight)} <= bar.left ${Math.round(kidsHud.barLeft)})`);
   await noStrip('kids L1');
   await page.screenshot({ path: join(SHOTS_DIR, 't016-kids.png') });
   console.log('ok 3 - kids L1: pool isolation, seeded board, no in-play strip, skin');

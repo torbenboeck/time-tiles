@@ -186,6 +186,50 @@ function assertAnatomy(facts, expected, { tutorial, requireNoClip }) {
   return byTile;
 }
 
+// T-091: the merged HUD is ONE compact row — a two-line status block
+// (chapter/level on line 1, the move counter on line 2) sits LEFT of the four
+// 44px icon buttons, which sit RIGHT. Assert the single-row contract with no
+// wrap and no overlap at 360px, across both the 3×3 and 6×6 campaign grids.
+async function assertHud(page, gridLabel) {
+  const h = await page.evaluate(() => {
+    const r = (el) => el.getBoundingClientRect();
+    const info = document.querySelector('.hud-info');
+    const bar = document.querySelector('.icon-bar');
+    const hud = document.querySelector('.hud');
+    const lvl = document.getElementById('levelLabel');
+    const mv = document.getElementById('moveCounter');
+    const lines = (el) => Math.round(r(el).height / parseFloat(getComputedStyle(el).lineHeight));
+    const btns = Array.from(bar.querySelectorAll('.icon-btn'));
+    return {
+      infoRight: r(info).right, barLeft: r(bar).left, hudH: r(hud).height,
+      lvlTop: r(lvl).top, mvTop: r(mv).top,
+      lvlLines: lines(lvl), mvLines: lines(mv),
+      lvlText: lvl.textContent, lvlClipped: lvl.scrollWidth > lvl.clientWidth + 1,
+      btnCount: btns.length,
+      minBtn: Math.min(...btns.map((b) => Math.min(r(b).width, r(b).height)))
+    };
+  });
+  // The status block sits LEFT of the icons with no horizontal overlap (icons
+  // stay flush RIGHT) — the core "text left / icons right, one row" contract.
+  assert.ok(h.infoRight <= h.barLeft + 0.5,
+    `${gridLabel}: status block does not overlap the icons (info.right ${Math.round(h.infoRight)} <= bar.left ${Math.round(h.barLeft)})`);
+  // ONE row: the whole HUD is about as tall as the icon row, not two stacked
+  // rows (the pre-T-091 layout was ~80px; a single row is < 64px).
+  assert.ok(h.hudH <= 64, `${gridLabel}: HUD is a single row (got ${Math.round(h.hudH)}px tall)`);
+  assert.equal(h.btnCount, 4, `${gridLabel}: exactly four HUD icons`);
+  assert.ok(h.minBtn >= 44, `${gridLabel}: HUD icons keep the 44px touch floor (got ${Math.round(h.minBtn)})`);
+  // Two-line status block: chapter+level ABOVE the move counter, each on ONE
+  // line (no wrap) — the play-test-#4 compaction decision.
+  assert.equal(h.lvlLines, 1, `${gridLabel}: chapter+level stays on one line (no wrap)`);
+  assert.equal(h.mvLines, 1, `${gridLabel}: move counter stays on one line (no wrap)`);
+  assert.ok(h.mvTop > h.lvlTop + 1, `${gridLabel}: the move counter is the SECOND line, below the level label`);
+  // The standard campaign chapter+level label fits un-clipped at 360px (the
+  // kids skin / long daily label may ellipsize on their busier rows — a
+  // documented, HUD-only, spec-permitted degradation, T-091/DEC-121).
+  assert.equal(h.lvlClipped, false, `${gridLabel}: campaign chapter+level renders un-clipped ("${h.lvlText}")`);
+  return h;
+}
+
 const exp1 = expectedLevel(1);
 const exp9 = expectedLevel(9);
 assert.equal(exp1.config.grid, 3, 'level 1 is the 3x3 band');
@@ -264,6 +308,10 @@ try {
       .map((y) => parseFloat(getComputedStyle(y).fontSize))));
   assert.ok(yearFs >= 10, `year cartouche font >= 10px (got ${yearFs})`);
   console.log('ok 1 - 3x3 anatomy: art + fallback faces, full titles, no clipping, cartouches');
+
+  // T-091: the merged HUD row on the 3×3 board (single row, text left / icons right).
+  await assertHud(page, '3x3');
+  console.log('ok 1a - 3x3 HUD: single compact row, two-line status left of the 44px icons, no wrap/overlap');
 
   // Card detail view (T-066): a tap opens the fixture card enlarged for
   // full-length reading. Level 1 is a tutorial level, so the year IS shown here
@@ -358,6 +406,10 @@ try {
   const fs6 = new Set(facts6.map((f) => f.fontSize));
   assert.deepEqual([...fs6], [11], `6×6 uniform font sits at the 11px floor (got ${[...fs6].join(',')})`);
   console.log('ok 3 - 6x6 anatomy at 360px: 35 cards >= 44px, uniform 11px band, whole-line preview, no cartouches');
+
+  // T-091: same single-row HUD contract holds on the densest 6×6 grid at 360px.
+  await assertHud(page, '6x6');
+  console.log('ok 3a - 6x6 HUD: single compact row, two-line status left of the 44px icons, no wrap/overlap');
 
   // Card detail view on a NON-tutorial board (T-066): the enlarged view must
   // NOT reveal the year — the year is exactly the puzzle's answer and is hidden

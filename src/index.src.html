@@ -44,20 +44,41 @@
     color:var(--accent); font-size:clamp(20px, 6vw, 30px);
     letter-spacing:2px; font-weight:normal; margin:0 0 20px;
   }
-  /* HUD line above the board: chapter/level label + move counter (spec/05
-     game screen). */
+  /* HUD row (T-091, spec/05 game screen): a single compact row — a two-line
+     status block (chapter+level, then the move counter) on the LEFT, the four
+     44px icon buttons on the RIGHT. Merging the old standalone .hud text line
+     into the icon row frees a row of vertical height for the board. */
   .hud{
-    display:flex; justify-content:space-between; align-items:center; gap:16px;
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
     max-width:min(92vw, 480px); margin:0 auto 10px;
-    color:var(--muted); font-size:14px; letter-spacing:.5px;
+    color:var(--muted); font-size:13px; letter-spacing:.3px;
   }
-  /* Icon HUD bar (T-029, spec/05 game screen): exactly four icon buttons in a
-     left-aligned row directly above the board — the math-quest pattern. */
+  /* Status block: chapter+level on line 1, the move counter on line 2. It is
+     shrinkable (min-width:0) so it always yields to the fixed icon cluster; each
+     line stays on ONE line and clips with an ellipsis rather than wrapping or
+     overlapping the icons at 360px (the full chapter/level is still one tap away
+     via the menu, and the move count is short). */
+  .hud-info{
+    display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+    min-width:0; text-align:left; line-height:1.25;
+  }
+  .hud-info span{
+    max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  /* Icon HUD bar (T-029/T-091, spec/05 game screen): the four icon buttons, now
+     the RIGHT cluster of the merged HUD row (the math-quest icon pattern). Fixed
+     width — never shrinks (flex:0 0 auto) so the status block yields to it — and a
+     tightened 6px gap keeps all four 44px targets on one row at 360px. */
   .icon-bar{
-    display:flex; gap:8px; justify-content:flex-start;
-    max-width:min(92vw, 480px); margin:0 auto 10px;
+    display:flex; gap:6px; justify-content:flex-end; align-items:center;
+    flex:0 0 auto;
   }
   .icon-bar .icon-btn{ margin:0; }
+  /* T-091 pins the merged HUD row to "44px HUD icons" in BOTH themes: the kids
+     skin's larger 52px buttons would over-crowd this one packed row (four icons +
+     the Kids board bunny + the status block) at 360px, so here they stay at the
+     44px touch floor — the bigger kids buttons still apply on every other screen. */
+  body.kids .icon-bar .icon-btn{ width:44px; height:44px; }
   /* Confirm dialog (T-029): Home (mid-level) and Restart ask before progress
      is thrown away. Icon-first: ✓ confirms, ✕ cancels (aria-labels from dicts). */
   .confirm-actions{ display:flex; gap:18px; justify-content:center; }
@@ -302,7 +323,7 @@
   body.kids .popup-card{ border-radius:18px; }
   body.kids .popup-card p{ font-size:17px; }
   body.kids .win-card{ border-radius:18px; }
-  body.kids .hud{ font-size:15px; }
+  body.kids .hud{ font-size:14px; }
   body.kids .level-node{ border-radius:14px; }
   body.kids .free-chip{ border-radius:14px; }
   /* Bunny host (T-018, spec/05 §Bunny role). Every bunny holder carries BOTH
@@ -360,13 +381,13 @@
   /* Board-side bunny: Kids ONLY — Standard never shows the bunny on or around
      the board during play (spec/05 §Standard, binding). body.kids tracks the
      RUNNING board's own config during play (DEC-051), so the rule below cannot
-     leak a bunny into a standard game. Docked at the free right end of the
-     icon-bar row, beside the board's top corner: a 4×4 kids board fills a
-     360px phone wall-to-wall, so the HUD row is the one spot the bunny
-     occludes nothing (DEC-055). */
+     leak a bunny into a standard game. It rides the right end of the merged HUD
+     row (T-091), just past the icon cluster and beside the board's top corner: a
+     4×4 kids board fills a 360px phone wall-to-wall, so the HUD row is the one
+     spot the bunny occludes nothing (DEC-055). */
   #boardBunny{ display:none; }
   body.kids #boardBunny{
-    display:block; margin-left:auto; align-self:flex-end;
+    display:block; align-self:flex-end;
     height:54px; color:var(--muted);
   }
   /* One-shot hop on a newly settled card (spec/05 §Kids: "reacts to correct
@@ -399,8 +420,12 @@
      (rather than shrinking the tile) keeps the ~50px tile that lets the longest
      catalog title still render unclipped at 6×6 (DEC-025, T-026, DEC-058). */
   .board{
-    --tile: clamp(44px, min(calc((100vw - 32px - (var(--n, 3) - 1) * 6px) / var(--n, 3)), calc((100dvh - 270px) / var(--n, 3) / 1.55)), 110px);
-    --tile-h: clamp(44px, min(calc(var(--tile) * 1.55), calc((100dvh - 270px) / var(--n, 3))), 154px);
+    /* Vertical chrome reserve dropped 270 -> 246 (T-091): merging the standalone
+       .hud text line into the icon row removed ~24px of chrome, so on a
+       height-bound grid (3×3) the tile reclaims it instead of the space becoming
+       whitespace ("freed vertical space goes to the board"). */
+    --tile: clamp(44px, min(calc((100vw - 32px - (var(--n, 3) - 1) * 6px) / var(--n, 3)), calc((100dvh - 246px) / var(--n, 3) / 1.55)), 110px);
+    --tile-h: clamp(44px, min(calc(var(--tile) * 1.55), calc((100dvh - 246px) / var(--n, 3))), 154px);
     display:grid; grid-template-columns:repeat(3, var(--tile)); gap:6px;
     justify-content:center; padding:6px;
     /* Swipe-to-move (T-059): claim touch gestures that start on the board so a swipe
@@ -668,14 +693,20 @@
 </div>
 <main hidden>
   <h1 id="appTitle">Time Tiles</h1>
+  <!-- HUD row (T-091, spec/05 game screen): ONE compact row — a two-line status
+       block (chapter+level on line 1, the move counter on line 2) sits LEFT of
+       the four 44×44 icon buttons, which sit RIGHT. Folding the former standalone
+       .hud text line into the icon row frees a row of vertical space that the
+       board reclaims (the --tile height reserve drops to match) — play-test #4. -->
   <div class="hud">
-    <span id="levelLabel"></span>
-    <span id="moveCounter"></span>
-  </div>
-  <!-- Icon HUD bar (T-029, spec/05 game screen): exactly four inline-SVG icon
-       buttons above the board — home / restart / rules / help light-bulb —
-       44×44 targets, aria-labels set from the dicts at boot (icon-first UI). -->
-  <div class="icon-bar">
+    <div class="hud-info">
+      <span id="levelLabel"></span>
+      <span id="moveCounter"></span>
+    </div>
+    <!-- Icon HUD bar (T-029, spec/05 game screen): exactly four inline-SVG icon
+         buttons — home / restart / rules / help light-bulb — 44×44 targets,
+         aria-labels set from the dicts at boot (icon-first UI). -->
+    <div class="icon-bar">
     <button id="homeBtn" type="button" class="icon-btn">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M3 11.5 L12 4 L21 11.5 V20 a1 1 0 0 1 -1 1 h-5 v-7 h-6 v7 H4 a1 1 0 0 1 -1 -1 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -704,6 +735,7 @@
          settles. CSS keeps it Kids-only — Standard never shows the bunny
          around the board (spec/05 §Standard). Decorative: aria-hidden. -->
     <div id="boardBunny" class="bunny bunny-idle" aria-hidden="true"></div>
+    </div>
   </div>
   <div id="board" class="board" role="group"></div>
   <!-- Move announcer (T-025, spec/05 §Accessibility): a polite live region the

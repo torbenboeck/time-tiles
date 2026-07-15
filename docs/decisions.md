@@ -6,6 +6,37 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-121 — T-091 in-game HUD compaction: one row, text left / icons right [PROVISIONAL/REVISIT]
+
+**Context:** Play-test #4 (v0.11.1 on a phone): the game screen spent a whole row on the standalone
+`.hud` text line (chapter/level + move counter) ABOVE the separate four-icon bar, wasting vertical
+space that the board could use. Torben's decision: merge the level info INTO the HUD row — chapter+level
+on one text line, the move counter on a second line, as a block LEFT of the 44px icons, which sit RIGHT
+(status reads first in reading direction; actions cluster right for one-hand reach). Freed space → board.
+
+**Decision (spec-silent on the exact single-row geometry → provisional):** the two former rows are now
+ONE flex row (`.hud`): a shrinkable two-line status column (`.hud-info`, `min-width:0`) on the left and
+the fixed four-icon `.icon-bar` (`flex:0 0 auto`, `justify-content:flex-end`) on the right. Each status
+line is single-line (`white-space:nowrap`) and clips with an ellipsis rather than wrapping or overlapping
+the icons. The `--tile` height reserve drops `270 → 246px` (≈ the removed row) so a height-bound grid
+(3×3) reclaims the freed space as a bigger tile instead of whitespace ("freed space goes to the board").
+The four icons are pinned to the 44px touch floor in BOTH themes (`body.kids .icon-bar .icon-btn` → 44px)
+— the task literally says "44px HUD icons", and the kids skin's 52px buttons would over-crowd this one
+packed row. aria-labels, the board bunny's kids-only visibility, and all engine/determinism are untouched.
+
+**Kids-label clipping (accepted degradation):** on a 360px KIDS board the row also carries the prominent
+board bunny (DEC-055, spec/05 §Kids), so four 44px targets + bunny + the two-line block cannot all fit
+with the full label shown — the status label ellipsizes there (e.g. "Kapitel 1 · Level…"). This is
+spec-permitted: the ellipsis ban is on TILE TITLES only (spec/05 §Tile anatomy), not the HUD label, and
+the full chapter/level is one tap away on the level-select. The STANDARD campaign — the acceptance's
+3×3→6×6 target — shows the full label with ~30px to spare (e2e-tiles asserts un-clipped there). Ranked
+alternatives rejected: shrinking icons < 44px (violates the touch floor + the task's "44px icons");
+relocating/removing the bunny (regresses spec/05 §Kids prominent-bunny + DEC-055, higher blast radius).
+
+**Reverse:** re-split `.hud` into the standalone text line + a separate `.icon-bar` row, restore the
+`270px` reserve and the `body.kids` 52px game-HUD buttons, and drop the `.hud-info` wrapper. Presentation
+only (CSS + one DOM regroup + the e2e-tiles HUD assertions) — no engine, catalog or dict change.
+
 ## DEC-120 — T-090 settled laurel moved off the illustration into the title band [PROVISIONAL/REVISIT]
 
 **Context:** Play-test #3: even after T-082 (leaf-green + halo, sized up), the settled laurel painted
