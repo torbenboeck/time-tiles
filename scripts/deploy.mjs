@@ -25,7 +25,7 @@ const LATEST = path.join(DEPLOY, 'latest');
 // into the snapshot for parity (file:// ignores it; Cloudflare reads it only at the repo root).
 // skip-missing tolerates sidecars (sw.js/manifest/_headers) that may not be present in every build.
 const FILES = ['index.html', 'dict-da-dk.md', 'dict-en-us.md', 'dict-de-de.md',
-  'manifest.webmanifest', 'sw.js', '_headers'];
+  'manifest.webmanifest', 'sw.js', '_headers', 'privacy.html'];
 
 // assets/ entries that are authoring-only (image-generation inputs / reference shots / the
 // heavy card masters) — never referenced by the running game, so they stay out of the deploy
@@ -89,13 +89,4 @@ function deploy() {
   fs.writeFileSync(path.join(DEST, 'version.txt'), VERSION + '\n', 'utf8');
 
   // Re-point deploy/latest at this version as a PLAIN COPY (not a junction/symlink). This
-  // avoids the Windows symlink-staging hazard (deploy/latest captured as git mode 120000)
-  // and matches docs/ship-deploy-workflow.md ("prefer a plain copy over a junction/symlink").
-  // Idempotent: remove any prior latest (file, dir, or stale link) first.
-  try { fs.rmSync(LATEST, { recursive: true, force: true }); } catch { /* nothing there */ }
-  copyDirRecursive(DEST, LATEST);
-
-  console.log(`deploy: v${VERSION} -> deploy/${VERSION}/ (${copied} items), latest=copy`);
-}
-
-deploy();
+  // avoids the Windows symlink-staging hazard (deploy/latest captured as git m
