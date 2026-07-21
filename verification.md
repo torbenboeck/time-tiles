@@ -74,4 +74,4 @@ _(appended by /verify on each run)_
   All 14 executable checks re-run green at v0.14.1 (unit 18/18, lint 0/0 · 38 files, build, all
   eight e2e suites). The `DONE` signal is therefore restored.
 
-DONE
+_(DONE withdrawn 2026-07-21: T-095 — demo gate for the paid Android release (model A) — reopens the queue. Re-add `DONE` only when T-095 lands and every criterion is green.)_
