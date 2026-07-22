@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "dk.tbjensen.timetiles",
+    "sha256_cert_fingerprints": [
+      "D8:27:9B:08:0D:BD:39:33:A2:25:3B:FF:22:F6:00:5D:4B:62:64:73:E4:F9:2A:20:EE:BF:B8:ED:D6:7F:9A:77"
+    ]
+  }
+}]
