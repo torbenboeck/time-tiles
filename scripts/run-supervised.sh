@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Private Claude profile: keep Ralph/vibe sessions off the work gateway (work config
+# lives in ~/.claude; private auth+settings in .claude-private). Respects an explicit
+# pre-set CLAUDE_CONFIG_DIR. USERPROFILE wins on Git Bash so claude.exe gets a Windows path.
+export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-${USERPROFILE:-$HOME}/.claude-private}"
 # run-supervised.sh — super-autonomous build for Bunny's History Quest.
 # A worker Claude does one task per iteration (review-gated by Claude Code, DEC-063); a SUPERVISOR Claude triages any
 # escalation and unblocks with minimal human involvement. Project invariants are read from

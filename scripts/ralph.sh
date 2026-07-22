@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Private Claude profile: keep Ralph/vibe sessions off the work gateway (work config
+# lives in ~/.claude; private auth+settings in .claude-private). Respects an explicit
+# pre-set CLAUDE_CONFIG_DIR. USERPROFILE wins on Git Bash so claude.exe gets a Windows path.
+export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-${USERPROFILE:-$HOME}/.claude-private}"
 # Ralph loop driver -- bash / WSL / macOS / Git Bash.
 # Runs claude headless (-p), one fresh context per iteration. State lives in
 # tasks.md + verification.md, not in Claude's context.

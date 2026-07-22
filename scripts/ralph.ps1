@@ -24,6 +24,10 @@ param(
     [string]$LoopPrompt = ''
 )
 
+
+# Private Claude profile: keep Ralph/vibe sessions off the work gateway (work config
+# lives in ~/.claude; private auth+settings in .claude-private).
+if (-not $env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR = Join-Path $env:USERPROFILE ".claude-private" }
 $ErrorActionPreference = 'Stop'
 
 $projectDir = Split-Path -Parent $PSScriptRoot
