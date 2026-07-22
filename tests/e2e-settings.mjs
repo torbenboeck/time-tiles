@@ -9,7 +9,7 @@
 // clears every dismissed intro popup/tip.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { BUILT_URL, EVENTS_DIR, extractEngine } from './helpers.mjs';
+import { BUILT_URL, EVENTS_DIR, extractEngine, unlockFullBuild } from './helpers.mjs';
 import { loadCatalog } from '../scripts/lib/catalog.mjs';
 
 const eng = extractEngine();
@@ -82,6 +82,7 @@ async function bootBoard(page, level, type) {
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ locale: 'en-US', viewport: { width: 360, height: 740 } });
+  await unlockFullBuild(page); // T-095: bootBoard direct-boots level 2 (chapter 2, demo-locked) — run full
   await page.addInitScript(() => { window.BHQ_SKIP_SPLASH = true; });
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(String(e)));

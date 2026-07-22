@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { join } from 'node:path'; // not `path`: section 6 names its solve route `path`
 import { chromium } from 'playwright-core';
-import { REPO, BUILT_URL, EVENTS_DIR, extractEngine, ARROW, stepToDir } from './helpers.mjs';
+import { REPO, BUILT_URL, EVENTS_DIR, extractEngine, ARROW, stepToDir, unlockFullBuild } from './helpers.mjs';
 import { loadCatalog } from '../scripts/lib/catalog.mjs';
 import { loadDicts } from '../scripts/lib/dicts.mjs';
 
@@ -108,6 +108,7 @@ try {
     locale: 'en-US',
     viewport: { width: 360, height: 740 }
   });
+  await unlockFullBuild(page); // T-095: this suite drives the FULL game (chapters 2+, free play)
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(String(e)));
   page.on('console', (m) => {

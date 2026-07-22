@@ -9,8 +9,8 @@ Acceptance criteria for what "done" means. `/verify` runs each `Check`, updates 
 | # | Criterion | Check | Status | Last output |
 |---|---|---|---|---|
 | 1 | Catalog valid: 331 cards (244 standard + 87 kids), schema OK, unique ids, titles ≤55 chars ×3 locales | `node scripts/gen-asset-manifest.mjs` | ✅ | assets/assets.json written: 331 cards + 10 static assets. |
-| 2 | Unit tests green (engine, sampler, solvability ×1000 seeds/grid, dicts sync, year formatting) | `cd tests && node --test` | ✅ | tests 18 · pass 18 · fail 0 |
-| 3 | Build green: src → obfuscated index.html with intact anchors | `node build.mjs` | ✅ | wrote index.html v0.14.1 (272.0 kB) — engine anchors OK |
+| 2 | Unit tests green (engine, sampler, solvability ×1000 seeds/grid, dicts sync, year formatting) | `cd tests && node --test` | ✅ | tests 19 · pass 19 · fail 0 |
+| 3 | Build green: src → obfuscated index.html with intact anchors | `node build.mjs` | ✅ | wrote index.html v0.15.0 (274.8 kB) — engine anchors OK |
 | 4 | E2E: campaign play, tutorial popups, win flow, daily, free play, kids theme, keyboard, mobile 360px | `node tests/e2e-play.mjs` | ✅ | e2e-play: all green |
 | 5 | Every generated board is solvable (parity check across seeds) — covered in #2 but called out as release-blocking | `node --test tests/shuffle.test.mjs` | ✅ | tests 1 · pass 1 · fail 0 |
 | 6 | All card + static assets exist and validate | `node scripts/validate-assets.mjs` | ✅ | validate-assets: 341 entries, 331 distinct card hashes, 0 failures, 0 warnings. |
@@ -22,9 +22,10 @@ Acceptance criteria for what "done" means. `/verify` runs each `Check`, updates 
 | 12 | Kids theme: theme switch, pool isolation both ways, 4×4 cap, timeline strip rules, easier duel (3 correct, no reset), kids skin | `node tests/e2e-kids.mjs` | ✅ | e2e-kids: all green |
 | 13 | Startup flow per spec/05 screens 1+1b: splash first paint ~2200ms every start, reduced-motion safe, early skip, startup rules with persistent localised opt-out (survives reset progress), BHQ_SKIP_SPLASH hook | `node tests/e2e-startup.mjs` | ✅ | e2e-startup: all green |
 | 14 | Accessibility per spec/05: keyboard-only solve, polite move live region (localised, atomic), labelled board group, focus on board at boot, reduced motion both ways | `node tests/e2e-a11y.mjs` | ✅ | # all accessibility checks passed |
-| 15 | Lint green (T-031): determinism ban in the engine region, unused bindings, promise hygiene across hand-written Node modules | `npm run lint` | ✅ | lint: OK — 38 files, 0 errors, 0 warning(s). |
+| 15 | Lint green (T-031): determinism ban in the engine region, unused bindings, promise hygiene across hand-written Node modules | `npm run lint` | ✅ | lint: OK — 40 files, 0 errors, 0 warning(s). |
 | 16 | Linear puzzle (T-068): menu-selectable game type, deterministic no-blank board, keyboard swap-to-sort with laurels, win recorded to a separate per-(theme × type) store | `node tests/e2e-linear.mjs` | ✅ | e2e-linear: all green |
 | 17 | Settings laurel toggles (T-078): two independent show-laurel toggles (slide + linear), default on, persist across reload, gate the settled laurel per game type | `node tests/e2e-settings.mjs` | ✅ | e2e-settings: all green |
+| 18 | Demo gate (T-095): plain browser = demo (chapter 1 both themes + daily free, chapters 2+ and free play locked behind the localised Play CTA); TWA referrer / unlock flag = every surface plays and persists | `node tests/e2e-demo.mjs` | ✅ | e2e-demo: all green |
 
 _(Add criteria as features land. Prefer executable `Check` cells — wrap the command in backticks. Use `manual` only when there's no other choice.)_
 
@@ -75,3 +76,20 @@ _(appended by /verify on each run)_
   eight e2e suites). The `DONE` signal is therefore restored.
 
 _(DONE withdrawn 2026-07-21: T-095 — demo gate for the paid Android release (model A) — reopens the queue. Re-add `DONE` only when T-095 lands and every criterion is green.)_
+
+## Run — 2026-07-21 (T-095 landed)
+- Passing: 18
+- Failing: 0
+- Skipped: 0
+- Failures: none
+- Notes: T-095 (demo gate for the paid Android release, model A — DEC-124) has landed and the queue
+  is empty again. New criterion **#18** (demo gate) added and green — `node tests/e2e-demo.mjs` drives
+  both modes: a plain browser is the DEMO (campaign chapter 1 both themes + the daily play free;
+  chapters 2+ and free play stay visible but locked behind the localised Google-Play CTA, and the
+  win-screen "Next" never advances into chapter 2), while the persisted unlock flag (set by the paid
+  app's TWA referrer at boot, or the bhqTest hook) opens every surface and survives a restart. All 14
+  executable checks re-run green (unit 19/19 incl. the referrer→unlock unit test, lint 0/0 · 40 files,
+  build, all NINE e2e suites); manual #8/#9/#10 remain ✅ on the prior human sign-offs (untouched by
+  this monetisation change — no card art, no new baked-in text). The `DONE` signal is restored.
+
+DONE

@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
-import { BUILT_URL, cardFile, EVENTS_DIR, REPO, extractEngine, hideCardArt, restoreHeldArt } from './helpers.mjs';
+import { BUILT_URL, cardFile, EVENTS_DIR, REPO, extractEngine, hideCardArt, restoreHeldArt, unlockFullBuild } from './helpers.mjs';
 import { loadCatalog } from '../scripts/lib/catalog.mjs';
 
 const eng = extractEngine();
@@ -95,6 +95,7 @@ try {
     viewport: { width: 360, height: 740 }, // mobile-first acceptance viewport
     hasTouch: true // T-059: exercise real touch/swipe gestures on the board
   });
+  await unlockFullBuild(page); // T-095: direct-boots ?level=9 (chapter 6, demo-locked) — run full
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(String(e)));
   page.on('console', (m) => {

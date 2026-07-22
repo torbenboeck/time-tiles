@@ -87,6 +87,7 @@ dict files (a unit test enforces identical key sets).
 | chapter.progress | {n} af {m} baner |
 | ui.back | Tilbage |
 | ui.locked | Låst |
+| demo.cta | Hent hele spillet på Google Play |
 | chapter.dawn | Tidernes morgen |
 | chapter.world | Verdenshistorie |
 | chapter.science | Videnskab & opfindelser |

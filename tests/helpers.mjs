@@ -26,6 +26,19 @@ export function engineSource() {
   return html.slice(s, e);
 }
 
+// --- Demo gate (T-095) ------------------------------------------------------
+// The built artifact is the public web DEMO by default (a plain browser gets no
+// TWA referrer). Suites that exercise the FULL game — campaign chapters 2+, free
+// play — pre-seed the persistent unlock flag so they test the unlocked build,
+// exactly as the paid Android app would run it. Call BEFORE the first goto; it
+// runs on every navigation, so the unlock survives in-suite reloads. The demo
+// gate's own behaviour (locked-by-default) is covered by e2e-demo.mjs.
+export function unlockFullBuild(page) {
+  return page.addInitScript(() => {
+    try { localStorage.setItem('bhq-unlocked', '1'); } catch (e) { /* denied: the suite will surface it */ }
+  });
+}
+
 // --- Art-hiding for the art-filled era (T-064) ------------------------------
 // All card PNGs now exist, so e2e that must exercise the missing-art parchment
 // fallback (DEC-024) can no longer rely on "no real art yet". These helpers
@@ -139,5 +152,5 @@ export async function tapMove(page, eng, c) {
 // Evaluate the engine region (node-side, DOM-free by construction) and hand back
 // its API. Extend the return list as T-004..T-007 grow the engine.
 export function extractEngine() {
-  return new Function(engineSource() + '\nreturn { GRID_SIZES, solvedBoard, hashSeed, createRng, rngInt, seededShuffle, PROXIMITY_TIERS, tierConstraints, sampleEvents, gridSizeOf, blankIndex, isSolved, canSlide, slideTap, slideDir, blankNeighbors, countInversions, isSolvable, solveEstimate, SHUFFLE_CONFIG, shuffleBoard, swapCells, minSwapsToSort, linearShuffle, CAMPAIGN_SALT, CAMPAIGN_CONFIG, campaignChapters, campaignLevelCount, campaignLevelInfo, genCampaignLevel, STANDARD_CATEGORIES, resolvePool, themePool, levelPool, createTimeDuel, STAR_CONFIG, starsFor, emptyProgress, normalizeProgress, applyWin, chapterStats, DAILY_CONFIG, genDailyLevel, dateStrToDays, dailyStreak, YEAR_L10N, formatYear, FREE_DIFFICULTIES, freeCategories, freeGrids, genFreeLevel, encodeFreeCode, decodeFreeCode };')();
+  return new Function(engineSource() + '\nreturn { GRID_SIZES, solvedBoard, hashSeed, createRng, rngInt, seededShuffle, PROXIMITY_TIERS, tierConstraints, sampleEvents, gridSizeOf, blankIndex, isSolved, canSlide, slideTap, slideDir, blankNeighbors, countInversions, isSolvable, solveEstimate, SHUFFLE_CONFIG, shuffleBoard, swapCells, minSwapsToSort, linearShuffle, CAMPAIGN_SALT, CAMPAIGN_CONFIG, campaignChapters, campaignLevelCount, campaignLevelInfo, genCampaignLevel, STANDARD_CATEGORIES, resolvePool, themePool, levelPool, createTimeDuel, STAR_CONFIG, starsFor, emptyProgress, normalizeProgress, applyWin, chapterStats, DAILY_CONFIG, genDailyLevel, dateStrToDays, dailyStreak, YEAR_L10N, formatYear, FREE_DIFFICULTIES, freeCategories, freeGrids, genFreeLevel, encodeFreeCode, decodeFreeCode, TWA_REFERRER_PREFIX, unlockFromReferrer };')();
 }

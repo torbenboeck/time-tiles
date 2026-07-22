@@ -6,7 +6,7 @@
 // writes (read-only hooks). Runs at the 360px mobile-first viewport.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { REPO, BUILT_URL, EVENTS_DIR, extractEngine } from './helpers.mjs';
+import { REPO, BUILT_URL, EVENTS_DIR, extractEngine, unlockFullBuild } from './helpers.mjs';
 import { loadCatalog } from '../scripts/lib/catalog.mjs';
 import { loadDicts } from '../scripts/lib/dicts.mjs';
 
@@ -49,6 +49,7 @@ const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ locale: 'en-US', viewport: { width: 360, height: 740 } });
   page.on('pageerror', (e) => { throw e; });
+  await unlockFullBuild(page); // T-095: linear campaign chapters 2+ + free play need the full build
   await page.addInitScript(() => { window.BHQ_SKIP_SPLASH = true; });
   await page.goto(BUILT_URL);
   await page.waitForSelector('#menu:not([hidden])');

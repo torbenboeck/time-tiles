@@ -6,6 +6,61 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-124 — T-095 demo gate for the paid Android release (model A) [PROVISIONAL/REVISIT]
+
+**Context:** Monetisation model A (Torben, 2026-07-21): paid Android app (TWA, 39 kr), the public web
+build becomes a DEMO. Casual-strength, no accounts/no server; the "collects no data / no network
+calls of its own" privacy contract is untouchable. The task fixed the product decisions (what is free
+vs locked, the CTA copy, the Play URL); these are the implementation-detail calls the spec left open.
+
+**Decisions (all reversible):**
+1. **Unlock detection = `document.referrer` prefix, persisted.** A pure engine helper
+   `unlockFromReferrer(referrer)` (DOM-free, unit-tested) recognises the paid app's TWA launch
+   referrer `android-app://dk.tbjensen.timetiles` (bare package OR `+ '/'` path — a *different*
+   package sharing the prefix, e.g. `…timetilesX`, must NOT unlock). The UI reads the referrer once at
+   boot and, on a match, persists `bhq-unlocked=1` in localStorage so every later start (offline,
+   SW-restarted, no referrer) stays full. No network call. Chosen over a signed token / server licence
+   because the user explicitly accepted casual-strength gating and forbade accounts/servers.
+2. **Demo scope:** FREE = campaign **chapter 1** (both themes × both game types, normal per-mode
+   progress) + the **daily** (incl. streak/share). LOCKED = campaign **chapters 2+** and **free play**.
+   The demo lock outranks BOTH the linear-unlock gate and the T-080 version-triple-click support jump,
+   so no hidden gesture leaks paid content on the web.
+3. **Locked surfaces sell, not disable.** Locked chapter cards + the free-play menu card stay VISIBLE
+   and fully legible (not dimmed/`disabled`), showing a localised CTA — da "Hent hele spillet på Google
+   Play", en "Get the full game on Google Play", de "Hol dir das ganze Spiel bei Google Play" (new dict
+   key `demo.cta` ×3, dict-sync green) — with a padlock glyph on chapter cards. A tap opens
+   `https://play.google.com/store/apps/details?id=dk.tbjensen.timetiles` via `window.open(_, _,
+   'noopener')` — a user-initiated navigation, NOT background telemetry, so the privacy contract holds.
+4. **`?level=` direct-boot IS demo-gated too (airtight paywall).** The unadvertised `?level=N`
+   affordance (DEC-023/DEC-033) is gated in the demo: a request for a level in a demo-locked chapter
+   (chapter > 1) lands on the menu instead of the board, so NO path — win flow, version-jump gesture,
+   OR direct boot — leaks a paid chapter. Chapter 1 (level 1) still direct-boots. (First cut left
+   `?level` open as a dev exception; the adversarial review rightly flagged that it contradicted the
+   normative spec's "no path leaks", so the gate was extended to close it — the stronger, unambiguous
+   product state over a spec carve-out.) The e2e suites that legitimately direct-boot chapters 2+
+   (startup/mobile/tiles/settings) pre-seed the unlock via `unlockFullBuild(page)`.
+5. **Test seam:** a single mutator `bhqTest.setUnlocked(v)` on the otherwise read-only test hook — the
+   only browser path to the flag (there is no UI to it), analogous to `BHQ_SKIP_SPLASH`/`?level`. E2e
+   `e2e-demo.mjs` drives both modes (incl. faking the TWA referrer at boot). The 3 existing suites that
+   walk the gated menu (e2e-play/kids/linear) pre-seed the unlock via `unlockFullBuild(page)` so they
+   keep testing the full game; the gate's locked-by-default behaviour is `e2e-demo.mjs`'s job.
+
+**Spec reconciled (spec wins, CLAUDE.md §Source of truth):** spec/04 §Modes gains a normative
+**§Demo gate** (full vs demo, detection, free/locked scope, CTA copy, precedence, privacy); spec/05's
+version triple-click note now records that the jump respects the demo lock (lifts the linear unlock,
+never the paywall). DEC-124 documents the rationale; the specs carry the normative rule.
+
+**Rejected:** server-side licence / Play licensing API (user forbade accounts/servers); disabling
+locked cards (kills the up-sell); a single shared CTA banner (per-card CTA sells each locked surface
+and is simpler to render + assert).
+
+**Reverse:** delete `unlockFromReferrer` + the boot flag read + the demo-lock branches in
+renderChapters/refreshDemoLocks + the two click gates, drop the `demo.cta` dict key, `e2e-demo.mjs`,
+CI step and verification #18 — the public build reverts to the full game. This intentionally converts
+the web build from full game to demo (a user decision; do NOT flag/revert it in review).
+
+---
+
 ## DEC-123 — T-093 menu bunny moved down to stand above the Bluestar footer logo [PROVISIONAL/REVISIT]
 
 **Context:** Play-test #1 (v0.11.1 on a phone): Torben's call — move the menu mascot from under the

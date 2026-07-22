@@ -95,7 +95,9 @@ PNGs. No screen currently specifies a light-background logo placement, so none i
    select with every chapter + level reachable (a support/testing jump to ANY campaign level,
    the sibling games' version triple-tap, T-080). Unadvertised and off the tab order so a normal
    player never triggers it; the override is scoped to that one browse (leaving to the menu or
-   into a level re-applies the linear unlock) and never rewrites saved progress.
+   into a level re-applies the linear unlock) and never rewrites saved progress. **In the DEMO
+   build (spec/04 §Demo gate, T-095) this jump still respects the demo lock:** it lifts only the
+   linear unlock, never the paywall — chapters 2+ stay locked behind the Play CTA.
 3. **Chapter select** — 10 chapter cards with progress ring + stars.
 4. **Level select** — within chapter, 10 nodes, linear unlock.
 5. **Game** — board, move counter, chapter+level label, and an **icon HUD bar** above the board

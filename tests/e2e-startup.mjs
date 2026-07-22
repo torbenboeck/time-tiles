@@ -14,7 +14,7 @@
 // revision it pins with `node node_modules/playwright-core/cli.js install chromium`.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { REPO, BUILT_URL } from './helpers.mjs';
+import { REPO, BUILT_URL, unlockFullBuild } from './helpers.mjs';
 import { loadDicts } from '../scripts/lib/dicts.mjs';
 
 const DICTS = loadDicts(REPO);
@@ -34,6 +34,7 @@ try {
     locale: 'en-US',
     viewport: { width: 360, height: 740 }
   });
+  await unlockFullBuild(page); // T-095: §5 direct-boots ?level=4 (chapter 3, demo-locked) — run full
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(String(e)));
   page.on('console', (m) => {
