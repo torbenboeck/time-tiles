@@ -4,7 +4,8 @@
     "namespace": "android_app",
     "package_name": "dk.tbjensen.timetiles",
     "sha256_cert_fingerprints": [
-      "D8:27:9B:08:0D:BD:39:33:A2:25:3B:FF:22:F6:00:5D:4B:62:64:73:E4:F9:2A:20:EE:BF:B8:ED:D6:7F:9A:77"
+      "D8:27:9B:08:0D:BD:39:33:A2:25:3B:FF:22:F6:00:5D:4B:62:64:73:E4:F9:2A:20:EE:BF:B8:ED:D6:7F:9A:77",
+      "3E:42:C6:17:4C:52:25:87:EB:71:D0:D5:D3:29:A7:AC:23:D5:73:B0:A9:3A:7D:D8:D8:9C:95:5E:F4:1D:A1:FD"
     ]
   }
 }]
