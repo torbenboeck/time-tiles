@@ -3,6 +3,8 @@
 // Output: store-assets/screenshots/<device>/<locale>/<NN-scene>.png  (54 shots)
 // Drives the BUILT artifact (index.html) exactly like the e2e harness: file:// URL,
 // splash skipped, demo gate unlocked (store shots must show the FULL app).
+/* global window, document, localStorage -- only used inside page.evaluate/addInitScript
+   callbacks, which execute in the BROWSER context, not in Node */
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
@@ -104,7 +106,7 @@ async function fewMoves(page, n = 3) {
 }
 
 const SCENES = [
-  { name: '01-menu', run: async (p) => { /* menu is already showing */ } },
+  { name: '01-menu', run: async () => { /* menu is already showing */ } },
   { name: '02-board-slide', run: async (p) => { await startFree(p, { theme: 'adult', type: 'slide', grid: 4 }); await fewMoves(p, 2); } },
   { name: '03-card-detail', run: async (p) => {
       await startFree(p, { theme: 'adult', type: 'slide', grid: 4 });
