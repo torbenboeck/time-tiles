@@ -117,4 +117,28 @@ release — reopens the queue. Re-add `DONE` only when T-096 lands and every cri
   remain ✅ on the prior human sign-offs (this change touches layout robustness only — no card art,
   no new baked-in text, and the deploy still runs from file://). The `DONE` signal is restored.
 
+_(DONE withdrawn 2026-08-07: T-097 — deterministic splash audit for CI (run 31171519729 failed twice on the 1280x800 splash assertion) — reopens the queue. Re-add DONE only when T-097 lands and the CI verify job is green.)_
+
+## Run — 2026-08-07 (T-097 landed)
+- Passing: 19
+- Failing: 0
+- Skipped: 0
+- Failures: none
+- Notes: T-097 (deterministic splash audit, DEC-126) has landed and the queue is empty again. No new
+  criterion: this is a test-determinism fix to criterion **#19**'s own check, not new behaviour —
+  `tests/e2e-landscape.mjs` no longer races the splash's ~2200ms self-dismiss, it HOLDS the splash
+  (an addInitScript hook parks the dismiss timer; the page runs the game's own reduced-motion
+  static-splash path so the wall-clock fade cannot reach opacity 0 mid-audit), audits the held
+  state, then releases and asserts the startup flow completes into the menu. At 1280x800 — the
+  viewport that failed CI twice — the suite deliberately idles longer than SPLASH_MS before
+  auditing, so a slow runner is reproduced rather than hoped about; removing either half of the
+  hold reproduces the CI failure locally. The fix is test-only: `node build.mjs` re-runs green and
+  leaves index.html byte-identical, so the shipped game is untouched (no version bump, no deploy).
+  All 15 executable checks re-run green at v0.15.1 (unit 19/19, lint 0/0 · 42 files, build,
+  gen-asset-manifest 331+10, validate-assets 341/0/0, factcheck clean, all TEN e2e suites); manual
+  #8/#9/#10 remain ✅ on the prior human sign-offs (nothing about the game changed). The `DONE`
+  signal is therefore restored — which is also what makes CI's §7 DONE gate passable on the next
+  human push, the second half of T-097's acceptance (the loop never pushes, so the CI run itself is
+  observed by Torben).
+
 DONE

@@ -21,6 +21,9 @@
 //      fixed/absolute chrome layer pads itself with the safe-area insets, proven
 //      by overriding the --sa-* custom properties (env() itself is always 0 in a
 //      desktop browser, so the properties are the only observable seam).
+// The splash is the one scene with a clock of its own; it is HELD open for the
+// duration of its audit and released afterwards (T-097, see splashHoldHook) so
+// the suite never races the ~2200ms auto-dismiss on a slow CI runner.
 // Screenshots for manual QA land in logs/t096-*.png (gitignored). Exit 0 = green.
 //
 // Browser provisioning (DEC-018): playwright-core ships no browser; install the
@@ -78,6 +81,11 @@ const VIEWPORTS = [
   { w: 1280, h: 800, tag: '1280x800' },
   { w: 740, h: 360, tag: '740x360' }
 ];
+
+// The splash's self-dismiss delay (spec/05 screen 1, the game's one tunable
+// constant — same value e2e-startup pins). Used here only to reproduce a runner
+// slower than the timer while the T-097 hold is armed.
+const SPLASH_MS = 2200;
 
 // Every element the player must be able to see or touch. Deliberately excludes
 // .sr-only (a 1×1 clipped live region — off-screen BY DESIGN) and the drag ghost
@@ -265,9 +273,15 @@ async function assertScrollsToEnd(page, containerSel, lastSel, label) {
 // A page wired like the rest of the suite: full build (the demo gate is T-095's
 // subject, not this one), splash skipped, page errors captured. Pass
 // `{ splash: true }` to keep the real splash — the ONE screen that cannot be
-// reached with BHQ_SKIP_SPLASH set.
+// reached with BHQ_SKIP_SPLASH set — which also arms the T-097 splash hold (see
+// splashHoldHook) and emulates the reduced-motion preference, so the splash the
+// audit sees is a STILL frame, not a 2200ms fade the runner has to outrun.
 async function scenePage(browser, vp, { locale = 'en-US', splash = false } = {}) {
-  const context = await browser.newContext({ locale, viewport: { width: vp.w, height: vp.h } });
+  const context = await browser.newContext({
+    locale,
+    viewport: { width: vp.w, height: vp.h },
+    ...(splash ? { reducedMotion: 'reduce' } : {})
+  });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -278,30 +292,103 @@ async function scenePage(browser, vp, { locale = 'en-US', splash = false } = {})
     errors.push('console.error: ' + m.text());
   });
   await unlockFullBuild(page);
-  if (!splash) await page.addInitScript(() => { window.BHQ_SKIP_SPLASH = true; });
+  if (splash) await splashHoldHook(page);
+  else await page.addInitScript(() => { window.BHQ_SKIP_SPLASH = true; });
   page.__errors = errors;
   return page;
 }
 
-// The splash dismisses itself after SPLASH_MS (~2200ms), so its audit races that
-// timer. One collect() is a single evaluate (tens of ms) and comfortably fits the
-// window, but assert the splash was ACTUALLY up during the audit rather than
-// silently auditing an empty page — and re-open it if a slow machine lost the
-// race, so this can never be a flaky-green.
-async function auditSplash(page, url, label) {
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    await page.goto(url, { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('#splash:not([hidden])');
-    const up = await page.evaluate(() => {
-      const s = document.getElementById('splash');
-      return !s.hidden && s.getBoundingClientRect().height > 0;
-    });
-    if (!up) continue;
-    const rep = await auditScene(page, label);
-    const stillUp = await page.evaluate(() => !document.getElementById('splash').hidden);
-    if (stillUp) return rep;
-  }
-  throw new Error(`${label}: the splash dismissed before it could be audited (3 attempts)`);
+// --- Deterministic splash hold (T-097) --------------------------------------
+// The splash dismisses itself on ONE setTimeout(SPLASH_MS ≈ 2200ms), so auditing
+// it against the wall clock is a race the audit can lose: a dozen evaluates plus
+// a full-page screenshot are milliseconds on a dev box and seconds on a loaded
+// GitHub runner, where the splash went hidden mid-audit and the scene reported
+// zero visible UI (run 31171519729 — the 1280x800 splash, twice, green locally).
+// Retrying the race only makes the flake rarer, and a retry that re-runs the
+// assertions cannot even catch it — the first lost race throws.
+//
+// So don't race it: HOLD it, and audit the held state. Two independent clocks
+// have to stop, because the splash disappears in two different ways:
+//   1. the DISMISS TIMER — this init script (the same addInitScript window-hook
+//      pattern e2e-startup uses for BHQ_SKIP_SPLASH; test-side only, the shipped
+//      game grows no hold hook) parks every timer the page schedules while the
+//      hold is armed. The splash's dismiss timer is one of them.
+//   2. the FADE — `#splash.animate` keyframes opacity to 0 at SPLASH_MS on the
+//      wall clock, entirely outside JS timers, and `forwards` leaves it there;
+//      an element at opacity 0 is invisible to the audit's checkVisibility, so a
+//      slow audit would report an empty scene even with the timer parked. The
+//      page runs under the reduced-motion preference (scenePage), which is the
+//      game's OWN static-splash path (spec/05 screen 1: no fade, same duration)
+//      and is layout-identical — the .animate class keyframes opacity and nothing
+//      else. The fade itself stays covered by e2e-startup (criterion #13).
+// The hold is a freeze, not a bypass: releaseSplash() puts the real timers back,
+// flushes what was parked, and asserts the startup flow then completes into the
+// menu exactly as it would have unheld.
+function splashHoldHook(page) {
+  return page.addInitScript(() => {
+    const realSetTimeout = window.setTimeout.bind(window);
+    const realClearTimeout = window.clearTimeout.bind(window);
+    const held = new Map();
+    let nextId = -1; // negative ids can never collide with a real timer handle
+    window.setTimeout = function (fn, delay, ...args) {
+      if (!window.__bhqSplashHeld) return realSetTimeout(fn, delay, ...args);
+      const id = nextId--;
+      held.set(id, { fn, args });
+      return id;
+    };
+    window.clearTimeout = function (id) {
+      if (!held.delete(id)) realClearTimeout(id);
+    };
+    window.__bhqSplashHeld = true;
+    window.__bhqHeldTimers = () => held.size;
+    window.__bhqReleaseSplash = () => {
+      window.__bhqSplashHeld = false;
+      window.setTimeout = realSetTimeout;
+      window.clearTimeout = realClearTimeout;
+      const pending = [...held.values()];
+      held.clear();
+      // Fire in schedule order on the real clock. The hold removed WALL TIME,
+      // never ordering, so the startup flow resumes where it was parked.
+      for (const timer of pending) realSetTimeout(timer.fn, 0, ...timer.args);
+      return pending.length;
+    };
+  });
+}
+
+// Load `url` and stop on the splash. Returns only once the splash is provably
+// held: visible, opaque, and with its dismiss timer parked — so everything the
+// caller does next audits the splash, however slow the machine.
+async function openHeldSplash(page, url, label) {
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#splash:not([hidden])');
+  const st = await page.evaluate(() => {
+    const s = document.getElementById('splash');
+    return {
+      armed: window.__bhqSplashHeld === true,
+      parked: window.__bhqHeldTimers(),
+      hidden: s.hidden,
+      h: s.getBoundingClientRect().height,
+      opacity: Number(getComputedStyle(s).opacity),
+      animation: getComputedStyle(s).animationName
+    };
+  });
+  assert.equal(st.armed, true, `${label}: the timer hold is armed before the page boots`);
+  assert.ok(st.parked >= 1, `${label}: the splash dismiss timer is parked (${st.parked} timer(s) held)`);
+  assert.equal(st.hidden, false, `${label}: the splash is up`);
+  assert.ok(st.h > 0, `${label}: the splash has a box to audit (height ${Math.round(st.h)})`);
+  assert.equal(st.animation, 'none', `${label}: the held splash does not fade (got animation ${st.animation})`);
+  assert.equal(st.opacity, 1, `${label}: the held splash is fully opaque`);
+}
+
+// Release the hold and prove it was a freeze, not a break: the parked dismiss
+// timer fires, the splash goes away on its own, and the startup flow lands on the
+// menu — the same end state an unheld boot reaches after SPLASH_MS.
+async function releaseSplash(page, label) {
+  const fired = await page.evaluate(() => window.__bhqReleaseSplash());
+  assert.ok(fired >= 1, `${label}: releasing the hold fires the parked startup timer(s)`);
+  await page.waitForSelector('#splash', { state: 'hidden', timeout: 10000 });
+  assert.equal(await page.locator('#menu').isVisible(), true,
+    `${label}: releasing the hold completes the startup flow into the menu`);
 }
 
 const shot = (page, vp, name) =>
@@ -313,13 +400,25 @@ try {
     const V = vp.tag;
 
     // --- 0. Splash (the first paint, and the one screen BHQ_SKIP_SPLASH hides
-    //     from every other suite) ------------------------------------------
+    //     from every other suite). Held open first (T-097) — never audited
+    //     against its own dismiss timer. ------------------------------------
     {
       const page = await scenePage(browser, vp, { splash: true });
-      await auditSplash(page, BUILT_URL, `${V} splash`);
+      await openHeldSplash(page, BUILT_URL, `${V} splash`);
+      // A slow runner is the failure this task exists for, so reproduce one at
+      // the viewport that actually broke CI: idle PAST the dismiss point before
+      // touching the page. Unheld this is a guaranteed red; held it must be a
+      // no-op, which is the whole determinism claim in executable form.
+      if (V === '1280x800') {
+        await new Promise((resolve) => { setTimeout(resolve, SPLASH_MS + 800); });
+        assert.equal(await page.evaluate(() => document.getElementById('splash').hidden), false,
+          `${V} splash: the hold survives an audit slower than SPLASH_MS`);
+      }
+      await auditScene(page, `${V} splash`);
       await assertCentered(page, '#splash img', `${V} splash`);
       await assertNoOverlap(page, ['#splash img', '#splashTitle'], `${V} splash`);
       await shot(page, vp, '00-splash');
+      await releaseSplash(page, `${V} splash`);
       assert.deepEqual(page.__errors, [], `${V} splash: no page errors`);
       await page.context().close();
     }
@@ -642,7 +741,8 @@ try {
       });
     }, INSET);
 
-    await auditSplash(page, BUILT_URL, '640x240+inset splash');
+    await openHeldSplash(page, BUILT_URL, '640x240+inset splash');
+    await auditScene(page, '640x240+inset splash');
     const sp = await page.evaluate(() => {
       const s = document.getElementById('splash');
       const img = s.querySelector('img');
@@ -653,6 +753,7 @@ try {
     assert.match(sp.scrolls, /auto|scroll/, 'an overflowing splash is scrollable');
     assert.ok(sp.imgTop >= -1, `the splash logo stays reachable when it overflows (top ${Math.round(sp.imgTop)})`);
     await shot(page, vp, '17-stress-splash');
+    await releaseSplash(page, '640x240+inset splash');
     assert.deepEqual(page.__errors, [], 'stress splash: no page errors');
     await page.context().close();
   }

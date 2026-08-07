@@ -6,6 +6,52 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-126 — T-097 the splash e2e audit is HELD, not raced [PROVISIONAL]
+
+**Context:** `tests/e2e-landscape.mjs` §0 audits the splash — the one scene `BHQ_SKIP_SPLASH` hides
+from every other suite — while the splash is dismissing itself on a `setTimeout(SPLASH_MS ≈ 2200ms)`.
+That audit is a dozen `evaluate`s plus a full-page screenshot: milliseconds on a dev box, seconds on
+a loaded GitHub runner. CI run 31171519729 failed twice, identically, at the 1280x800 splash with
+"the scene renders visible UI" — the splash had gone while the audit was mid-flight. Green on every
+local run. The pre-existing 3-attempt retry could not help: the first lost race throws inside
+`auditScene`, before the retry loop ever sees a verdict. The spec fixes SPLASH_MS and the splash's
+behaviour; it is silent on how a test should observe a self-dismissing screen.
+
+**Decisions (all reversible, test-side only — no runtime/game change, no version bump):**
+1. **Freeze the clock instead of outrunning it.** An `addInitScript` hook (the same window-hook
+   pattern `e2e-startup.mjs` uses for `BHQ_SKIP_SPLASH`, but living entirely in the test — the
+   shipped game grows no hold hook) swaps `window.setTimeout` for one that PARKS every timer while
+   armed, and hands back `__bhqReleaseSplash()` to restore the real timers and flush the queue in
+   schedule order. The splash's dismiss timer is simply one of the parked ones. Rejected:
+   Playwright's `page.clock` API — it lands in 1.45 and the repo is pinned to playwright-core 1.44.1
+   (DEC-018 browser-revision pinning); bumping the driver for a test-timing fix is a far bigger blast
+   radius than a 20-line init script. Also rejected: raising the retry count — that makes a flake
+   rarer, never deterministic, and CLAUDE.md's determinism invariant deserves better from its own
+   test suite.
+2. **The audited splash is the reduced-motion one.** Parking timers is necessary but NOT sufficient:
+   `#splash.animate` keyframes opacity to 0 at SPLASH_MS on the WALL clock, outside JS timers
+   entirely, and `forwards` pins it there — so a slow audit would still see an invisible scene. The
+   page therefore runs under `reducedMotion: 'reduce'`, which is the game's own static-splash path
+   (spec/05 screen 1: no fade, same duration), not a test-only CSS override. It is layout-identical —
+   the `.animate` class keyframes opacity and nothing else — and the fade itself stays covered by
+   `e2e-startup` (criterion #13), so this costs no coverage. Rejected: injecting
+   `animation-play-state:paused` (freezes at whatever opacity the ramp happened to reach — including
+   0 at t≈0, reintroducing the same failure by another door) and injecting `animation:none` (a
+   test-only rendering state, where reduced motion is a real one users select).
+3. **Release is asserted, so the hold can never become a bypass.** `releaseSplash()` requires that
+   the parked timer actually fires, the splash then hides on its own, and the startup flow lands on
+   the menu — i.e. the same end state an unheld boot reaches. A hold that quietly broke the startup
+   flow would fail here.
+4. **The slow runner is reproduced, not hoped about.** At 1280x800 — the viewport that broke CI — the
+   test deliberately idles `SPLASH_MS + 800ms` before auditing and asserts the splash is still up.
+   Both halves were falsified by construction: with timer parking removed the run dies on
+   "the hold survives an audit slower than SPLASH_MS", and with the fade left running it dies on
+   "the scene renders visible UI" — the exact CI symptom. Cost: ~3s once, not per viewport.
+
+**Reverse:** `git revert` the T-097 commit — it touches `tests/e2e-landscape.mjs` and this file only.
+
+---
+
 ## DEC-125 — T-096 landscape/free-form + edge-to-edge hardening [PROVISIONAL/REVISIT]
 
 **Context:** Play-console hardening (Torben, 2026-08-06): Android 16+ ignores the TWA wrapper's
