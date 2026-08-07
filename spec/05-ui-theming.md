@@ -53,6 +53,22 @@ Buttons are **icons, not text** — follow the bunnys-math-quest pattern (clean 
 symbols, 44×44 px touch targets, `aria-label` for accessibility, no visible text labels on
 buttons). Text appears in headings, popups and card overlays; never as long button captions.
 
+## Viewport robustness (binding, T-096)
+The design is **mobile-first portrait** and stays so — the game does NOT get a dedicated landscape
+layout. But Android 16+ ignores the Play wrapper's portrait lock on large screens and the wrapper
+runs **edge-to-edge**, so the portrait layout must *survive* being handed a landscape or free-form
+window, and being painted behind the system bars:
+- **Nothing is unreachable.** Every screen and overlay is scrollable when its content outgrows the
+  viewport. A centred flex container that cannot scroll overflows its child at BOTH ends and the top
+  becomes unreachable (`scrollTop` cannot go negative) — that shape is forbidden; overlays centre
+  only while they fit (auto margins) or scroll internally.
+- **Centred, never edge-hugging**, and never horizontally scrolling.
+- **Safe areas.** The page opts into `viewport-fit=cover`, and every fixed/absolute chrome layer
+  (splash, menu-family screens, game screen, overlays) pads itself with the `env(safe-area-inset-*)`
+  values; the board's size budget subtracts them too, so no tile sits under a cutout or gesture bar.
+- The **44 px touch minimum outranks fitting the viewport**: in a short window the board keeps its
+  tile size and the document scrolls instead.
+
 ## Branding (binding)
 The **Bluestar Games logo** ships in `assets/brand/`:
 `bluestar-logo-on-dark-splash.png` on the loading/splash screen, and

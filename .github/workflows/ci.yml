@@ -68,6 +68,9 @@ jobs:
       - name: E2E — demo gate
         working-directory: tests
         run: node e2e-demo.mjs
+      - name: E2E — landscape / edge-to-edge
+        working-directory: tests
+        run: node e2e-landscape.mjs
 
       # §7 DONE gate: the build is only shippable when verification.md's last non-empty line is
       # exactly DONE. This stays RED until the game reaches DONE — that red is the intended

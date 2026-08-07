@@ -144,11 +144,20 @@ self.addEventListener("fetch", (e) => {
 `;
 }
 
+// NOTE `+` is deliberately NOT in the whitespace-stripping character class
+// (T-096). CSS requires whitespace on BOTH sides of `+` (and `-`) inside
+// calc()/min()/max()/clamp(); `calc(30px+var(--sa-t))` is a parse error, so the
+// whole declaration is dropped — which is exactly how the safe-area padding
+// silently computed to 0 in the built artifact while the readable source looked
+// right. The only `+` in this project's CSS is a calc operator (no adjacent-
+// sibling combinators, no :nth-child(2n+1)), so keeping its spaces costs a
+// handful of bytes and removes a whole class of silent-corruption bugs.
+// tests/build.test.mjs enforces the invariant on the minified output.
 function minifyCss(css) {
   return css
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
-    .replace(/\s*([{}:;,>~+])\s*/g, '$1')
+    .replace(/\s*([{}:;,>~])\s*/g, '$1')
     .replace(/;}/g, '}')
     .trim();
 }

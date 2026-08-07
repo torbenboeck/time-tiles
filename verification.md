@@ -26,6 +26,7 @@ Acceptance criteria for what "done" means. `/verify` runs each `Check`, updates 
 | 16 | Linear puzzle (T-068): menu-selectable game type, deterministic no-blank board, keyboard swap-to-sort with laurels, win recorded to a separate per-(theme × type) store | `node tests/e2e-linear.mjs` | ✅ | e2e-linear: all green |
 | 17 | Settings laurel toggles (T-078): two independent show-laurel toggles (slide + linear), default on, persist across reload, gate the settled laurel per game type | `node tests/e2e-settings.mjs` | ✅ | e2e-settings: all green |
 | 18 | Demo gate (T-095): plain browser = demo (chapter 1 both themes + daily free, chapters 2+ and free play locked behind the localised Play CTA); TWA referrer / unlock flag = every surface plays and persists | `node tests/e2e-demo.mjs` | ✅ | e2e-demo: all green |
+| 19 | Landscape/free-form + edge-to-edge (T-096): splash, menu family, campaign 3×3/6×6, daily, kids and every overlay (tutorial, rules, duel, confirm, detail, win) stay reachable, centred, un-clipped, overlap-free and error-free at 900×600 / 1280×800 / 740×360; viewport-fit=cover + safe-area padding on all twelve fixed chrome layers; worst case 640×240 + 34px insets still scrolls | `node tests/e2e-landscape.mjs` | ✅ | e2e-landscape: all green |
 
 _(Add criteria as features land. Prefer executable `Check` cells — wrap the command in backticks. Use `manual` only when there's no other choice.)_
 
@@ -91,5 +92,29 @@ _(DONE withdrawn 2026-07-21: T-095 — demo gate for the paid Android release (m
   executable checks re-run green (unit 19/19 incl. the referrer→unlock unit test, lint 0/0 · 40 files,
   build, all NINE e2e suites); manual #8/#9/#10 remain ✅ on the prior human sign-offs (untouched by
   this monetisation change — no card art, no new baked-in text). The `DONE` signal is restored.
+
+_(DONE withdrawn 2026-08-06: T-096 — landscape/free-form + edge-to-edge hardening for the Play
+release — reopens the queue. Re-add `DONE` only when T-096 lands and every criterion is green.)_
+
+## Run — 2026-08-07 (T-096 landed)
+- Passing: 19
+- Failing: 0
+- Skipped: 0
+- Failures: none
+- Notes: T-096 (landscape/free-form + edge-to-edge hardening, DEC-125) has landed and the queue is
+  empty again. New criterion **#19** added and green — `node tests/e2e-landscape.mjs` drives the
+  splash, the whole menu family, campaign 3×3 + 6×6, the daily, the kids menu + board and every
+  overlay (tutorial, rules, duel, confirm, card detail, win) at 900×600, 1280×800 and a cramped
+  740×360, asserting per scene that every visible control sits inside its scroll container's
+  reachable content box, that a clipping container must actually scroll, no horizontal overflow, a
+  centred content column, no sibling-block overlap, the 44px tile floor and zero page errors; plus
+  the edge-to-edge pass (`viewport-fit=cover`, all twelve chrome layers padded by an overridden
+  34px inset) and a 640×240 + inset worst case that makes the splash genuinely overflow and proves
+  it scrolls. A build bug surfaced on the way and is fixed: `minifyCss` stripped the whitespace
+  CSS requires around `+` inside `calc()`, so every safe-area rule was a parse error that computed
+  to 0 in the built artifact — guarded now by a new unit test. All 15 executable checks re-run
+  green at v0.15.1 (unit 224/224, lint 0/0 · 42 files, build, all TEN e2e suites); manual #8/#9/#10
+  remain ✅ on the prior human sign-offs (this change touches layout robustness only — no card art,
+  no new baked-in text, and the deploy still runs from file://). The `DONE` signal is restored.
 
 DONE

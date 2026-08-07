@@ -72,6 +72,26 @@ test('build runs green and emits an obfuscated single-file index.html', () => {
   assert.ok(!/<script[^>]*\bsrc\s*=/i.test(built), 'no external <script src>');
 });
 
+test('minified CSS keeps the whitespace calc() requires around + (T-096)', () => {
+  // CSS demands whitespace on BOTH sides of `+`/`-` inside calc()/min()/max()/
+  // clamp(). The minifier used to strip it as if `+` were the adjacent-sibling
+  // combinator, turning `calc(30px + var(--sa-t))` into the parse error
+  // `calc(30px+var(--sa-t))` — the declaration is then DROPPED, which is how the
+  // safe-area padding computed to 0 in the built page while the source read
+  // correctly. Every `+` in this project's CSS is a calc operator, so the
+  // invariant is simply: no `+` may touch a non-space character.
+  const built = fs.readFileSync(BUILT_PATH, 'utf8');
+  const styleM = built.match(/<style>([\s\S]*?)<\/style>/i);
+  assert.ok(styleM, 'built page has a <style> block');
+  const css = styleM[1];
+  const glued = css.match(/\S\+|\+\S/g);
+  assert.equal(glued, null,
+    `every + must stay whitespace-separated (found ${glued && glued.join(', ')})`);
+  // And the safe-area declarations themselves survive minification intact.
+  assert.match(css, /padding:calc\(30px \+ var\(--sa-t\)\)/, 'the .menu safe-area padding survives minification');
+  assert.match(css, /--sa-t:env\(safe-area-inset-top,\s*0px\)/, 'the --sa-t custom property ships');
+});
+
 test('build is byte-reproducible: two consecutive builds match (T-039)', () => {
   // The obfuscator's fixed seed must pin its PRNG (string-array shuffle + hex
   // identifier names) so unchanged source yields the identical artifact. Without

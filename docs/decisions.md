@@ -6,6 +6,71 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-125 — T-096 landscape/free-form + edge-to-edge hardening [PROVISIONAL/REVISIT]
+
+**Context:** Play-console hardening (Torben, 2026-08-06): Android 16+ ignores the TWA wrapper's
+portrait lock on large screens and the wrapper is moving to edge-to-edge display, so the game must
+survive landscape/free-form windows and painting behind the system bars. Scope is Torben's call:
+**HARDEN ONLY** — scrollable, centred, nothing clipped, no crash — explicitly NOT a real landscape
+layout. spec/05 specifies a mobile-first portrait design and is silent on landscape; these are the
+implementation calls that silence left open.
+
+**Decisions (all reversible):**
+1. **Safe-area insets are routed through four custom properties** (`--sa-t/-r/-b/-l`, each
+   `env(safe-area-inset-*, 0px)`) instead of inlining `env()` at ~20 call sites. Two reasons: one
+   place to reason about the contract, and — decisively — `env()` is **unobservable from script and
+   always 0 in a desktop browser**, so an inlined version would be UNTESTABLE. A headless test can
+   override the custom properties and prove the chrome actually moves inward, which is how
+   `tests/e2e-landscape.mjs` §6 covers the edge-to-edge half of the task. The properties default to
+   a plain `0px` and the `env()` values are layered on inside `@supports (padding:
+   env(safe-area-inset-top))`. That guard is load-bearing, not ceremony: a `var()` resolving to an
+   unparsable value invalidates the ENTIRE declaration that uses it (falling back to the property's
+   *initial* value, not to a sane base), so on a browser without `env()` support the un-guarded form
+   would drop the chrome padding **and `--tile`** — and an unset `--tile` takes the whole board grid
+   with it. Guarded, such a browser keeps the `0px` defaults and renders exactly the pre-T-096
+   layout. Rejected: inlining `env()` (untestable); a JS-measured inset written to a style attribute
+   (script for what CSS already does).
+2. **Overlays centre-when-they-fit, scroll-when-they-don't — via `margin:auto`, not `max-height`.**
+   `.popup` gets `overflow:auto`, and `.popup-card` gets `margin:auto`. `overflow:auto` ALONE is not
+   enough: a flex box that CENTRES an over-tall child overflows it at BOTH ends, and the top half can
+   never be scrolled to (`scrollTop` cannot go negative) — that is the actual landscape bug. Auto
+   margins absorb only POSITIVE free space, so the card centres while it fits and falls back to
+   top-left the moment it doesn't, at which point the backdrop scrolls to it. Chosen over giving the
+   card `max-height` + inner scroll because the popups' close buttons (`.rules-close`,
+   `.detail-close`, `.duel-quit`) are absolutely positioned at the CARD's own corner — an inner
+   scroll would scroll the content out from under them. `.win-card` keeps the opposite treatment
+   (`max-height:min(88dvh, 100%)` + inner scroll) because it has no corner-pinned control and its
+   timeline recap reads better as one scrolling panel. **The splash gets the same auto-margin
+   treatment** (`overflow:auto`, `justify-content:center` dropped, `margin-top:auto` on the logo and
+   `margin-bottom:auto` on the title): its `max-height:52dvh` logo cap alone only makes *selected*
+   viewports fit, which is not the binding rule — a short window plus fat safe-area insets still
+   pushed it past the fold, and the adversarial review was right to call that out.
+3. **The 44px touch floor outranks "fit the viewport".** The `--tile` clamp keeps its 44px floor in a
+   short landscape window, so a 6×6 board simply outgrows the viewport and the DOCUMENT scrolls
+   rather than shrinking tiles below the spec/05 minimum. Harden-only: a scrollable board beats an
+   untappable one.
+4. **A third, CRAMPED viewport (740×360) was added to the e2e beyond the two the task names.** At
+   900×600 and 1280×800 even the tallest overlay still fits, so those two alone pass with decision 2
+   REVERTED — they would have been a vacuous gate. 740×360 is a real landscape-phone content box and
+   is shorter than the rules/settings/win cards; it fails loudly (`popup-card … top -29px —
+   unreachable`) without the fix. The two acceptance viewports are kept as specified.
+
+**Build bug found and fixed on the way (not a judgment call — a correctness fix):** `minifyCss` in
+`build.mjs` stripped whitespace around `+` as if it were the adjacent-sibling combinator, so
+`calc(30px + var(--sa-t))` shipped as `calc(30px+var(--sa-t))` — a CSS **parse error**, which drops
+the whole declaration. Every safe-area padding rule therefore computed to 0 in the built artifact
+while the readable source looked correct. `+` is now excluded from the strip class (every `+` in this
+project's CSS is a calc operator — no combinators, no `:nth-child(2n+1)`), and
+`tests/build.test.mjs` asserts no `+` in the minified CSS ever touches a non-space character.
+
+**Reverse:** drop the `--sa-*` block and the `calc(... + var(--sa-*))` padding on `main`/`#splash`/
+`.menu`/`.win`/`.popup` and in the `--tile` budgets, remove `viewport-fit=cover`, revert `.popup`'s
+`overflow:auto` + `.popup-card`'s `margin:auto` and `.win-card`'s `max-height:min(88dvh, 100%)`,
+delete `tests/e2e-landscape.mjs`, its CI step and verification #19. The `minifyCss` fix should NOT be
+reverted with them — it is an independent build-correctness bug.
+
+---
+
 ## DEC-124 — T-095 demo gate for the paid Android release (model A) [PROVISIONAL/REVISIT]
 
 **Context:** Monetisation model A (Torben, 2026-07-21): paid Android app (TWA, 39 kr), the public web

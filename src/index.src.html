@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<!-- viewport-fit=cover (T-096): the Play wrapper is moving to edge-to-edge display,
+     so the page must be allowed to paint behind the system bars / display cutout —
+     otherwise Android letterboxes it. Every fixed or absolute chrome layer pays for
+     that by padding itself with the env(safe-area-inset-*) values (see --sa-* below). -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- Static lang/title = the en-US fallback locale (spec/05 Localisation); the boot
      script re-asserts both from the inlined dicts once T-017 lands. The app title is
      the locale-independent brand name "Time Tiles" (same value in all three dicts);
@@ -24,6 +28,31 @@
     --bg:#2a2016; --bg-edge:#1d1610;
     --parchment:#efe3c6; --parchment-dark:#dcc99f; --parchment-edge:#b89e6e;
     --ink:#3b2c1a; --muted:#a8946f; --accent:#c8a24a;
+    /* Safe-area insets (T-096, edge-to-edge display). Every fixed/absolute chrome
+       layer — splash, menu-family screens, overlays, the game screen — adds these
+       to its own padding so nothing lands under a status bar, gesture bar or
+       display cutout once viewport-fit=cover lets us paint there. Routed through
+       four custom properties rather than inlining env() at each call site for two
+       reasons: one place to reason about, and a headless test can OVERRIDE them
+       (env() itself is unobservable and always 0 in a desktop browser), which is
+       how tests/e2e-landscape.mjs proves the insets actually push chrome inward. */
+    --sa-t:0px; --sa-r:0px; --sa-b:0px; --sa-l:0px;
+  }
+  /* The real insets are layered on ONLY where env() actually parses. This is not
+     ceremony: a var() that resolves to an unparsable value kills the ENTIRE
+     declaration using it (it becomes invalid at computed-value time, and the
+     property falls back to its initial value, not to some sane base). Without
+     this guard, a browser without env() support would drop not just the chrome
+     padding but `--tile` — and an unset --tile takes the whole board grid with
+     it. Gating the assignment behind @supports means such a browser simply keeps
+     the 0px defaults above and renders exactly the pre-T-096 layout. */
+  @supports (padding: env(safe-area-inset-top)){
+    :root{
+      --sa-t:env(safe-area-inset-top, 0px);
+      --sa-r:env(safe-area-inset-right, 0px);
+      --sa-b:env(safe-area-inset-bottom, 0px);
+      --sa-l:env(safe-area-inset-left, 0px);
+    }
   }
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
@@ -38,8 +67,16 @@
   }
   /* Game screen only (menu/chapter/level/free-play are separate <section>s).
      Slim horizontal padding so the 6×6 board keeps its ~50px tiles AND the
-     centred <main> still fits a 360px phone (T-026, DEC-058). */
-  main{ text-align:center; padding:24px 8px; }
+     centred <main> still fits a 360px phone (T-026, DEC-058). The safe-area
+     insets are ADDED to that budget (T-096) so an edge-to-edge cutout never
+     eats the HUD or the board's outer column. <main> is a normal flow child of
+     the flex-centred body: when it outgrows a short landscape viewport the body
+     simply grows with it and the DOCUMENT scrolls — nothing is clipped. */
+  main{
+    text-align:center;
+    padding:calc(24px + var(--sa-t)) calc(8px + var(--sa-r))
+            calc(24px + var(--sa-b)) calc(8px + var(--sa-l));
+  }
   h1{
     color:var(--accent); font-size:clamp(20px, 6vw, 30px);
     letter-spacing:2px; font-weight:normal; margin:0 0 20px;
@@ -126,16 +163,34 @@
      never regenerated, never restyled. Above everything (overlays top out at
      z-40) so the splash is the first visible paint — the board/menu/game UI
      additionally stays [hidden] beneath it (the word-quest flash bug). */
+  /* T-096: `overflow:auto` + auto margins on the first/last child instead of
+     `justify-content:center` — the same centre-when-it-fits, scroll-when-it-
+     doesn't contract the popups use. Plain centring would overflow an over-tall
+     splash at BOTH ends, and the top half of a fixed, non-scrolling box can never
+     be reached (`scrollTop` cannot go negative). Auto margins absorb only
+     POSITIVE free space, so the logo+title group stays optically centred exactly
+     as before while it fits, and falls back to top-aligned + scrollable when a
+     very short window (or a fat safe-area inset) leaves no room. */
   #splash{
-    position:fixed; inset:0; z-index:60; cursor:pointer;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    position:fixed; inset:0; z-index:60; cursor:pointer; overflow:auto;
+    display:flex; flex-direction:column; align-items:center;
     gap:20px;
+    padding:calc(20px + var(--sa-t)) calc(16px + var(--sa-r))
+            calc(20px + var(--sa-b)) calc(16px + var(--sa-l));
     background:radial-gradient(ellipse at 50% 30%, var(--bg) 60%, var(--bg-edge));
   }
   #splash[hidden]{ display:none; }
-  #splash img{ width:min(420px, 70vw); height:auto; }
+  /* The logo is width-driven (portrait, unchanged), but a wide-and-short landscape
+     window would make a 70vw logo taller than the screen. max-height hands the
+     height budget the final say (so the splash normally still fits without
+     scrolling); the replaced-element sizing rules shrink the width with it, so the
+     brand asset is never distorted (T-096, CLAUDE.md: Bluestar logos are never
+     restyled — this only scales one down). `margin-top:auto` is the top half of
+     the centring described above; `flex-shrink:0` keeps the logo at its intended
+     size and lets the container scroll instead of squashing the brand mark. */
+  #splash img{ width:min(420px, 70vw); max-height:52dvh; height:auto; margin-top:auto; flex-shrink:0; }
   #splash p{
-    margin:0; color:var(--accent);
+    margin:0 0 auto; color:var(--accent);
     font-size:clamp(17px, 5vw, 24px); letter-spacing:2px;
   }
   #splash.animate{ animation:splash-fade 2200ms ease forwards; }
@@ -145,10 +200,15 @@
      mode cards, the settings/locale icon row, Bluestar footer logo + version
      small print. The bunny idle sprite joins with T-018. Scrolls if a short
      viewport requires it. */
+  /* T-096: `overflow:auto` + a flex-START column (never `center`) is what makes
+     every menu-family screen survive a landscape/free-form window — the column
+     grows past the fold and scrolls, instead of overflowing a centred box at both
+     ends where the top is unreachable. The safe-area insets ride on the padding. */
   .menu{
     position:fixed; inset:0; z-index:30; overflow:auto;
     display:flex; flex-direction:column; align-items:center; gap:20px;
-    padding:30px 16px 18px;
+    padding:calc(30px + var(--sa-t)) calc(16px + var(--sa-r))
+            calc(18px + var(--sa-b)) calc(16px + var(--sa-l));
     background:radial-gradient(ellipse at 50% 30%, var(--bg) 60%, var(--bg-edge));
   }
   .menu[hidden]{ display:none; }
@@ -434,8 +494,14 @@
        .hud text line into the icon row removed ~24px of chrome, so on a
        height-bound grid (3×3) the tile reclaims it instead of the space becoming
        whitespace ("freed vertical space goes to the board"). */
-    --tile: clamp(44px, min(calc((100vw - 32px - (var(--n, 3) - 1) * 6px) / var(--n, 3)), calc((100dvh - 246px) / var(--n, 3) / 1.55)), 110px);
-    --tile-h: clamp(44px, min(calc(var(--tile) * 1.55), calc((100dvh - 246px) / var(--n, 3))), 154px);
+    /* T-096: both budgets now subtract the safe-area insets too — under
+       edge-to-edge the usable box is smaller than 100vw/100dvh, and spending
+       inset pixels on tiles is exactly how a board ends up under the gesture bar.
+       The 44px clamp floor still wins on a very short landscape window: the board
+       then simply outgrows the viewport and the document scrolls (harden-only —
+       we do not shrink tiles below the spec/05 touch minimum). */
+    --tile: clamp(44px, min(calc((100vw - var(--sa-l) - var(--sa-r) - 32px - (var(--n, 3) - 1) * 6px) / var(--n, 3)), calc((100dvh - var(--sa-t) - var(--sa-b) - 246px) / var(--n, 3) / 1.55)), 110px);
+    --tile-h: clamp(44px, min(calc(var(--tile) * 1.55), calc((100dvh - var(--sa-t) - var(--sa-b) - 246px) / var(--n, 3))), 154px);
     display:grid; grid-template-columns:repeat(3, var(--tile)); gap:6px;
     justify-content:center; padding:6px;
     /* Swipe-to-move (T-059): claim touch gestures that start on the board so a swipe
@@ -587,6 +653,9 @@
   .win{
     position:fixed; inset:0; z-index:10;
     display:flex; align-items:center; justify-content:center;
+    /* T-096: the safe-area padding also becomes the card's height budget below. */
+    padding:calc(16px + var(--sa-t)) calc(16px + var(--sa-r))
+            calc(16px + var(--sa-b)) calc(16px + var(--sa-l));
     background:rgba(29,22,16,.7);
   }
   .win[hidden]{ display:none; }
@@ -594,7 +663,11 @@
     background:linear-gradient(160deg, var(--parchment), var(--parchment-dark));
     color:var(--ink); border:2px solid var(--parchment-edge); border-radius:12px;
     padding:24px 22px 18px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.5);
-    max-width:min(92vw, 560px); max-height:88dvh; overflow:auto;
+    /* 88dvh keeps the portrait look; `100%` (the padded, inset-aware container box)
+       takes over on a short landscape window or under an edge-to-edge cutout, so the
+       card can never outgrow its centred parent and clip its own top (T-096). It
+       scrolls internally instead — the timeline recap stays fully readable. */
+    max-width:min(92vw, 560px); max-height:min(88dvh, 100%); overflow:auto;
   }
   .win-card h2{ margin:0 0 8px; color:#7a5b22; letter-spacing:1px; font-size:24px; }
   .win-card p{ margin:0; }
@@ -633,8 +706,16 @@
      idea per popup, bunny-host styling per the math-quest pattern. The bunny
      speaker sprite itself is T-018; .popup-card is where it will sit. */
   .popup{
-    position:fixed; inset:0; z-index:20; padding:16px;
-    display:flex; align-items:center; justify-content:center;
+    position:fixed; inset:0; z-index:20;
+    /* T-096: safe-area padding + a scrollable backdrop. `overflow:auto` alone is
+       not enough — a flex box that CENTRES an over-tall child overflows it at both
+       ends and the top half can never be scrolled to (scrollTop can't go negative).
+       The `margin:auto` on the card below is the fix: auto margins absorb only
+       POSITIVE free space, so the card centres while it fits and falls back to
+       top-left the moment it doesn't — at which point the backdrop scrolls to it. */
+    padding:calc(16px + var(--sa-t)) calc(16px + var(--sa-r))
+            calc(16px + var(--sa-b)) calc(16px + var(--sa-l));
+    display:flex; align-items:center; justify-content:center; overflow:auto;
     background:rgba(29,22,16,.7);
   }
   .popup[hidden]{ display:none; }
@@ -643,6 +724,13 @@
     color:var(--ink); border:2px solid var(--parchment-edge); border-radius:12px;
     padding:24px 24px 18px; text-align:center; max-width:340px;
     box-shadow:0 8px 30px rgba(0,0,0,.5);
+    /* Centre-when-it-fits, scroll-when-it-doesn't (see .popup above). Keeping the
+       card itself un-clipped (rather than giving it max-height + inner scroll) is
+       what lets .rules-close / .detail-close / .duel-quit stay absolutely
+       positioned at the card's own corner, as every other screen size expects.
+       (No flex-shrink override: the card must still shrink under its 340px
+       max-width on a 360px phone, or it would overflow horizontally.) */
+    margin:auto;
   }
   .popup-card h2{ margin:0 0 10px; color:#7a5b22; letter-spacing:1px; font-size:22px; }
   .popup-card p{ margin:0 0 16px; line-height:1.45; }
