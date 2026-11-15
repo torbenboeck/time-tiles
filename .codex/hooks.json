@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash '~\\source\\repos\\time-tiles\\.codex\\hooks\\pre_tool_bash.sh'"
+            "command": "bash .codex/hooks/pre_tool_bash.sh"
           }
         ]
       },
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash '~\\source\\repos\\time-tiles\\.codex\\hooks\\pre_tool_write.sh'"
+            "command": "bash .codex/hooks/pre_tool_write.sh"
           }
         ]
       }
