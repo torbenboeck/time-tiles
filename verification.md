@@ -25,7 +25,7 @@ Acceptance criteria for what "done" means. `/verify` runs each `Check`, updates 
 | 15 | Lint green (T-031): determinism ban in the engine region, unused bindings, promise hygiene across hand-written Node modules | `npm run lint` | ✅ | lint: OK — 40 files, 0 errors, 0 warning(s). |
 | 16 | Linear puzzle (T-068): menu-selectable game type, deterministic no-blank board, keyboard swap-to-sort with laurels, win recorded to a separate per-(theme × type) store | `node tests/e2e-linear.mjs` | ✅ | e2e-linear: all green |
 | 17 | Settings laurel toggles (T-078): two independent show-laurel toggles (slide + linear), default on, persist across reload, gate the settled laurel per game type | `node tests/e2e-settings.mjs` | ✅ | e2e-settings: all green |
-| 18 | Demo gate (T-095): plain browser = demo (chapter 1 both themes + daily free, chapters 2+ and free play locked behind the localised Play CTA); TWA referrer / unlock flag = every surface plays and persists | `node tests/e2e-demo.mjs` | ✅ | e2e-demo: all green |
+| 18 | One full game everywhere (T-098): no demo gate in code, spec, dicts or CI; Free play card opens its setup screen in a plain browser; campaign chapters gated only by the linear unlock; no store CTA anywhere | `grep -ci demo src/index.src.html spec/04-modes.md dict-en-us.md .github/workflows/ci.yml` all 0 · `node tests/e2e-startup.mjs && node tests/e2e-play.mjs && node tests/e2e-linear.mjs` | ❌ | not run yet (T-098 open) |
 | 19 | Landscape/free-form + edge-to-edge (T-096): splash, menu family, campaign 3×3/6×6, daily, kids and every overlay (tutorial, rules, duel, confirm, detail, win) stay reachable, centred, un-clipped, overlap-free and error-free at 900×600 / 1280×800 / 740×360; viewport-fit=cover + safe-area padding on all twelve fixed chrome layers; worst case 640×240 + 34px insets still scrolls | `node tests/e2e-landscape.mjs` | ✅ | e2e-landscape: all green |
 
 _(Add criteria as features land. Prefer executable `Check` cells — wrap the command in backticks. Use `manual` only when there's no other choice.)_
@@ -141,4 +141,4 @@ _(DONE withdrawn 2026-08-07: T-097 — deterministic splash audit for CI (run 31
   human push, the second half of T-097's acceptance (the loop never pushes, so the CI run itself is
   observed by Torben).
 
-DONE
+_(T-098 open: the DONE line returns when criterion 18 is green again.)_
