@@ -65,3 +65,18 @@ eslint-tmp/
 deploy/
 
 deploy/
+
+# Android TWA wrapper (android/) — signing material NEVER enters the repo. The upload keystore
+# lives outside the repo; its path + passwords live in the gitignored keystore.properties
+# (template: android/keystore.properties.example).
+*.jks
+*.keystore
+keystore.properties
+# Bubblewrap/Gradle build output — rebuilt by `node scripts/android-build.mjs`
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/*.apk
+android/*.aab
+android/*.idsig

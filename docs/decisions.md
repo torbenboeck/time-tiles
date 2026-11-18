@@ -6,6 +6,56 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-127 — Android TWA wrapper recreated in-repo under `android/`
+
+**Context:** The external Bubblewrap project behind the Play app `dk.tbjensen.timetiles` was lost
+(Torben, 2026-11-18). The siblings `bunnys-word-quest` / `bunnys-math-quest` got the same rebuild
+the same day; this one mirrors word-quest's committed layout.
+
+**Decision (user call, implementation calls marked):**
+1. The wrapper lives in `android/` and is committed (twa-manifest.json, the generated Gradle
+   project, manifest-checksum.txt), so it versions with the game. Generated with
+   `@bubblewrap/cli@1.27.0 init --manifest https://time-tiles.tbjensen.dk/manifest.webmanifest`;
+   runbook in `docs/twa-release.md`. Build output (`*.aab`, `*.apk`, `.gradle/`, `build/`) is
+   gitignored; the JDK/SDK stay in Bubblewrap's own `~/.bubblewrap/`.
+2. packageId `dk.tbjensen.timetiles`; name = launcherName = `Time Tiles` in every locale (no
+   `values-*`); icons and colours from `manifest.webmanifest`; versionCode **6** (Play max 5 + 1),
+   versionName = package.json `0.16.0`.
+3. A new upload key (`time-tiles-upload.jks`, alias `upload`, outside the repo; Play accepts it
+   from 2026-11-20 15:45 CET). **No personal path in any tracked file (decided, same as the
+   siblings):** the keystore location lives ONLY in the gitignored `android/keystore.properties`;
+   `twa-manifest.json` keeps `signingKey.path` empty, `scripts/android-build.mjs` injects the
+   real path as `--signingKeyPath` at build time, the `.example` holds a placeholder, and docs
+   name no user folder. `tests/android.test.mjs` scans every tracked file for user-profile
+   paths (test copied from word-quest). The two review transcripts of this change had the path
+   quoted in them; it is replaced by `<user-profile path>`. The first local commit still held
+   the path, so all of it was folded into ONE commit before any push: the path never enters
+   git history. Review logs: `scripts/personal-paths.mjs` + `scripts/codex-review.sh` are copied from word-quest (`e004628`); the review script redacts every saved log and the test uses the same module, so detection and redaction share one definition. Unlike word-quest, `docs/reviews/` is NOT exempt from the scan here. The two raw Codex logs (170943, 171728) are committed redacted; 170943 is marked as an empty-diff run superseded by 171728. The reviewer variable is now `REVIEW_CMD` (legacy `CODEX_REVIEW_CMD` is ignored).
+4. **Notifications OFF (decided, same as the siblings):** `enableNotifications: false`; the game
+   sends none, so the wrapper carries no `POST_NOTIFICATIONS` permission or notification icons,
+   which keeps the Play permission list and Data-safety answers minimal. A test pins it.
+5. `assetlinks.json` is untouched: the Play App Signing fingerprint (`3E:42:…:A1:FD`) is what
+   store installs carry and does not change with the upload key. Adding the new upload key for
+   sideloads is a separate later change.
+6. Orientation `any` in the wrapper although the web manifest says `portrait` (DEC-125
+   landscape hardening). Edge-to-edge is delivered by targetSdk 36 plus the page's own inset
+   handling (DEC-125), with no separate switch (confirmed by Torben). The patch-sdk36
+   step is a verified no-op on 1.27 (template emits 36). minSdk 24 because androidbrowserhelper
+   2.7.4 requires it.
+7. *(implementation)* `tests/android.test.mjs` pins all of the above, plus T-098's rule that
+   nothing under `android/` mentions demo / referrer / unlock, and that no signing material is
+   tracked.
+
+**Renumbering (user call):** the log had two entries numbered DEC-125. T-096 (landscape /
+edge-to-edge hardening) keeps DEC-125; T-098 (one full game, supersedes DEC-124) is renumbered
+**DEC-128**, with its references updated in the DEC-124 header, `spec/04-modes.md`,
+`verification.md`, `tasks.md` (T-098) and `docs/twa-release.md`. The `docs/reviews/*.md`
+transcripts are point-in-time records and still say DEC-125 for T-098.
+
+**Reverse:** `git revert` the commit; the AAB is a local build artifact.
+
+---
+
 ## DEC-126 — T-097 the splash e2e audit is HELD, not raced [PROVISIONAL]
 
 **Context:** `tests/e2e-landscape.mjs` §0 audits the splash — the one scene `BHQ_SKIP_SPLASH` hides
@@ -117,7 +167,7 @@ reverted with them — it is an independent build-correctness bug.
 
 ---
 
-## DEC-124 — T-095 demo gate for the paid Android release (model A) [PROVISIONAL/REVISIT] — SUPERSEDED by DEC-125
+## DEC-124 — T-095 demo gate for the paid Android release (model A) [PROVISIONAL/REVISIT] — SUPERSEDED by DEC-128
 
 **Context:** Monetisation model A (Torben, 2026-07-21): paid Android app (TWA, 39 kr), the public web
 build becomes a DEMO. Casual-strength, no accounts/no server; the "collects no data / no network
@@ -3152,7 +3202,7 @@ additive read; either is a one-line tune if Torben's A/B/C sheet says otherwise.
 the 244 PNGs), revert the two `src/index.src.html` band lines to 600 / 0.72, rebuild. Recipe numbers
 live in one place (`scripts/enhance-cards.py`), band numbers in one place (`fitBoardBand`).
 
-## DEC-125 — T-098 one full game everywhere (supersedes DEC-124)
+## DEC-128 — T-098 one full game everywhere (supersedes DEC-124)
 **Decision (user call):** DEC-124 is superseded. The public web build and the Android TWA are the
 same full game, free everywhere: Free play is always available and campaign chapters are gated only
 by the linear unlock (spec/02). No store CTA, no licence flag, no locked surfaces. The Android app

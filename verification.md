@@ -146,7 +146,7 @@ _(DONE withdrawn 2026-08-07: T-097 — deterministic splash audit for CI (run 31
 - Failing: 0
 - Skipped: 0
 - Failures: none
-- Notes: T-098 removes the demo gate — one full game on web and Android (DEC-125). Criterion #18
+- Notes: T-098 removes the demo gate — one full game on web and Android (DEC-128). Criterion #18
   green: `grep -ci demo` is 0 in src, spec, dicts and ci.yml; a plain browser opens Free play and
   reaches chapter 2 only after chapter 1 (probe + e2e-play). All 15 executable checks re-run green
   at v0.16.0 (unit 18/18, lint 0/0 · 40 files, build, gen-asset-manifest 331+10, validate-assets

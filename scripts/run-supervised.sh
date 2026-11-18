@@ -24,8 +24,10 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # word-quest setup) so reviews never silently route back to Codex. This pin does NOT auto-revert
 # on 2026-07-06; to return reviews to Codex, change the line below and log a superseding decision.
 # (codex-review.sh is backend-agnostic: it pipes prompt+diff on stdin and parses the VERDICT line.)
-export CODEX_REVIEW_CMD="claude -p"
-echo "Review gate (Claude Code, DEC-063): $CODEX_REVIEW_CMD"
+# Unset, not set: codex-review.sh then uses its default, `claude -p` with mutating tools
+# disallowed, so the reviewer stays read-only. (Legacy CODEX_REVIEW_CMD is ignored by it.)
+unset REVIEW_CMD
+echo "Review gate (Claude Code, DEC-063): claude -p, read-only (codex-review.sh default)"
 command -v claude >/dev/null 2>&1 || { echo "ERROR: 'claude' CLI not on PATH."; exit 1; }
 
 MAX_SUPERVISOR_ROUNDS="${MAX_SUPERVISOR_ROUNDS:-12}"
