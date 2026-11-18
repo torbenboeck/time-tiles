@@ -32,29 +32,11 @@
 ## Mode select
 - Main menu: Campaign (primary), Daily, Free play, theme toggle (Standard/Kids), settings.
 - Daily shows today's solved/unsolved state on the menu card.
-- In the **DEMO build** (see §Demo gate) the Free play card and campaign chapters 2+ are locked and
-  show the Play CTA instead of opening; Campaign (chapter 1) and Daily play normally.
+- Free play is always available from its menu card. Campaign chapters are gated **only** by the
+  linear unlock (spec/02); there are no other locked surfaces and no store links.
 
-## Demo gate (T-095, monetisation model A — DEC-124)
-The public **web** build is a **DEMO**; the paid **Android** app (a Trusted Web Activity) is the
-**FULL** game. Casual-strength gating, deliberately accepted by the user: **no accounts, no server
-licensing**, and the "collects no data / makes no network calls of its own" privacy contract is
-untouchable.
-- **Detection (local-only):** on launch the game unlocks the full build when its referrer starts with
-  `android-app://dk.tbjensen.timetiles` (the TWA launch referrer — a bare package or a `…/`-path
-  form; a different package that merely shares the prefix does NOT unlock). On a match it persists a
-  flag in `localStorage` (`bhq-unlocked`), so every later start — offline, service-worker restarted,
-  no referrer — stays full. No network call is ever made for licensing.
-- **FREE in the demo:** campaign **chapter 1** (both themes × both game types, normal per-mode
-  progress) **and** the **Daily** puzzle (including its streak and copy-share).
-- **LOCKED in the demo:** campaign **chapters 2+** and **Free play**. Locked surfaces stay VISIBLE and
-  fully legible (they sell the upgrade, they are not merely disabled): the locked chapter cards and the
-  Free-play menu card show a friendly localised CTA — da "Hent hele spillet på Google Play",
-  en "Get the full game on Google Play", de "Hol dir das ganze Spiel bei Google Play" — and a tap opens
-  `https://play.google.com/store/apps/details?id=dk.tbjensen.timetiles`.
-- The demo lock **outranks** both the linear-unlock gate and the version triple-click support jump
-  (spec/05); the win-screen **"Next"** is withheld at chapter 1's last level; and the unadvertised
-  **`?level=N` direct-boot** dev/e2e affordance (DEC-023) is gated too (a locked chapter's level lands
-  on the menu). So **no path — win flow, hidden gesture, or direct boot — leaks a paid chapter**; the
-  up-sell happens on the menu instead. (Chapter 1's `?level=1` direct boot still works.)
-- Determinism, solvability and the kids-pool isolation invariant are untouched by the gate.
+## One full game (T-098 — DEC-125)
+The web build and the Android app (a Trusted Web Activity wrapping the live site) are the **same,
+complete game**, free everywhere: every mode, chapter and theme is playable with no purchase,
+licence check or account. The "collects no data / makes no network calls of its own" privacy
+contract applies unchanged.

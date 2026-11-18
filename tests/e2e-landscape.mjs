@@ -32,12 +32,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
-import { REPO, BUILT_URL, ARROW, extractEngine, stepToDir, unlockFullBuild } from './helpers.mjs';
+import { REPO, BUILT_URL, ARROW, extractEngine, stepToDir } from './helpers.mjs';
 
 const eng = extractEngine();
 
 // IDA* slide solve → the arrow-key route from a scrambled 3×3 to solved (same
-// shape as e2e-demo/e2e-play), used here only to reach the WIN overlay, which is
+// shape as e2e-play), used here only to reach the WIN overlay, which is
 // the tallest overlay in the game and the one most likely to clip in a 600px-high
 // window (timeline recap + stars + bunny + actions).
 function solve(cells) {
@@ -270,8 +270,7 @@ async function assertScrollsToEnd(page, containerSel, lastSel, label) {
     `${label}: scrolling ${containerSel} to the end fully reveals ${lastSel}${res.overflowed ? '' : ' (no overflow — it should already fit)'}`);
 }
 
-// A page wired like the rest of the suite: full build (the demo gate is T-095's
-// subject, not this one), splash skipped, page errors captured. Pass
+// A page wired like the rest of the suite: splash skipped, page errors captured. Pass
 // `{ splash: true }` to keep the real splash — the ONE screen that cannot be
 // reached with BHQ_SKIP_SPLASH set — which also arms the T-097 splash hold (see
 // splashHoldHook) and emulates the reduced-motion preference, so the splash the
@@ -291,7 +290,6 @@ async function scenePage(browser, vp, { locale = 'en-US', splash = false } = {})
     if (/assets\/(cards|bunny)\/[^?]+\.(png|webp)$/.test(url)) return; // missing art tolerated (DEC-024)
     errors.push('console.error: ' + m.text());
   });
-  await unlockFullBuild(page);
   if (splash) await splashHoldHook(page);
   else await page.addInitScript(() => { window.BHQ_SKIP_SPLASH = true; });
   page.__errors = errors;

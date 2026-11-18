@@ -87,7 +87,6 @@ dict files (a unit test enforces identical key sets).
 | chapter.progress | {n} of {m} levels |
 | ui.back | Back |
 | ui.locked | Locked |
-| demo.cta | Get the full game on Google Play |
 | chapter.dawn | Dawn of Time |
 | chapter.world | World History |
 | chapter.science | Science & Inventions |

@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
-import { REPO, BUILT_URL, EVENTS_DIR, extractEngine, tapMove, unlockFullBuild } from './helpers.mjs';
+import { REPO, BUILT_URL, EVENTS_DIR, extractEngine, tapMove } from './helpers.mjs';
 import { loadCatalog } from '../scripts/lib/catalog.mjs';
 import { loadDicts } from '../scripts/lib/dicts.mjs';
 
@@ -46,7 +46,6 @@ try {
     locale: 'en-US',
     viewport: { width: 360, height: 740 }
   });
-  await unlockFullBuild(page); // T-095: kids free play + chapters 2+ need the full build
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(String(e)));
   page.on('console', (m) => {

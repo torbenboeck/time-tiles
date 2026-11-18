@@ -9,10 +9,10 @@ Acceptance criteria for what "done" means. `/verify` runs each `Check`, updates 
 | # | Criterion | Check | Status | Last output |
 |---|---|---|---|---|
 | 1 | Catalog valid: 331 cards (244 standard + 87 kids), schema OK, unique ids, titles ≤55 chars ×3 locales | `node scripts/gen-asset-manifest.mjs` | ✅ | assets/assets.json written: 331 cards + 10 static assets. |
-| 2 | Unit tests green (engine, sampler, solvability ×1000 seeds/grid, dicts sync, year formatting) | `cd tests && node --test` | ✅ | tests 19 · pass 19 · fail 0 |
-| 3 | Build green: src → obfuscated index.html with intact anchors | `node build.mjs` | ✅ | wrote index.html v0.15.0 (274.8 kB) — engine anchors OK |
+| 2 | Unit tests green (engine, sampler, solvability ×1000 seeds/grid, dicts sync, year formatting) | `cd tests && node --test` | ✅ | tests 18 · pass 18 · fail 0 |
+| 3 | Build green: src → obfuscated index.html with intact anchors | `node build.mjs` | ✅ | wrote index.html v0.16.0 (273.2 kB) — engine anchors OK |
 | 4 | E2E: campaign play, tutorial popups, win flow, daily, free play, kids theme, keyboard, mobile 360px | `node tests/e2e-play.mjs` | ✅ | e2e-play: all green |
-| 5 | Every generated board is solvable (parity check across seeds) — covered in #2 but called out as release-blocking | `node --test tests/shuffle.test.mjs` | ✅ | tests 1 · pass 1 · fail 0 |
+| 5 | Every generated board is solvable (parity check across seeds) — covered in #2 but called out as release-blocking | `node --test tests/shuffle.test.mjs` | ✅ | tests 13 · pass 13 · fail 0 |
 | 6 | All card + static assets exist and validate | `node scripts/validate-assets.mjs` | ✅ | validate-assets: 341 entries, 331 distinct card hashes, 0 failures, 0 warnings. |
 | 7 | Fact-check clean: no OPEN rows in docs/factcheck-report.md | `node -e "const s=require('fs').readFileSync('docs/factcheck-report.md','utf8'); if(/\|\s*OPEN\s*\|/.test(s)) {console.error('OPEN rows remain'); process.exit(1)} console.log('clean')"` | ✅ | clean |
 | 8 | No legible text inside card images (spot-check per batch) | `manual` | ✅ | USER SIGN-OFF 2026-07-14 play-test: no baked-in text seen (+ T-065 QA) |
@@ -25,7 +25,7 @@ Acceptance criteria for what "done" means. `/verify` runs each `Check`, updates 
 | 15 | Lint green (T-031): determinism ban in the engine region, unused bindings, promise hygiene across hand-written Node modules | `npm run lint` | ✅ | lint: OK — 40 files, 0 errors, 0 warning(s). |
 | 16 | Linear puzzle (T-068): menu-selectable game type, deterministic no-blank board, keyboard swap-to-sort with laurels, win recorded to a separate per-(theme × type) store | `node tests/e2e-linear.mjs` | ✅ | e2e-linear: all green |
 | 17 | Settings laurel toggles (T-078): two independent show-laurel toggles (slide + linear), default on, persist across reload, gate the settled laurel per game type | `node tests/e2e-settings.mjs` | ✅ | e2e-settings: all green |
-| 18 | One full game everywhere (T-098): no demo gate in code, spec, dicts or CI; Free play card opens its setup screen in a plain browser; campaign chapters gated only by the linear unlock; no store CTA anywhere | `grep -ci demo src/index.src.html spec/04-modes.md dict-en-us.md .github/workflows/ci.yml` all 0 · `node tests/e2e-startup.mjs && node tests/e2e-play.mjs && node tests/e2e-linear.mjs` | ❌ | not run yet (T-098 open) |
+| 18 | One full game everywhere (T-098): no demo gate in code, spec, dicts or CI; Free play card opens its setup screen in a plain browser; campaign chapters gated only by the linear unlock; no store CTA anywhere | `grep -ci demo src/index.src.html spec/04-modes.md dict-en-us.md .github/workflows/ci.yml` all 0 · `node tests/e2e-startup.mjs && node tests/e2e-play.mjs && node tests/e2e-linear.mjs` | ✅ | grep all 0 · e2e-startup/play/linear: all green |
 | 19 | Landscape/free-form + edge-to-edge (T-096): splash, menu family, campaign 3×3/6×6, daily, kids and every overlay (tutorial, rules, duel, confirm, detail, win) stay reachable, centred, un-clipped, overlap-free and error-free at 900×600 / 1280×800 / 740×360; viewport-fit=cover + safe-area padding on all twelve fixed chrome layers; worst case 640×240 + 34px insets still scrolls | `node tests/e2e-landscape.mjs` | ✅ | e2e-landscape: all green |
 
 _(Add criteria as features land. Prefer executable `Check` cells — wrap the command in backticks. Use `manual` only when there's no other choice.)_
@@ -141,4 +141,15 @@ _(DONE withdrawn 2026-08-07: T-097 — deterministic splash audit for CI (run 31
   human push, the second half of T-097's acceptance (the loop never pushes, so the CI run itself is
   observed by Torben).
 
-_(T-098 open: the DONE line returns when criterion 18 is green again.)_
+## Run — 2026-11-18 (T-098 landed)
+- Passing: 19
+- Failing: 0
+- Skipped: 0
+- Failures: none
+- Notes: T-098 removes the demo gate — one full game on web and Android (DEC-125). Criterion #18
+  green: `grep -ci demo` is 0 in src, spec, dicts and ci.yml; a plain browser opens Free play and
+  reaches chapter 2 only after chapter 1 (probe + e2e-play). All 15 executable checks re-run green
+  at v0.16.0 (unit 18/18, lint 0/0 · 40 files, build, gen-asset-manifest 331+10, validate-assets
+  341/0/0, factcheck clean, all NINE e2e suites); manual #8/#9/#10 stay ✅ on prior sign-offs.
+
+DONE

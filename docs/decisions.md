@@ -117,7 +117,7 @@ reverted with them — it is an independent build-correctness bug.
 
 ---
 
-## DEC-124 — T-095 demo gate for the paid Android release (model A) [PROVISIONAL/REVISIT]
+## DEC-124 — T-095 demo gate for the paid Android release (model A) [PROVISIONAL/REVISIT] — SUPERSEDED by DEC-125
 
 **Context:** Monetisation model A (Torben, 2026-07-21): paid Android app (TWA, 39 kr), the public web
 build becomes a DEMO. Casual-strength, no accounts/no server; the "collects no data / no network
@@ -3151,3 +3151,11 @@ additive read; either is a one-line tune if Torben's A/B/C sheet says otherwise.
 **Reverse:** `python scripts/enhance-cards.py --reset` after restoring originals (or `git checkout`
 the 244 PNGs), revert the two `src/index.src.html` band lines to 600 / 0.72, rebuild. Recipe numbers
 live in one place (`scripts/enhance-cards.py`), band numbers in one place (`fitBoardBand`).
+
+## DEC-125 — T-098 one full game everywhere (supersedes DEC-124)
+**Decision (user call):** DEC-124 is superseded. The public web build and the Android TWA are the
+same full game, free everywhere: Free play is always available and campaign chapters are gated only
+by the linear unlock (spec/02). No store CTA, no licence flag, no locked surfaces. The Android app
+keeps working as a wrapper of the live site; `assetlinks.json`, the TWA packaging and `package_name`
+are untouched. A stale `bhq-unlocked` localStorage key on existing installs is simply ignored.
+**Reverse:** `git revert` the T-098 commit.

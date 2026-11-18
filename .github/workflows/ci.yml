@@ -65,9 +65,6 @@ jobs:
       - name: E2E — settings
         working-directory: tests
         run: node e2e-settings.mjs
-      - name: E2E — demo gate
-        working-directory: tests
-        run: node e2e-demo.mjs
       - name: E2E — landscape / edge-to-edge
         working-directory: tests
         run: node e2e-landscape.mjs

@@ -311,12 +311,6 @@
   .chapter-stars{ font-size:13px; color:#7a5b22; letter-spacing:1px; }
   .chapter-lock{ width:15px; height:15px; color:#6b5639; display:inline-block; vertical-align:-2px; }
   .chapter-lock svg{ display:block; width:100%; height:100%; }
-  /* Demo gate (T-095): a locked surface is not disabled — it SELLS the full
-     game, so it stays fully legible and the CTA reads as a tappable link. */
-  .demo-locked{ opacity:1; cursor:pointer; }
-  .demo-locked .card-desc{ color:var(--accent); font-weight:600; }
-  .chapter-cta{ font-size:12px; color:var(--accent); font-weight:600; line-height:1.25; }
-  .chapter-cta .chapter-lock{ color:var(--accent); margin-right:4px; }
   .level-grid{
     display:grid; grid-template-columns:repeat(5, 1fr); gap:10px;
     width:100%; max-width:420px;
@@ -2617,20 +2611,6 @@ function decodeFreeCode(str) {
   };
 }
 
-// --- Demo gate (T-095, spec/00 local-only; DEC: monetisation model A) --------
-// The paid Android app ships the game as a Trusted Web Activity, so Chrome sets
-// the launch referrer to `android-app://dk.tbjensen.timetiles`. A plain browser
-// never sees that referrer → it runs as the DEMO. Pure string test (DOM-free,
-// unit-testable); the caller reads the referrer, then persists the unlock so
-// every later start stays full without any network call. Accepts the bare
-// package or the package followed by a path segment, but never a different
-// package that merely shares the prefix (dk.tbjensen.timetilesX must NOT
-// unlock).
-const TWA_REFERRER_PREFIX = 'android-app://dk.tbjensen.timetiles';
-function unlockFromReferrer(referrer) {
-  return typeof referrer === 'string' &&
-    (referrer === TWA_REFERRER_PREFIX || referrer.indexOf(TWA_REFERRER_PREFIX + '/') === 0);
-}
 // @@ENGINE_END@@
 
 // --- UI region (T-008 vertical slice, T-009 tile renderer) ---------------------
@@ -2822,19 +2802,6 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     // menu, applies from the NEXT game start, persisted like the theme, so a
     // relaunch returns you to the type you were last playing.
     let gameType = storeGet('gametype') === 'slide' ? 'slide' : 'linear';
-    // Demo gate (T-095): the build is the FULL game only when it was launched
-    // from the paid Android app (a TWA, whose referrer unlockFromReferrer
-    // recognises) — that first launch persists the unlock so every later start
-    // (offline, service-worker restarted) stays full. A plain browser never gets
-    // that referrer, so the public web build runs as a DEMO: campaign chapter 1
-    // (both themes × both types) and the daily are free, everything else is
-    // locked behind a Google-Play CTA. No network call is ever made; the flag
-    // lives only in localStorage (the "collects no data" contract is untouched).
-    let unlocked = storeGet('unlocked') === '1';
-    if (!unlocked && unlockFromReferrer(document.referrer)) {
-      unlocked = true;
-      storeSet('unlocked', '1');
-    }
     // Persisted preferences (spec/05 screen 8). `sound` is stored but consumed
     // only once audio lands (DEC-036); `reducedMotion` applies immediately.
     // `hideStartupRules` (T-032, spec/05 screen 1b) lives HERE — the settings
@@ -3523,15 +3490,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       // A daily win has no "next" either: it swaps in the streak line and the
       // copy-share button (T-014, spec/04). Free play is free-standing too.
       const daily = !!game.config.daily;
-      // Demo gate (T-095): never offer "Next" INTO a demo-locked chapter — that
-      // would let a demo player walk past chapter 1 straight from the win screen,
-      // bypassing the locked chapter cards. In the demo the up-sell happens on
-      // the menu instead, so at chapter 1's last level "Next" collapses to Home.
-      const nextInfo = (daily || free) ? null : campaignLevelInfo(game.config.level + 1, game.config.kids);
-      const nextDemoLocked = !!nextInfo && demoLocked() && nextInfo.chapter > 1;
       el('winNext').hidden = daily || free ||
-        game.config.level >= campaignLevelCount(game.config.kids) ||
-        nextDemoLocked;
+        game.config.level >= campaignLevelCount(game.config.kids);
       el('winShare').hidden = !daily;
       el('winStreak').hidden = !daily;
       el('winShareMsg').textContent = '';
@@ -3560,13 +3520,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     }
 
     el('winNext').addEventListener('click', function () {
-      // Defense in depth for the demo gate (T-095): even though renderWin hides
-      // this button when the next level is demo-locked, never advance into a
-      // locked chapter — send the player to the store instead.
-      const nextLevel = game.config.level + 1;
-      const nextInfo = campaignLevelInfo(nextLevel, game.config.kids);
-      if (nextInfo && demoLocked() && nextInfo.chapter > 1) { openPlayStore(); return; }
-      startGame(nextLevel);
+      startGame(game.config.level + 1);
     });
     el('winMenu').addEventListener('click', function () {
       el('win').hidden = true;
@@ -3648,7 +3602,6 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       fillCard('menuCampaign', 'menu.campaign', 'menu.campaign.desc');
       renderDailyCard();
       fillCard('menuFreeplay', 'menu.freeplay', 'menu.freeplay.desc');
-      refreshDemoLocks(); // re-localise the demo CTA after a fillCard reset (T-095)
       el('winShare').setAttribute('aria-label', t('daily.share'));
       el('chaptersTitle').textContent = t('chapters.title');
       el('chaptersBack').setAttribute('aria-label', t('ui.back'));
@@ -3780,34 +3733,6 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     function refreshContinue() {
       el('menuContinue').hidden = !continuable();
     }
-    // --- Demo gate CTAs (T-095) -----------------------------------------------
-    // In the DEMO the locked surfaces (Free-play card, campaign chapters 2+)
-    // stay VISIBLE and sell the full game with a Google-Play CTA instead of
-    // opening. The full build (unlocked) skips all of this. The link opens only
-    // on an explicit tap — a normal navigation, not background telemetry — so
-    // the "no network calls of its own / collects no data" contract holds.
-    const PLAY_URL = 'https://play.google.com/store/apps/details?id=dk.tbjensen.timetiles';
-    function demoLocked() { return !unlocked; }
-    function openPlayStore() {
-      try { window.open(PLAY_URL, '_blank', 'noopener'); } catch (e) { /* popup blocked: no-op */ }
-    }
-    // Toggle a mode-card between its normal desc and the demo CTA. Idempotent so
-    // it is safe to re-run on every showMenu()/applyStrings() and on the test
-    // setUnlocked() flip.
-    function markDemoCard(card, locked, titleKey, descKey) {
-      card.dataset.demoLocked = locked ? '1' : '';
-      card.classList.toggle('demo-locked', locked);
-      if (locked) {
-        card.querySelector('.card-desc').textContent = t('demo.cta');
-        card.setAttribute('aria-label', t(titleKey) + ' — ' + t('demo.cta'));
-      } else {
-        card.querySelector('.card-desc').textContent = t(descKey);
-        card.removeAttribute('aria-label');
-      }
-    }
-    function refreshDemoLocks() {
-      markDemoCard(el('menuFreeplay'), demoLocked(), 'menu.freeplay', 'menu.freeplay.desc');
-    }
     function showMenu() {
       applySkin(false);     // the menu keeps one fixed Standard look regardless
                             // of the selected game (T-089/DEC-119, reverses the
@@ -3815,7 +3740,6 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
                             // chapter/level screens and in play.
       refreshContinue();
       renderDailyCard();
-      refreshDemoLocks(); // demo: Free-play card sells the full game (T-095)
       menuEl.hidden = false;
       (continuable() ? el('menuContinue') : el('menuCampaign')).focus();
     }
@@ -3854,13 +3778,8 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       mainEl.hidden = false;
       bootDaily(localDateStr(), locale, kidsTheme);
     });
-    // The Free play card opens the setup screen (T-015, spec/04 §Free play) —
-    // unless this is the DEMO, where free play is locked and the card sends the
-    // player to Google Play for the full game instead (T-095).
-    el('menuFreeplay').addEventListener('click', function () {
-      if (demoLocked()) openPlayStore();
-      else showFreeplay();
-    });
+    // The Free play card opens the setup screen (T-015, spec/04 §Free play).
+    el('menuFreeplay').addEventListener('click', showFreeplay);
 
     // --- Chapter & level select (T-013, spec/05 screens 3+4) -------------------
     // Both screens render fresh from the ACTIVE theme's stored progress every
@@ -3910,31 +3829,20 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       const count = campaignChapters(kidsTheme).length;
       for (let ch = 1; ch <= count; ch++) {
         const stats = chapterStats(progress, ch, kidsTheme);
-        // Demo gate (T-095): in the DEMO only chapter 1 is playable (both themes
-        // × both types); chapters 2+ stay VISIBLE but sell the full game with a
-        // Google-Play CTA. The demo lock outranks the linear-unlock gate AND the
-        // T-080 support jump, so no hidden gesture can leak paid content on the
-        // web. Full builds (unlocked) fall through to the normal rules below.
-        const demoCh = demoLocked() && ch > 1;
         // Normal play keeps the linear unlock; the T-080 jump makes every
         // chapter reachable. The ring/star totals still show REAL progress —
         // only the reachable/locked gate is overridden.
-        const reachable = !demoCh && (selectUnlockAll || stats.unlocked);
+        const reachable = selectUnlockAll || stats.unlocked;
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = 'mode-card chapter-card' + (demoCh ? ' demo-locked' : '');
+        card.className = 'mode-card chapter-card';
         card.dataset.chapter = ch;
-        // Demo-locked cards stay clickable — the tap opens Google Play.
-        card.dataset.demoLocked = demoCh ? '1' : '';
-        card.disabled = !reachable && !demoCh;
+        card.disabled = !reachable;
         // The visible text is terse (name, ring count, star total); the
-        // aria-label says the same in words. A demo-locked card advertises the
-        // CTA instead of the progress/lock state.
-        card.setAttribute('aria-label', demoCh
-          ? chapterName(ch) + ' — ' + t('demo.cta')
-          : chapterName(ch) + ' — ' +
-            fmt('chapter.progress', { n: stats.completed, m: stats.size }) +
-            ' — ' + (reachable ? t('win.stars') + ': ' + stats.stars : t('ui.locked')));
+        // aria-label says the same in words.
+        card.setAttribute('aria-label', chapterName(ch) + ' — ' +
+          fmt('chapter.progress', { n: stats.completed, m: stats.size }) +
+          ' — ' + (reachable ? t('win.stars') + ': ' + stats.stars : t('ui.locked')));
         const icon = document.createElement('span');
         icon.className = 'card-icon';
         icon.setAttribute('aria-hidden', 'true');
@@ -3946,13 +3854,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         card.appendChild(title);
         const sub = document.createElement('span');
         sub.setAttribute('aria-hidden', 'true');
-        if (demoCh) {
-          // Padlock glyph + the localised CTA text — the visible "get the full
-          // game" sell that pairs with the aria-label above.
-          sub.className = 'card-desc chapter-cta';
-          sub.innerHTML = '<span class="chapter-lock">' + LOCK_SVG + '</span>';
-          sub.appendChild(document.createTextNode(t('demo.cta')));
-        } else if (reachable) {
+        if (reachable) {
           sub.className = 'card-desc chapter-stars';
           sub.textContent = '★ ' + stats.stars;
         } else {
@@ -4047,7 +3949,6 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
     el('chapterList').addEventListener('click', function (e) {
       const card = e.target.closest('button.chapter-card');
       if (!card) return;
-      if (card.dataset.demoLocked === '1') { openPlayStore(); return; } // demo (T-095)
       showLevels(Number(card.dataset.chapter));
     });
     el('levelGrid').addEventListener('click', function (e) {
@@ -5151,18 +5052,6 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
         if (!(ghostActive && ghostEl && ghostEl.parentNode)) return null;
         const r = ghostEl.getBoundingClientRect();
         return { x: r.x, y: r.y, width: r.width, height: r.height };
-      },
-      // T-095 demo gate: the unlock flag comes from the Android TWA referrer at
-      // boot — there is NO UI path to it in a browser — so the e2e flips it here
-      // to drive the FULL build. The one intentional mutator on this otherwise
-      // read-only hook; it persists exactly like the real unlock and re-renders
-      // whichever menu screen is open so the demo locks update live.
-      unlocked: function () { return unlocked; },
-      setUnlocked: function (v) {
-        unlocked = !!v;
-        if (unlocked) storeSet('unlocked', '1'); else storeRemove('unlocked');
-        if (!menuEl.hidden) refreshDemoLocks();
-        else if (!chaptersEl.hidden) renderChapters();
       }
     };
 
@@ -5198,14 +5087,7 @@ window.BHQ_VERSION = window.BHQ_VERSION || 'dev';
       splashDone = true;
       splashEl.hidden = true;
       gameType = typeFromUrl(); // ?type=linear boots a linear board (T-068)
-      // Demo gate (T-095): the ?level direct-boot dev/e2e affordance must NOT
-      // reach a demo-locked chapter either — otherwise it would be a paid-content
-      // escape (spec/04 §Demo gate: NO path leaks a locked chapter). A locked
-      // request lands on the menu, where the upgrade is sold.
-      const bootLvl = levelFromUrl();
-      const bootInfo = campaignLevelInfo(bootLvl, kidsTheme);
-      if (demoLocked() && bootInfo && bootInfo.chapter > 1) showMenu();
-      else startGame(bootLvl);
+      startGame(levelFromUrl());
     } else if (window.BHQ_SKIP_SPLASH) {
       splashDone = true;
       splashEl.hidden = true;

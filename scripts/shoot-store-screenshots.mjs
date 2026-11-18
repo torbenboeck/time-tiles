@@ -2,8 +2,8 @@
 // Usage:  node scripts/shoot-store-screenshots.mjs
 // Output: store-assets/screenshots/<device>/<locale>/<NN-scene>.png  (54 shots)
 // Drives the BUILT artifact (index.html) exactly like the e2e harness: file:// URL,
-// splash skipped, demo gate unlocked (store shots must show the FULL app).
-/* global window, document, localStorage -- only used inside page.evaluate/addInitScript
+// splash skipped.
+/* global window, document -- only used inside page.evaluate/addInitScript
    callbacks, which execute in the BROWSER context, not in Node */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,7 +34,6 @@ async function freshPage(localeTag, dev) {
   const page = await ctx.newPage();
   await page.addInitScript(() => {
     window.BHQ_SKIP_SPLASH = true;
-    try { localStorage.setItem('bhq-unlocked', '1'); } catch (e) { /* surfaced below */ }
   });
   await page.goto(BUILT_URL, { waitUntil: 'load' });
   await page.waitForSelector('#menu', { state: 'visible', timeout: 15000 });
