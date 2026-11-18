@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
-# codex-review.sh — adversarial Codex review DIRECTLY ON THE CODEBASE (no PR).
+# codex-review.sh — adversarial review DIRECTLY ON THE CODEBASE (no PR).
 # Captures the change set (tracked diff + UNTRACKED new files, since git diff omits
-# those) and hands it to your Codex review tool, enforcing a deterministic VERDICT.
+# those) and pipes it to a reviewer CLI, enforcing a deterministic VERDICT.
+#
+# Default reviewer: Claude Code headless (`claude -p`), read-only via --disallowedTools.
+# Override with REVIEW_CMD, e.g. to use OpenAI Codex:
+#   export REVIEW_CMD='codex exec --sandbox read-only -'
+# The legacy CODEX_REVIEW_CMD is deliberately IGNORED: it lingers in shell profiles
+# from the Codex era and would silently re-route the gate to a dead reviewer.
 #
 # Usage:   bash scripts/codex-review.sh [--base <git-ref>]
 # Output:  docs/reviews/<timestamp>.md ; prints the final VERDICT line. Exit 0=PASS, 1=FAIL.
-# Configure: export CODEX_REVIEW_CMD='codex exec --sandbox read-only -'   (see docs/codex-review-setup.md)
+# See docs/codex-review-setup.md.
 
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -64,14 +70,33 @@ End your reply with EXACTLY ONE final line:
 --- CHANGE UNDER REVIEW ---
 PROMPT_EOF
 
-if [ -z "${CODEX_REVIEW_CMD:-}" ]; then
-  echo "ERROR: CODEX_REVIEW_CMD is not set. See docs/codex-review-setup.md." 1>&2
-  echo "VERDICT: FAIL  (codex reviewer not configured)"
+# Reviewer command: REVIEW_CMD if set, else Claude Code headless. The reviewer must
+# stay read-only — for claude -p that is enforced by denying all mutating tools
+# (Read/Grep stay available for context). Legacy CODEX_REVIEW_CMD is ignored (see header).
+DEFAULT_REVIEW_CMD='claude -p --disallowedTools "Write,Edit,NotebookEdit,Bash,Task"'
+REVIEW_CMD="${REVIEW_CMD:-$DEFAULT_REVIEW_CMD}"
+
+if ! command -v "${REVIEW_CMD%% *}" >/dev/null 2>&1; then
+  echo "ERROR: reviewer CLI '${REVIEW_CMD%% *}' not found. See docs/codex-review-setup.md." 1>&2
+  echo "VERDICT: FAIL  (reviewer not configured)"
   exit 1
 fi
 
-REVIEW="$(printf '%s\n%s\n' "$PROMPT" "$DIFF" | eval "$CODEX_REVIEW_CMD" 2>&1)"
-printf '# Codex adversarial review — %s\n\n%s\n' "$ts" "$REVIEW" > "$out"
+REVIEW="$(printf '%s\n%s\n' "$PROMPT" "$DIFF" | eval "$REVIEW_CMD" 2>&1)"
+printf '# Adversarial review — %s\n\n%s\n' "$ts" "$REVIEW" > "$out"
+
+# 4) Redact user-profile paths from the saved log before anything can commit it. Reviewer
+#    output carries the real profile path (Codex banners: `workdir:`, skill-load errors, exec
+#    lines) and reviews often quote paths in the body; docs/reviews/ is tracked and the repo is
+#    public. Fail closed: if redaction cannot run, the verdict is FAIL.
+if ! node scripts/personal-paths.mjs "$out" >/dev/null; then
+  # Never leave an unredacted log behind: docs/reviews/ is exempt from the repo scan, so a
+  # later `git add` would commit it with the suite green.
+  rm -f "$out"
+  echo "ERROR: personal-path redaction failed; unredacted log $out deleted." 1>&2
+  echo "VERDICT: FAIL  (log redaction failed)"
+  exit 1
+fi
 
 VERDICT_LINE="$(printf '%s\n' "$REVIEW" | grep -E '^VERDICT:' | tail -n1)"
 echo "Saved review to $out"

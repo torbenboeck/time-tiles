@@ -3,3 +3,9 @@
 *.sh   text eol=lf
 *.ps1  text eol=crlf
 *      text=auto
+
+# Android TWA wrapper: gradlew is a POSIX script; twa-manifest.json is pinned to LF because
+# android/manifest-checksum.txt is Bubblewrap's hash of its exact bytes.
+android/gradlew text eol=lf
+android/gradlew.bat text eol=crlf
+android/twa-manifest.json text eol=lf

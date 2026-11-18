@@ -35,7 +35,7 @@
 - Free play is always available from its menu card. Campaign chapters are gated **only** by the
   linear unlock (spec/02); there are no other locked surfaces and no store links.
 
-## One full game (T-098 — DEC-125)
+## One full game (T-098 — DEC-128)
 The web build and the Android app (a Trusted Web Activity wrapping the live site) are the **same,
 complete game**, free everywhere: every mode, chapter and theme is playable with no purchase,
 licence check or account. The "collects no data / makes no network calls of its own" privacy

@@ -1,7 +1,7 @@
 # Adversarial review — on the codebase, no PR
 
 > **Active reviewer: Claude Code (`claude -p`), permanently — DEC-063 (2026-06-15).**
-> `scripts/run-supervised.sh` pins `CODEX_REVIEW_CMD="claude -p"` and ignores any inherited
+> `scripts/run-supervised.sh` unsets `REVIEW_CMD` (so the review script uses its read-only `claude -p` default) and ignores any inherited
 > value, so reviews run on Claude Code by default and do NOT auto-revert to Codex. The wrapper
 > `scripts/codex-review.sh` is backend-agnostic; the Codex wiring below is kept as an optional
 > alternative (e.g. for a fully independent reviewer when you have Codex quota).
@@ -40,15 +40,15 @@ Missing or ambiguous verdict ⇒ treated as **FAIL**. The reviewer runs **read-o
 ## Wiring an alternative reviewer (e.g. Codex) — optional
 
 `scripts/codex-review.sh` is a thin wrapper. It builds the prompt + captures the
-diff, then pipes both on stdin to whatever you put in `CODEX_REVIEW_CMD`, and parses
+diff, then pipes both on stdin to whatever you put in `REVIEW_CMD`, and parses
 the final `VERDICT:` line. Set it to however you invoke Codex, e.g.:
 
 ```bash
 # OpenAI Codex CLI — read the prompt from stdin (the trailing `-`).
 # `codex exec` is non-interactive and read-only by default; --sandbox is explicit.
-export CODEX_REVIEW_CMD='codex exec --sandbox read-only -'
+export REVIEW_CMD='codex exec --sandbox read-only -'
 # If your codex version rejects --sandbox, the minimal form also works (read-only is default):
-#   export CODEX_REVIEW_CMD='codex exec -'
+#   export REVIEW_CMD='codex exec -'
 # (Older docs showed --ask-for-approval never; some versions reject it on `exec`. Omit it.)
 ```
 Quick check it works (should print a VERDICT line):
