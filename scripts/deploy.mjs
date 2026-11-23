@@ -25,7 +25,7 @@ const LATEST = path.join(DEPLOY, 'latest');
 // into the snapshot for parity (file:// ignores it; Cloudflare reads it only at the repo root).
 // skip-missing tolerates sidecars (sw.js/manifest/_headers) that may not be present in every build.
 const FILES = ['index.html', 'dict-da-dk.md', 'dict-en-us.md', 'dict-de-de.md',
-  'manifest.webmanifest', 'sw.js', '_headers', 'privacy.html'];
+  'manifest.webmanifest', 'sw.js', '_headers', 'privacy.html', 'terms.html'];
 
 // assets/ entries that are authoring-only (image-generation inputs / reference shots / the
 // heavy card masters) — never referenced by the running game, so they stay out of the deploy

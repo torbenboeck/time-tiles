@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<!-- Static, self-contained terms of use served at the deploy root
+     (https://time-tiles.tbjensen.dk/terms.html), shipped via scripts/deploy.mjs like privacy.html.
+     Adapted from bunnys-math-quest/terms.html. da/en/de switcher; defaults to the game's saved
+     locale (localStorage "bhq-locale": da|en|de), then the browser. DRAFT — not final legal advice. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>Terms of Use — Time Tiles</title>
+<style>
+  :root{ --bg:#0f0f1a; --panel:#171723; --text:#eef0f6; --muted:#9aa0b4; --accent:#56935f; --line:#2e2e44; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.6; }
+  .wrap{ max-width:760px; margin:0 auto; padding:28px 18px 64px; }
+  header{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:8px; }
+  h1{ font-size:clamp(22px,5vw,30px); margin:0; letter-spacing:.5px; }
+  h2{ font-size:18px; margin:28px 0 8px; color:#cdd2e4; }
+  p,li{ color:#d7dbe8; }
+  a{ color:#7fd0a3; }
+  .muted{ color:var(--muted); font-size:14px; }
+  .langbar{ margin-left:auto; display:flex; gap:6px; }
+  .langbar button{ background:#262636; color:var(--text); border:1px solid #3a3a52; border-radius:8px;
+    padding:6px 10px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+  .langbar button.active{ background:var(--accent); border-color:#6fb377; }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-top:18px; }
+  .back{ display:inline-block; margin-top:26px; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="pageTitle"></h1>
+    <nav class="langbar" id="langbar" aria-label="Language">
+      <button data-loc="da-DK" type="button">DA</button>
+      <button data-loc="en-US" type="button">EN</button>
+      <button data-loc="de-DE" type="button">DE</button>
+    </nav>
+  </header>
+  <p class="muted" id="updated"></p>
+  <div class="card"><div id="body"></div></div>
+  <p class="back"><a id="backLink" href="index.html"></a> &nbsp;·&nbsp; <a id="crossLink" href="privacy.html"></a></p>
+</div>
+<script>
+"use strict";
+var EFFECTIVE = "2026-06-17";
+var DOC = {
+  "da-DK": {
+    title: "Vilkår for brug",
+    updated: "Gælder fra " + EFFECTIVE,
+    back: "← Tilbage til spillet",
+    cross: "Privatlivspolitik →",
+    html:
+      "<h2>Ejerskab</h2>" +
+      "<p><strong>Time Tiles</strong> og alt indhold (kode, grafik, lyd, tekst) ejes af Bluestar I/S (CVR 44435179), Danmark. Du må bruge spillet til personlig, ikke-kommerciel underholdning og læring.</p>" +
+      "<h2>Ingen data, ingen reklamer, ingen køb</h2>" +
+      "<p>Spillet indsamler ingen personlige data, viser ingen reklamer og har ingen køb i appen. Dine fremskridt gemmes kun på din egen enhed. Se privatlivspolitikken for detaljer.</p>" +
+      "<h2>Acceptabel brug</h2>" +
+      "<p>Forsøg ikke at kopiere, dekompilere eller videredistribuere spillet, og brug det ikke på en måde, der skader andre eller bryder loven.</p>" +
+      "<h2>Ingen garanti (“som det er”)</h2>" +
+      "<p>Spillet leveres “som det er” uden nogen garanti. Vi gør os umage, men kan ikke garantere, at det altid er fejlfrit eller tilgængeligt.</p>" +
+      "<h2>Kontakt</h2>" +
+      "<p>Spørgsmål? Skriv til <a href=\"mailto:support@tbjensen.dk\">support@tbjensen.dk</a>.</p>"
+  },
+  "en-US": {
+    title: "Terms of Use",
+    updated: "Effective " + EFFECTIVE,
+    back: "← Back to the game",
+    cross: "Privacy Policy →",
+    html:
+      "<h2>Ownership</h2>" +
+      "<p><strong>Time Tiles</strong> and all of its content (code, graphics, audio, text) are owned by Bluestar I/S (CVR 44435179), Denmark. You may use the game for personal, non-commercial entertainment and learning.</p>" +
+      "<h2>No data, no ads, no purchases</h2>" +
+      "<p>The game collects no personal data, shows no advertising, and has no in-app purchases. Your progress is stored only on your own device. See the Privacy Policy for details.</p>" +
+      "<h2>Acceptable use</h2>" +
+      "<p>Do not attempt to copy, decompile, or redistribute the game, and do not use it in any way that harms others or breaks the law.</p>" +
+      "<h2>No warranty (“as is”)</h2>" +
+      "<p>The game is provided “as is” without warranty of any kind. We do our best, but cannot guarantee it is always error-free or available.</p>" +
+      "<h2>Contact</h2>" +
+      "<p>Questions? Email <a href=\"mailto:support@tbjensen.dk\">support@tbjensen.dk</a>.</p>"
+  },
+  "de-DE": {
+    title: "Nutzungsbedingungen",
+    updated: "Gültig ab " + EFFECTIVE,
+    back: "← Zurück zum Spiel",
+    cross: "Datenschutz →",
+    html:
+      "<h2>Eigentum</h2>" +
+      "<p><strong>Time Tiles</strong> und alle Inhalte (Code, Grafik, Audio, Text) sind Eigentum von Bluestar I/S (CVR 44435179), Dänemark. Du darfst das Spiel zur persönlichen, nicht-kommerziellen Unterhaltung und zum Lernen nutzen.</p>" +
+      "<h2>Keine Daten, keine Werbung, keine Käufe</h2>" +
+      "<p>Das Spiel erhebt keine personenbezogenen Daten, zeigt keine Werbung und hat keine In-App-Käufe. Dein Fortschritt wird nur auf deinem eigenen Gerät gespeichert. Details findest du in der Datenschutzerklärung.</p>" +
+      "<h2>Zulässige Nutzung</h2>" +
+      "<p>Versuche nicht, das Spiel zu kopieren, zu dekompilieren oder weiterzuverbreiten, und nutze es nicht auf eine Weise, die anderen schadet oder gegen das Gesetz verstößt.</p>" +
+      "<h2>Keine Gewährleistung (“wie besehen”)</h2>" +
+      "<p>Das Spiel wird “wie besehen” ohne jegliche Gewährleistung bereitgestellt. Wir geben unser Bestes, können aber nicht garantieren, dass es immer fehlerfrei oder verfügbar ist.</p>" +
+      "<h2>Kontakt</h2>" +
+      "<p>Fragen? Schreibe an <a href=\"mailto:support@tbjensen.dk\">support@tbjensen.dk</a>.</p>"
+  }
+};
+// The game stores its locale as a short code under "bhq-locale" (src/index.src.html storeGet('locale')).
+var SHORT_TO_LOC = { da:"da-DK", en:"en-US", de:"de-DE" };
+function pickLocale(){
+  try{ var s = SHORT_TO_LOC[localStorage.getItem("bhq-locale")]; if(s) return s; }catch(e){}
+  var n = (navigator.language || "en").toLowerCase();
+  if(n.indexOf("da") === 0) return "da-DK";
+  if(n.indexOf("de") === 0) return "de-DE";
+  return "en-US";
+}
+function render(loc){
+  var d = DOC[loc] || DOC["en-US"];
+  document.documentElement.lang = loc.slice(0,2);
+  document.getElementById("pageTitle").textContent = d.title;
+  document.title = d.title + " — Time Tiles";
+  document.getElementById("updated").textContent = d.updated;
+  document.getElementById("body").innerHTML = d.html;
+  document.getElementById("backLink").textContent = d.back;
+  document.getElementById("crossLink").textContent = d.cross;
+  var btns = document.querySelectorAll("#langbar button");
+  for(var i=0;i<btns.length;i++){ btns[i].classList.toggle("active", btns[i].getAttribute("data-loc") === loc); }
+}
+document.querySelectorAll("#langbar button").forEach(function(b){
+  b.addEventListener("click", function(){
+    var loc = b.getAttribute("data-loc");
+    try{ localStorage.setItem("bhq-locale", loc.slice(0,2)); }catch(e){}
+    render(loc);
+  });
+});
+render(pickLocale());
+</script>
+</body>
+</html>
