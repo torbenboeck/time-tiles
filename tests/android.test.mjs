@@ -10,7 +10,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { REPO } from './helpers.mjs';
-import { parseProperties, keystorePropertiesProblems } from '../scripts/android-build.mjs';
+import {
+  parseProperties, keystorePropertiesProblems, javaDataModel, javaCandidates, UPDATE_ARGS, BUBBLEWRAP_CLI,
+} from '../scripts/android-build.mjs';
 import {
   PROFILE_ROOT, HOME_ROOT, PLACEHOLDER, findPersonalPath, redactPersonalPaths,
 } from '../scripts/personal-paths.mjs';
@@ -170,4 +172,22 @@ test('keystore.properties parser + validation', () => {
     'keyPassword is still the template placeholder',
   ]);
   assert.deepStrictEqual(keystorePropertiesProblems({}), ['missing storeFile', 'missing storePassword', 'missing keyAlias', 'missing keyPassword']);
+});
+
+test('android-build --update runs bubblewrap update with no prompt left', () => {
+  // The version is bumped by hand in twa-manifest.json; without --skipVersionUpgrade Bubblewrap
+  // would prompt for a new versionName (and bump the code itself).
+  assert.deepStrictEqual(UPDATE_ARGS, ['-y', BUBBLEWRAP_CLI, 'update', '--skipVersionUpgrade', '--manifest=twa-manifest.json']);
+  assert.strictEqual(BUBBLEWRAP_CLI, '@bubblewrap/cli@1.27.0');
+});
+
+test('64-bit JDK check: bitness is read from java -XshowSettings:properties', () => {
+  const out = (bits) => `Property settings:\n    java.version = 17.0.11\n    sun.arch.data.model = ${bits}\r\n    user.dir = x\n`;
+  assert.strictEqual(javaDataModel(out(64)), 64);
+  assert.strictEqual(javaDataModel(out(32)), 32);
+  assert.strictEqual(javaDataModel('openjdk version "17"\n'), null);
+  assert.deepStrictEqual(javaCandidates('C:\\jdk', 'win32'), ['C:\\jdk\\bin\\java.exe', 'C:\\jdk\\Contents\\Home\\bin\\java.exe']);
+  assert.deepStrictEqual(javaCandidates('/opt/jdk', 'darwin'), ['/opt/jdk/bin/java', '/opt/jdk/Contents/Home/bin/java']);
+  // The heap the 32-bit JVM cannot reserve; if this changes, revisit the note in docs/twa-release.md.
+  assert.match(fs.readFileSync(path.join(ANDROID, 'gradle.properties'), 'utf8'), /^org\.gradle\.jvmargs=-Xmx1536m/m);
 });
