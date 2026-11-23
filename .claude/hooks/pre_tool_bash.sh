@@ -8,7 +8,16 @@ HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HOOK_DIR/_lib.sh"
 
 payload="$(read_stdin)"
-norm="$(printf '%s' "$payload" | normalize)"
+# Hooks PARSE the payload, they do not grep it (docs/decisions.md). Matching the raw JSON let an
+# escape hide a command (Codex review 20261125-114130: "git<tab>push" and a unicode-escaped space
+# both passed). parse_payload (_lib.sh) decodes tool_input.command and NORMALISES it: words split
+# on any whitespace, quotes and escapes removed, combined short flags expanded (rm -r -f, rm -fr
+# and rm -rf are one form), env prefixes and wrappers (env, command, nohup, a path like
+# /usr/bin/rm) stripped, bash -c and eval bodies recursed into, $HOME resolved to ~. The rules
+# below run on three layers at once: the normalised lines, the decoded command with whitespace
+# collapsed, and the raw payload as before (the fixed-string layer).
+parse_payload command
+norm="$(printf '%s' "$payload" | normalize)"$'\n'"$PARSED"
 
 # --- Destructive filesystem / VCS ---
 case "$norm" in
