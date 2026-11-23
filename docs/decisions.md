@@ -36,7 +36,8 @@ the same day; this one mirrors word-quest's committed layout.
    which keeps the Play permission list and Data-safety answers minimal. A test pins it.
 5. `assetlinks.json` is untouched: the Play App Signing fingerprint (`3E:42:…:A1:FD`) is what
    store installs carry and does not change with the upload key. Adding the new upload key for
-   sideloads is a separate later change.
+   sideloads is a separate later change. *(Done 2026-11-23: the new upload key's
+   `41:14:…:A2:19` replaced the old upload key's `D8:27:…:9A:77`; Play App Signing kept.)*
 6. Orientation `any` in the wrapper although the web manifest says `portrait` (DEC-125
    landscape hardening). Edge-to-edge is delivered by targetSdk 36 plus the page's own inset
    handling (DEC-125), with no separate switch (confirmed by Torben). The patch-sdk36

@@ -112,16 +112,15 @@ Nothing toolchain-related lives in the repo.
 Proves to Android that the Play app and this origin belong together; without it the TWA shows
 browser UI. It holds two fingerprints:
 
-1. `D8:27:…:9A:77`: the **old** upload key of the lost wrapper (added 2026-07-22). Historical.
+1. `41:14:…:A2:19`: the **current upload key** (`time-tiles-upload.jks`, alias `upload`,
+   created 2026-11-18 for the in-repo wrapper, DEC-127). It is what sideloaded builds
+   (`app-release-signed.apk`) carry, so with it they run without browser UI too. Read from
+   `keytool -printcert -jarfile android/app-release-signed.apk`. It replaced (2026-11-23) the
+   old upload key of the lost wrapper, `D8:27:…:9A:77`, which no build signs with any more.
 2. `3E:42:…:A1:FD`: **Play App Signing** (added 2026-07-27), from Play Console → *App
    integrity → App signing key certificate*. This is the cert store installs actually carry,
    because Play re-signs every install with it. It **does not change** when the upload key
-   changes, so recreating the wrapper with a new upload key did not touch `assetlinks.json`.
-
-**Sideloaded builds** (`app-release-signed.apk`) are signed with the *new* upload key, which is
-not in `assetlinks.json` yet, so they show browser UI; Play installs don't. Adding the new upload
-key's SHA-256 (`keytool -printcert -jarfile android/app-release-signed.apk`) as a third entry is
-a separate, later change.
+   changes. `tests/android.test.mjs` pins both entries.
 
 Verify live: `https://time-tiles.tbjensen.dk/.well-known/assetlinks.json` must return the JSON,
 not the game page (Cloudflare's SPA fallback answers with `index.html` for missing files).

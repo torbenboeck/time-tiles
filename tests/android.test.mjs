@@ -30,6 +30,19 @@ test('twa-manifest: package matches the Play listing and assetlinks', () => {
   assert.strictEqual(twa.host, 'time-tiles.tbjensen.dk');
 });
 
+test('assetlinks: current upload key + Play App Signing, old upload key gone', () => {
+  assert.strictEqual(assetLinks.length, 1);
+  const fps = assetLinks[0].target.sha256_cert_fingerprints;
+  for (const fp of fps) assert.match(fp, /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/, `malformed fingerprint ${fp}`);
+  assert.deepStrictEqual(fps, [
+    // upload key time-tiles-upload.jks (DEC-127): sideloaded builds
+    '41:14:92:41:B8:CB:17:4D:75:3D:32:C5:A9:52:42:F0:3F:E4:46:3D:44:11:2A:B6:B5:FF:AE:2D:A4:47:A2:19',
+    // Play App Signing: every store install
+    '3E:42:C6:17:4C:52:25:87:EB:71:D0:D5:D3:29:A7:AC:23:D5:73:B0:A9:3A:7D:D8:D8:9C:95:5E:F4:1D:A1:FD',
+  ]);
+  assert.ok(!fps.some((fp) => fp.startsWith('D8:27:9B:08')), 'old upload key of the lost wrapper is retired');
+});
+
 test('twa-manifest: one name everywhere (name === launcherName === store listing)', () => {
   assert.strictEqual(twa.name, APP_NAME);
   assert.strictEqual(twa.launcherName, APP_NAME);
