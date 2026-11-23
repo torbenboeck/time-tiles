@@ -1,4 +1,5 @@
 // scripts/personal-paths.mjs — the ONE definition of "personal path" for this repo.
+// (Shared with bunnys-math-quest; keep the two copies identical below this header.)
 //
 // A user-profile path leaks the OS username into a public repo. It is a PATH SHAPE: a profile
 // root followed by a username segment. Folder or product names on their own are not a leak and
@@ -8,7 +9,7 @@
 //   - macOS / Linux home                     /<profile-root>/<name>, /<home-root>/<name>
 //
 // Used two ways, so detection and redaction can never drift apart:
-//   - tests/android.test.mjs scans tracked files with findPersonalPath();
+//   - tests/android.test.mjs scans every tracked file with findPersonalPath();
 //   - scripts/codex-review.sh runs this file as a CLI on every saved review log. Reviewer output
 //     (Codex banners: `workdir:`, skill-load errors, exec lines) carries the real profile path.
 //
