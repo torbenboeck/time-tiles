@@ -10,7 +10,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { REPO } from './helpers.mjs';
-import { parseProperties, keystorePropertiesProblems } from '../scripts/android-build.mjs';
+import {
+  parseProperties, keystorePropertiesProblems, javaDataModel, javaCandidates, UPDATE_ARGS, BUBBLEWRAP_CLI,
+} from '../scripts/android-build.mjs';
 import {
   PROFILE_ROOT, HOME_ROOT, PLACEHOLDER, findPersonalPath, redactPersonalPaths,
 } from '../scripts/personal-paths.mjs';
@@ -26,6 +28,19 @@ test('twa-manifest: package matches the Play listing and assetlinks', () => {
   assert.strictEqual(twa.packageId, 'dk.tbjensen.timetiles');
   assert.strictEqual(twa.packageId, assetLinks[0].target.package_name);
   assert.strictEqual(twa.host, 'time-tiles.tbjensen.dk');
+});
+
+test('assetlinks: current upload key + Play App Signing, old upload key gone', () => {
+  assert.strictEqual(assetLinks.length, 1);
+  const fps = assetLinks[0].target.sha256_cert_fingerprints;
+  for (const fp of fps) assert.match(fp, /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/, `malformed fingerprint ${fp}`);
+  assert.deepStrictEqual(fps, [
+    // upload key time-tiles-upload.jks (DEC-127): sideloaded builds
+    '41:14:92:41:B8:CB:17:4D:75:3D:32:C5:A9:52:42:F0:3F:E4:46:3D:44:11:2A:B6:B5:FF:AE:2D:A4:47:A2:19',
+    // Play App Signing: every store install
+    '3E:42:C6:17:4C:52:25:87:EB:71:D0:D5:D3:29:A7:AC:23:D5:73:B0:A9:3A:7D:D8:D8:9C:95:5E:F4:1D:A1:FD',
+  ]);
+  assert.ok(!fps.some((fp) => fp.startsWith('D8:27:9B:08')), 'old upload key of the lost wrapper is retired');
 });
 
 test('twa-manifest: one name everywhere (name === launcherName === store listing)', () => {
@@ -68,12 +83,15 @@ test('twa-manifest: no keystore location committed (injected from keystore.prope
   assert.strictEqual(twa.signingKey.path, '');
 });
 
-// User-profile PATH SHAPES are defined once in scripts/personal-paths.mjs (copied from
-// word-quest) and shared with scripts/codex-review.sh, which redacts every saved review log, so
-// detection and redaction cannot drift. Unlike word-quest, docs/reviews/ is NOT exempt here:
-// committed review logs must be redacted, and this scan proves it. Samples below are built from
-// the module's fragments, so this file needs no self-exemption either.
-
+// User-profile PATH SHAPES (defined once in scripts/personal-paths.mjs, shared with the review
+// log redactor) leak the OS username in a public repo. Fragment trick: the examples below are
+// assembled from pieces, so this file's own source never contains a matchable path and needs
+// no self-exemption.
+const PROFILE = PROFILE_ROOT;
+const HOME = HOME_ROOT;
+// No exemptions, reviewer logs included: scripts/codex-review.sh redacts every saved log at the
+// source with the same patterns (pinned by tests/codex-review.test.mjs), so a log that still
+// matches here is a real leak, not noise.
 test('no personal path in any tracked file (android/, docs/ and docs/reviews/ included)', () => {
   // Scans the working-tree content of every tracked text file, staged additions included.
   const files = execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean);
@@ -85,29 +103,78 @@ test('no personal path in any tracked file (android/, docs/ and docs/reviews/ in
     if (!fs.existsSync(abs)) continue; // deleted in the working tree, not yet staged
     const buf = fs.readFileSync(abs);
     if (buf.includes(0)) continue; // binary (png, jar)
-    const p = findPersonalPath(buf.toString('utf8'));
+    const text = buf.toString('utf8');
+    const p = findPersonalPath(text);
     if (p) hits.push(`${f} (${p})`);
   }
   assert.deepStrictEqual(hits, []);
 });
 
-test('personal-path shapes are caught, redacted idempotently, and ordinary text is spared', () => {
-  const U = PROFILE_ROOT;
-  const H = HOME_ROOT;
-  const LEAKS = [`C:\\${U}\\someone\\keys\\k.jks`, `c:\\${U.toLowerCase()}\\someone`, `C:/${U}/someone/k.jks`,
-    `"C:\\\\${U}\\\\someone\\\\k.jks"`, `/c/${U}/someone/x`, `storeFile=/${H}/someone/keys/k.jks`,
-    `at \`/${U}/Someone/keys\``, `workdir: C:\\${U}\\John Smith\\repo`];
+test('personal-path patterns catch the known shapes and spare ordinary text', () => {
+  const caught = (s) => findPersonalPath(s) !== null;
+  for (const s of LEAKS) assert.ok(caught(s), `should catch: ${s}`);
+  for (const s of SPARED) assert.ok(!caught(s), `should not catch: ${s}`);
+});
+
+const win = (...parts) => parts.join('\\');
+// Shapes that leak a username (incl. Codex banner lines as they appear in review logs).
+const LEAKS = [
+  win('C:', PROFILE, 'someone', 'keys', 'k.jks'), // Windows
+  win('c:', PROFILE.toLowerCase(), 'someone'), // case-insensitive
+  ['C:', PROFILE, 'someone', 'k.jks'].join('/'), // forward slashes
+  ['C:', PROFILE, 'someone', 'k.jks'].join('\\\\'), // JSON-escaped
+  `workdir: ${win('C:', PROFILE, 'someone', 'source', 'repo')}`, // Codex banner
+  `ERROR codex_core: failed to load skill ${win('C:', PROFILE, 'someone', '.agents', 'SKILL.md')}`,
+  `exec "pwsh.exe" -Command 'ls' in ${win('C:', PROFILE, 'someone', 'repo')}`, // exec line
+  `cd /c/${PROFILE}/someone/repo`, // Git Bash / MSYS
+  `storeFile=/${HOME}/someone/keys/k.jks`, `PATH=/x:/${HOME}/someone/bin`, // Linux
+  `at \`/${PROFILE}/someone/keys\``, `at \`/${PROFILE}/Someone/keys\``, // macOS
+  `cd /${PROFILE.toLowerCase()}/someone`, // case-insensitive FS, no trailing slash
+];
+const SPARED = [
+  win('D:', 'One' + 'Drive', 'keys'), // product / folder name alone is not a leak
+  'outside the repo, e.g. a synced folder', win('C:', 'keys', 'k.jks'),
+  win('C:', PROFILE, PLACEHOLDER, 'x'), `/${PROFILE}/<name>/`, // placeholders
+  win('C:', PROFILE, 'Public', 'x'), win('C:', PROFILE, 'Default'), // built-in profiles
+  `https://example.com/${HOME}/page/`, '~/source/repos/x', '/mnt/data/file',
+];
+
+test('redaction removes every leak shape, keeps the prefix, and is idempotent', () => {
   for (const s of LEAKS) {
-    assert.ok(findPersonalPath(s), `should catch: ${s}`);
     const { text, count } = redactPersonalPaths(s);
-    assert.ok(count > 0 && text.includes(PLACEHOLDER), `should redact: ${s}`);
+    assert.ok(count >= 1, `should redact: ${s}`);
     assert.strictEqual(findPersonalPath(text), null, `still leaks after redaction: ${text}`);
+    assert.ok(text.includes(PLACEHOLDER) && !/someone/i.test(text), `bad redaction: ${text}`);
     assert.deepStrictEqual(redactPersonalPaths(text), { text, count: 0 }, `not idempotent: ${text}`);
   }
-  for (const s of ['outside the repo, e.g. a synced folder', 'https://example.com/home/page/',
-    '~/source/repos/x', '/mnt/data/file', `C:\\${U}\\Public\\x`]) {
-    assert.strictEqual(findPersonalPath(s), null, `should not catch: ${s}`);
+  for (const s of SPARED) assert.deepStrictEqual(redactPersonalPaths(s), { text: s, count: 0 });
+  // Names with non-ASCII letters or inner spaces are removed WHOLE; no fragment survives.
+  for (const name of ['Søren', 'Ærø Østergård', 'John Smith']) {
+    const s = `workdir: ${win('C:', PROFILE, name, 'repo')} and /${HOME}/${name}/x`;
+    const { text, count } = redactPersonalPaths(s);
+    assert.strictEqual(count, 2, `both paths redacted: ${s}`);
+    assert.strictEqual(text, `workdir: ${win('C:', PROFILE, PLACEHOLDER, 'repo')} and /${HOME}/${PLACEHOLDER}/x`);
   }
+  // A whole multi-line Codex-style log: every line cleaned, other text untouched.
+  const log = LEAKS.join('\nverdict text\n');
+  const { text } = redactPersonalPaths(log);
+  assert.strictEqual(findPersonalPath(text), null);
+  assert.strictEqual(text.split('verdict text').length, log.split('verdict text').length);
+});
+
+test('codex-review.sh redacts every log in scratch before publishing it, and fails closed', () => {
+  const sh = fs.readFileSync(path.join(REPO, 'scripts', 'codex-review.sh'), 'utf8');
+  // Order: draft in the scratch dir -> redact the draft -> move it to the log dir -> verdict.
+  // Behaviour (nothing published on a redaction failure) is driven in tests/codex-review.test.mjs.
+  const draft = sh.indexOf('} > "$draft"');
+  const redact = sh.indexOf('redact "$draft" || fail "personal-path redaction failed');
+  const publish = sh.indexOf('mv "$draft" "$out"');
+  const verdict = sh.indexOf('echo "Saved review to $out"');
+  assert.ok(draft > 0 && redact > draft && publish > redact && verdict > publish,
+    'the draft must be redacted before it is published, and published before the verdict');
+  assert.match(sh, /^draft="\$tmpdir\/log\.md"$/m, 'the draft lives in the scratch dir');
+  assert.match(sh, /^redact\(\) \{ node scripts\/personal-paths\.mjs "\$1"/m);
+  assert.match(sh, /^fail\(\) \{[\s\S]*?echo "VERDICT: FAIL[\s\S]*?exit 1\n\}/m);
 });
 
 test('generated gradle project targets/compiles SDK 36 and mirrors the manifest version', () => {
@@ -170,4 +237,22 @@ test('keystore.properties parser + validation', () => {
     'keyPassword is still the template placeholder',
   ]);
   assert.deepStrictEqual(keystorePropertiesProblems({}), ['missing storeFile', 'missing storePassword', 'missing keyAlias', 'missing keyPassword']);
+});
+
+test('android-build --update runs bubblewrap update with no prompt left', () => {
+  // The version is bumped by hand in twa-manifest.json; without --skipVersionUpgrade Bubblewrap
+  // would prompt for a new versionName (and bump the code itself).
+  assert.deepStrictEqual(UPDATE_ARGS, ['-y', BUBBLEWRAP_CLI, 'update', '--skipVersionUpgrade', '--manifest=twa-manifest.json']);
+  assert.strictEqual(BUBBLEWRAP_CLI, '@bubblewrap/cli@1.27.0');
+});
+
+test('64-bit JDK check: bitness is read from java -XshowSettings:properties', () => {
+  const out = (bits) => `Property settings:\n    java.version = 17.0.11\n    sun.arch.data.model = ${bits}\r\n    user.dir = x\n`;
+  assert.strictEqual(javaDataModel(out(64)), 64);
+  assert.strictEqual(javaDataModel(out(32)), 32);
+  assert.strictEqual(javaDataModel('openjdk version "17"\n'), null);
+  assert.deepStrictEqual(javaCandidates('C:\\jdk', 'win32'), ['C:\\jdk\\bin\\java.exe', 'C:\\jdk\\Contents\\Home\\bin\\java.exe']);
+  assert.deepStrictEqual(javaCandidates('/opt/jdk', 'darwin'), ['/opt/jdk/bin/java', '/opt/jdk/Contents/Home/bin/java']);
+  // The heap the 32-bit JVM cannot reserve; if this changes, revisit the note in docs/twa-release.md.
+  assert.match(fs.readFileSync(path.join(ANDROID, 'gradle.properties'), 'utf8'), /^org\.gradle\.jvmargs=-Xmx1536m/m);
 });

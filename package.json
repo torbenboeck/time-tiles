@@ -2,6 +2,7 @@
   "name": "bunnys-history-quest",
   "version": "0.17.0",
   "description": "Bunny's History Quest — sliding-tile puzzle with illustrated historical-event cards arranged in chronological order. Single self-contained HTML file, built + obfuscated for static hosting.",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {

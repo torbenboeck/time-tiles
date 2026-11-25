@@ -20,7 +20,7 @@ instantly via the site, with no Play release.
 | `android/manifest-checksum.txt` | Bubblewrap's hash of `twa-manifest.json`. Committed so a fresh-clone build doesn't stop to ask about regenerating. `.gitattributes` pins `twa-manifest.json` to LF so the hash survives checkout. |
 | `android/store_icon.png` | Bubblewrap's re-encode of `assets/icons/icon-512.png`. Not packaged into the app; upload the repo file itself to the store listing. |
 | `android/keystore.properties.example` | Template for the gitignored `android/keystore.properties`. |
-| `scripts/android-build.mjs` | Non-interactive signed build (reads `keystore.properties`). |
+| `scripts/android-build.mjs` | Non-interactive signed build (reads `keystore.properties`); `--update` regenerates the Gradle project non-interactively. Both check for a 64-bit JDK first. |
 
 Generated with Bubblewrap **1.27.0** (`npx @bubblewrap/cli init --manifest
 https://time-tiles.tbjensen.dk/manifest.webmanifest`), with these settings:
@@ -54,9 +54,20 @@ https://time-tiles.tbjensen.dk/manifest.webmanifest`), with these settings:
   fails if any is tracked. Play accepts uploads signed with this key from
   **2026-11-20 15:45 CET**: a bundle can be built before that, but upload it after.
 
-**Toolchain.** Bubblewrap keeps its own JDK 17 + Android SDK under `~/.bubblewrap/`
-(`config.json`, `jdk/`, `android_sdk/`). On a new machine the first `bubblewrap` command offers
-to download both there. Nothing toolchain-related lives in the repo.
+**Toolchain.** Bubblewrap reads its JDK 17 and Android SDK locations from
+`~/.bubblewrap/config.json` (`jdkPath`, `androidSdkPath`). On a new machine the first
+`bubblewrap` command offers to download both into `~/.bubblewrap/` (`jdk/`, `android_sdk/`).
+Nothing toolchain-related lives in the repo.
+
+> **The JDK must be 64-bit.** On Windows, Bubblewrap 1.27 downloads the **32-bit** Temurin JDK
+> (`OpenJDK17U-jdk_x86-32_windows_…`). A 32-bit JVM cannot reserve the Gradle heap that
+> `android/gradle.properties` asks for (`-Xmx1536m`), so the build fails with "Could not reserve
+> enough space for object heap". Install a 64-bit JDK 17 (e.g. the Microsoft Build of OpenJDK
+> 17) and point Bubblewrap at it:
+> `npx -y @bubblewrap/cli@1.27.0 updateConfig --jdkPath "<64-bit JDK 17 folder>"`.
+> Check with `"<jdkPath>/bin/java" -XshowSettings:properties -version`: it must print
+> `sun.arch.data.model = 64`. `scripts/android-build.mjs` runs this check before every update
+> and build, and stops with this fix if the JDK is not 64-bit.
 
 ### Rebuild the Play bundle
 
@@ -64,9 +75,14 @@ to download both there. Nothing toolchain-related lives in the repo.
    all four values: the keystore's absolute path (outside the repo), alias `upload`, and the two
    passwords.
 2. Bump the version (below) in `android/twa-manifest.json`, then regenerate the Gradle project:
-   `cd android && npx -y @bubblewrap/cli@1.27.0 update --skipVersionUpgrade`.
-   This also re-fetches the live web manifest into `app/src/main/res/raw/web_app_manifest.json`,
-   so run it after the site deploy you want the app to carry. Leave `signingKey.path` empty.
+   `node scripts/android-build.mjs --update`. It runs
+   `npx -y @bubblewrap/cli@1.27.0 update --skipVersionUpgrade --manifest=twa-manifest.json` in
+   `android/` **non-interactively**: `--skipVersionUpgrade` skips Bubblewrap's versionName prompt
+   (you bumped the version by hand), and stdin is closed, so any prompt that still
+   appears (e.g. a missing `~/.bubblewrap/config.json` triggering the JDK/SDK installer) fails
+   instead of waiting. This also re-fetches the live web manifest into
+   `app/src/main/res/raw/web_app_manifest.json`, so run it after the site deploy you want the app
+   to carry. Leave `signingKey.path` empty.
 3. `node scripts/android-build.mjs`. It runs `bubblewrap build` with the keystore path/alias
    from `keystore.properties` as flags and the passwords in `BUBBLEWRAP_KEYSTORE_PASSWORD` / `BUBBLEWRAP_KEY_PASSWORD`, so it
    never prompts. Output: `android/app-release-bundle.aab` (upload this) and
@@ -96,16 +112,15 @@ to download both there. Nothing toolchain-related lives in the repo.
 Proves to Android that the Play app and this origin belong together; without it the TWA shows
 browser UI. It holds two fingerprints:
 
-1. `D8:27:…:9A:77`: the **old** upload key of the lost wrapper (added 2026-07-22). Historical.
+1. `41:14:…:A2:19`: the **current upload key** (`time-tiles-upload.jks`, alias `upload`,
+   created 2026-11-18 for the in-repo wrapper, DEC-127). It is what sideloaded builds
+   (`app-release-signed.apk`) carry, so with it they run without browser UI too. Read from
+   `keytool -printcert -jarfile android/app-release-signed.apk`. It replaced (2026-11-23) the
+   old upload key of the lost wrapper, `D8:27:…:9A:77`, which no build signs with any more.
 2. `3E:42:…:A1:FD`: **Play App Signing** (added 2026-07-27), from Play Console → *App
    integrity → App signing key certificate*. This is the cert store installs actually carry,
    because Play re-signs every install with it. It **does not change** when the upload key
-   changes, so recreating the wrapper with a new upload key did not touch `assetlinks.json`.
-
-**Sideloaded builds** (`app-release-signed.apk`) are signed with the *new* upload key, which is
-not in `assetlinks.json` yet, so they show browser UI; Play installs don't. Adding the new upload
-key's SHA-256 (`keytool -printcert -jarfile android/app-release-signed.apk`) as a third entry is
-a separate, later change.
+   changes. `tests/android.test.mjs` pins both entries.
 
 Verify live: `https://time-tiles.tbjensen.dk/.well-known/assetlinks.json` must return the JSON,
 not the game page (Cloudflare's SPA fallback answers with `index.html` for missing files).

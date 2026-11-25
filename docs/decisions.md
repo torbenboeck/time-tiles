@@ -6,6 +6,32 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-129 — The Bash hook is a tripwire, not a sandbox [DECISION]
+
+**Decision (Torben, 2026-11-25):** made after five Codex rounds in a row on bunnys-word-quest
+each found new ways past the Bash hook's normaliser (`.claude/hooks/payload.mjs`, identical
+`.codex/` copy). The hooks here are copied from word-quest `a50928c`, the reference for all
+shared tooling.
+
+The Bash hook blocks the plain and accidental spellings of the commands it guards, and every
+case in `scripts/smoke-perms.sh`. It is NOT proof against a deliberately obfuscated command: a
+shell is too rich to model. Containment against a deliberate bypass is elsewhere:
+- the pre-push hook (`scripts/githooks/pre-push`, needs `ALLOW_PUSH=1`);
+- the GitHub ruleset `protect-main` on the remote;
+- running the loop in a container or VM, so nothing outside the repo is in reach.
+
+The residual class (shell spellings the normaliser does not model) is B-019 in
+`docs/backlog.md`, with its stop rule: a new bypass is a blocker only if it regresses a smoke
+case or is a spelling an agent would plausibly type by accident; otherwise it is logged there.
+
+- **Rejected:** more review rounds until Codex passes the Bash hook. Each round found a narrower
+  spelling, and the hook was never meant to be the containment layer.
+- **Reverse:** treat a Codex finding on the Bash hook as blocking again, and drop B-019's stop
+  rule.
+- **Review log note:** on 2026-11-23 the header-only log `20261123-121648` (Codex call rejected
+  at the 1,048,576-character input limit) was deleted; under the current rule it would have been
+  kept as a reviewer outage.
+
 ## DEC-127 — Android TWA wrapper recreated in-repo under `android/`
 
 **Context:** The external Bubblewrap project behind the Play app `dk.tbjensen.timetiles` was lost
@@ -30,13 +56,14 @@ the same day; this one mirrors word-quest's committed layout.
    paths (test copied from word-quest). The two review transcripts of this change had the path
    quoted in them; it is replaced by `<user-profile path>`. The first local commit still held
    the path, so all of it was folded into ONE commit before any push: the path never enters
-   git history. Review logs: `scripts/personal-paths.mjs` + `scripts/codex-review.sh` are copied from word-quest (`e004628`); the review script redacts every saved log and the test uses the same module, so detection and redaction share one definition. Unlike word-quest, `docs/reviews/` is NOT exempt from the scan here. The two raw Codex logs (170943, 171728) are committed redacted; 170943 is marked as an empty-diff run superseded by 171728. The reviewer variable is now `REVIEW_CMD` (legacy `CODEX_REVIEW_CMD` is ignored).
+   git history. Review logs: `scripts/personal-paths.mjs` + `scripts/codex-review.sh` are copied from word-quest (`e004628`), later replaced (2026-11-23) by the fail-closed versions from bunnys-word-quest `chore/release-hygiene` (`3c50c68`, now the reference for this shared tooling: exactly-one-verdict parsing, final-message-only logs, strict file mode, scratch under the gitignored `tmp/review/`, logs redacted there before publishing, per-file summaries for oversized diffs with the full patch saved under `tmp/review/summarised/`, `tests/codex-review.test.mjs`); the review script redacts every saved log and the test uses the same module, so detection and redaction share one definition. Unlike word-quest, `docs/reviews/` is NOT exempt from the scan here. The two raw Codex logs (170943, 171728) are committed redacted; 170943 is marked as an empty-diff run superseded by 171728. On 2026-11-23 the four raw transcripts (170943, 171728, 173141, 173348) were cut down to a short header plus Codex's final message and VERDICT line, matching what the new script saves; 170943 keeps its empty-diff note. The reviewer variable is now `REVIEW_CMD` (legacy `CODEX_REVIEW_CMD` is ignored).
 4. **Notifications OFF (decided, same as the siblings):** `enableNotifications: false`; the game
    sends none, so the wrapper carries no `POST_NOTIFICATIONS` permission or notification icons,
    which keeps the Play permission list and Data-safety answers minimal. A test pins it.
 5. `assetlinks.json` is untouched: the Play App Signing fingerprint (`3E:42:…:A1:FD`) is what
    store installs carry and does not change with the upload key. Adding the new upload key for
-   sideloads is a separate later change.
+   sideloads is a separate later change. *(Done 2026-11-23: the new upload key's
+   `41:14:…:A2:19` replaced the old upload key's `D8:27:…:9A:77`; Play App Signing kept.)*
 6. Orientation `any` in the wrapper although the web manifest says `portrait` (DEC-125
    landscape hardening). Edge-to-edge is delivered by targetSdk 36 plus the page's own inset
    handling (DEC-125), with no separate switch (confirmed by Torben). The patch-sdk36
