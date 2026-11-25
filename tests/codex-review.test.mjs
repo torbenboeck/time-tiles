@@ -271,13 +271,16 @@ test('only oversized file diffs become one-line summaries; small deletions stay 
     '-c', 'core.autocrlf=false', ...a], { cwd: repo, encoding: 'utf8' });
   const work = scratch('summary-');
   const promptFile = path.join(work, 'prompt.txt');
+  const small = scratch('repo-small-');
+  const smallGit = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid',
+    '-c', 'core.autocrlf=false', ...a], { cwd: small, encoding: 'utf8' });
   try {
     for (const f of ['scripts/codex-review.sh', 'scripts/personal-paths.mjs', 'tests/fixtures/fake-reviewer.mjs']) {
       mkdirSync(path.join(repo, path.dirname(f)), { recursive: true });
       writeFileSync(path.join(repo, f), readFileSync(path.join(REPO, f)));
     }
     writeFileSync(path.join(repo, '.gitignore'), 'tmp/\n');
-    const lines = (n, tag) => Array.from({ length: n }, (_, i) => `${tag} line ${i}`).join('\n') + '\n';
+    const lines =(n, tag) => Array.from({ length: n }, (_, i) => `${tag} line ${i}`).join('\n') + '\n';
     writeFileSync(path.join(repo, 'old-transcript.md'), lines(300, 'OLD-SECRET'));
     writeFileSync(path.join(repo, 'big.txt'), 'start\n');
     writeFileSync(path.join(repo, 'keep.txt'), 'a\n');
@@ -322,13 +325,28 @@ test('only oversized file diffs become one-line summaries; small deletions stay 
     assert.match(r.log,
       /^- summarised \(diff not sent\): big\.txt \(\+500\/-1, diff \d+ chars > 5000\); old-transcript\.md \(\+0\/-300, diff \d+ chars > 5000\)$/m);
 
-    const none = review({ env: { FAKE_REVIEW: MSG } });
+    // "none" is checked in a fixture repo holding only a small change, never the real working
+    // tree: a pending large diff there would fail this assertion although summarising is right
+    // (Codex reviews 20261125-115139 and 20261125-184154).
+    for (const f of ['scripts/codex-review.sh', 'scripts/personal-paths.mjs', 'tests/fixtures/fake-reviewer.mjs']) {
+      mkdirSync(path.join(small, path.dirname(f)), { recursive: true });
+      writeFileSync(path.join(small, f), readFileSync(path.join(REPO, f)));
+    }
+    writeFileSync(path.join(small, '.gitignore'), 'tmp/\n');
+    writeFileSync(path.join(small, 'a.txt'), 'a\n');
+    smallGit('init', '-q');
+    smallGit('add', '-A');
+    smallGit('commit', '-q', '-m', 'base');
+    writeFileSync(path.join(small, 'a.txt'), 'b\n');
+    const none = review({ repo: small, env: { FAKE_REVIEW: MSG } });
+    assert.equal(none.code, 0, none.stderr);
     assert.match(none.log, /^- summarised \(diff not sent\): none$/m);
     const bad = review({ env: { FAKE_REVIEW: MSG, REVIEW_MAX_FILE_DIFF: 'lots' } });
     assert.equal(bad.code, 1);
     assert.match(bad.stdout, /REVIEW_MAX_FILE_DIFF must be a whole number/);
   } finally {
     rmSync(repo, { recursive: true, force: true });
+    rmSync(small, { recursive: true, force: true });
     rmSync(work, { recursive: true, force: true });
   }
 });
