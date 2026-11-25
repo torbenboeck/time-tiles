@@ -6,6 +6,32 @@ policy in `CLAUDE.md`. Tags: `[PROVISIONAL]` (defensible default taken, reversib
 
 ---
 
+## DEC-129 — The Bash hook is a tripwire, not a sandbox [DECISION]
+
+**Decision (Torben, 2026-11-25):** made after five Codex rounds in a row on bunnys-word-quest
+each found new ways past the Bash hook's normaliser (`.claude/hooks/payload.mjs`, identical
+`.codex/` copy). The hooks here are copied from word-quest `a50928c`, the reference for all
+shared tooling.
+
+The Bash hook blocks the plain and accidental spellings of the commands it guards, and every
+case in `scripts/smoke-perms.sh`. It is NOT proof against a deliberately obfuscated command: a
+shell is too rich to model. Containment against a deliberate bypass is elsewhere:
+- the pre-push hook (`scripts/githooks/pre-push`, needs `ALLOW_PUSH=1`);
+- the GitHub ruleset `protect-main` on the remote;
+- running the loop in a container or VM, so nothing outside the repo is in reach.
+
+The residual class (shell spellings the normaliser does not model) is B-019 in
+`docs/backlog.md`, with its stop rule: a new bypass is a blocker only if it regresses a smoke
+case or is a spelling an agent would plausibly type by accident; otherwise it is logged there.
+
+- **Rejected:** more review rounds until Codex passes the Bash hook. Each round found a narrower
+  spelling, and the hook was never meant to be the containment layer.
+- **Reverse:** treat a Codex finding on the Bash hook as blocking again, and drop B-019's stop
+  rule.
+- **Review log note:** on 2026-11-23 the header-only log `20261123-121648` (Codex call rejected
+  at the 1,048,576-character input limit) was deleted; under the current rule it would have been
+  kept as a reviewer outage.
+
 ## DEC-127 — Android TWA wrapper recreated in-repo under `android/`
 
 **Context:** The external Bubblewrap project behind the Play app `dk.tbjensen.timetiles` was lost

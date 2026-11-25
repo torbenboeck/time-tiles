@@ -48,15 +48,36 @@ if [ -n "$BASE" ] && ! git rev-parse --verify --quiet "${BASE}^{commit}" >/dev/n
 fi
 
 LOG_DIR="${REVIEW_LOG_DIR:-docs/reviews}"
-# The log directory must resolve INSIDE the repo (CLAUDE.md: no out-of-repo writes), checked
-# before anything is created. REVIEW_LOG_DIR exists for the tests; an absolute path elsewhere
-# or a ../ escape is refused. Node resolves the path (it is already required for redaction).
-node -e '
-const p = require("path");
-const rel = p.relative(process.cwd(), p.resolve(process.argv[1]));
+# in_repo DIR: exit 0 only if DIR resolves strictly INSIDE the repo ON THE FILESYSTEM. The
+# nearest existing ancestor goes through realpath (links and junctions followed), the
+# not-yet-existing tail is appended, and the repo root gets the same treatment. Text-only
+# containment let a REVIEW_LOG_DIR or tmp/review under an in-repo junction publish outside the
+# repo (Codex review 20261125-171754 #3). Anything unresolvable counts as outside.
+in_repo() {
+  node -e '
+const fs = require("fs"), p = require("path");
+const real = (abs) => {
+  let a = abs; const tail = [];
+  for (;;) {
+    try { fs.lstatSync(a); break; } catch (e) {
+      if (e.code !== "ENOENT" && e.code !== "ENOTDIR") process.exit(1);
+      const up = p.dirname(a); if (up === a) process.exit(1);
+      tail.unshift(p.basename(a)); a = up;
+    }
+  }
+  try { return p.join(fs.realpathSync.native(a), ...tail); } catch { process.exit(1); }
+};
+const rel = p.relative(real(process.cwd()), real(p.resolve(process.argv[1])));
 process.exit(rel !== "" && !rel.startsWith("..") && !p.isAbsolute(rel) ? 0 : 1);
-' "$LOG_DIR" || fail "REVIEW_LOG_DIR must be a directory inside the repository (got '$LOG_DIR')"
+' "$1"
+}
+
+# The log directory must resolve INSIDE the repo (CLAUDE.md: no out-of-repo writes), checked
+# before anything is created and again once it exists. REVIEW_LOG_DIR exists for the tests; an
+# absolute path elsewhere, a ../ escape or a path through a link out of the repo is refused.
+in_repo "$LOG_DIR" || fail "REVIEW_LOG_DIR must be a directory inside the repository (got '$LOG_DIR')"
 mkdir -p "$LOG_DIR" || fail "cannot create $LOG_DIR"
+in_repo "$LOG_DIR" || fail "REVIEW_LOG_DIR must be a directory inside the repository (got '$LOG_DIR')"
 ts="$(date +%Y%m%d-%H%M%S)"
 out="${LOG_DIR}/${ts}.md"
 
@@ -65,7 +86,11 @@ out="${LOG_DIR}/${ts}.md"
 # is removed, then tmp/review/ itself once it is empty. Paths are relative to the repo root
 # (the cd above), which every reviewer and child process also runs from.
 REVIEW_TMP_ROOT="tmp/review"
+# Unredacted scratch output lands here, so it gets the same filesystem check (a junction at tmp/
+# or tmp/review would send it out of the repo), before and after creating it.
+in_repo "$REVIEW_TMP_ROOT" || fail "$REVIEW_TMP_ROOT must resolve inside the repository (a link or junction out of it?)"
 mkdir -p "$REVIEW_TMP_ROOT" || fail "cannot create $REVIEW_TMP_ROOT"
+in_repo "$REVIEW_TMP_ROOT" || fail "$REVIEW_TMP_ROOT must resolve inside the repository (a link or junction out of it?)"
 tmpdir="$(mktemp -d "$REVIEW_TMP_ROOT/run.XXXXXX")" || fail "mktemp failed in $REVIEW_TMP_ROOT"
 # Full patches of summarised files go to tmp/review/summarised/<path>.patch, so a reviewer with
 # read access can open what the prompt leaves out (a deleted file cannot be read from the working

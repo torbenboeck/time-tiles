@@ -29,10 +29,10 @@ project_root() { echo "${CLAUDE_PROJECT_DIR:-$PWD}"; }
 # decoded command plus one normalised line per simple command. No node means no parse, so the
 # hook blocks (fail closed); HOOK_NODE may name a node binary. Sets PARSED. Call it directly,
 # never inside $(...): block must exit the hook, not a subshell.
-parse_payload() { # mode
+parse_payload() { # mode [args]
   local node_bin="${HOOK_NODE:-node}" rc
   command -v "$node_bin" >/dev/null 2>&1 \
     || block "node not found ('$node_bin'): this hook parses the payload with node and blocks without it. Put node on PATH or set HOOK_NODE to a node binary"
-  PARSED="$(printf '%s' "$payload" | "$node_bin" "$HOOK_DIR/payload.mjs" "$1")"; rc=$?
+  PARSED="$(printf '%s' "$payload" | "$node_bin" "$HOOK_DIR/payload.mjs" "$@")"; rc=$?
   [ "$rc" -eq 0 ] || block "${PARSED:-payload parse failed (node exit $rc)}"
 }

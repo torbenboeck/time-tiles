@@ -76,4 +76,11 @@ case "$fpn" in
     ;;
 esac
 
+# The checks above read the TEXT. A link or junction inside the repo can still point out of it
+# (Codex review, round 3), and a relative path is relative to the project root, not to the
+# hook's working directory. payload.mjs resolves the target against the root, realpaths its
+# nearest existing ancestor (links and junctions followed) and blocks unless the result is
+# inside the realpathed root. Anything it cannot resolve blocks.
+parse_payload contain "$root"
+
 allow
