@@ -6,6 +6,15 @@ set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 H=".claude/hooks"
 fail=0
+# The pre-push guard (scripts/githooks/pre-push, needs ALLOW_PUSH=1) only runs if this clone
+# points git at it. A clone without it pushes unguarded, and nothing else would notice.
+hooks_path="$(git config --get core.hooksPath || true)"
+if [ "$hooks_path" = "scripts/githooks" ]; then
+  echo "PASS  core.hooksPath is scripts/githooks (pre-push guard wired)"
+else
+  echo "FAIL  core.hooksPath is '${hooks_path:-<unset>}', not scripts/githooks: the pre-push guard is not wired. Fix: git config core.hooksPath scripts/githooks"
+  fail=1
+fi
 # run_hook hook json [root]: root "-" runs with CLAUDE_PROJECT_DIR UNSET, as Codex does (its
 # hooks find the repo root from the working directory, the repo root).
 # An optional 4th argument is one extra VAR=value for the hook's environment (HOOK_NODE cases).

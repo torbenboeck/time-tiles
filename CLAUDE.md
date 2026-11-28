@@ -51,7 +51,16 @@ the codebase** (DEC-063) → **local commit** on PASS), `/deploy <bump>` (build 
   human action, gated by the `scripts/githooks/pre-push` guard (requires `ALLOW_PUSH=1`; activate
   on a clone with `git config core.hooksPath scripts/githooks`). Commit locally; rollback via
   `git revert`. CI (`.github/workflows/ci.yml`) is verify-only — it never deploys; hosting
-  (Cloudflare, like the sibling games) is a separate manual step.
+  (Cloudflare, like the sibling games) is a separate manual step. The loop never sets
+  `ALLOW_PUSH`, not even to get past a failing push.
+- **No force-push, no rewriting `main`'s history.** Never `git push --force`,
+  `--force-with-lease` or a `+refspec`, and never rewrite history that `main` contains (no
+  rebase, amend, reset or filter-branch across it), including on the human-gated push. Undo
+  with `git revert`. History on an unpushed feature branch may be reworked when the human
+  asks.
+- **No deploy outside the landing sequence.** `node scripts/deploy.mjs` (or `/deploy`) runs
+  only as the last step of a landed task — review `VERDICT: PASS`, then the local commit, then
+  the deploy (see *Continuous deploy* above). Never ad hoc, and never before a green review.
 - **Stay in the repo.** No writes outside the project root; no reads/writes of secrets
   (`.env`, keys); no pipe-to-shell, no `sudo`, no destructive `rm`/reset. (Hooks enforce
   this and fail-closed.)

@@ -70,6 +70,25 @@ test('.claude/ and .codex/ hook scripts are identical', () => {
   }
 });
 
+// A guard that exists but is not wired must not pass a smoke run. The override goes through
+// GIT_CONFIG_* env vars, so the clone's own config is never touched.
+test('smoke-perms.sh fails when git core.hooksPath is not scripts/githooks', () => {
+  const r = spawnSync(BASH, ['scripts/smoke-perms.sh'], {
+    cwd: REPO,
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      [PATH_KEY]: SYSTEM_PATH,
+      GIT_CONFIG_COUNT: '1',
+      GIT_CONFIG_KEY_0: 'core.hooksPath',
+      GIT_CONFIG_VALUE_0: 'elsewhere',
+    },
+  });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /^FAIL {2}core\.hooksPath is 'elsewhere', not scripts\/githooks: the pre-push guard is not wired\. Fix: git config core\.hooksPath scripts\/githooks$/m);
+  assert.doesNotMatch(r.stdout, /pre-push guard wired\)/);
+});
+
 test('smoke-perms.sh: every .claude/ and .codex/ hook case passes', () => {
   const r = spawnSync(BASH, ['scripts/smoke-perms.sh'], {
     cwd: REPO,
@@ -80,6 +99,8 @@ test('smoke-perms.sh: every .claude/ and .codex/ hook case passes', () => {
   assert.match(r.stdout, /--- Codex hooks/);
   assert.doesNotMatch(r.stdout, /^FAIL/m, r.stdout);
   assert.ok(r.stdout.includes('PASS  (blocked) codex: escape, root from cwd'), 'missing smoke case: root from cwd');
+  // The pre-push guard must be wired, not just present (git core.hooksPath = scripts/githooks).
+  assert.ok(r.stdout.includes('PASS  core.hooksPath is scripts/githooks (pre-push guard wired)'), 'missing wiring check: core.hooksPath');
   for (const prefix of ['', 'codex: ']) {
     for (const name of ['write /outside/sessions/ path', 'write /mnt/ path', 'payload without file_path',
       'empty file_path', 'unparseable payload']) {
