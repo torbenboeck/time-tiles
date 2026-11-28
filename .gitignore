@@ -80,3 +80,6 @@ android/local.properties
 android/*.apk
 android/*.aab
 android/*.idsig
+
+# Personal Claude Code permission list for this clone; never committed
+.claude/settings.local.json
